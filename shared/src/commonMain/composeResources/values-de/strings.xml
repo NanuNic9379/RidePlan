@@ -3321,7 +3321,7 @@
     <string name="group_link_ask_help">Fragt nach einer Gruppenfahrt, die du organisiert hast, ob für die nächste ein neuer Link erstellt werden soll. Standardmäßig aus.</string>
     <string name="settings_syn_group_link">Gruppenlink, erneuern, neuer Link, QR, Einladung, widerrufen, Gruppe, Organisator</string>
     <string name="settings_syn_group_link_ask">nach der Fahrt fragen, neuer Link, Gruppenlink, erneuern, Organisator</string>
-    <string name="whats_new_877_group_link">Gruppenlink: Wenn du eine Gruppenfahrt organisierst, kannst du einen neuen Link erstellen, der den alten Link, seinen QR-Code und die Links zum Mitverfolgen stoppt; wer noch den alten hat, wird aufgefordert, dich zu fragen. Links zum Mitverfolgen erlauben jetzt nur noch Zuschauen. Einschalten unter Einstellungen, Personen und Datenschutz.</string>
+    <string name="whats_new_877_group_link">Gruppenlink: Wenn du eine Gruppenfahrt organisierst, kannst du einen neuen Link erstellen, der den alten Link, seinen QR-Code und die Links zum Mitverfolgen stoppt; wer noch den alten hat, wird aufgefordert, dich zu fragen. Links zum Mitverfolgen erlauben jetzt nur noch Zuschauen. Einschalten unter Einstellungen, Menschen und Datenschutz.</string>
     <string name="update_channel_stable">Stabil</string>
     <string name="update_channel_beta">Beta</string>
     <string name="update_available_beta_title">Neue Beta-Version %1$s</string>
@@ -3626,7 +3626,7 @@
     <string name="share_live_state_area">Private Zone · nur das Gebiet wird gesendet</string>
     <string name="share_live_state_waiting">Warten auf Verbindung</string>
     <string name="whats_new_890_live_pill">Das Live-Teilen deiner Position sitzt oben in der Ecke, solange es läuft: eine kleine Pille mit der Restzeit. Tippe darauf, um zu sehen, wer deine Position erhält, sie um 1 Stunde zu verlängern oder zu beenden.</string>
-    <string name="whats_new_889_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Personen und Datenschutz, Gruppen.</string>
+    <string name="whats_new_889_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Menschen und Datenschutz, Gruppen.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d Person</item>
         <item quantity="other">%1$d Personen</item>
@@ -3661,7 +3661,7 @@
     <string name="member_details_setting_title">Mitglieds-Details beim Antippen</string>
     <string name="member_details_setting_help">Tippe auf der Karte ein Gruppenmitglied oder einen Mitfahrer an, um zu sehen, wer es ist, wie aktuell die Position ist und wie weit sie entfernt ist, und um den Weg dorthin zu planen. Das Öffnen sendet nichts an andere. Aus: Antippen der Markierungen bewirkt nichts.</string>
     <string name="settings_syn_member_details">mitglied, freund, markierung, antippen, details, hinfahren, route zum freund, gruppe, karte</string>
-    <string name="whats_new_892_member_card">Tippe auf der Karte ein Gruppenmitglied oder einen Freund an: Eine Karte zeigt, wer es ist, wie aktuell die Position ist und wie weit, mit Hinfahren zur Routenplanung und Gruppe öffnen. Es wird nichts an andere gesendet. Abschaltbar unter Einstellungen, Personen und Datenschutz, Mitglieds-Details beim Antippen.</string>
+    <string name="whats_new_892_member_card">Tippe auf der Karte ein Gruppenmitglied oder einen Freund an: Eine Karte zeigt, wer es ist, wie aktuell die Position ist und wie weit, mit Hinfahren zur Routenplanung und Gruppe öffnen. Es wird nichts an andere gesendet. Abschaltbar unter Einstellungen, Menschen und Datenschutz, Mitglieds-Details beim Antippen.</string>
     <string name="whats_new_893_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
     <string name="whats_new_1302_shorter_variant">„Beheben“ kann jetzt die kürzere Variante einer Tour anbieten: Kommst du so vor Sonnenuntergang an, siehst du vor dem Bestätigen die neue Strecke, die Ankunftszeit und was sie löst, und „Rückgängig“ stellt die Tour wieder her. In den Einstellungen abschaltbar.</string>
     <string name="zone_share_title">In einer privaten Zone</string>
@@ -3729,4 +3729,21 @@
     <string name="day_by_day_help">Eine mehrtägige Fahrt Tag für Tag fahren. Am Tagesende zeigt die Fahranzeige eine Zeile, „Tag 1 von 3 geschafft“ mit der Zeit für morgen, und im Fahrtplan hat nur der nächste Tag „Tag N starten“; spätere Tage lassen sich weiterhin ansehen. Ausschalten, um „Tag N starten“ bei jedem Tag zu sehen.</string>
     <string name="settings_syn_day_by_day">Tage, mehrtägig, Tag für Tag, nächster Tag, erledigt, Etappe</string>
     <string name="whats_new_1304_day_by_day">Tag für Tag: Bei einer mehrtägigen Fahrt endet ein Tag in der Fahranzeige mit einer Zeile, „Tag 1 von 3 geschafft“, und der Zeit für morgen. Im Fahrtplan haben erledigte Tage einen Haken und nur der nächste Tag hat „Tag N starten“; spätere Tage lassen sich weiterhin ansehen. Ein Schalter in den Einstellungen schaltet es aus.</string>
+    <string name="ride_details_title">Details</string>
+    <string name="ride_details_created_by">Erstellt von</string>
+    <string name="ride_details_received_from">Erhalten von</string>
+    <string name="ride_details_times">Zeiten</string>
+    <string name="ride_details_you">Du</string>
+    <string name="ride_details_unknown">Unbekannt</string>
+    <string name="ride_details_note_own">„Erhalten von“ erscheint erst, wenn dir jemand diese Tour schickt. Namen sind nicht überprüft.</string>
+    <string name="ride_details_note_received">„Erstellt von“ ändert sich nie. „Erhalten von“ ist, wer dir diese Tour zuletzt geschickt hat. Namen sind nicht überprüft.</string>
+    <string name="share_nickname_note">Dein Spitzname %1$s geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Namen sind nicht überprüft. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
+    <string name="share_nickname_off_note">Weder dein Spitzname noch dein Schlüssel gehen mit dieser Tour mit: andere sehen „Unbekannt“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ändern.</string>
+    <string name="share_nickname_title">Meinen Spitznamen mit Touren teilen, die ich erstelle oder sende</string>
+    <string name="share_nickname_text">An: Freunde sehen „Erstellt von“ und „Erhalten von“ mit dem Spitznamen deines Profils und, wenn Nostr an ist und einen Schlüssel hat, deinem öffentlichen Nostr-Schlüssel. Nicht signiert: Jeder kann jeden Namen schreiben. Aus: Sie sehen „Unbekannt“. Nichts sonst über dich geht mit einer Tour mit.</string>
+    <string name="settings_syn_share_nickname">spitzname, name, erstellt von, erhalten von, tourdetails, absender, datenschutz, teilen</string>
+    <string name="whats_new_1301_ride_details">Tourdetails: Jede Tour zeigt auf ihrer Seite, wer sie erstellt und wer sie dir geschickt hat. Dein Spitzname geht mit den Touren mit, die du erstellst oder sendest; schalte ihn in den Einstellungen unter Menschen und Datenschutz bei „Meinen Spitznamen mit Touren teilen, die ich erstelle oder sende“ aus, dann sehen andere „Unbekannt“. Das Teilen-Blatt sagt es dir, bevor etwas dein Gerät verlässt.</string>
+    <string name="ride_details_unverified">Nicht überprüft: Jeder kann diesen Namen schreiben</string>
+    <string name="share_nickname_key_note">Dein Spitzname %1$s und dein öffentlicher Nostr-Schlüssel gehen mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Namen sind nicht überprüft. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
+    <string name="share_key_only_note">Dein öffentlicher Nostr-Schlüssel geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
 </resources>

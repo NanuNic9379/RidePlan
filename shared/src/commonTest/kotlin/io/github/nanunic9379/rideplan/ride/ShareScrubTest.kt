@@ -44,10 +44,10 @@ class ShareScrubTest {
             stops = listOf(SavedStop("Home", 45.0, 9.0), SavedStop("Mid", 45.03, 9.0), SavedStop("Far", 45.059, 9.0)),
         )
         val hidden = SavedRide(id = "b", name = "Garage", savedAt = 1, km = 0.1, source = "GPX", stops = listOf(SavedStop("G", 45.0, 9.0), SavedStop("H", 45.001, 9.0)))
-        val files = RideExport.files(listOf(saved, hidden), zones) { "Ride" }
+        val files = RideExport.files(listOf(saved, hidden), zones, null) { "Ride" }
         assertEquals(listOf("Loop.gpx"), files.map { it.first })
         assertTrue(!inZone(files.single().second))
-        assertEquals(2, RideExport.files(listOf(saved, hidden), emptyList()) { "Ride" }.size)
+        assertEquals(2, RideExport.files(listOf(saved, hidden), emptyList(), null) { "Ride" }.size)
     }
 
     @Test
@@ -55,7 +55,7 @@ class ShareScrubTest {
         val r = ride()
         val days = Stages.split(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)))
         assertTrue(days.isNotEmpty())
-        val files = StageExport.files(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)), days, "Ride", zones) { "Day $it" }
+        val files = StageExport.files(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)), days, "Ride", zones, null) { "Day $it" }
         assertTrue(files.isNotEmpty())
         assertTrue(files.none { inZone(it.second) })
     }

@@ -3730,4 +3730,21 @@
     <string name="day_by_day_help">Ride a multi-day ride one day at a time. At the end of a day the Ride Display shows one line, “Day 1 of 3 done” with tomorrow’s time, and in the Ride plan only the next day has “Go day N”; later days can still be looked at. Turn it off to see “Go day N” on every day.</string>
     <string name="settings_syn_day_by_day">days, multi-day, day by day, next day, done, stage</string>
     <string name="whats_new_1304_day_by_day">Day by day: on a multi-day ride the Ride Display ends a day with one line, “Day 1 of 3 done”, and tomorrow’s time. In the Ride plan the finished days get a check and only the next day has “Go day N”; later days can still be looked at. A switch in Settings turns it off.</string>
+    <string name="ride_details_title">Details</string>
+    <string name="ride_details_created_by">Created by</string>
+    <string name="ride_details_received_from">Received from</string>
+    <string name="ride_details_times">Times</string>
+    <string name="ride_details_you">You</string>
+    <string name="ride_details_unknown">Unknown</string>
+    <string name="ride_details_note_own">Received from appears only after someone sends you this ride. Names are not verified.</string>
+    <string name="ride_details_note_received">Created by never changes. Received from is whoever sent you this ride last. Names are not verified.</string>
+    <string name="share_nickname_note">Your nickname %1$s goes with this ride, as “Created by” or “Received from”. Names are not verified. Turn it off in Settings, People and privacy.</string>
+    <string name="share_nickname_off_note">Neither your nickname nor your key goes with this ride: others see “Unknown”. You can change this in Settings, People and privacy.</string>
+    <string name="share_nickname_title">Share my nickname with rides I create or send</string>
+    <string name="share_nickname_text">On: friends see “Created by” and “Received from” with your profile nickname and, if Nostr is on and has a key, your public Nostr key. It is not signed: anyone can write any name. Off: they see “Unknown”. Nothing else about you goes with a ride.</string>
+    <string name="settings_syn_share_nickname">nickname, name, created by, received from, ride details, who sent, privacy, share</string>
+    <string name="whats_new_1301_ride_details">Ride details: every ride now shows who created it and who sent it to you, on its page. Your nickname goes with the rides you create or send; switch it off in Settings, People and privacy, “Share my nickname with rides I create or send”, and others see “Unknown”. The share sheet tells you before anything leaves.</string>
+    <string name="ride_details_unverified">Not verified: anyone can write this name</string>
+    <string name="share_nickname_key_note">Your nickname %1$s and your public Nostr key go with this ride, as “Created by” or “Received from”. Names are not verified. Turn it off in Settings, People and privacy.</string>
+    <string name="share_key_only_note">Your public Nostr key goes with this ride, as “Created by” or “Received from”. Turn it off in Settings, People and privacy.</string>
 </resources>

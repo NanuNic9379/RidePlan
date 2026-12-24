@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.personal.shareKey
+import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.SideEffect
 import io.github.nanunic9379.rideplan.ui.AppScreen
@@ -647,10 +649,10 @@ fun App(
                         } } else null,
                     )
                     }
-                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces, roadConditions)
@@ -748,6 +750,8 @@ private fun MapScreen(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
     rideGroups: io.github.nanunic9379.rideplan.social.RideGroups?,
+    /** The nickname and key that go with a shared ride (#847); null = none. */
+    shareIdentity: io.github.nanunic9379.rideplan.ride.ShareIdentity? = null,
     /**
      * Sharing the position with the ride group outside a ride (#617); null = not on this platform. No default on purpose:
      * the Explore map once left it out and so never listened to the groups' members (#856).
@@ -1403,6 +1407,7 @@ private fun MapScreen(
                         onHeaderHeight = { header = it },
                         groups = if (store != null) rideGroups else null,
                         nickname = store?.data?.profile?.name.orEmpty(),
+                        identity = shareIdentity,
                         tollEstimate = store?.data?.settings?.tollEstimate != false,
                         onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
                         routeDiffWarning = store?.data?.settings?.routeDiffWarning != false,

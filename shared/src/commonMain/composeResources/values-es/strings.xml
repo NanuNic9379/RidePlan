@@ -3748,4 +3748,21 @@
     <string name="day_by_day_help">Haz una ruta de varios días un día cada vez. Al final de un día la pantalla de ruta muestra una sola línea, «Día 1 de 3 hecho» con el tiempo de mañana, y en el Plan de la ruta solo el día siguiente tiene «Ir al día N»; los días posteriores se pueden consultar igualmente. Desactívalo para ver «Ir al día N» en todos los días.</string>
     <string name="settings_syn_day_by_day">días, varios días, día a día, día siguiente, hecho, etapa</string>
     <string name="whats_new_1304_day_by_day">Día a día: en una ruta de varios días la pantalla de ruta cierra el día con una línea, «Día 1 de 3 hecho», y el tiempo de mañana. En el Plan de la ruta los días terminados llevan un check y solo el día siguiente tiene «Ir al día N»; los posteriores se pueden consultar igualmente. Un interruptor en Ajustes lo desactiva.</string>
+    <string name="ride_details_title">Detalles</string>
+    <string name="ride_details_created_by">Creada por</string>
+    <string name="ride_details_received_from">Recibida de</string>
+    <string name="ride_details_times">Tiempos</string>
+    <string name="ride_details_you">Tú</string>
+    <string name="ride_details_unknown">Desconocido</string>
+    <string name="ride_details_note_own">«Recibida de» aparece solo cuando alguien te envía esta ruta. Los nombres no están verificados.</string>
+    <string name="ride_details_note_received">«Creada por» nunca cambia. «Recibida de» es quien te envió esta ruta por última vez. Los nombres no están verificados.</string>
+    <string name="share_nickname_note">Tu apodo %1$s va con esta ruta, como «Creada por» o «Recibida de». Los nombres no están verificados. Desactívalo en Ajustes, Personas y privacidad.</string>
+    <string name="share_nickname_off_note">Ni tu apodo ni tu clave van con esta ruta: los demás ven «Desconocido». Puedes cambiarlo en Ajustes, Personas y privacidad.</string>
+    <string name="share_nickname_title">Compartir mi apodo con las rutas que creo o envío</string>
+    <string name="share_nickname_text">Activado: tus amigos ven «Creada por» y «Recibida de» con el apodo de tu perfil y, si Nostr está activado y tiene una clave, tu clave pública Nostr. No está firmado: cualquiera puede escribir cualquier nombre. Desactivado: ven «Desconocido». Nada más sobre ti va con una ruta.</string>
+    <string name="settings_syn_share_nickname">apodo, nombre, creada por, recibida de, detalles de la ruta, quién envió, privacidad, compartir</string>
+    <string name="whats_new_1301_ride_details">Detalles de la ruta: cada ruta muestra en su página quién la creó y quién te la envió. Tu apodo va con las rutas que creas o envías; desactívalo en Ajustes, Personas y privacidad, «Compartir mi apodo con las rutas que creo o envío», y los demás verán «Desconocido». La hoja de compartir te avisa antes de que salga nada.</string>
+    <string name="ride_details_unverified">No verificado: cualquiera puede escribir este nombre</string>
+    <string name="share_nickname_key_note">Tu apodo %1$s y tu clave pública Nostr van con esta ruta, como «Creada por» o «Recibida de». Los nombres no están verificados. Desactívalo en Ajustes, Personas y privacidad.</string>
+    <string name="share_key_only_note">Tu clave pública Nostr va con esta ruta, como «Creada por» o «Recibida de». Desactívalo en Ajustes, Personas y privacidad.</string>
 </resources>
