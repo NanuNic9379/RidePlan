@@ -215,6 +215,10 @@
     <string name="widget_slot_fuel_left_short">Benzina</string>
     <string name="widget_slot_km_left">Autonomia residua</string>
     <string name="widget_slot_km_left_short">Autonomia</string>
+    <string name="widget_slot_last_refuel">Ultimo pieno</string>
+    <string name="widget_slot_last_refuel_short">Ult. pieno</string>
+    <string name="widget_last_refuel_yesterday">Ieri</string>
+    <string name="widget_last_refuel_days">%1$d giorni fa</string>
     <string name="widget_reserve">Riserva</string>
     <string name="widget_empty_estimate">–</string>
     <string name="widget_button_filled_up">Pieno fatto</string>
