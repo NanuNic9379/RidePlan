@@ -385,7 +385,7 @@ object WidgetModels {
         WidgetSlot.FUEL_NEXT_RIDE -> WidgetIcon.DROP
         WidgetSlot.COST_NEXT_RIDE -> WidgetIcon.COIN
         WidgetSlot.REFUEL_STOP -> WidgetIcon.CHECK
-        WidgetSlot.KM_SINCE_REFUEL -> WidgetIcon.REFUEL
+        WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.LAST_REFUEL -> WidgetIcon.REFUEL
         WidgetSlot.NEXT_RIDE_DISTANCE -> WidgetIcon.LENGTH
         WidgetSlot.PLACE_NEXT -> WidgetIcon.PLACE_PIN
         null -> null
