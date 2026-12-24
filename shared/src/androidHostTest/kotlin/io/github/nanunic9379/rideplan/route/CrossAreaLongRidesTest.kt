@@ -5,6 +5,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -87,6 +88,23 @@ class CrossAreaLongRidesTest {
         for (p in listOf(LatLon(61.22, -149.9), LatLon(21.31, -157.86))) {
             assertTrue(ak.covers(p), "$p")
             assertEquals("us-alaska-hawaii", RoutingAreas.candidates(areas, listOf(p)).first().id)
+        }
+    }
+
+    @Test
+    fun aRideWithNoWayAcrossAnswersFast() {
+        // Malta, Iceland and New York have no area that meets the ones around them.
+        val valletta = LatLon(35.899, 14.514)
+        val reykjavik = LatLon(64.147, -21.942)
+        val newYork = LatLon(40.713, -74.006)
+        for (to in listOf(valletta, reykjavik, newYork)) {
+            val ride = listOf(bari, to)
+            val start = System.nanoTime()
+            assertNull(CrossArea.split(areas, ride), "$to")
+            MissingCoverage.of(areas, ride)
+            RoutingAreas.toRead(areas, ride, 4)
+            val ms = (System.nanoTime() - start) / 1_000_000
+            assertTrue(ms < 1000, "$to took $ms ms")
         }
     }
 }

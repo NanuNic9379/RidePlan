@@ -33,16 +33,46 @@ class RoutingArea internal constructor(
         val maxLon = lons.max()
 
         /** Shoelace formula, square degrees. */
-        val area: Double
-            get() {
-                var s = 0.0
-                var j = lats.lastIndex
-                for (i in lats.indices) {
-                    s += lons[j] * lats[i] - lons[i] * lats[j]
-                    j = i
-                }
-                return abs(s) / 2
+        val area: Double by lazy {
+            var s = 0.0
+            var j = lats.lastIndex
+            for (i in lats.indices) {
+                s += lons[j] * lats[i] - lons[i] * lats[j]
+                j = i
             }
+            abs(s) / 2
+        }
+
+        /** Even-odd rule on this ring alone. */
+        fun contains(p: LatLon): Boolean {
+            if (p.lat < minLat || p.lat > maxLat || p.lon < minLon || p.lon > maxLon) return false
+            var inside = false
+            var j = lats.lastIndex
+            for (i in lats.indices) {
+                val yi = lats[i]
+                val yj = lats[j]
+                if ((yi > p.lat) != (yj > p.lat) && p.lon < lons[i] + (p.lat - yi) / (yj - yi) * (lons[j] - lons[i])) inside = !inside
+                j = i
+            }
+            return inside
+        }
+    }
+
+    /**
+     * Which piece of the outline holds [p]: the smallest ring that contains it (an island and the
+     * mainland are different pieces, and a road does not lead from one to the other). -1 with no
+     * outline or when no ring contains it.
+     */
+    internal fun ringOf(p: LatLon): Int {
+        var best = -1
+        var bestArea = Double.MAX_VALUE
+        for ((i, r) in outline.withIndex()) {
+            if (r.contains(p) && r.area < bestArea) {
+                best = i
+                bestArea = r.area
+            }
+        }
+        return best
     }
 
     val hasOutline: Boolean get() = outline.isNotEmpty()

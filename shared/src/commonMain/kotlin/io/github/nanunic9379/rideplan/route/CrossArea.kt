@@ -80,6 +80,21 @@ object CrossArea {
      * ([AreaLeg.passesThrough]). Null when a stop is in no area, or no such way exists.
      */
     fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
+        // The same ride is split again by the download plan, the message, the list of areas to read:
+        // a ride with no way across costs the most, so the last few answers are kept.
+        recent.firstOrNull { it.points == points && it.areas == areas }?.let { return it.legs }
+        val legs = compute(areas, points)
+        recent = (listOf(Split(areas, points, legs)) + recent).take(RECENT)
+        return legs
+    }
+
+    private class Split(val areas: List<RoutingArea>, val points: List<LatLon>, val legs: List<AreaLeg>?)
+
+    /** Replaced as a whole, never changed: callers on different threads at worst lose an entry. */
+    private var recent: List<Split> = emptyList()
+    private const val RECENT = 8
+
+    private fun compute(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
         if (points.isEmpty()) return null
         val held = points.map { p -> areas.filter { it.covers(p) } }
         if (held.any { it.isEmpty() }) return null
@@ -130,33 +145,76 @@ object CrossArea {
      */
     const val MAX_BETWEEN = 6
 
-    /** Cells per side of the grid searched for a junction in the overlap of two areas ([overlapJunction]). */
+    /** Cells per side of the grid searched for a junction in the overlap of two areas ([deepPlaces]). */
     private const val GRID = 40
+
+    /** Junction searches one [through] may spend: a ride with no way across must not search for ever. */
+    const val MAX_SEARCHES = 600
+
+    /** A junction off the line may add at most this much riding: the larger of [MIN_OVERLAP_DETOUR_KM] and this share of the straight line. */
+    private const val OVERLAP_DETOUR_SHARE = 0.4
+    const val MIN_OVERLAP_DETOUR_KM = 100.0
+
+    /** A place deep inside two areas, and the piece of each outline it is on ([RoutingArea.ringOf]). */
+    internal class Place(val at: LatLon, val ringA: Int, val ringB: Int)
 
     /**
      * How the ride goes from area [a] (which holds [from]) to area [b] (which holds [to]) when the
      * two do not need to overlap: directly, or through areas in between (Paris is in the north of
      * France and Madrid in Iberia, with the south of France between them). Each element is the
      * area entered and the hidden junction where the ride enters it: the last is [b]. The fewest areas
-     * in between win (none, then one...), those nearest to [to] first; at most [MAX_BETWEEN] of them. Null if none.
+     * in between win (none, then one...), those nearest to [to] first; at most [MAX_BETWEEN] of them.
+     * A junction is on the same piece of each outline as the stop or junction before it (a ride
+     * does not leave Sardinia for the Alps by road), and off the straight line only when that adds
+     * little riding. Gives up after [MAX_SEARCHES] searches. Null if none.
      */
     internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? {
-        // The deep places of each pair of areas, found once: the grid search is the costly part.
-        val deep = HashMap<Pair<String, String>, List<LatLon>>()
-        fun meet(x: RoutingArea, y: RoutingArea, at: LatLon): LatLon? =
-            junction(x, y, at, to) ?: overlapJunction(x, y, at, to, deep.getOrPut(x.id to y.id) { deepPlaces(x, y) })
+        // Found once per call: the places deep in both areas of a pair, the junction of each step.
+        val deep = HashMap<Pair<String, String>, List<Place>>()
+        val met = HashMap<Triple<String, String, LatLon>, List<LatLon>>()
+        var searches = 0
+
+        /**
+         * The junctions from [x] into [y] for a ride at [at]: the one on the line if there is one, then
+         * the best one on each piece of [y] (they lead to different places on). Only on the piece of
+         * [x] that holds [at], and, into the area of the destination, on the piece that holds it.
+         */
+        fun meets(x: RoutingArea, y: RoutingArea, at: LatLon): List<LatLon> {
+            val key = Triple(x.id, y.id, at)
+            met[key]?.let { return it }
+            if (!boxesMeet(x, y) || ++searches > MAX_SEARCHES) return emptyList()
+            val ringX = x.ringOf(at)
+            val ringY = if (y.id == b.id) y.ringOf(to) else -2
+            val here = distanceKm(at, to)
+            val limit = maxOf(MIN_OVERLAP_DETOUR_KM, OVERLAP_DETOUR_SHARE * here)
+            val line = junction(x, y, at, to)?.takeIf { x.ringOf(it) == ringX && (ringY == -2 || y.ringOf(it) == ringY) }
+            val lineRing = line?.let(y::ringOf)
+            val others = deep.getOrPut(x.id to y.id) { deepPlaces(x, y) }
+                .filter { it.ringA == ringX && (ringY == -2 || it.ringB == ringY) && it.ringB != lineRing }
+                .filter { distanceKm(at, it.at) + distanceKm(it.at, to) - here <= limit }
+                .groupBy { it.ringB }
+                .values.map { g -> g.minBy { distanceKm(at, it.at) + distanceKm(it.at, to) }.at }
+                .sortedBy { distanceKm(at, it) + distanceKm(it, to) }
+            return (listOfNotNull(line) + others).also { met[key] = it }
+        }
+
+        // What cannot go on from an area, on one piece of it, with this many areas left: failed already.
+        val dead = HashSet<Triple<String, Int, Int>>()
 
         fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
-            meet(cur, b, at)?.let { return listOf(b to it) }
-            if (left == 0) return null
+            meets(cur, b, at).firstOrNull()?.let { return listOf(b to it) }
+            if (left == 0 || searches > MAX_SEARCHES) return null
+            val state = Triple(cur.id, cur.ringOf(at), left)
+            if (state in dead) return null
             val here = distanceKm(at, to)
             val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used && boxesMeet(cur, it) }
-                .mapNotNull { c -> meet(cur, c, at)?.takeIf { distanceKm(it, to) < here }?.let { c to it } }
+                .flatMap { c -> meets(cur, c, at).filter { distanceKm(it, to) < here }.map { c to it } }
                 .sortedBy { (_, j) -> distanceKm(j, to) }
             for ((c, j) in next) {
                 val rest = go(c, j, used + c.id, left - 1) ?: continue
                 return listOf(c to j) + rest
             }
+            dead += state
             return null
         }
         // The fewest areas in between first: every one is a leg routed, and a junction on the way.
@@ -172,23 +230,19 @@ object CrossArea {
      * the ride between two stops far apart may pass from one area to the next nowhere near the
      * straight line between them (Bari - Madrid: the line is at sea, Italy meets France in the Alps).
      */
-    internal fun deepPlaces(a: RoutingArea, b: RoutingArea): List<LatLon> {
+    internal fun deepPlaces(a: RoutingArea, b: RoutingArea): List<Place> {
         if (!boxesMeet(a, b)) return emptyList()
         val west = maxOf(a.bbox[0], b.bbox[0])
         val east = minOf(a.bbox[2], b.bbox[2])
         val south = maxOf(a.bbox[1], b.bbox[1])
         val north = minOf(a.bbox[3], b.bbox[3])
-        val out = ArrayList<LatLon>()
+        val out = ArrayList<Place>()
         for (i in 0 until GRID) for (k in 0 until GRID) {
             val p = LatLon(south + (north - south) * (i + 0.5) / GRID, west + (east - west) * (k + 0.5) / GRID)
-            if (a.covers(p) && b.covers(p) && depth(a, b, p) >= DEEP_KM) out += p
+            if (a.covers(p) && b.covers(p) && depth(a, b, p) >= DEEP_KM) out += Place(p, a.ringOf(p), b.ringOf(p))
         }
         return out
     }
-
-    /** Of the [places] deep in both areas, the one with the least riding from [from] to [to] through it. */
-    private fun overlapJunction(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, places: List<LatLon>): LatLon? =
-        places.minByOrNull { distanceKm(from, it) + distanceKm(it, to) }
 
     /**
      * Where the ride passes from area [a] (which holds [from]) into area [b] (which holds [to]):
