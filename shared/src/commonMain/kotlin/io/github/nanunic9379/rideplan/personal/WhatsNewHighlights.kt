@@ -123,8 +123,26 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
  * The one table to touch when a release brings a change riders notice (a new feature, a visible
  * redesign, changed behaviour): add a release here and its strings in every language. Fixes get no
  * entry (see docs/handbook/maintainers.md, Releases).
+ *
+ * HOW TO PICK THE CODE OF A NEW ENTRY (do not use the issue or PR number, that is what broke #874):
+ * a rider sees an entry only when last-seen < code <= installed version code, and the version code is
+ * `git rev-list --count HEAD` + 100. So the code must be (1) above the last published release and
+ * (2) not above the version of the build that ships it. Use the commit count of main plus 100 at the
+ * time you write the entry (`git rev-list --count origin/main`, plus 100, plus 1 or 2 for the commits
+ * your own PR adds), append the release at the END of the list and keep the list sorted and unique.
+ * Several highlights of one release can share a code. [MIN_NEW_CODE] is the floor the tests enforce
+ * for every entry above [LEGACY_MAX_CODE]; when a release ships, raise BOTH together: set
+ * [LEGACY_MAX_CODE] to the highest code now in the list and [MIN_NEW_CODE] to the last published
+ * version code + 1 (they only ever go up). The tests also fail when a code is above the version
+ * code of the current build (a rider would not see it yet), see WhatsNewCodesTest.
  */
 object WhatsNewHighlights {
+    /** Entries up to this code are not checked against [MIN_NEW_CODE]. */
+    const val LEGACY_MAX_CODE = 831
+
+    /** Lowest code a newer entry may use: just above the last release published when it was set. */
+    const val MIN_NEW_CODE = 1289
+
     val releases: List<WhatsNewRelease> = listOf(
         WhatsNewRelease(
             240,
@@ -397,218 +415,131 @@ object WhatsNewHighlights {
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
         ),
+        // Entries first written with codes 838-850, below the version that shipped them: shown from here on.
         // One configurable launcher widget with presets and slots, off until the rider allows its summary (#643).
-        WhatsNewRelease(
-            838,
-            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_838_widgets)),
-        ),
         // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
-        WhatsNewRelease(
-            840,
-            listOf(Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback)),
-        ),
         // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
-        WhatsNewRelease(
-            841,
-            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation)),
-            offersTour = true,
-        ),
         // Rides across several areas of road data: the areas and their sizes shown before the download, space checked (#664).
-        WhatsNewRelease(
-            842,
-            listOf(Highlight(AppIcons.Download, Res.string.whats_new_842_areas)),
-        ),
         // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
-        WhatsNewRelease(
-            848,
-            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
-        ),
         // A track over a pass closed on the ride day is flagged in the track warnings, like a computed ride (#145).
         WhatsNewRelease(
-            850,
-            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_850_track_closures)),
+            1289,
+            listOf(
+                Highlight(AppIcons.Moto, Res.string.whats_new_838_widgets),
+                Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback),
+                Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation),
+                Highlight(AppIcons.Download, Res.string.whats_new_842_areas),
+                Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos),
+                Highlight(AppIcons.Snowflake, Res.string.whats_new_850_track_closures),
+            ),
         ),
+        // Entries first written with codes 851-861, below the version that shipped them: shown from here on.
         // Routes honour timed zones and closures of the ride day, with a switch in the route settings (#150), and curves go down to Some on gravel (#141).
-        WhatsNewRelease(
-            851,
-            listOf(Highlight(AppIcons.Route, Res.string.whats_new_851_ride_day_routing)),
-        ),
         // An opt-in daily check of followed rides on Wi-Fi, and an optional SOCKS proxy for relays (#160, #161).
-        WhatsNewRelease(
-            852,
-            listOf(Highlight(AppIcons.Explore, Res.string.whats_new_852_followed_rides)),
-        ),
         // Choose the data of each Ride Display screen: four slots with a size, edited only when stopped (#641).
-        WhatsNewRelease(
-            857,
-            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_857_ride_layouts)),
-            offersTour = true,
-        ),
         // A bike under 150 cc avoids motorways only in the countries that forbid them for it; a switch in the route settings (#148).
-        WhatsNewRelease(
-            858,
-            listOf(Highlight(AppIcons.Map, Res.string.whats_new_858_motorway_countries)),
-        ),
         // Comments and ratings follow the moderation: placeholder with "Show anyway", and a moderation menu on every comment (#196).
-        WhatsNewRelease(
-            860,
-            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_860_comment_moderation)),
-        ),
         // The author of a ride hides a comment under their own ride with a signed NIP-51 list; readers see the placeholder (#196).
         WhatsNewRelease(
-            861,
-            listOf(Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides)),
+            1290,
+            listOf(
+                Highlight(AppIcons.Route, Res.string.whats_new_851_ride_day_routing),
+                Highlight(AppIcons.Explore, Res.string.whats_new_852_followed_rides),
+                Highlight(AppIcons.Tune, Res.string.whats_new_857_ride_layouts),
+                Highlight(AppIcons.Map, Res.string.whats_new_858_motorway_countries),
+                Highlight(AppIcons.Flag, Res.string.whats_new_860_comment_moderation),
+                Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides),
+            ),
         ),
+        // Entries first written with codes 863-868, below the version that shipped them: shown from here on.
         // Room sharing follow-ups: a map button, a reminder 5 minutes before the end and a dashed circle for approximate members (#617).
-        WhatsNewRelease(
-            863,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_863_room_share_followups)),
-        ),
         // Road data of saved rides is fetched in the background (Wi-Fi, or mobile data up to the limit), with a status card and a Navigate prompt (#418).
-        WhatsNewRelease(
-            864,
-            listOf(Highlight(AppIcons.Download, Res.string.whats_new_864_background_road_data)),
-        ),
         // Touring riding mode for two-up or loaded bikes (#152).
-        WhatsNewRelease(
-            865,
-            listOf(Highlight(AppIcons.Route, Res.string.whats_new_865_touring_mode)),
-        ),
         // Average-speed (Tutor) sections in Italy: warnings at the start and end, the stretch on the map (#155).
-        WhatsNewRelease(
-            866,
-            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_866_average_speed)),
-        ),
         // Home screen widget redesign: header, icons, larger labels, a Fuel preset, a better Custom and a slot picker with a live preview (#695).
-        WhatsNewRelease(
-            867,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_867_widget_redesign)),
-        ),
         // Cheapest fuel stops in Italy: the price of each station on the route, a stop suggested when it saves at least 1 EUR (#743).
         WhatsNewRelease(
-            868,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_868_cheap_fuel)),
+            1291,
+            listOf(
+                Highlight(AppIcons.Group, Res.string.whats_new_863_room_share_followups),
+                Highlight(AppIcons.Download, Res.string.whats_new_864_background_road_data),
+                Highlight(AppIcons.Route, Res.string.whats_new_865_touring_mode),
+                Highlight(AppIcons.Warning, Res.string.whats_new_866_average_speed),
+                Highlight(AppIcons.Fuel, Res.string.whats_new_867_widget_redesign),
+                Highlight(AppIcons.Fuel, Res.string.whats_new_868_cheap_fuel),
+            ),
         ),
+        // Entries first written with codes 869-874, below the version that shipped them: shown from here on.
         // Maintenance on the Garage card, one-tap Done today with Undo, suggested values for valves, plugs and air filter, odometer count for new bikes (#611).
-        WhatsNewRelease(
-            869,
-            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_869_maintenance_card)),
-        ),
         // "Go to" a saved place from the Rides page: straight to the Ride Display when the road data is ready, otherwise it fetches it and starts by itself (#170).
-        WhatsNewRelease(
-            870,
-            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_870_quick_trips)),
-        ),
         // Road condition reports: Report button, map markers, ride sheet list, warnings and switches (#623).
-        WhatsNewRelease(
-            871,
-            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_871_road_reports)),
-        ),
         // Export and import of road condition reports from Settings, Riding: no rider id, imported ones at 40% confidence, undo (#739).
-        WhatsNewRelease(
-            872,
-            listOf(Highlight(AppIcons.Document, Res.string.whats_new_872_road_report_data)),
-        ),
         // Ride reports: GPX and ZIP next to the PDF in the chosen folder, folder error, cloud guidance (#761).
-        WhatsNewRelease(
-            873,
-            listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
-
-        ),
         // Restricted zones (ZTL): soft fill and outline on the map, checked city rules, avoid switch, calmer Ride Display alert, low-emission zones, moped bikes (#287).
         WhatsNewRelease(
-            874,
-            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_874_ztl)),
+            1292,
+            listOf(
+                Highlight(AppIcons.Moto, Res.string.whats_new_869_maintenance_card),
+                Highlight(AppIcons.Pin, Res.string.whats_new_870_quick_trips),
+                Highlight(AppIcons.Warning, Res.string.whats_new_871_road_reports),
+                Highlight(AppIcons.Document, Res.string.whats_new_872_road_report_data),
+                Highlight(AppIcons.Document, Res.string.whats_new_873_report_files),
+                Highlight(AppIcons.Warning, Res.string.whats_new_874_ztl),
+            ),
         ),
+        // Entries first written with codes 875-880, below the version that shipped them: shown from here on.
         // Saved places on the home screen: the Places widget, "Go to" tiles in Custom widgets, launcher shortcuts and a 4-second Cancel strip (#755).
-        WhatsNewRelease(
-            875,
-            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_875_places_widget)),
-        ),
         // Sunset and cold warnings per day: one card with Fix it, the timeline, per-day verdicts, presets and the cold hint on the Ride Display (#231).
-        WhatsNewRelease(
-            876,
-            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_876_sunset_cold)),
-        ),
         // Group link: "Make new link" for the organiser, and read-only follow links.
-        WhatsNewRelease(
-            877,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_877_group_link)),
-        ),
         // Fuel left on the widget: the estimate from the last fill-up, Filled up with Undo, the reserve state and the cheapest station nearby (#878).
-        WhatsNewRelease(
-            878,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank)),
-        ),
         // Stable and Beta update channels (#183): Stable is a tested beta, promoted; existing installs stay on Beta.
-        WhatsNewRelease(
-            879,
-            listOf(Highlight(AppIcons.Download, Res.string.whats_new_879_update_channels)),
-        ),
         // Place search finds cities and towns of the whole world, with no online offer (#90).
         WhatsNewRelease(
-            880,
-            listOf(Highlight(AppIcons.Search, Res.string.whats_new_880_world_places)),
+            1293,
+            listOf(
+                Highlight(AppIcons.Pin, Res.string.whats_new_875_places_widget),
+                Highlight(AppIcons.Snowflake, Res.string.whats_new_876_sunset_cold),
+                Highlight(AppIcons.Group, Res.string.whats_new_877_group_link),
+                Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank),
+                Highlight(AppIcons.Download, Res.string.whats_new_879_update_channels),
+                Highlight(AppIcons.Search, Res.string.whats_new_880_world_places),
+            ),
         ),
+        // Entries first written with codes 881-887, below the version that shipped them: shown from here on.
         // Passes, peaks, countries, regions and small villages in the world file (#90).
-        WhatsNewRelease(
-            881,
-            listOf(Highlight(AppIcons.Search, Res.string.whats_new_881_world_passes_regions)),
-        ),
         // Bike history: logbook and official checks in one timeline, with where each line comes from.
-        WhatsNewRelease(
-            882,
-            listOf(Highlight(AppIcons.History, Res.string.whats_new_882_bike_history)),
-        ),
         // Insurance and road tax by date; the widget and the Ride Display say how many days or km are left (overdue: how late).
-        WhatsNewRelease(
-            883,
-            listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_883_maintenance_by_date)),
-        ),
         // Bike history as an A4 PDF made on the phone, shared through the share sheet; the rider chooses costs, shop names, notes, full plate.
-        WhatsNewRelease(
-            884,
-            listOf(Highlight(AppIcons.Document, Res.string.whats_new_884_bike_history_pdf)),
-        ),
         // Ride plan: one card on the route preview with the days and the fuel stops a long ride needs, each with its reason (885 is reserved).
-        WhatsNewRelease(
-            886,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_886_ride_plan)),
-        ),
         // The Ride plan's days: reasons, Move the end, towns, arrival and sunset, Mark day as done.
         WhatsNewRelease(
-            887,
-            listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_887_ride_plan_days)),
+            1294,
+            listOf(
+                Highlight(AppIcons.Search, Res.string.whats_new_881_world_passes_regions),
+                Highlight(AppIcons.History, Res.string.whats_new_882_bike_history),
+                Highlight(AppIcons.Wrench, Res.string.whats_new_883_maintenance_by_date),
+                Highlight(AppIcons.Document, Res.string.whats_new_884_bike_history_pdf),
+                Highlight(AppIcons.Fuel, Res.string.whats_new_886_ride_plan),
+                Highlight(AppIcons.Calendar, Res.string.whats_new_887_ride_plan_days),
+            ),
         ),
+        // Entries first written with codes 888-893, below the version that shipped them: shown from here on.
         // Music bubble on the Ride Display: drag it to a safe spot, it opens into a slim bar (#836).
-        WhatsNewRelease(
-            888,
-            listOf(Highlight(AppIcons.Play, Res.string.whats_new_888_music_bubble)),
-        ),
         // Groups on their own: create one and invite friends by QR or link with no ride planned, share the position with it for a time, see its members on the map (#835; 885 is reserved).
-        WhatsNewRelease(
-            889,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_889_groups)),
-        ),
         // Live sharing indicator: a small pill with the time left under the status bar, a card to prolong or stop (replaces the wide bar).
-        WhatsNewRelease(
-            890,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_890_live_pill)),
-        ),
         // Leave several groups together with Undo; the Groups row of You counts them.
-        WhatsNewRelease(
-            891,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_891_groups_leave)),
-        ),
         // Tap a group member or a ride friend on the map: who they are, how fresh and how far, Go there and Open group (#863).
-        WhatsNewRelease(
-            892,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_892_member_card)),
-        ),
         // Inside a private zone live sharing sends the approximate area instead of nothing; a setting turns it back to nothing (#866).
         WhatsNewRelease(
-            893,
-            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area)),
+            1295,
+            listOf(
+                Highlight(AppIcons.Play, Res.string.whats_new_888_music_bubble),
+                Highlight(AppIcons.Group, Res.string.whats_new_889_groups),
+                Highlight(AppIcons.Group, Res.string.whats_new_890_live_pill),
+                Highlight(AppIcons.Group, Res.string.whats_new_891_groups_leave),
+                Highlight(AppIcons.Group, Res.string.whats_new_892_member_card),
+                Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area),
+            ),
         ),
         // The location button explains and opens the phone's location settings when location is off (#846).
         WhatsNewRelease(
