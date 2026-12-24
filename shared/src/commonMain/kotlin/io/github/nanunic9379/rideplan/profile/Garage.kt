@@ -433,6 +433,8 @@ data class AppSettings(
      * WhatsApp, a navigation link, a shared map link. Off: a short message and nothing opens.
      */
     val openExternalLinks: Boolean = true,
+    /** Share several rides at once from the Rides list (#850): off hides the Share button of the selection. Receiving always works. */
+    val shareMany: Boolean = true,
     /**
      * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
      * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows

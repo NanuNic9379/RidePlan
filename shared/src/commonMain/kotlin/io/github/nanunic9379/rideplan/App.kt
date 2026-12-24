@@ -132,11 +132,11 @@ import io.github.nanunic9379.rideplan.ride.RidePlanInput
 import io.github.nanunic9379.rideplan.ride.SplitPrefs
 import io.github.nanunic9379.rideplan.route.RidePlan
 import io.github.nanunic9379.rideplan.route.RidePlanAdvisor
-import io.github.nanunic9379.rideplan.route.withFuelStopsAdded
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.ride_plan_added
 import io.github.nanunic9379.rideplan.resources.ride_plan_end_moved
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_end_name
 import io.github.nanunic9379.rideplan.resources.map_add_stop_centre
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
@@ -491,6 +491,23 @@ fun App(
                     onDismiss = { rides.groupJoin = null },
                 )
             }
+        }
+        // Several rides in one link or file (#850): the rider ticks what to keep; those already saved start unticked.
+        val bundleReceived = rides.bundleIn
+        if (bundleReceived != null && store == null) {
+            LaunchedEffect(bundleReceived) { rides.bundleIn = null }
+        } else if (bundleReceived != null && store != null && !rides.navigating) {
+            // Not while navigating: the list waits until the navigation is over.
+            io.github.nanunic9379.rideplan.ride.BundleImportDialog(
+                bundleReceived,
+                saved = store.data.rides,
+                onImport = { picked ->
+                    val now = store.time()
+                    store.update(durable = true) { d -> picked.fold(d) { acc, ride -> acc.receive(ride, now).first } }
+                    rides.bundleIn = null
+                },
+                onDismiss = { rides.bundleIn = null },
+            )
         }
         // Deleting a ride only drops its link to a group: the group stays (#835).
         if (groups != null && store != null) {
@@ -959,6 +976,7 @@ private fun MapScreen(
             chosen = planChosen,
             dismissed = planDismissed,
             enabled = planSettings?.suggestFuelStops == true && planStations.isNotEmpty(),
+            reserveZoneKm = io.github.nanunic9379.rideplan.route.FuelModel.reserveKm(cheapBike),
         )
     }
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
@@ -1253,6 +1271,7 @@ private fun MapScreen(
     }
     // "Add to the ride": the days and the fuel stops together, as normal stops, with one undo (the snackbar).
     val planAddedMessage = stringResource(Res.string.ride_plan_added)
+    val dayEndPlaceholder = stringResource(Res.string.ride_plan_day_end_name, "{day}")
     fun undoPlanAdd(before: io.github.nanunic9379.rideplan.ride.Ride) {
         val current = rides.ride ?: return
         selected = null
@@ -1264,8 +1283,11 @@ private fun MapScreen(
     fun addPlan() {
         val before = rides.ride ?: return
         // The days as the plan shows them: the proposed cap and the day ends the fuel and cold layers moved.
-        val withDays = plannedDays?.ride ?: planProposal?.let { before.copy(dayCap = it.cap) } ?: before
-        val fresh = withDays.withFuelStopsAdded(fuelPlan.suggested.map { it.station.station })
+        // Days of a proposed split, or kept as a cap while fuel stops are added, are written as overnight stops (#894): they survive the road being routed again.
+        val withDays = io.github.nanunic9379.rideplan.ride.PlanDays.forTap(
+            before, plannedDays, planProposal?.cap, fuelPlan.suggested.isNotEmpty(), planInputs.towns,
+        ) { d -> dayEndPlaceholder.replace("{day}", d.toString()) }
+        val fresh = io.github.nanunic9379.rideplan.route.RidePlanApply.apply(before, withDays, fuelPlan.suggested.map { it.station.station })
         if (fresh == before) return
         planSheetOpen = false
         planNotNow = true

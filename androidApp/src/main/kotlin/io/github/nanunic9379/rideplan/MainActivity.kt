@@ -666,9 +666,13 @@ class MainActivity : ComponentActivity() {
             zones = { storeNow.data.privateZones },
             picture = { storeNow.data.profile.groupPicture },
             inZone = { storeNow.data.settings.inPrivateZone },
+            heldGroups = { nostrNow.groups.all().mapTo(HashSet()) { it.groupId } },
         )
+        // Pictures kept from groups the rider left (an Undo had its time) go now, and whenever a group connection closes (#892).
+        lifecycleScope.launch(Dispatchers.IO) { session.liveShare.pruneGroupPictures() }
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
+            buildNumber = BuildConfig.VERSION_CODE,
             openUrl = ::openUrl,
             reportProblem = ::reportProblem,
             crashReport = CrashReportActions(
@@ -960,6 +964,12 @@ class MainActivity : ComponentActivity() {
     private fun openText(text: String) {
         // An invite to a group without a ride (#835): the card asks whether to join; nothing is sent.
         io.github.nanunic9379.rideplan.ride.GroupLink.parse(text)?.let { rides.groupJoin = it; return }
+        // Several rides in one link (#850): the dialog lists them.
+        if (io.github.nanunic9379.rideplan.ride.RideBundle.isLink(text)) {
+            runCatching { io.github.nanunic9379.rideplan.ride.RideBundle.decodeLink(text) }
+                .onSuccess { rides.bundleIn = it }.onFailure { rides.error = it }
+            return
+        }
         val parsed = ExternalDestinations.parse(text)
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {
@@ -1485,6 +1495,7 @@ class MainActivity : ComponentActivity() {
                 type = when {
                     files.all { it.first.endsWith(".csv") } -> "text/csv"
                     files.all { it.first.endsWith(".json") } -> "application/json"
+                    files.all { it.first.endsWith(".${io.github.nanunic9379.rideplan.ride.RideBundle.FILE_EXTENSION}") } -> io.github.nanunic9379.rideplan.ride.RideBundle.FILE_MIME
                     else -> "application/gpx+xml"
                 }
                 clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
@@ -1601,6 +1612,10 @@ class MainActivity : ComponentActivity() {
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
+        // A ride still in memory must not be saved into the new profile when the service stops.
+        AutomaticRideService.discardRide()
+        RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
+        File(filesDir, "automatic_recording").deleteRecursively()
         PhotoSpotFiles.wipe(filesDir)
         AndroidRideReports.reportsDir(this).deleteRecursively()
         AndroidRideReports.archiveDir(this).deleteRecursively()
@@ -1608,6 +1623,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()
+        session.groupPictures.forgetAll()
+        File(filesDir, "group-pictures").deleteRecursively()
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()
@@ -1660,6 +1677,8 @@ class MainActivity : ComponentActivity() {
         rides.busy = true
         session.viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching(block) }
+            // Several rides in one file or link (#850): the list of received rides, over whatever is open.
+            (result.exceptionOrNull() as? io.github.nanunic9379.rideplan.ride.BundleInput)?.let { rides.busy = false; rides.bundleIn = it.received; return@launch }
             // Not while navigating (#399): it would end the navigation and lose the recording.
             if (rides.navigating) rides.hold(result) else open(result)
         }

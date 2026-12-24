@@ -32,22 +32,63 @@ class RoutingArea internal constructor(
         val minLon = lons.min()
         val maxLon = lons.max()
 
+        /** Cut by the antimeridian: the other half is a ring on the far side of the map. */
+        val touchesAntimeridian = minLon <= -ANTIMERIDIAN_EDGE || maxLon >= ANTIMERIDIAN_EDGE
+
         /** Shoelace formula, square degrees. */
-        val area: Double
-            get() {
-                var s = 0.0
-                var j = lats.lastIndex
-                for (i in lats.indices) {
-                    s += lons[j] * lats[i] - lons[i] * lats[j]
-                    j = i
-                }
-                return abs(s) / 2
+        val area: Double by lazy {
+            var s = 0.0
+            var j = lats.lastIndex
+            for (i in lats.indices) {
+                s += lons[j] * lats[i] - lons[i] * lats[j]
+                j = i
             }
+            abs(s) / 2
+        }
+
+        /** Even-odd rule on this ring alone. */
+        fun contains(p: LatLon): Boolean {
+            if (p.lat < minLat || p.lat > maxLat || p.lon < minLon || p.lon > maxLon) return false
+            var inside = false
+            var j = lats.lastIndex
+            for (i in lats.indices) {
+                val yi = lats[i]
+                val yj = lats[j]
+                if ((yi > p.lat) != (yj > p.lat) && p.lon < lons[i] + (p.lat - yi) / (yj - yi) * (lons[j] - lons[i])) inside = !inside
+                j = i
+            }
+            return inside
+        }
+    }
+
+    /**
+     * Which piece of the outline holds [p]: the smallest ring that contains it (an island and the
+     * mainland are different pieces, and a road does not lead from one to the other). -1 with no
+     * outline or when no ring contains it. The pieces cut by the antimeridian (Chukotka, the
+     * Aleutians) are one piece: the id [outline].size.
+     */
+    internal fun ringOf(p: LatLon): Int {
+        var best = -1
+        var bestArea = Double.MAX_VALUE
+        for ((i, r) in outline.withIndex()) {
+            if (r.contains(p) && r.area < bestArea) {
+                best = if (r.touchesAntimeridian) outline.size else i
+                bestArea = r.area
+            }
+        }
+        return best
     }
 
     val hasOutline: Boolean get() = outline.isNotEmpty()
 
-    fun inBox(p: LatLon): Boolean = p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3]
+    /**
+     * The point is in the box. An area in pieces on both sides of the antimeridian (Alaska and
+     * Hawaii) has a box as wide as the world: with an outline, the box of one of its pieces counts.
+     */
+    fun inBox(p: LatLon): Boolean {
+        if (!(p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3])) return false
+        return outline.isEmpty() || outline.any { p.lat >= it.minLat && p.lat <= it.maxLat && p.lon >= it.minLon && p.lon <= it.maxLon }
+    }
 
     /**
      * The point is where this area's data is complete: inside the outline (even-odd rule), or
@@ -99,6 +140,9 @@ class RoutingArea internal constructor(
     private companion object {
         /** About 2 km. */
         const val COUNTRY_MARGIN_DEG = 0.02
+
+        /** A ring this close to lon 180 or -180 is one half of a piece cut there. */
+        const val ANTIMERIDIAN_EDGE = 179.9
     }
 }
 
@@ -196,6 +240,32 @@ object RoutingAreas {
         )
         return full + partial
     }
+
+    /**
+     * The areas a ride across several areas goes through, in order, taken from the whole index:
+     * also those with no stop of the ride in them or near it (Bari - Madrid goes through France).
+     * Their published builds are needed to plan the download ([CrossArea.plan]). Empty when one
+     * area holds the ride or no way across exists.
+     */
+    fun crossing(areas: List<RoutingArea>, points: List<LatLon>): List<RoutingArea> {
+        val byId = areas.associateBy { it.id }
+        return CrossArea.split(areas, points)?.takeIf { it.size > 1 }?.map { it.area }?.distinct()?.mapNotNull(byId::get).orEmpty()
+    }
+
+    /**
+     * The areas to read the published build of for the ride: those it crosses ([crossing]) first,
+     * all of them, then the [candidates], so that the list stays at most [max] longer than the way
+     * across, and never longer than [MAX_READ] in all. [unavailable]: areas with no usable published
+     * build, left out of the way across: the ride then goes by another chain of areas, if there is one.
+     */
+    fun toRead(areas: List<RoutingArea>, points: List<LatLon>, max: Int, unavailable: Set<String> = emptySet()): List<RoutingArea> {
+        val usable = if (unavailable.isEmpty()) areas else areas.filter { it.id !in unavailable }
+        val way = crossing(usable, points)
+        return (way + candidates(usable, points).filter { it !in way }.take(max)).distinct().take(MAX_READ)
+    }
+
+    /** The most areas whose published builds are read for one ride: a long ride across a continent needs a dozen. */
+    const val MAX_READ = 24
 
     /**
      * Data on the phone that routes the ride with no download. [strict]: only an area whose

@@ -89,6 +89,7 @@ object RidePlanAdvisor {
     private const val EPS = 1e-6
     private const val MAX_STOPS = 120
 
+
     /** A stop this close to a station (km) is that station. */
     private const val SAME_PLACE_KM = 0.05
 
@@ -97,6 +98,7 @@ object RidePlanAdvisor {
      * null for a bike without a range (no plan). [riderStops]: stations the rider already has as stops. [chosen]: the
      * station (by id) the rider picked for a slot, from the window's choices. [dismissed]: stations (by id) the rider removed from the plan: the plan
      * is made again without them, so a later stop moves with the removal (a stop of the rider's own is never dropped). [isOpen]: false for a station known to be closed. [enabled]: the switch.
+     * [reserveZoneKm]: the km of the reserve ([FuelModel.reserveKm]): a stop of the rider in it still refuels, the tank is not empty before it.
      */
     fun plan(
         stations: List<PricedStation>,
@@ -107,25 +109,34 @@ object RidePlanAdvisor {
         dismissed: Set<Int> = emptySet(),
         isOpen: (PricedStation) -> Boolean = { true },
         enabled: Boolean = true,
+        reserveZoneKm: Double = 0.0,
     ): RidePlan {
         val leg = fullLegKm?.takeIf { it > 0 && it.isFinite() }
         if (!enabled || leg == null || days.isEmpty()) return RidePlan(leg ?: 0.0, days, emptyList(), emptyList())
         // A removed stop is gone from the candidates: the plan is made again, so the stops after it move with it.
         val usable = FuelPlanner.candidates(stations).filter(isOpen).filter { it.price.id !in dismissed }
         val rider = riderStops.sortedBy { it.km }
+        val zone = reserveZoneKm.coerceAtLeast(0.0)
         val raw = ArrayList<FuelStopPlan>()
         val gaps = ArrayList<FuelGap>()
         for (day in days) {
             var cursor = day.startKm
             var reserve = cursor + leg
-            while (reserve < day.endKm - EPS && raw.size < MAX_STOPS) {
-                val own = rider.lastOrNull { it.km > cursor + EPS && it.km <= reserve + EPS && it.km < day.endKm - EPS }
+            // After a stop of the rider the day end may lie in the reserve zone: the road routed again can be a little longer.
+            var afterOwn = false
+            while (reserve + (if (afterOwn) zone else 0.0) < day.endKm - EPS && raw.size < MAX_STOPS) {
+                // The rider's own stop that refuels: the last one before the reserve point; else the first one in the reserve zone,
+                // still reachable before the tank is empty (a road routed again after the stops were added is longer, #894).
+                val ahead = rider.filter { it.km > cursor + EPS && it.km < day.endKm - EPS }
+                val own = ahead.lastOrNull { it.km <= reserve + EPS } ?: ahead.firstOrNull { it.km <= cursor + leg + zone + EPS }
                 if (own != null) {
                     raw += FuelStopPlan(raw.size, 'A', day.day, day.startKm, own, reserve, reserve - PLAN_WINDOW_KM, listOf(own), FuelStopWhy.RIDER_STOP)
                     cursor = own.km
+                    afterOwn = true
                     reserve = cursor + leg
                     continue
                 }
+                afterOwn = false
                 val from = reserve - PLAN_WINDOW_KM
                 val window = usable.filter { it.km > cursor + EPS && it.km >= from && it.km <= reserve + EPS }
                 val slot = raw.size
@@ -221,4 +232,18 @@ fun Ride.withFuelStopsAdded(at: List<StationOnRide>): Ride {
         added++
     }
     return copy(stops = out).unrouted()
+}
+
+/**
+ * "Add to the ride" of the Ride plan card (#894): one action for the whole plan. [withDays] is the ride with the
+ * planned days (the proposed cap and the day ends the fuel and cold layers moved); the fuel stops [fuel] go in on top
+ * of it. A part that is switched off arrives here empty (the same ride, no stations) and adds nothing. No further
+ * prompt: the caller edits once and shows one Undo that restores [before].
+ */
+object RidePlanApply {
+    /** The ride after the tap, or [before] when there is nothing to add. */
+    fun apply(before: Ride, withDays: Ride, fuel: List<StationOnRide>): Ride {
+        val fresh = withDays.withFuelStopsAdded(fuel)
+        return if (fresh == before) before else fresh
+    }
 }

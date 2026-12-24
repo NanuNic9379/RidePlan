@@ -18,8 +18,24 @@ object UpdateRules {
     fun versionCodeFromTag(tag: String): Int? =
         betaTagPattern.matchEntire(tag.trim())?.groupValues?.get(1)?.toIntOrNull()
 
+    private val displayVersionPattern = Regex("""^\d{1,4}(\.\d{1,6}){1,3}$""")
+    private val apkVersionPattern = Regex("""^RidePlan-([0-9.]+)-[A-Za-z0-9_-]+\.apk$""")
+
+    /**
+     * The version people read (#872): the tag of a 0.3 Release keeps the build number ("v0.3.1297") for the apps
+     * already installed, while the version is "0.3.0". In order: the manifest's "version_name" ([declared], network
+     * input: digits and dots only, short), the number in the APK name "RidePlan-<ver>-<abi>.apk", the tag without "v".
+     */
+    fun displayVersion(declared: String?, apkName: String?, tag: String): String =
+        declared?.trim()?.takeIf { displayVersionPattern.matches(it) }
+            ?: apkName?.let { apkVersionPattern.matchEntire(it)?.groupValues?.get(1) }?.takeIf { displayVersionPattern.matches(it) }
+            ?: tag.removePrefix("v")
+
     /** A beta tag, "v0.M.N". */
     fun isBetaTag(tag: String): Boolean = betaTagPattern.matches(tag.trim())
+
+    /** A stored "stable" tag that is really a beta "v0.M.N" (an old app saved the latest beta as Stable, #891). */
+    fun isStoredBetaTag(tag: String?): Boolean = tag != null && isBetaTag(tag)
 
     /** A stable tag, "vX.Y.Z" with X at least 1. */
     fun isStableTag(tag: String): Boolean = stableTagPattern.matches(tag.trim())

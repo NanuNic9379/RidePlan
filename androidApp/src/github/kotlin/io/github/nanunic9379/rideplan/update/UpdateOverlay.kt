@@ -144,6 +144,11 @@ object UpdateStore {
             return if (UpdateChannel.parse(preferences(context).getString("channel", null)) == UpdateChannel.BETA) UpdateChannel.BETA else UpdateChannel.STABLE
         }
         val prefs = preferences(context)
+        dropBetaStoredAsStable(prefs)
+        // The channel of the channels-off era (the old Beta switch) is dropped once (#891).
+        val migrated = prefs.getBoolean("channels_migrated", false)
+        val stored = UpdateChannels.storedChannelAfterMigration(UpdateChannel.parse(prefs.getString("channel", null)), migrated)
+        if (!migrated) prefs.edit().remove("channel").putBoolean("channels_migrated", true).apply()
         val origin = prefs.getString("origin", null)?.let { runCatching { InstallOrigin.valueOf(it) }.getOrNull() } ?: run {
             // Never updated since install: a new rider. Recorded now, because later updates would look like "existing".
             val fresh = runCatching {
@@ -152,7 +157,7 @@ object UpdateStore {
             (if (fresh) InstallOrigin.NEW else InstallOrigin.EXISTING).also { prefs.edit().putString("origin", it.name).apply() }
         }
         val resolved = UpdateChannels.resolve(
-            UpdateChannel.parse(prefs.getString("channel", null)), origin, prefs.getInt("stable_code", 0) > 0,
+            stored, origin, prefs.getInt("stable_code", 0) > 0,
         )
         if (resolved.persist) {
             val editor = prefs.edit().putString("channel", resolved.channel.name)
@@ -172,6 +177,14 @@ object UpdateStore {
         ui = null
     }
 
+    /**
+     * Before the channels, the "latest" Release was a v0.M.N beta that the old app stored as Stable
+     * (and the bridge build still is, #891): such a record is dropped, it must not count as a Stable.
+     */
+    private fun dropBetaStoredAsStable(prefs: android.content.SharedPreferences) {
+        if (UpdateRules.isStoredBetaTag(prefs.getString("stable_tag", null))) prefs.edit().remove("stable_code").remove("stable_tag").apply()
+    }
+
     /** A Stable manifest was seen: its version code, and that Stable exists from now on. */
     fun recordStable(context: Context, versionCode: Int, tag: String?) {
         preferences(context).edit().putInt("stable_code", versionCode).putString("stable_tag", tag).apply()
@@ -180,7 +193,8 @@ object UpdateStore {
     /** "1.0.0" when this build is the promoted Stable version the cached manifest names. */
     fun installedStableName(context: Context): String? {
         val prefs = preferences(context)
-        return prefs.getString("stable_tag", null)?.takeIf { prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
+        return prefs.getString("stable_tag", null)
+            ?.takeIf { !UpdateRules.isStoredBetaTag(it) && prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
     }
 
     fun lastCheckedMs(context: Context): Long? = preferences(context).getLong("last_check_ms", -1L).takeIf { it >= 0 }
@@ -189,7 +203,10 @@ object UpdateStore {
         preferences(context).edit().putLong("last_check_ms", System.currentTimeMillis()).apply()
     }
 
-    fun latestStableCode(context: Context): Int? = preferences(context).getInt("stable_code", 0).takeIf { it > 0 }
+    fun latestStableCode(context: Context): Int? {
+        val prefs = preferences(context)
+        return prefs.getInt("stable_code", 0).takeIf { it > 0 && !UpdateRules.isStoredBetaTag(prefs.getString("stable_tag", null)) }
+    }
 
     fun migrationNoticePending(context: Context): Boolean = preferences(context).getBoolean("migration_notice", false)
 
@@ -235,7 +252,7 @@ fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
                                 UpdateOutcome.NoApkForThisPhone -> actions.status = UpdateCheck.NO_APK
                                 is UpdateOutcome.Available -> {
                                     val r = outcome.release.let {
-                                        ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel)
+                                        ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel, it.declaredVersion)
                                     }
                                     UpdateStore.release = r
                                     actions.available = r.versionName

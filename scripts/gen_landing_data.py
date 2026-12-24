@@ -32,6 +32,18 @@ def highlights(folder: str, limit: int):
     return {f"{n}_{k}": found[(n, k)] for n, k in newest}
 
 
+APK_VERSION = re.compile(r"^RidePlan-([0-9]{1,4}(?:\.[0-9]{1,6}){1,3})-arm64-v8a\.apk$")
+
+
+def release_version(tag: str, assets: list) -> str:
+    """The version people read (#872): the tag keeps the build number (v0.3.1297), the APK name has "0.3.0"."""
+    for asset in assets:
+        m = APK_VERSION.match(asset.get("name", ""))
+        if m:
+            return m.group(1)
+    return tag[1:]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", required=True)
@@ -56,7 +68,7 @@ def main() -> int:
     en = highlights("values", args.limit)
     it = highlights("values-it", 200)
     data = {
-        "version": tag[1:],
+        "version": release_version(tag, rel.get("assets", [])),
         "tag": tag,
         "date": rel["publishedAt"][:10],
         "url": rel["url"],

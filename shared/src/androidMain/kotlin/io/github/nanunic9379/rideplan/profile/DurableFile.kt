@@ -46,6 +46,11 @@ class DurableFile(val file: File, private val keepBackup: Boolean = false) {
         listOf(pending, backup).mapNotNull { f -> runCatching { f.takeIf { it.isFile }?.readText(Charsets.UTF_8) }.getOrNull() }
             .filter { it.isNotBlank() }
 
+    /** Deletes the backup and the unfinished write; [file] stays. */
+    fun deleteCopies() {
+        pending.delete(); backup.delete()
+    }
+
     fun delete() {
         file.delete(); pending.delete(); backup.delete()
     }
@@ -61,6 +66,24 @@ class ProfileFiles(private val dir: File) {
     fun read(): String? = main.readText()
     fun write(text: String) = main.write(text)
     fun fallbacks(): List<String> = main.fallbackTexts()
+
+    private val wipeMarker = File(dir, "profile.wipe")
+
+    /** True when a "Delete all data" was started and not finished (see [ProfileStore]). */
+    fun wipePending(): Boolean = wipeMarker.exists()
+
+    fun markWipe(on: Boolean) {
+        if (on) {
+            dir.mkdirs()
+            FileOutputStream(wipeMarker).use { it.write(1); it.fd.sync() }
+        } else wipeMarker.delete()
+    }
+
+    /** Removes the backup, the unfinished write and the damaged copies, keeping only `profile.json` ("Delete all data"). */
+    fun deleteCopies() {
+        main.deleteCopies()
+        rovinato().forEach { it.delete() }
+    }
 
     fun setAside(text: String, time: Long = System.currentTimeMillis()) {
         File(dir, "$ROVINATO$time.json").writeText(text)

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
@@ -79,6 +80,8 @@ class LivePositions(
     private val pictureCache = MutableStateFlow(PictureCache())
     /** Riders heard so far (throwaway keys): a new one gets the picture again. */
     private val ridersSeen = MutableStateFlow<Set<String>>(emptySet())
+    /** Riders heard on this connection, by a position or a picture: a kept picture shows only once its rider is, since it may have been withdrawn while this phone was away (#892). */
+    private val heardRiders = MutableStateFlow<Set<String>>(emptySet())
     private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier, relayRefreshMs)
     private val sendLock = Mutex()
     private var sequence = 0L
@@ -114,8 +117,44 @@ class LivePositions(
      */
     val renewed: StateFlow<Boolean> get() = renewedHeard
 
+    /** Adds [rider] to the heard set; when full the oldest goes, so riders heard later still show their picture. */
+    private fun hearNow(heard: Set<String>, rider: String): Set<String> =
+        if (rider in heard) heard else if (heard.size >= MAX_RIDERS) heard.drop(1).toSet() + rider else heard + rider
+
+    private var pictureStore: GroupPictureStore? = null
+    private var pictureGroup = ""
+    @kotlin.concurrent.Volatile private var picturesClosed = false
+
+    /**
+     * Keeps the pictures received in this group on the phone (#892): what an earlier connection stored comes back at
+     * once, and every change is written again, off the calling thread. A newer picture or a removal still replaces
+     * an older one by its sequence. Once is enough.
+     */
+    internal fun keepPictures(store: GroupPictureStore, groupId: String) {
+        if (pictureStore != null) return
+        pictureStore = store
+        pictureGroup = groupId
+        store.allow(groupId)
+        scope.launch(relay.job + Dispatchers.Default) {
+            val saved = runCatching { store.load(groupId, clock()) }.getOrNull().orEmpty()
+            if (picturesClosed) return@launch
+            var changed = false
+            pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) }.also { changed = it !== c } }
+            // Nothing new from disk: no rewrite on every reconnect.
+            if (changed) savePictures()
+        }
+    }
+
+    /** Hands the cache to the store, off the calling thread; the store orders and merges the writes. Never after [close]. */
+    private fun savePictures() {
+        val store = pictureStore ?: return
+        if (picturesClosed) return
+        val snapshot = pictureCache.value.all()
+        store.saveLater(scope, pictureGroup, snapshot, clock())
+    }
+
     /** Pictures of the other riders, by their throwaway key ([ReceivedPosition.rider]); memory only. */
-    val pictures: Flow<Map<String, RiderPicture>> get() = pictureCache.map { it.pictures }
+    val pictures: Flow<Map<String, RiderPicture>> get() = combine(pictureCache, heardRiders) { c, heard -> c.pictures.filterKeys { it in heard } }
 
     /** This session's throwaway public key (hex): how friends tell this rider's positions apart. */
     val rider: String get() = key.pubkey
@@ -144,7 +183,12 @@ class LivePositions(
                     }
                     item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
-                        pictureCodec.open(item, clock(), verifier)?.let { r -> pictureCache.update { it.with(r) } }
+                        pictureCodec.open(item, clock(), verifier)?.let { r ->
+                            heardRiders.update { hearNow(it, r.rider) }
+                            var changed = false
+                            pictureCache.update { c -> c.with(r).also { changed = it !== c } }
+                            if (changed) savePictures()
+                        }
                         null
                     }
                     else -> codec.open(item, clock(), guard, verifier)
@@ -166,6 +210,7 @@ class LivePositions(
                 if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
             }
             position?.let { p ->
+                heardRiders.update { hearNow(it, p.rider) }
                 ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 emit(p)
             }
@@ -174,9 +219,10 @@ class LivePositions(
 
     /**
      * Called when another rider of the group asks who is sharing (#861); the hub answers with a
-     * position if this rider is sharing. Never called for this session's own requests.
+     * position if this rider is sharing. [newRider]: the asker was not heard yet, so it has no picture of ours (#892).
+     * Never called for this session's own requests.
      */
-    @kotlin.concurrent.Volatile var onPresenceRequest: (() -> Unit)? = null
+    @kotlin.concurrent.Volatile var onPresenceRequest: ((newRider: Boolean) -> Unit)? = null
     private var requestListener: kotlinx.coroutines.Job? = null
 
     /**
@@ -187,7 +233,10 @@ class LivePositions(
         if (requestListener != null) return
         requestListener = scope.launch(relay.job) {
             relay.events.collect { e ->
-                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && presenceCodec.open(e, clock(), verifier)) onPresenceRequest?.invoke()
+                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && e.pubkey !in ownKeys && presenceCodec.open(e, clock(), verifier)) {
+                    // A rider never heard is a joiner who has no picture of ours yet (#892); the hub decides what is sent.
+                    onPresenceRequest?.invoke(e.pubkey !in ridersSeen.value)
+                }
             }
         }
     }
@@ -267,8 +316,23 @@ class LivePositions(
 
     /** The picture after a position, when [announcer] says so; over the relays only, never Bluetooth. */
     private fun sendPictureIfDue(now: Long) {
+        publishPicture(announcer.next(ownPicture.value, ridersSeen.value.size, now), now)
+    }
+
+    /**
+     * Our picture for a rider who just asked who is there and was not heard before (#892), over the
+     * relays only. The hub calls it once it decided to answer, so every privacy guard of the answer
+     * applies; at most once per [PictureAnnouncer] request gap whoever asks.
+     */
+    suspend fun sendPictureNow(): Unit = sendLock.withLock {
+        val now = clock()
+        publishPicture(announcer.onPresenceRequest(ownPicture.value, now), now)
+    }
+
+    /** Callers hold [sendLock]: the sequence and the announcer are not safe otherwise. */
+    private fun publishPicture(due: PictureAnnouncer.Send?, now: Long) {
+        due ?: return
         val seen = ridersSeen.value.size
-        val due = announcer.next(ownPicture.value, seen, now) ?: return
         val published = runCatching { relay.publish(pictureCodec.seal(due.picture, if (slot.isEmpty()) ++pictureSequence else ownKeys.nextSequence("$slot#picture"), now)) }.getOrDefault(0)
         if (published > 0) announcer.sent(due, seen, now)
     }
@@ -283,8 +347,10 @@ class LivePositions(
         diagnostics?.invoke("closed: heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody dropped=${rejects.value}")
         nearby = null
         relay.close()
+        picturesClosed = true
         pictureCache.value = PictureCache()
         ridersSeen.value = emptySet()
+        heardRiders.value = emptySet()
         renewedHeard.value = false
     }
 

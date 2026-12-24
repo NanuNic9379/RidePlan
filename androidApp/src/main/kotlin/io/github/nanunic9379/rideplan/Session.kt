@@ -83,7 +83,28 @@ class Session(app: Application) : AndroidViewModel(app) {
         // Same proxy rule as the followed-rides check, read when each connection opens: live sharing never goes direct past the Nostr proxy setting.
         OkHttpRelayTransport(proxy = { FollowedRidesWorker.proxyOf(FollowedRidesWorker.socialStore(app).data) }),
         viewModelScope,
+        pictureStore = groupPictures,
     ) }
+    /** Pictures received from group members, one file per group, in the app's private files (#892): never in the backup. */
+    val groupPictures by lazy {
+        val dir = java.io.File(app.filesDir, "group-pictures")
+        fun nameOf(id: String) = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+        fun fileOf(id: String) = java.io.File(dir, nameOf(id) + ".json")
+        io.github.nanunic9379.rideplan.live.GroupPictureStore(
+            read = { id -> fileOf(id).takeIf { it.exists() }?.readText() },
+            write = { id, text ->
+                if (text == null) io.github.nanunic9379.rideplan.profile.DurableFile(fileOf(id)).delete()
+                else { dir.mkdirs(); io.github.nanunic9379.rideplan.profile.DurableFile(fileOf(id)).write(text) }
+            },
+            // Groups the rider left: their file, with its .new and .bak copies, goes.
+            prune = { held ->
+                val keep = held.mapTo(HashSet()) { nameOf(it) }
+                dir.listFiles()?.map { it.name.substringBefore(".json") }?.distinct()?.filter { it !in keep }?.forEach {
+                    io.github.nanunic9379.rideplan.profile.DurableFile(java.io.File(dir, "$it.json")).delete()
+                }
+            },
+        )
+    }
     /** Bluetooth between nearby bikes (#201): one radio for the app, used only while the rider's switch is on. */
     val nearbyRadio by lazy { AndroidNearbyRadio(app) }
     /** Fuel prices and toll rates downloaded at most once a day (#436). */

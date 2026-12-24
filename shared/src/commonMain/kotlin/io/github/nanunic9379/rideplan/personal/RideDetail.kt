@@ -103,6 +103,7 @@ import io.github.nanunic9379.rideplan.ride.GroupLinkRenewalHost
 import io.github.nanunic9379.rideplan.ride.RideDetails
 import io.github.nanunic9379.rideplan.ride.RideGroupCard
 import io.github.nanunic9379.rideplan.ride.RideGroupKey
+import io.github.nanunic9379.rideplan.ride.RideBundle
 import io.github.nanunic9379.rideplan.ride.RideLink
 import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -240,6 +241,15 @@ internal fun savedRideLink(store: ProfileStore, rides: RideScreenState, saved: S
         RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
     } else null
     return RideLink.encode(out, ride.ownOptions ?: rides.options, group, sender)
+}
+
+/** [saved] as an entry of a bundle (#850): [out] is the ride after the private zones, with the same options and check value as a single link. */
+internal fun savedRideEntry(store: ProfileStore, rides: RideScreenState, saved: SavedRide, out: Ride): RideBundle.Entry {
+    val ride = saved.toRide()
+    val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
+        RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
+    } else null
+    return RideBundle.Entry(out, ride.ownOptions ?: rides.options, sender)
 }
 
 /**

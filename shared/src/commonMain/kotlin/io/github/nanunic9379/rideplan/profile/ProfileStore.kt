@@ -31,6 +31,15 @@ class ProfileStore(
     private val now: () -> Long,
     private val fallbacks: () -> List<String> = { emptyList() },
     private val executor: ((() -> Unit) -> Unit)? = null,
+    /** Runs at the end of [wipe], after the fresh profile is written: removes the old copies kept next to the file. */
+    private val afterWipe: () -> Unit = {},
+    /**
+     * Whether a wipe was started and not finished (the process died first). The marker is written
+     * before the wiped profile and cleared after [afterWipe], so a wipe is always completed at the
+     * next start.
+     */
+    private val wipePending: () -> Boolean = { false },
+    private val markWipe: (Boolean) -> Unit = {},
 ) {
     /** The file as last read or written, to carry over the fields this version does not know. */
     private var raw: JsonObject? = null
@@ -39,6 +48,9 @@ class ProfileStore(
     private val ioLock = StoreLock()
     private var pending: ProfileData? = null
     private var scheduled = false
+
+    /** Set by [wipe] until the wiped profile is on the disk and [afterWipe] has removed the old copies. */
+    private var copiesDirty = false
 
     /** Set when the file on the phone was empty or damaged when it was opened; null = it was fine. */
     var recovery: ProfileRecovery? = null
@@ -76,22 +88,40 @@ class ProfileStore(
 
     private fun drain(rethrow: Boolean) = ioLock.withLock {
         while (true) {
+            var data: ProfileData? = null
+            var afterWipeWrite = false
             val text = lock.withLock {
                 val next = pending
                 pending = null
                 if (next == null) scheduled = false
+                data = next
+                afterWipeWrite = copiesDirty
                 next?.let { encodeKeeping(it) }
             } ?: return@withLock
             try {
                 write(text)
                 writeFailed = false
+                // This write carries the wiped profile (or a newer one): the old copies it pushed aside can go.
+                if (afterWipeWrite) removeOldCopies()
             } catch (e: Exception) {
-                lock.withLock { scheduled = false }
+                // The change is not lost: it waits again for the next flush or update, unless a newer one arrived.
+                lock.withLock {
+                    if (pending == null) pending = data
+                    scheduled = false
+                }
                 writeFailed = true
                 if (rethrow) throw e
                 return@withLock
             }
         }
+    }
+
+    /** Runs [afterWipe] once; always called with [ioLock] held, so never while a write moves the file. */
+    private fun removeOldCopies() {
+        if (!copiesDirty) return
+        copiesDirty = false
+        // A failed cleanup leaves the marker: the next start tries again.
+        runCatching { afterWipe(); markWipe(false) }
     }
 
     fun time(): Long = now()
@@ -109,9 +139,14 @@ class ProfileStore(
         // Everything goes, also what a newer version wrote.
         lock.withLock {
             raw = null
+            runCatching { markWipe(true) }
+            copiesDirty = true
             update { it.wiped(now()) }
         }
         flush()
+        // The write above copied the old profile into the backup: nothing of it may stay on the phone.
+        // If that write failed the copies are removed after the next successful one (see drain).
+        ioLock.withLock { if (!writeFailed) removeOldCopies() }
     }
 
     /** Outcome of the last backup or restore, to show in the profile; null = nothing to say. */
@@ -164,6 +199,14 @@ class ProfileStore(
     }
 
     private fun load(): ProfileData {
+        if (runCatching(wipePending).getOrDefault(false)) {
+            // A wipe was interrupted: finish it, nothing of the old profile may come back.
+            raw = null
+            val fresh = ProfileData.fresh(now())
+            val written = runCatching { write(encode(fresh)) }.isSuccess
+            if (written) runCatching { afterWipe(); markWipe(false) }
+            return fresh
+        }
         val text = read()
         // No file at all: the first launch.
         if (text == null) return ProfileData.fresh(now()).also { write(encode(it)) }

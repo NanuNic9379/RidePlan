@@ -550,6 +550,7 @@
     <string name="mapdata_delete_title">Eliminare questi dati stradali?</string>
     <string name="info_title">Info e aggiornamenti</string>
     <string name="info_version">Versione %1$s</string>
+    <string name="info_version_build">Versione %1$s (build %2$d)</string>
     <string name="update_check_text">Quando apri l’app o ci torni, chiede a GitHub se c’è una versione nuova</string>
     <string name="info_source">Codice sorgente</string>
     <string name="info_licences">Licenze</string>
@@ -3556,6 +3557,7 @@
     <string name="ride_plan_stop_meta_day_free">Giorno %1$d · %2$s</string>
     <string name="ride_plan_why_price_none">Prezzo: per questo tratto non ci sono prezzi, quindi è l’ultimo distributore da %1$s a %2$s prima della riserva.</string>
     <string name="ride_plan_end_moved">Fine tappa spostata</string>
+    <string name="ride_plan_day_end_name">Fine tappa %1$s</string>
     <string name="day_done_mark">Segna la tappa come fatta</string>
     <string name="whats_new_887_ride_plan_days">Piano del giro, tappa per tappa: tocca una tappa nel piano per vedere perché finisce lì (luce, carburante, freddo, il tuo passo) e sposta la sua fine su una sosta o una città vicina. Ogni tappa mostra arrivo e tramonto, e le città danno il nome alle fini tappa. Con “Vai alla tappa N” distanza e arrivo sono quelli della tappa; alla fine segnala la tappa come fatta e prosegui con la prossima. Le tappe seguono la riserva di carburante e il freddo della previsione, e quello che cambi viene ripianificato.</string>
     <string name="update_beta_switch_title">Aggiornamenti beta</string>
@@ -3854,4 +3856,40 @@
     <string name="share_nickname_key_note">Il tuo soprannome %1$s e la tua chiave pubblica Nostr viaggiano con questo giro, come «Creato da» o «Ricevuto da». I nomi non sono verificati. Disattivalo in Impostazioni, Persone e privacy.</string>
     <string name="share_key_only_note">La tua chiave pubblica Nostr viaggia con questo giro, come «Creato da» o «Ricevuto da». Disattivalo in Impostazioni, Persone e privacy.</string>
     <string name="tour_fn_fix_it_6">Il vecchio percorso in grigio dopo l'aggiornamento di un giro|Banner sulla mappa; Impostazioni, Pianificazione, Mostra il vecchio percorso dopo un aggiornamento</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Condividi</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">Condividi %1$d giro</item>
+        <item quantity="other">Condividi %1$d giri</item>
+    </plurals>
+    <string name="bundle_link_hint">L’altra persona apre il link in RidePlan; il QR funziona anche con la fotocamera.</string>
+    <string name="bundle_share_link">Condividi il link</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d giro · %2$s</item>
+        <item quantity="other">%1$d giri · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">Sono troppi giri per un QR. Funziona anche senza rete: l’altra persona apre il file e RidePlan fa il resto.</string>
+    <string name="bundle_share_file">Condividi il file</string>
+    <string name="bundle_privacy_note">Partenza e arrivo possono rivelare dove abiti o tieni la moto. Le tue zone private vengono tagliate da ogni giro.</string>
+    <string name="bundle_nothing_to_share">Ogni giro selezionato è dentro le tue zone private, quindi non c’è nulla da condividere.</string>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d giro ricevuto</item>
+        <item quantity="other">%1$d giri ricevuti</item>
+    </plurals>
+    <string name="bundle_already_saved">Già salvato</string>
+    <plurals name="bundle_import">
+        <item quantity="one">Importa %1$d giro</item>
+        <item quantity="other">Importa %1$d giri</item>
+    </plurals>
+    <string name="bundle_not_now">Non ora</string>
+    <string name="share_many_switch">Condividi più giri insieme</string>
+    <string name="share_many_help">Aggiunge Condividi ai giri che selezioni nell’elenco: RidePlan li invia come un solo link con QR quando ci stanno, altrimenti come un solo file. Disattivato: il pulsante è nascosto. Ricevere giri inviati così funziona sempre.</string>
+    <string name="settings_syn_share_many">condividi, invia, più giri, molti giri, QR, link, file, file rideplan, seleziona</string>
+    <string name="whats_new_1305_share_many">Seleziona più giri in Giri e tocca Condividi: RidePlan li invia insieme come un link con QR, o come un file se sono troppi. L’altra persona vede cosa è arrivato e sceglie quali tenere. Ha un interruttore tutto suo nelle Impostazioni.</string>
+    <string name="bundle_update">Versione più recente di un giro che hai</string>
+    <string name="bundle_capped">Si possono condividere al massimo %1$d giri alla volta; gli altri sono stati lasciati fuori.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d giro è stato lasciato fuori: troppi in una condivisione, o non leggibile.</item>
+        <item quantity="other">%1$d giri sono stati lasciati fuori: troppi in una condivisione, o non leggibili.</item>
+    </plurals>
 </resources>

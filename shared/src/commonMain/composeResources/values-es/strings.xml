@@ -551,6 +551,7 @@
     <string name="mapdata_delete_title">¿Eliminar estos datos de carreteras?</string>
     <string name="info_title">Información y actualizaciones</string>
     <string name="info_version">Versión %1$s</string>
+    <string name="info_version_build">Versión %1$s (compilación %2$d)</string>
     <string name="update_check_text">Al abrir la app o volver a ella, pregunta a GitHub si hay una versión nueva</string>
     <string name="info_source">Código fuente</string>
     <string name="info_licences">Licencias</string>
@@ -3575,6 +3576,7 @@
     <string name="ride_plan_stop_meta_day_free">Día %1$d · %2$s</string>
     <string name="ride_plan_why_price_none">Precio: no hay precios para este tramo, así que es la última gasolinera de %1$s a %2$s antes del punto de reserva.</string>
     <string name="ride_plan_end_moved">Final del día movido</string>
+    <string name="ride_plan_day_end_name">Fin del día %1$s</string>
     <string name="day_done_mark">Marcar el día como hecho</string>
     <string name="whats_new_887_ride_plan_days">El plan del viaje, día a día: toca un día del plan para ver por qué termina ahí (luz, combustible, frío, tu propio ritmo) y mueve su final a una parada o población cercana. Cada día muestra su llegada y la puesta de sol, y las poblaciones dan nombre a los finales de día. Con «Ir al día N» la distancia y la llegada son las del día; al terminar, márcalo como hecho y sigue con el siguiente. Los días siguen tu reserva de combustible y el frío de la previsión, y lo que cambias se planifica de nuevo.</string>
     <string name="update_beta_switch_title">Actualizaciones beta</string>
@@ -3873,4 +3875,40 @@
     <string name="share_nickname_key_note">Tu apodo %1$s y tu clave pública Nostr van con esta ruta, como «Creada por» o «Recibida de». Los nombres no están verificados. Desactívalo en Ajustes, Personas y privacidad.</string>
     <string name="share_key_only_note">Tu clave pública Nostr va con esta ruta, como «Creada por» o «Recibida de». Desactívalo en Ajustes, Personas y privacidad.</string>
     <string name="tour_fn_fix_it_6">La ruta antigua en gris tras actualizar una ruta|Banner del mapa; Ajustes, Planificación, Mostrar la ruta antigua tras una actualización</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Compartir</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">Compartir %1$d ruta</item>
+        <item quantity="other">Compartir %1$d rutas</item>
+    </plurals>
+    <string name="bundle_link_hint">La otra persona abre el enlace en RidePlan; el QR también funciona con la cámara.</string>
+    <string name="bundle_share_link">Compartir enlace</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d ruta · %2$s</item>
+        <item quantity="other">%1$d rutas · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">Son demasiadas rutas para un QR. Funciona sin cobertura: la otra persona abre el archivo y RidePlan hace el resto.</string>
+    <string name="bundle_share_file">Compartir archivo</string>
+    <string name="bundle_privacy_note">La salida y la llegada pueden revelar dónde vives o guardas la moto. Tus zonas privadas se recortan de todas las rutas.</string>
+    <string name="bundle_nothing_to_share">Todas las rutas seleccionadas están dentro de tus zonas privadas, así que no hay nada que compartir.</string>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d ruta recibida</item>
+        <item quantity="other">%1$d rutas recibidas</item>
+    </plurals>
+    <string name="bundle_already_saved">Ya guardada</string>
+    <plurals name="bundle_import">
+        <item quantity="one">Importar %1$d ruta</item>
+        <item quantity="other">Importar %1$d rutas</item>
+    </plurals>
+    <string name="bundle_not_now">Ahora no</string>
+    <string name="share_many_switch">Compartir varias rutas a la vez</string>
+    <string name="share_many_help">Añade Compartir a las rutas que selecciones en la lista: RidePlan las envía como un enlace con QR cuando caben, o como un archivo si no. Desactivado: el botón se oculta. Recibir rutas enviadas así funciona siempre.</string>
+    <string name="settings_syn_share_many">compartir, enviar, varias rutas, muchas rutas, QR, enlace, archivo, archivo rideplan, seleccionar</string>
+    <string name="whats_new_1305_share_many">Selecciona varias rutas en Rutas y toca Compartir: RidePlan las envía juntas como un enlace con QR, o como un archivo si son demasiadas. La otra persona ve lo que ha llegado y elige cuáles guardar. Tiene su propio interruptor en Ajustes.</string>
+    <string name="bundle_update">Versión más reciente de una ruta que tienes</string>
+    <string name="bundle_capped">Solo se pueden compartir %1$d rutas a la vez; las demás se han dejado fuera.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d ruta se dejó fuera: demasiadas en un envío o no se pudo leer.</item>
+        <item quantity="other">%1$d rutas se dejaron fuera: demasiadas en un envío o no se pudieron leer.</item>
+    </plurals>
 </resources>

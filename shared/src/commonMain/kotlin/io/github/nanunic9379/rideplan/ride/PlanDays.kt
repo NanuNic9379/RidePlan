@@ -261,4 +261,49 @@ object PlanDays {
         val released = stage.endStop?.takeIf { stage.overnight && it != candidate.index }?.let { ride.withOvernight(it, false) } ?: ride
         return DayMoves.moved(released, planned.stages, day, candidate)
     }
+
+
+    /** A day end with no stop of the ride near is named for a town this close to it (km of road), else by the placeholder. */
+    private const val NAME_TOWN_KM = 15.0
+
+    /**
+     * The days of [planned] written into the ride as overnight stops (#894): each end is a stop of the ride (the stop
+     * within walking distance, else a new one named for the town) and the day cap goes. The days then belong to the
+     * stops, so a road routed again a little longer keeps the same days; a bare cap would cut them somewhere else.
+     * An end with no name (no stop or town in reach) gets the nearest town within [NAME_TOWN_KM], else [placeholder] of its day.
+     */
+    fun committed(planned: PlannedDays, towns: List<Town>, placeholder: (day: Int) -> String): Ride =
+        commit(planned.ride, planned.stages, towns, placeholder)
+
+    /**
+     * What "Add to the ride" writes for the days (#894). [planned]: the days as the plan shows them, null when the
+     * plan could not build them. [proposalCap]: the cap of a split the app proposes, null for a ride the rider split
+     * themselves. [withFuel]: the same tap adds fuel stops, so days kept as a bare cap are written as overnights too
+     * (a longer road would cut a cap somewhere else and the fuel stops would no longer fit). Without a split to write
+     * the ride is returned as it is.
+     */
+    fun forTap(before: Ride, planned: PlannedDays?, proposalCap: DayCap?, withFuel: Boolean, towns: List<Town>, placeholder: (day: Int) -> String): Ride {
+        if (planned != null) return if (proposalCap != null || withFuel) committed(planned, towns, placeholder) else planned.ride
+        val cap = proposalCap ?: return before
+        val capped = before.copy(dayCap = cap)
+        val stages = Stages.split(capped, towns = towns)
+        return if (stages.size >= 2) commit(capped, stages, towns, placeholder) else before
+    }
+
+    private fun commit(ride: Ride, stages: List<Stage>, towns: List<Town>, placeholder: (day: Int) -> String): Ride {
+        if (stages.size < 2 || ride.line.size < 2) return ride
+        val geo = Polyline(ride.line)
+        val scale = if (geo.length > 1e-9) ride.lengthKm / geo.length else 1.0
+        val out = withEnds(ride, stages, stages.dropLast(1).map { it.endKm }, towns, geo, scale)
+        // Every end has a name: the town near it, else "End of day N".
+        val km = Stages.stopPositions(out, Polyline(out.line)).map { it * scale }
+        var day = 0
+        val named = out.stops.mapIndexed { i, s ->
+            if (!s.overnight || i == 0 || i == out.stops.lastIndex) return@mapIndexed s
+            day++
+            if (!s.name.isNullOrBlank()) s
+            else s.copy(name = DayTowns.at(towns, km.getOrElse(i) { 0.0 }, NAME_TOWN_KM) ?: placeholder(day))
+        }
+        return out.copy(stops = named)
+    }
 }
