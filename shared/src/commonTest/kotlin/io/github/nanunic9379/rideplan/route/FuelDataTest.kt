@@ -222,4 +222,21 @@ class FuelDataTest {
         // No list for the east cell: the end of the line is unknown.
         assertNull(FuelData.stationsAcross(src(setOf(east.id)), line, maxGapKm = 500.0))
     }
+
+    @Test
+    fun onlyAShortStretchMayLieOutsideEveryArea() {
+        // Two areas with a whole cell (13-14 °E, about 83 km) between them that no area holds.
+        val far = cell(14, 41)
+        val files = mapOf(west.id to "$header\n41.5\t12.6\tA\t\n", far.id to "$header\n41.5\t14.4\tB\t\n")
+        val sources = listOf(
+            FuelData.Source(RoutingCells("7", "d", "3.9.2", listOf(west)), "a") { files[it] },
+            FuelData.Source(RoutingCells("7", "d", "3.9.2", listOf(far)), "b") { files[it] },
+        )
+        val across = (0..20).map { LatLon(41.5, 12.5 + it * 0.1) }
+        assertNull(FuelData.stationsAcross(sources, across, maxGapKm = 500.0))
+        // Along the north edge of the cells, one point steps just outside them (about 4 km): still known.
+        val one = listOf(FuelData.Source(cells, "it") { id -> if (id == west.id) "$header\n41.98\t12.6\tA\t\n" else "$header\n41.98\t13.4\tB\t\n" })
+        val edge = (0..16).map { LatLon(if (it == 8) 42.01 else 41.98, 12.2 + it * 0.1) }
+        assertNotNull(FuelData.stationsAcross(one, edge))
+    }
 }

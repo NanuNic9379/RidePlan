@@ -124,6 +124,12 @@ object FuelData {
     const val MAX_GAP_KM = 60.0
 
     /**
+     * The part of such a stretch that may lie outside every area on the phone (a coast, a bridge
+     * over a border): no area there means nobody knows its stations, so only a short one is tolerated.
+     */
+    const val MAX_OUTSIDE_KM = 10.0
+
+    /**
      * The stations that may be near the [line] of a ride across several areas (#912): each point
      * of the line is read from the first of [sources] that has a list for the cell holding it, and
      * the cells around it (grown by the usual distance) are read from every source that has them,
@@ -132,7 +138,8 @@ object FuelData {
      *
      * A road can run through cells that were never downloaded (a motorway is in the main-road tiles
      * of its block): a stretch of the line in cells with no list is tolerated when it is at most
-     * [maxGapKm] long and has a known stretch on both sides. Null (unknown) when a longer stretch,
+     * [maxGapKm] long and has a known stretch on both sides; the points of it that no area holds at
+     * all add up to at most [MAX_OUTSIDE_KM]. Null (unknown) when a longer stretch,
      * or the start or the end of the line, has no list, or the line is empty: a missing list must
      * never look like "no stations" over a distance a tank cannot cover.
      */
@@ -149,6 +156,8 @@ object FuelData {
         // The cells that hold a point of the line: their list is needed, the grown neighbours' only if present.
         val own = HashSet<Pair<Int, String>>()
         var lastKnown = -1
+        // Points of the current stretch with no list that lie in no area at all, and how far they run.
+        var outsideKm = 0.0
         for ((k, p) in line.withIndex()) {
             var covered = false
             for (i in sources.indices) {
@@ -156,9 +165,15 @@ object FuelData {
                 if (holding.any { list(i, it.id) != null }) { covered = true; break }
             }
             if (!covered) {
-                for (i in sources.indices) level1[i].filter { it.contains(p) }.forEach { own += i to it.id }
+                var inArea = false
+                for (i in sources.indices) level1[i].filter { it.contains(p) }.forEach { own += i to it.id; inArea = true }
+                if (!inArea && k > 0) {
+                    outsideKm += io.github.nanunic9379.rideplan.ride.distanceKm(line[k - 1], p)
+                    if (outsideKm > MAX_OUTSIDE_KM) return null
+                }
                 continue
             }
+            outsideKm = 0.0
             // A stretch with no list between two known points: how long.
             if (k - lastKnown > 1) {
                 if (lastKnown < 0) return null
