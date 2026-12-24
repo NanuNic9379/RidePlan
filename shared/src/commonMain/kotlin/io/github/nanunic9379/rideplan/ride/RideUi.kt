@@ -464,13 +464,31 @@ class RideScreenState {
         settingsQuery = ""
         choosingPhotoSpot = false
         photoSpotCoordinate = null
-        exploringRides = false
         returnToExplore = false
+        exploringRides = false
         page = to
     }
 
-    /** "Community rides" (#98) is open over the Explore map. */
-    var exploringRides by mutableStateOf(false)
+    private var exploringState by mutableStateOf(false)
+
+    /**
+     * "Community rides" (#98) is open over the Explore map. Closing it forgets its area, results and
+     * filters, so it opens next time on a fresh search; "View on the map" keeps it open underneath.
+     */
+    var exploringRides: Boolean
+        get() = exploringState
+        set(value) {
+            if (!value && exploringState) resetExplore()
+            exploringState = value
+        }
+
+    private fun resetExplore() {
+        exploreFilter = io.github.nanunic9379.rideplan.social.ExploreFilter()
+        exploreSearch = null
+        exploreExtras = io.github.nanunic9379.rideplan.social.ExploreExtras()
+        exploreSelectedKey = null
+        exploreCamera = null
+    }
 
     /** Set by the community rides screen: closes what is open on it (a ride, the filters) and says so; false when nothing is. */
     var exploreBack: (() -> Boolean)? = null
@@ -519,8 +537,9 @@ class RideScreenState {
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>, fromExplore: Boolean = false) {
         // Only "View on the map" of a community ride (#98) keeps the community rides to come back to.
-        returnToExplore = fromExplore
-        if (!fromExplore) exploringRides = false
+        // A ride that cannot be opened leaves the community rides as they are, with the error over them.
+        returnToExplore = fromExplore && result.isSuccess
+        if (!fromExplore && result.isSuccess) exploringRides = false
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite

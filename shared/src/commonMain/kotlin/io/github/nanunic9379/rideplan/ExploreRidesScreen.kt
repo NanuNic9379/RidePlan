@@ -156,6 +156,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.ui.rememberDarkMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import io.github.nanunic9379.rideplan.social.RelayHintApprovalDialog
 import kotlinx.coroutines.flow.Flow
@@ -282,22 +283,28 @@ fun ExploreRidesScreen(
         moved = false
         loading = true
         failed = false
-        job = scope.launch {
+        // Only the latest search touches the state: a cancelled one finishing late must not clear its flags.
+        lateinit var thisJob: Job
+        thisJob = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val result = nostr.searchRides(bounds)
+                if (job !== thisJob) return@launch
                 search = result
                 extras = ExploreExtras()
                 loading = false
-                extras = nostr.exploreExtras(result.rides)
+                val more = nostr.exploreExtras(result.rides)
+                if (job === thisJob) extras = more
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 // A failed search shows its own state, with a way to try again.
-                if (loading) failed = true
+                if (job === thisJob && loading) failed = true
             } finally {
-                loading = false
+                if (job === thisJob) loading = false
             }
         }
+        job = thisJob
+        thisJob.start()
     }
 
     // The first search waits for the map and for a connection: it runs when the signal comes back too.

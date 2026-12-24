@@ -1,6 +1,8 @@
 package io.github.nanunic9379.rideplan.social
 
 import io.github.nanunic9379.rideplan.profile.PhotoSpot
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 /** What one search of the visible map found. */
 data class ExploreSearch(
@@ -30,8 +32,15 @@ suspend fun NostrService.searchRides(bounds: GeoBounds): ExploreSearch {
     if (!data.exploreOn) return ExploreSearch(emptyList(), 0, 0)
     val query = ExploreArea.query(bounds) as? ExploreArea.Query.Cells ?: return ExploreSearch(emptyList(), 0, relays.size, tooWide = true)
     if (relays.isEmpty()) return ExploreSearch(emptyList(), 0, 0)
-    val filter = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to query.filterCells), limit = SEARCH_LIMIT)
-    val (events, answered) = fetchVerified(filter, relays, SEARCH_LIMIT)
+    // The cells of the view and their parents in two requests: rides tagged only with a wider parent
+    // cell, most of them outside the view, cannot crowd out the local ones within one limit.
+    fun filterFor(cells: List<String>) = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to cells), limit = SEARCH_LIMIT)
+    val (local, wide) = coroutineScope {
+        val wide = query.parents.takeIf { it.isNotEmpty() }?.let { async { fetchVerified(filterFor(it), relays, SEARCH_LIMIT) } }
+        fetchVerified(filterFor(query.cells), relays, SEARCH_LIMIT) to wide?.await()
+    }
+    val events = (local.first + wide?.first.orEmpty()).distinctBy { it.id }
+    val answered = maxOf(local.second, wide?.second ?: 0)
     val allowed = events.filter { contentFilter.reasonFor(it.id, it.pubkey) == null }
     val rides = allowed.mapNotNull(ExploreRides::fromEvent)
         .filter { contentFilter.reasonFor(it.coordinate, it.pubkey) == null }
