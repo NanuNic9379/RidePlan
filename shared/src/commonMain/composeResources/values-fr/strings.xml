@@ -3693,5 +3693,5 @@
     <string name="rides_filters_switch">Recherche et filtres dans Trajets</string>
     <string name="rides_filters_help">Affiche la recherche et les filtres dans la liste des trajets. La recherche apparaît quand la liste ne tient pas à l’écran ; les filtres trient et restreignent tes trajets par longueur, durée, dates, moto et plus.</string>
     <string name="settings_syn_rides_filters">recherche, filtre, trier, liste des trajets, longueur, durée, moto</string>
-    <string name="whats_new_894_rides_filters">Trajets : recherche et filtres. La loupe apparaît quand la liste est longue, et une feuille trie et restreint tes trajets par longueur, durée, dates, moto et ce que tu as fait. Les filtres actifs s’affichent en pastilles que tu retires une à une. À désactiver dans Réglages, Planification.</string>
+    <string name="whats_new_1300_rides_filters">Trajets : recherche et filtres. La loupe apparaît quand la liste est longue, et une feuille trie et restreint tes trajets par longueur, durée, dates, moto et ce que tu as fait. Les filtres actifs s’affichent en pastilles que tu retires une à une. À désactiver dans Réglages, Planification.</string>
 </resources>

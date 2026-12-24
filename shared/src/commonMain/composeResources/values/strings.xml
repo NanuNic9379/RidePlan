@@ -3675,5 +3675,5 @@
     <string name="rides_filters_switch">Search and filters in Rides</string>
     <string name="rides_filters_help">Shows the search and the filters on the Rides list. The search appears when the list does not fit the screen; the filters sort and narrow your rides by length, duration, dates, bike and more.</string>
     <string name="settings_syn_rides_filters">search, filter, sort, rides list, length, duration, bike</string>
-    <string name="whats_new_894_rides_filters">Rides: search and filters. The magnifier appears when the list is long, and one sheet sorts and narrows your rides by length, duration, dates, bike and what you rode. Active filters show as chips you can remove one by one. Switch it off in Settings, Planning.</string>
+    <string name="whats_new_1300_rides_filters">Rides: search and filters. The magnifier appears when the list is long, and one sheet sorts and narrows your rides by length, duration, dates, bike and what you rode. Active filters show as chips you can remove one by one. Switch it off in Settings, Planning.</string>
 </resources>

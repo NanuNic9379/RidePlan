@@ -3693,5 +3693,5 @@
     <string name="rides_filters_switch">Búsqueda y filtros en Rutas</string>
     <string name="rides_filters_help">Muestra la búsqueda y los filtros en la lista de rutas. La búsqueda aparece cuando la lista no cabe en la pantalla; los filtros ordenan y acotan tus rutas por longitud, duración, fechas, moto y más.</string>
     <string name="settings_syn_rides_filters">búsqueda, filtro, ordenar, lista de rutas, longitud, duración, moto</string>
-    <string name="whats_new_894_rides_filters">Rutas: búsqueda y filtros. La lupa aparece cuando la lista es larga, y una hoja ordena y acota tus rutas por longitud, duración, fechas, moto y lo que has recorrido. Los filtros activos salen como chips que puedes quitar uno a uno. Se desactiva en Ajustes, Planificación.</string>
+    <string name="whats_new_1300_rides_filters">Rutas: búsqueda y filtros. La lupa aparece cuando la lista es larga, y una hoja ordena y acota tus rutas por longitud, duración, fechas, moto y lo que has recorrido. Los filtros activos salen como chips que puedes quitar uno a uno. Se desactiva en Ajustes, Planificación.</string>
 </resources>

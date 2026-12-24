@@ -3674,5 +3674,5 @@
     <string name="rides_filters_switch">Ricerca e filtri nei Giri</string>
     <string name="rides_filters_help">Mostra la ricerca e i filtri nell’elenco dei giri. La ricerca compare quando l’elenco non sta nello schermo; i filtri ordinano e restringono i tuoi giri per lunghezza, durata, date, moto e altro.</string>
     <string name="settings_syn_rides_filters">ricerca, filtro, ordina, elenco giri, lunghezza, durata, moto</string>
-    <string name="whats_new_894_rides_filters">Giri: ricerca e filtri. La lente compare quando l’elenco è lungo, e un foglio ordina e restringe i tuoi giri per lunghezza, durata, date, moto e cosa hai fatto. I filtri attivi compaiono come chip che togli uno a uno. Si disattiva in Impostazioni, Pianificazione.</string>
+    <string name="whats_new_1300_rides_filters">Giri: ricerca e filtri. La lente compare quando l’elenco è lungo, e un foglio ordina e restringe i tuoi giri per lunghezza, durata, date, moto e cosa hai fatto. I filtri attivi compaiono come chip che togli uno a uno. Si disattiva in Impostazioni, Pianificazione.</string>
 </resources>
