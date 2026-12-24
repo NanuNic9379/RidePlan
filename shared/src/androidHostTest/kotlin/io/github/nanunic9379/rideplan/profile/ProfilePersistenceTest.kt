@@ -235,6 +235,59 @@ class ProfilePersistenceTest {
         assertEquals(1, extras)
         assertTrue(!files.extrasPending())
     }
+
+    @Test
+    fun anOlderExtrasRunFinishingAfterANewerWipeLeavesTheNewerOnesMarker() {
+        val files = ProfileFiles(dir)
+        val queue = ArrayDeque<() -> Unit>()
+        var extras = 0
+        lateinit var store: ProfileStore
+        store = ProfileStore(
+            read = files::read, write = files::write, now = { 5L }, afterWipe = files::deleteCopies,
+            // The first run is still going when the rider wipes again.
+            wipeExtras = { extras++; if (extras == 1) store.wipe() },
+            executor = { queue.addLast(it) },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
+        )
+        store.wipe()
+        // The queue holds profile writes before the extras task.
+        while (extras == 0) queue.removeFirst()()
+        assertEquals(1, extras)
+        assertTrue(files.extrasPending())
+        while (queue.isNotEmpty()) queue.removeFirst()()
+        assertEquals(2, extras)
+        assertTrue(!files.extrasPending())
+    }
+
+    @Test
+    fun anInterruptedWipeMarksTheExtrasBeforeItClearsTheProfileMarker() {
+        val files = ProfileFiles(dir)
+        val events = mutableListOf<String>()
+        files.markWipe(true)
+        ProfileStore(
+            read = files::read, write = files::write, now = { 5L }, afterWipe = files::deleteCopies,
+            wipePending = files::wipePending,
+            markWipe = { events += "profile:$it"; files.markWipe(it) },
+            extrasMarked = files::extrasPending,
+            markExtras = { events += "extras:$it"; files.markExtras(it) },
+        )
+        assertTrue(events.indexOf("extras:true") in 0 until events.indexOf("profile:false"))
+    }
+
+    @Test
+    fun theExtrasRunOutsideTheIoLock() {
+        val files = ProfileFiles(dir)
+        val flushed = java.util.concurrent.atomic.AtomicBoolean(false)
+        lateinit var store: ProfileStore
+        store = ProfileStore(
+            read = files::read, write = files::write, now = { 5L },
+            // A flush from another thread (the main thread in onStop) must not wait for the extras.
+            wipeExtras = { val t = thread { store.flush(); flushed.set(true) }; t.join(5000) },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
+        )
+        store.wipe()
+        assertTrue(flushed.get())
+    }
     @Test
     fun aCompletedWipeLeavesNoMarker() {
         val files = ProfileFiles(dir)

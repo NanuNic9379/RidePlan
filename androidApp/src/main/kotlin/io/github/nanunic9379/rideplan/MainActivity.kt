@@ -788,6 +788,9 @@ class MainActivity : ComponentActivity() {
             placeShortcuts = io.github.nanunic9379.rideplan.personal.PlaceShortcutActions(::pinPlaceShortcut),
         )
         WipeLeftovers.crashReport = platform.crashReport
+        // The extras of an interrupted wipe may have deleted the report between the read above and this line, with nobody
+        // to tell: the entry is read again now that it can be told.
+        if (CrashCapture.report(this) == null) platform.crashReport?.forget()
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
         setContent {
@@ -1984,6 +1987,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        // The entry holds this activity through its actions: do not keep it past the activity (unless a newer one replaced it).
+        if (::platform.isInitialized) WipeLeftovers.release(platform.crashReport)
         navigation.close()
         runCatching { RideDetectionRuntime.store(this).flush() }
         super.onDestroy()

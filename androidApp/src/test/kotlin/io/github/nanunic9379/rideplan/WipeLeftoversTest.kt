@@ -39,7 +39,7 @@ class WipeLeftoversTest {
     fun `every preference file the app opens is decided`() {
         // Each name is a getSharedPreferences("...") literal or a PREFS constant in the sources.
         val known = WipeLeftovers.PREFS_CLEARED.toSet() + WipeLeftovers.PREFS_KEPT.keys
-        for (name in listOf("crash_capture", "road_data_arrivals", "followed_rides_notified", "home_widgets", "automatic_ride_detection", "ride_report", "map_usage", "navigation", "shortcut_entry", "whats_new")) {
+        for (name in listOf("crash_capture", "road_data_arrivals", "followed_rides_notified", "home_widgets", "automatic_ride_detection", "ride_report", "map_usage", "map", "route", "navigation", "shortcut_entry", "whats_new")) {
             assertTrue("$name is not decided", name in known)
         }
     }
@@ -55,7 +55,7 @@ class WipeLeftoversTest {
         File(dir, "${WipeLeftovers.KEY_DIR}/nostr.key").writeText("x")
         File(dir, "profile.json").writeText("{}")
 
-        WipeLeftovers.clear(context)
+        WipeLeftovers.clear(context) {}
 
         for (name in WipeLeftovers.PREFS_CLEARED) assertTrue(name, context.getSharedPreferences(name, Context.MODE_PRIVATE).all.isEmpty())
         for (name in WipeLeftovers.PREFS_KEPT.keys) assertEquals(name, "v", context.getSharedPreferences(name, Context.MODE_PRIVATE).getString("k", null))
@@ -70,10 +70,53 @@ class WipeLeftoversTest {
         assertTrue(File(dir, "profile.json").exists())
     }
 
+
+    @Test
+    fun `a failing step throws at the end after every other step ran`() {
+        context.getSharedPreferences("home_widgets", Context.MODE_PRIVATE).edit().putString("k", "v").commit()
+        File(context.filesDir, "crash-report.txt").writeText("x")
+
+        val error = runCatching { WipeLeftovers.clear(context) { error("keystore down") } }.exceptionOrNull()
+
+        assertTrue(error?.message.orEmpty().contains("keystore"))
+        // The store keeps its marker because of the exception; the rest was done anyway.
+        assertTrue(context.getSharedPreferences("home_widgets", Context.MODE_PRIVATE).all.isEmpty())
+        assertFalse(File(context.filesDir, "crash-report.txt").exists())
+    }
+
+    @Test
+    fun `a file that cannot be removed is reported`() {
+        // A non-empty directory where a file is expected cannot be deleted by File.delete().
+        val stuck = File(context.filesDir, "crash-report.txt").apply { mkdirs() }
+        File(stuck, "inner").writeText("x")
+        val failed = WipeLeftovers.removeFiles(context.filesDir)
+        assertTrue(failed.contains("crash-report.txt"))
+        stuck.deleteRecursively()
+    }
+
+    @Test
+    fun `the owners write their empty state first and only then do the copies go`() {
+        // The same writes as the Nostr file: DurableFile with a backup pushes the old content into .bak.
+        val file = File(context.filesDir, "nostr.json")
+        val store = io.github.nanunic9379.rideplan.social.SocialStore(
+            read = { file.takeIf { it.exists() }?.readText() },
+            write = { io.github.nanunic9379.rideplan.profile.DurableFile(file, keepBackup = true).write(it) },
+        )
+        store.update { it.copy(relays = listOf("wss://old-secret-relay.example")) }
+        store.update { it.copy(relays = listOf("wss://old-secret-relay.example", "wss://second.example")) }
+        store.wipe()
+        assertTrue(File(context.filesDir, "nostr.json.bak").readText().contains("old-secret-relay"))
+
+        WipeLeftovers.clear(context) {}
+
+        assertFalse(File(context.filesDir, "nostr.json.bak").exists())
+        assertFalse(File(context.filesDir, "nostr.json.new").exists())
+        assertFalse(file.readText().contains("old-secret-relay"))
+    }
     @Test
     fun `the crash capture switch is kept`() {
         context.getSharedPreferences("crash_capture", Context.MODE_PRIVATE).edit().putBoolean("enabled", false).commit()
-        WipeLeftovers.clear(context)
+        WipeLeftovers.clear(context) {}
         assertFalse(CrashCapture.enabled(context))
     }
 
@@ -90,7 +133,7 @@ class WipeLeftoversTest {
         post(391, "detection")
         post(65, "navigation")
 
-        WipeLeftovers.clear(context)
+        WipeLeftovers.clear(context) {}
 
         val left = manager.activeNotifications.map { it.id }.toSet()
         assertEquals(setOf(391, 65), left)
@@ -103,7 +146,7 @@ class WipeLeftoversTest {
         RoadDataWorker.enqueue(context, "ride-1")
         work.enqueueUniqueWork("other", ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<NoopWorker>().setInitialDelay(1, TimeUnit.DAYS).build())
 
-        WipeLeftovers.clear(context)
+        WipeLeftovers.clear(context) {}
 
         val states = work.getWorkInfosForUniqueWork("road-data-ride-1").get().map { it.state }
         assertTrue(states.all { it == WorkInfo.State.CANCELLED })

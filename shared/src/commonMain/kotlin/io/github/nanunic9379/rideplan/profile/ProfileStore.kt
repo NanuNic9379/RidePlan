@@ -156,15 +156,20 @@ class ProfileStore(
     }
 
     /**
-     * Runs [wipeExtras] for the wipe numbered [generation], holding the I/O lock so no profile write is in the middle of
-     * moving the file. A newer wipe makes it a no-op (that wipe runs its own); a failure keeps the extras marker, so the
-     * next start tries again.
+     * Runs [wipeExtras] for the wipe numbered [generation]. A newer wipe makes it a no-op and its result is not recorded
+     * (that wipe runs its own); a failure keeps the extras marker, so the next start tries again.
      */
-    private fun runExtras(generation: Int) = ioLock.withLock {
-        if (!extrasPending || generation != wipeGeneration) return@withLock
-        if (runCatching(wipeExtras).isSuccess) {
-            extrasPending = false
-            runCatching { markExtras(false) }
+    private fun runExtras(generation: Int) {
+        if (!extrasPending || generation != wipeGeneration) return
+        // Outside every lock: it commits preferences and talks to the Keystore and WorkManager, so a flush on the main
+        // thread must never wait for it.
+        val done = runCatching(wipeExtras).isSuccess
+        // The lock [wipe] holds while it starts a wipe: a newer wipe set the flag and the marker for itself, leave them.
+        lock.withLock {
+            if (done && generation == wipeGeneration) {
+                extrasPending = false
+                runCatching { markExtras(false) }
+            }
         }
     }
 
@@ -175,7 +180,7 @@ class ProfileStore(
     }
 
     /** Runs the extras left over by a wipe that was interrupted; the store also does it by itself when it is opened. */
-    fun finishInterruptedWipe() = runExtras(ioLock.withLock { wipeGeneration })
+    fun finishInterruptedWipe() = runExtras(wipeGeneration)
 
     fun time(): Long = now()
 
@@ -262,12 +267,13 @@ class ProfileStore(
             // A wipe was interrupted: finish it, nothing of the old profile may come back.
             raw = null
             val fresh = ProfileData.fresh(now())
+            // The extras marker first: a kill between the two steps below must never leave both markers gone.
+            extrasPending = true
+            runCatching { markExtras(true) }
             val written = runCatching { write(encode(fresh)) }.isSuccess
             // The profile copies go now; the extras (marked apart) run off this thread right after the store is built.
             // A failed copy cleanup leaves the profile marker for the next start.
             if (written) { copiesFailed = runCatching(afterWipe).isFailure; clearMarkerIfDone() }
-            extrasPending = true
-            runCatching { markExtras(true) }
             return fresh
         }
         // A wipe whose extras did not finish (the marker of their own) runs them again, even if the profile part was done.

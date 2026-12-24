@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.work.WorkManager
@@ -39,9 +40,6 @@ object WipeLeftovers {
         "ride_report",
         // When each downloaded map was last used (also cleared with the road data).
         "map_usage",
-        // The last map view and the routing preferences (also cleared by the activity).
-        "map",
-        "route",
     )
 
     /**
@@ -53,6 +51,8 @@ object WipeLeftovers {
         "navigation" to "two device flags (location refused for good, battery offer shown): nothing personal, and they describe the phone, not the rider",
         "shortcut_entry" to "a one-time migration flag of pinned shortcuts: no data",
         "whats_new" to "the last version of What's New seen: no data",
+        "map" to "the last map view and the map version: cleared by wipeDevice before the wipe marker exists; running again at the next start would delete what the app wrote since",
+        "route" to "the routing preferences: cleared by wipeDevice before the wipe marker exists, same reason as map",
         "prices" to "cleared by the prices store itself in the same wipe",
         "station_prices" to "cleared by the station prices store itself in the same wipe",
     )
@@ -96,17 +96,28 @@ object WipeLeftovers {
         FuelReserveNotifier.ID,
     )
 
-    fun clear(context: Context) {
+    /**
+     * Runs every step, whatever happens to the others, then throws one exception naming what failed (a preference file that
+     * did not commit, a file that is still there, the Keystore entry): the store then keeps its marker and the next start
+     * tries again. Cancelling work, notices and the redraw are best effort and never count as a failure.
+     * [wipeKey] is a parameter so a test can stand in for the Keystore.
+     */
+    fun clear(context: Context, wipeKey: (Context) -> Unit = { AndroidKeyVault(it).wipe() }) {
         val app = context.applicationContext
+        val failed = mutableListOf<String>()
         // Work first: nothing queued may write after the files are gone. Only the app's own data work is cancelled, by the
         // class-name tag WorkManager gives every request and by the unique name; Glance's widget work and the fuel widget
         // undo job are left alone. The followed rides check is scheduled again when the rider follows rides (sync).
         runCatching { WorkManager.getInstance(app).cancelAllWorkByTag(RoadDataWorker::class.java.name) }
         runCatching { FollowedRidesWorker.cancel(app) }
-        releaseFolders(app)
-        PREFS_CLEARED.forEach { name -> runCatching { app.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit() } }
-        removeFiles(app.filesDir)
-        runCatching { AndroidKeyVault(app).delete() }
+        // The folder is read from the report preferences before they are cleared.
+        releaseFolder(app)
+        PREFS_CLEARED.forEach { name ->
+            val ok = runCatching { app.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit() }.getOrDefault(false)
+            if (!ok) failed += "prefs:$name"
+        }
+        failed += removeFiles(app.filesDir)
+        runCatching { wipeKey(app) }.onFailure { failed += "keystore" }
         cancelNotifications(app)
         // The widgets drew the old summary: draw them again from the cleared preferences.
         CoroutineScope(Dispatchers.Default).launch { runCatching { RidePlanWidget.refresh(app) } }
@@ -117,6 +128,12 @@ object WipeLeftovers {
             crashReport?.forget()
             runCatching { AutomaticRideService.settingsChanged(app) }
         }
+        check(failed.isEmpty()) { "wipe extras incomplete: ${failed.joinToString()}" }
+    }
+
+    /** The activity is going away: its crash report entry must not stay here, unless a newer activity already replaced it. */
+    fun release(actions: CrashReportActions?) {
+        synchronized(this) { if (crashReport === actions) crashReport = null }
     }
 
     private fun cancelNotifications(context: Context) {
@@ -129,17 +146,27 @@ object WipeLeftovers {
         }
     }
 
-    /** The rider's report folder is the only permission the app keeps on someone else's files. */
-    private fun releaseFolders(context: Context) {
+    /** Gives back the permission on the report folder the app stored, and only that one. */
+    private fun releaseFolder(context: Context) {
         runCatching {
+            val folder = context.getSharedPreferences("ride_report", Context.MODE_PRIVATE).getString(AndroidRideReports.FOLDER, null) ?: return
             val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            context.contentResolver.persistedUriPermissions.forEach { runCatching { context.contentResolver.releasePersistableUriPermission(it.uri, flags) } }
+            context.contentResolver.releasePersistableUriPermission(Uri.parse(folder), flags)
         }
     }
 
-    internal fun removeFiles(filesDir: File) {
-        for (name in FILES_REMOVED) for (suffix in COPY_SUFFIXES) runCatching { File(filesDir, name + suffix).delete() }
-        for (name in FILES_COPIES_ONLY) for (suffix in COPY_SUFFIXES.drop(1)) runCatching { File(filesDir, name + suffix).delete() }
-        runCatching { File(filesDir, KEY_DIR).deleteRecursively() }
+    /** Returns what could not be removed, as names. */
+    internal fun removeFiles(filesDir: File): List<String> {
+        val failed = mutableListOf<String>()
+        fun remove(file: File) {
+            runCatching { file.delete() }
+            if (file.exists()) failed += file.name
+        }
+        for (name in FILES_REMOVED) for (suffix in COPY_SUFFIXES) remove(File(filesDir, name + suffix))
+        for (name in FILES_COPIES_ONLY) for (suffix in COPY_SUFFIXES.drop(1)) remove(File(filesDir, name + suffix))
+        val keys = File(filesDir, KEY_DIR)
+        runCatching { keys.deleteRecursively() }
+        if (keys.exists()) failed += KEY_DIR
+        return failed
     }
 }
