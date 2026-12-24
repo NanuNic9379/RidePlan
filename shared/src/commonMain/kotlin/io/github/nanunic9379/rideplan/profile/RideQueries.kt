@@ -10,7 +10,7 @@ import io.github.nanunic9379.rideplan.ride.GpxExport
 /** The quick filters above the ride list (#21). */
 enum class RideChip { ALL, TODO, DONE, FAVOURITES, RECEIVED }
 
-enum class RideSort { LAST_OPENED, LAST_DONE, DONE, NOT_DONE, LONGEST, NAME }
+enum class RideSort { LAST_OPENED, LAST_DONE, DONE, NOT_DONE, LONGEST, NAME, LONGEST_TIME, NEWEST }
 
 /**
  * A length range in km (#597): one of the quick bands (up to 50, 50 to 100, over 100) or a custom
@@ -44,7 +44,45 @@ data class LengthFilter(
     }
 }
 
-/** What the ride list shows: search text, chip, order, bike and length. */
+/** How far back a date filter looks (#845): "created" or "last ridden" within the last week, month or year. */
+enum class RideAge(val days: Int?) { ANY(null), WEEK(7), MONTH(30), YEAR(365) }
+
+/**
+ * A duration range in minutes (#845), both ends inclusive; [maxMin] null = no upper limit. A ride
+ * with no known duration (a GPX track, an older save) never matches a range, only "any".
+ */
+data class DurationFilter(val minMin: Int = 0, val maxMin: Int? = null) {
+    val isAny: Boolean get() = this == ANY
+
+    fun matches(seconds: Long?): Boolean {
+        if (isAny) return true
+        if (seconds == null) return false
+        val minutes = seconds / 60.0
+        return minutes >= minMin && (maxMin == null || minutes <= maxMin)
+    }
+
+    companion object {
+        val ANY = DurationFilter()
+    }
+}
+
+/** The kinds of filter that show as a removable chip under the Rides header (#845). */
+enum class RideFilterKind { SHOW, FAVOURITES, BIKE, LENGTH, DURATION, CREATED, RIDDEN }
+
+/** When the magnifier of the Rides header shows (#845). */
+object RideSearch {
+    /** With this many rides the search is offered even when the list happens to fit the screen. */
+    const val FROM_RIDES = 6
+
+    /**
+     * The magnifier shows when the list scrolls ([canScroll], measured with the list at rest) or has
+     * at least [FROM_RIDES] rides; it never goes away while a query is on, so it can be edited.
+     */
+    fun visible(rideCount: Int, canScroll: Boolean, queryText: String): Boolean =
+        queryText.isNotEmpty() || canScroll || rideCount >= FROM_RIDES
+}
+
+/** What the ride list shows: search text, chip, order, bike, length, duration and dates. */
 data class RideQuery(
     val text: String = "",
     val chip: RideChip = RideChip.ALL,
@@ -52,7 +90,40 @@ data class RideQuery(
     /** Only rides done with this bike (by its current name, see [SavedRide.bikeName]); null = any. */
     val bike: String? = null,
     val length: LengthFilter = LengthFilter.ANY,
-)
+    /** Only favourites (#845); the old [RideChip.FAVOURITES] chip still works the same. */
+    val favourites: Boolean = false,
+    val duration: DurationFilter = DurationFilter.ANY,
+    /** Saved within this time before now. */
+    val created: RideAge = RideAge.ANY,
+    /** Last ridden within this time before now; a ride never ridden does not match. */
+    val lastRidden: RideAge = RideAge.ANY,
+) {
+    /** The filters that are on, in the order their chips show. The search text and the order are not filters. */
+    val activeFilters: List<RideFilterKind>
+        get() = buildList {
+            if (chip != RideChip.ALL && chip != RideChip.FAVOURITES) add(RideFilterKind.SHOW)
+            if (favourites || chip == RideChip.FAVOURITES) add(RideFilterKind.FAVOURITES)
+            if (bike != null) add(RideFilterKind.BIKE)
+            if (!length.isAny) add(RideFilterKind.LENGTH)
+            if (!duration.isAny) add(RideFilterKind.DURATION)
+            if (created != RideAge.ANY) add(RideFilterKind.CREATED)
+            if (lastRidden != RideAge.ANY) add(RideFilterKind.RIDDEN)
+        }
+
+    /** This query without one filter (its chip's ✕). */
+    fun without(kind: RideFilterKind): RideQuery = when (kind) {
+        RideFilterKind.SHOW -> copy(chip = RideChip.ALL)
+        RideFilterKind.FAVOURITES -> copy(favourites = false, chip = if (chip == RideChip.FAVOURITES) RideChip.ALL else chip)
+        RideFilterKind.BIKE -> copy(bike = null)
+        RideFilterKind.LENGTH -> copy(length = LengthFilter.ANY)
+        RideFilterKind.DURATION -> copy(duration = DurationFilter.ANY)
+        RideFilterKind.CREATED -> copy(created = RideAge.ANY)
+        RideFilterKind.RIDDEN -> copy(lastRidden = RideAge.ANY)
+    }
+
+    /** "Clear": every filter off; the search text and the order stay. */
+    fun clearedFilters(): RideQuery = activeFilters.fold(this) { q, kind -> q.without(kind) }
+}
 
 object RideFilter {
     /**
@@ -83,11 +154,19 @@ object RideFilter {
         q: RideQuery,
         bikes: List<Bike> = emptyList(),
         title: (SavedRide) -> String = { it.name.orEmpty() },
+        /** Now in milliseconds, for the date filters (#845). */
+        now: Long = 0L,
     ): List<SavedRide> {
+        val dayMs = 86_400_000L
+        fun within(age: RideAge, at: Long?): Boolean = age.days == null || (at != null && at >= now - age.days * dayMs)
         val words = foldForSearch(q.text.trim()).split(Regex("""\s+""")).filter { it.isNotEmpty() }
         val shown = rides.filter { r ->
             matchesChip(r, q.chip) &&
+                (!q.favourites || r.favourite) &&
                 q.length.matches(r.km) &&
+                q.duration.matches(r.seconds) &&
+                within(q.created, r.created) &&
+                within(q.lastRidden, r.lastRidden) &&
                 (q.bike == null || r.ridden.any { r.bikeName(it, bikes)?.trim().equals(q.bike.trim(), ignoreCase = true) }) &&
                 (words.isEmpty() || searchText(r, title(r)).let { t -> words.all { it in t } })
         }
@@ -99,6 +178,9 @@ object RideFilter {
             RideSort.NOT_DONE -> shown.sortedWith(compareBy<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             RideSort.LONGEST -> shown.sortedByDescending { it.km }
             RideSort.NAME -> shown.sortedBy { title(it).lowercase() }
+            // Rides with no known duration go last.
+            RideSort.LONGEST_TIME -> shown.sortedByDescending { it.seconds ?: Long.MIN_VALUE }
+            RideSort.NEWEST -> shown.sortedByDescending { it.created }
         }
     }
 

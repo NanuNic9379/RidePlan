@@ -955,6 +955,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.DayByDay,
+            checked = s.dayByDay,
+            onChecked = { v -> store.editSettings { copy(dayByDay = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.RideHints,
             checked = s.rideHints,
             onChecked = { v -> store.editSettings { copy(rideHints = v) } },
@@ -1018,6 +1024,18 @@ private fun PlanningSettings(store: ProfileStore) {
             SettingEntries.RouteDiff,
             checked = s.routeDiffWarning,
             onChecked = { v -> store.editSettings { copy(routeDiffWarning = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.OldRoute,
+            checked = s.showOldRoute,
+            onChecked = { v -> store.editSettings { copy(showOldRoute = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RidesFilters,
+            checked = s.ridesFilters,
+            onChecked = { v -> store.editSettings { copy(ridesFilters = v) } },
         )
     }
 }

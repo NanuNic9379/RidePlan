@@ -40,6 +40,7 @@ class WidgetText(
         WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service_short
         WidgetSlot.FUEL_LEFT -> R.string.widget_slot_fuel_left_short
         WidgetSlot.KM_LEFT -> R.string.widget_slot_km_left_short
+        WidgetSlot.LAST_REFUEL -> R.string.widget_slot_last_refuel_short
         WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range_short
         WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride_short
         WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride_short
@@ -64,6 +65,7 @@ class WidgetText(
             WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service
             WidgetSlot.FUEL_LEFT -> R.string.widget_slot_fuel_left
             WidgetSlot.KM_LEFT -> R.string.widget_slot_km_left
+            WidgetSlot.LAST_REFUEL -> R.string.widget_slot_last_refuel
             WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range
             WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride
             WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride
@@ -149,6 +151,7 @@ class WidgetText(
             is WidgetValue.Distance -> distance(slot, value)
             is WidgetValue.Duration -> duration(value.seconds)
             is WidgetValue.Day -> day(value.epochDay, today)
+            is WidgetValue.Refueled -> refueled(value.atMillis, today)
             is WidgetValue.Count -> value.n.toString()
             is WidgetValue.Text -> value.text
             WidgetValue.PlannedRide -> context.getString(if (short) R.string.widget_planned_ride_short else R.string.widget_planned_ride)
@@ -293,6 +296,18 @@ class WidgetText(
             0 -> context.getString(R.string.widget_filled_today)
             1 -> context.getString(R.string.widget_filled_yesterday)
             else -> context.getString(R.string.widget_filled_days, days)
+        }
+    }
+
+    /** "Today", "Yesterday", "4 days ago" or the date from two weeks on: the value of the last-refuel tile (#887). */
+    private fun refueled(atMillis: Long, today: Int): String {
+        val epochDay = ((atMillis + zone.getOffset(atMillis)).floorDiv(86_400_000L)).toInt()
+        val days = (today - epochDay).coerceAtLeast(0)
+        return when {
+            days == 0 -> context.getString(R.string.widget_today)
+            days == 1 -> context.getString(R.string.widget_last_refuel_yesterday)
+            days < 14 -> context.getString(R.string.widget_last_refuel_days, days)
+            else -> dayShort(epochDay)
         }
     }
 
