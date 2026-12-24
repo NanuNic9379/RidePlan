@@ -33,6 +33,13 @@ class ProfileStore(
     private val executor: ((() -> Unit) -> Unit)? = null,
     /** Runs at the end of [wipe], after the fresh profile is written: removes the old copies kept next to the file. */
     private val afterWipe: () -> Unit = {},
+    /**
+     * Whether a wipe was started and not finished (the process died first). The marker is written
+     * before the wiped profile and cleared after [afterWipe], so a wipe is always completed at the
+     * next start.
+     */
+    private val wipePending: () -> Boolean = { false },
+    private val markWipe: (Boolean) -> Unit = {},
 ) {
     /** The file as last read or written, to carry over the fields this version does not know. */
     private var raw: JsonObject? = null
@@ -113,7 +120,8 @@ class ProfileStore(
     private fun removeOldCopies() {
         if (!copiesDirty) return
         copiesDirty = false
-        runCatching(afterWipe)
+        // A failed cleanup leaves the marker: the next start tries again.
+        runCatching { afterWipe(); markWipe(false) }
     }
 
     fun time(): Long = now()
@@ -131,6 +139,7 @@ class ProfileStore(
         // Everything goes, also what a newer version wrote.
         lock.withLock {
             raw = null
+            runCatching { markWipe(true) }
             copiesDirty = true
             update { it.wiped(now()) }
         }
@@ -190,6 +199,14 @@ class ProfileStore(
     }
 
     private fun load(): ProfileData {
+        if (runCatching(wipePending).getOrDefault(false)) {
+            // A wipe was interrupted: finish it, nothing of the old profile may come back.
+            raw = null
+            val fresh = ProfileData.fresh(now())
+            val written = runCatching { write(encode(fresh)) }.isSuccess
+            if (written) runCatching { afterWipe(); markWipe(false) }
+            return fresh
+        }
         val text = read()
         // No file at all: the first launch.
         if (text == null) return ProfileData.fresh(now()).also { write(encode(it)) }

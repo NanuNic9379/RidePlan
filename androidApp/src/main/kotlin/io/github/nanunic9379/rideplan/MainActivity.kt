@@ -777,9 +777,7 @@ class MainActivity : ComponentActivity() {
                 share = ::shareRawRide,
                 delete = {
                     RideRecording.deleteAll(recordingFiles(this))
-                    // A ride still in memory must not be saved into the new profile when the service stops.
-        AutomaticRideService.discardRide()
-        RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
+                    RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
                 },
             ),
             rideReport = rideReports.actions,
@@ -1614,6 +1612,8 @@ class MainActivity : ComponentActivity() {
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
+        // A ride still in memory must not be saved into the new profile when the service stops.
+        AutomaticRideService.discardRide()
         RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
         File(filesDir, "automatic_recording").deleteRecursively()
         PhotoSpotFiles.wipe(filesDir)

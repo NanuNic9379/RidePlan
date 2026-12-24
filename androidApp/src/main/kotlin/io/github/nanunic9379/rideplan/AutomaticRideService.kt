@@ -176,6 +176,8 @@ object RideDetectionRuntime {
             fallbacks = files::fallbacks,
             executor = { task -> writer.execute(task) },
             afterWipe = files::deleteCopies,
+            wipePending = files::wipePending,
+            markWipe = files::markWipe,
         ).also { store ->
             // A later screen can tell the rider; for now the log is the only trace.
             store.recovery?.let { android.util.Log.w("ProfileStore", "profile file was damaged at start: $it") }
@@ -398,7 +400,10 @@ class AutomaticRideService : Service() {
      * "Delete all data": lets go of the ride in memory (recorder, raw file, motion samples) without
      * saving it, so nothing recorded before the wipe lands in the new profile.
      */
+    private val saves = SaveGeneration()
+
     private fun discardRide() {
+        saves.discard()
         stopMotion()
         val currentRaw = raw
         recorder = null
@@ -627,6 +632,7 @@ class AutomaticRideService : Service() {
     /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
     private suspend fun recoverPendingRide() = doneLock.withLock {
         if (files.size(RideRecording.DONE) == null) return@withLock
+        val generation = saves.current()
         val s = RideDetectionRuntime.store(this).data.settings
         val ended = File(File(filesDir, "automatic_recording"), RideRecording.DONE).lastModified()
         val now = if (ended > 0) ended else System.currentTimeMillis()
@@ -637,12 +643,13 @@ class AutomaticRideService : Service() {
             buildRecordedTrack(rec, "", now, now, lean, noSensors = false, trimStillTail = true)
         }
         RideRecording.settle(files, s.keepRawRide)
-        if (stored != null) persist(stored)
+        if (stored != null) persist(stored, generation)
     }
 
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
     private suspend fun endMovement(wasRide: Boolean = confirmed) {
         stopMotion()
+        val generation = saves.current()
         val currentRecorder = recorder
         val currentMotion = motion
         val currentRaw = raw
@@ -663,16 +670,19 @@ class AutomaticRideService : Service() {
             RideRecording.settle(files, settings?.keepRawRide == true)
         } else currentRaw?.discard()
         val track = stored
-        if (track != null) persist(track)
+        if (track != null) persist(track, generation)
         if (started) setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
     }
 
-    private suspend fun persist(track: OutingTrack) {
+    /** A save started before [discardRide] must not reach the profile: [generation] says when it started. */
+    private suspend fun persist(track: OutingTrack, generation: Int) {
+        if (!saves.valid(generation)) return
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
         // Only the odometer counts (#573, #610): the km go to the default bike, the ride itself is not kept.
         if (!plan.recordRides) {
+            if (!saves.valid(generation)) return
             RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
             MaintenanceNotifier.check(this)
             FuelReserveNotifier.check(this)
@@ -689,6 +699,7 @@ class AutomaticRideService : Service() {
         )
         // Town of each end (#612), offline only; a failure just leaves the ride without places.
         val places = runCatching { withContext(Dispatchers.IO) { RouteServices.shared(applicationContext).placesNear(listOf(points.first(), points.last())) } }.getOrNull()
+        if (!saves.valid(generation)) return
         RideDetectionRuntime.store(this).update(durable = true) { data ->
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
             data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
@@ -905,4 +916,15 @@ class AutomaticRideService : Service() {
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     }
+}
+
+/**
+ * Tells a save that started before "Delete all data" that its ride is gone: [discard] bumps the
+ * generation, a save captures [current] when it starts and checks [valid] before it writes.
+ */
+class SaveGeneration {
+    @Volatile private var generation = 0
+    fun current(): Int = generation
+    fun discard() { generation++ }
+    fun valid(started: Int): Boolean = started == generation
 }

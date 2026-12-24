@@ -67,6 +67,18 @@ class ProfileFiles(private val dir: File) {
     fun write(text: String) = main.write(text)
     fun fallbacks(): List<String> = main.fallbackTexts()
 
+    private val wipeMarker = File(dir, "profile.wipe")
+
+    /** True when a "Delete all data" was started and not finished (see [ProfileStore]). */
+    fun wipePending(): Boolean = wipeMarker.exists()
+
+    fun markWipe(on: Boolean) {
+        if (on) {
+            dir.mkdirs()
+            FileOutputStream(wipeMarker).use { it.write(1); it.fd.sync() }
+        } else wipeMarker.delete()
+    }
+
     /** Removes the backup, the unfinished write and the damaged copies, keeping only `profile.json` ("Delete all data"). */
     fun deleteCopies() {
         main.deleteCopies()
