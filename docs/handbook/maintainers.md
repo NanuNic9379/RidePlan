@@ -62,12 +62,13 @@ build plus a release build and an emulator launch test.
 
 1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
    keeps them as an Actions artifact (an internal build, no Release). Once a day the same workflow
-   publishes the beta Release `v0.M.N` (a pre-release, N = commits on `main` + 100) with
-   `rideplan-update.json`, but only if a What's New entry or a merged PR labelled `release:fix`
-   landed since the last beta. Documentation, `data/` and `routing-*` workflow changes do not
-   trigger a build. A beta that has been out 7 days with no open P1 bug becomes the Stable version
-   `vX.Y.Z` with the **Promote** workflow (a copy, not a rebuild); see
-   [RELEASES.md](../RELEASES.md#release-cadence-891).
+   publishes the beta Release `v0.M.B` (a pre-release) with `rideplan-update.json`, but only if a
+   What's New entry or a merged PR labelled `release:fix` landed since the last beta. The build number
+   B is commits on `main` + 100 and the tag keeps it; the title, the APK names and the version riders
+   see show the 0.M.P version, with P = B - `rideplan.versionPatchBase` (#872). Documentation, `data/`
+   and `routing-*` workflow changes do not trigger a build. A beta that has been out 7 days with no
+   open P1 bug becomes the Stable version `vX.Y.Z` with the **Promote** workflow (a copy, not a
+   rebuild); see [RELEASES.md](../RELEASES.md#release-cadence-891).
 2. If the release brings a change riders notice (a new feature, a visible redesign, changed
    behaviour), add its highlights to What's New; fixes get no entry. One entry
    in `WhatsNewHighlights` (`shared/.../personal/WhatsNewHighlights.kt`) keyed by the release code

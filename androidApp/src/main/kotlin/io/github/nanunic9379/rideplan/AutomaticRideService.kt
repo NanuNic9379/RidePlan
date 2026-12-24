@@ -670,6 +670,7 @@ class AutomaticRideService : Service() {
             track = BackgroundRideRecord.rideTrack(points, keepRoute),
             stops = listOf(Stop(null, points.first()), Stop(null, points.last())),
             source = Ride.Source.GPX,
+            madeHere = true,
         )
         // Town of each end (#612), offline only; a failure just leaves the ride without places.
         val places = runCatching { withContext(Dispatchers.IO) { RouteServices.shared(applicationContext).placesNear(listOf(points.first(), points.last())) } }.getOrNull()

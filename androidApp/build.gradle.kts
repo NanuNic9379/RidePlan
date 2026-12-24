@@ -52,6 +52,13 @@ val appVersionMajorMinor: String = providers.gradleProperty("rideplan.versionMaj
 }
 
 /**
+ * Patch of versionName ("0.3.<patch>"): versionCode minus `rideplan.versionPatchBase` (#872), so it restarts at 0
+ * with every minor. Never below 0 (a branch build has fewer commits than the base). versionCode itself is
+ * untouched: the updater and What's New compare it, so it only ever grows.
+ */
+val appVersionPatch: Int = (appVersionCode - providers.gradleProperty("rideplan.versionPatchBase").get().toInt()).coerceAtLeast(0)
+
+/**
  * Release signing key: it comes only from environment variables (pipeline secrets).
  * Never in the repo. Without it, the release is signed with the debug key and does not update from the Releases.
  */
@@ -78,7 +85,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersionCode
-        versionName = "$appVersionMajorMinor.$appVersionCode"
+        versionName = "$appVersionMajorMinor.$appVersionPatch"
         // Road data for route calculation (#3), "routing-data" Release from routing-data.yml
         buildConfigField("String", "ROUTING_DATA_URL", "\"https://github.com/NanuNic9379/RidePlan/releases/download/routing-data/\"")
         buildConfigField("String", "VALHALLA_VERSION", "\"${libs.versions.valhalla.engine.get()}\"")

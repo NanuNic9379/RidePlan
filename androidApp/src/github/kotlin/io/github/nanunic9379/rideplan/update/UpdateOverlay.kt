@@ -252,7 +252,7 @@ fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
                                 UpdateOutcome.NoApkForThisPhone -> actions.status = UpdateCheck.NO_APK
                                 is UpdateOutcome.Available -> {
                                     val r = outcome.release.let {
-                                        ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel)
+                                        ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel, it.declaredVersion)
                                     }
                                     UpdateStore.release = r
                                     actions.available = r.versionName

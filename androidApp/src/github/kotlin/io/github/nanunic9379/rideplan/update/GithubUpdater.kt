@@ -29,8 +29,11 @@ data class ReleaseInfo(
     /** The number that is compared with the installed one (#183): not the text of the tag. */
     val versionCode: Int,
     val channel: UpdateChannel = UpdateChannel.BETA,
+    /** The manifest's "version_name", when it has one (#872). */
+    val declaredVersion: String? = null,
 ) {
-    val versionName: String get() = tag.removePrefix("v")
+    /** What people read: not the tag, which keeps the build number (#872). */
+    val versionName: String get() = UpdateRules.displayVersion(declaredVersion, apkName, tag)
 
     fun toAvailable() = UpdateUi.Available(versionName, notes, channel, tag)
 }
@@ -76,7 +79,7 @@ object GithubUpdater {
     /** The release to offer on [channel], or null when there is none. */
     fun latestNewer(context: Context, channel: UpdateChannel): ReleaseInfo? =
         (check(context, channel) as? UpdateOutcome.Available)?.release?.let {
-            ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel)
+            ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel, it.declaredVersion)
         }
 
     /** True when the failure means there is no connection, rather than GitHub answering badly. */

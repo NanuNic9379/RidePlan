@@ -200,11 +200,22 @@ jobs:
           BRIDGE: ${{ steps.decide.outputs.bridge }}
         run: |
           rm -f "$RUNNER_TEMP/release.jks"
-          # Same number as the app: commits on main + 100 (see androidApp/build.gradle.kts, #46).
-          # major.minor comes from gradle.properties (rideplan.versionMajorMinor, #831), like versionName.
+          # Same numbers as the app (androidApp/build.gradle.kts): the build number (versionCode) is
+          # commits on main + 100 (#46) and only grows; the version is <major.minor>.<patch> with
+          # patch = build - rideplan.versionPatchBase, so it restarts at 0 with every minor (#872).
           MAJOR_MINOR=$(sed -n 's/^rideplan\.versionMajorMinor=//p' gradle.properties | tr -d '\r ')
-          [[ "$MAJOR_MINOR" =~ ^0\.[0-9]+$ ]] || { echo "::error::rideplan.versionMajorMinor must look like 0.2"; exit 1; }
-          VERSION="$MAJOR_MINOR.$(( $(git rev-list --count HEAD) + 100 ))"
+          PATCH_BASE=$(sed -n 's/^rideplan\.versionPatchBase=//p' gradle.properties | tr -d '\r ')
+          [[ "$MAJOR_MINOR" =~ ^0\.[0-9]+$ ]] || { echo "::error::rideplan.versionMajorMinor must look like 0.3"; exit 1; }
+          [[ "$PATCH_BASE" =~ ^[0-9]+$ ]] || { echo "::error::rideplan.versionPatchBase must be a number"; exit 1; }
+          BUILD=$(( $(git rev-list --count HEAD) + 100 ))
+          PATCH=$(( BUILD - PATCH_BASE ))
+          if [ "$PATCH" -lt 0 ]; then echo "::warning::build $BUILD is below rideplan.versionPatchBase $PATCH_BASE: patch clamped to 0 (the tag still carries the build)"; PATCH=0; fi
+          VERSION="$MAJOR_MINOR.$PATCH"
+          # The git tag keeps the build number (v0.3.1296): the apps already installed find the newest Release
+          # by reading the number at the end of the tag (UpdateRules.versionCodeFromTag) and would never see
+          # an update if it restarted at 0. Only what people read (title, APK names, versionName) uses the patch.
+          TAG="v$MAJOR_MINOR.$BUILD"
+          echo "Version $VERSION, build $BUILD, tag $TAG"
           mkdir -p out
           for f in androidApp/build/outputs/apk/github/release/*.apk; do
             abi=$(basename "$f" | sed -E 's/^androidApp-github-(.*)-release\.apk$/\1/')
@@ -214,16 +225,18 @@ jobs:
           # Checksums to verify a download (#390): sha256sum -c SHA256SUMS.txt
           (cd out && sha256sum RidePlan-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           python3 scripts/report_apk_size.py out/*.apk
-          python3 - "$VERSION" "${BRIDGE:-false}" <<'PY'
+          python3 - "$VERSION" "$BUILD" "$TAG" "${BRIDGE:-false}" <<'PY'
           import hashlib
           import json
           import pathlib
           import sys
 
           version = sys.argv[1]
+          build = int(sys.argv[2])
+          tag = sys.argv[3]
           # The bridge build (see "Publish the beta Release") is also the Release marked "latest", which
           # copies from before the channels read: they only take a "stable" manifest.
-          channel = "stable" if sys.argv[2] == "true" else "beta"
+          channel = "stable" if sys.argv[4] == "true" else "beta"
           repo = "NanuNic9379/RidePlan"
           assets = []
           for path in sorted(pathlib.Path("out").glob("*.apk")):
@@ -233,15 +246,16 @@ jobs:
                       digest.update(chunk)
               assets.append({
                   "name": path.name,
-                  "browser_download_url": f"https://github.com/{repo}/releases/download/v{version}/{path.name}",
+                  "browser_download_url": f"https://github.com/{repo}/releases/download/{tag}/{path.name}",
                   "digest": f"sha256:{digest.hexdigest()}",
                   "size": path.stat().st_size,
               })
           # "version_code" is what the app compares (#183): the tag text of a Stable Release does not carry it.
           pathlib.Path("out/rideplan-update.json").write_text(
               json.dumps({
-                  "tag_name": f"v{version}",
-                  "version_code": int(version.rsplit(".", 1)[1]),
+                  "tag_name": tag,
+                  "version_code": build,  # the build number, not the patch in the tag (#872)
+                  "version_name": version,  # what the app shows: the tag keeps the build number (#872)
                   # Channels on (UpdateChannels.ENABLED): a beta says so, like its --prerelease flag (#891).
                   # The app reads any v0.M.N tag as a beta whatever this field says.
                   "channel": channel,
@@ -260,12 +274,13 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > pr.json || echo '[]' > pr.json
             python3 -I data/release_notes.py notes pr.json "$(git log -1 --format=%s)" > headline.json
           fi
-          python3 - "$VERSION" <<'PY'
+          python3 - "$VERSION" "$BUILD" <<'PY'
           import json
           import pathlib
           import sys
 
           version = sys.argv[1]
+          build = sys.argv[2]
           head = json.loads(pathlib.Path("headline.json").read_text(encoding="utf-8"))
           manifest = pathlib.Path("out/rideplan-update.json")
           data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -289,11 +304,15 @@ jobs:
               "The signing certificate is listed in [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk).",
               "Build provenance: `gh attestation verify RidePlan-%s-<abi>.apk --repo NanuNic9379/RidePlan` (see SECURITY.md)." % version,
               "Android asks to allow \"install unknown apps\" for any app outside Google Play: that is normal.",
+              "",
+              # The build number next to the version people read (#872).
+              "Build %s" % build,
           ]
           pathlib.Path("notes.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           cat notes.md
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       # The internal build of every merge, and the files of a beta before it is published.
       - name: Keep the build as an Actions artifact
@@ -347,11 +366,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.files.outputs.version }}
           BRIDGE: ${{ steps.decide.outputs.bridge }}
-        # Retried like the attestation. A published Release is never replaced: if v$VERSION already
+          TAG: ${{ steps.files.outputs.tag }}
+        # Retried like the attestation. A published Release is never replaced: if $TAG already
         # exists the run stops, and the retry only removes what a failed attempt of this run left behind.
         run: |
-          if gh release view "v$VERSION" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null 2>&1; then
-            echo "::error::Release or tag v$VERSION already exists: nothing new to publish"
+          if gh release view "$TAG" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
+            echo "::error::Release or tag $TAG already exists: nothing new to publish"
             exit 1
           fi
           # Bridge (#891): installs from before the channels follow only the Release marked "latest".
@@ -367,15 +387,15 @@ jobs:
           fi
           for wait in 0 300 600; do
             sleep "$wait"
-            if gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
+            if gh release create "$TAG" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
               --target "$GITHUB_SHA" \
               --title "$title" \
               --notes-file notes.md \
               "$flag"; then
               exit 0
             fi
-            # v$VERSION did not exist before this run: whatever is there now is a partial attempt.
-            gh release delete "v$VERSION" --yes --cleanup-tag || true
+            # $TAG did not exist before this run: whatever is there now is a partial attempt.
+            gh release delete "$TAG" --yes --cleanup-tag || true
           done
           exit 1
 

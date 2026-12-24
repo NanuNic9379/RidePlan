@@ -419,7 +419,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val files = RideExport.files(saved, store.data.privateZones) { "RidePlan" }
+                    val files = RideExport.files(saved, store.data.privateZones, null) { "RidePlan" }
                     contentResolver.openOutputStream(uri, "wt")!!.use { out ->
                         ZipOutputStream(out).use { zip ->
                             files.forEach { (name, text) ->
@@ -669,6 +669,7 @@ class MainActivity : ComponentActivity() {
         )
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
+            buildNumber = BuildConfig.VERSION_CODE,
             openUrl = ::openUrl,
             reportProblem = ::reportProblem,
             crashReport = CrashReportActions(
@@ -960,6 +961,12 @@ class MainActivity : ComponentActivity() {
     private fun openText(text: String) {
         // An invite to a group without a ride (#835): the card asks whether to join; nothing is sent.
         io.github.nanunic9379.rideplan.ride.GroupLink.parse(text)?.let { rides.groupJoin = it; return }
+        // Several rides in one link (#850): the dialog lists them.
+        if (io.github.nanunic9379.rideplan.ride.RideBundle.isLink(text)) {
+            runCatching { io.github.nanunic9379.rideplan.ride.RideBundle.decodeLink(text) }
+                .onSuccess { rides.bundleIn = it }.onFailure { rides.error = it }
+            return
+        }
         val parsed = ExternalDestinations.parse(text)
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {
@@ -1485,6 +1492,7 @@ class MainActivity : ComponentActivity() {
                 type = when {
                     files.all { it.first.endsWith(".csv") } -> "text/csv"
                     files.all { it.first.endsWith(".json") } -> "application/json"
+                    files.all { it.first.endsWith(".${io.github.nanunic9379.rideplan.ride.RideBundle.FILE_EXTENSION}") } -> io.github.nanunic9379.rideplan.ride.RideBundle.FILE_MIME
                     else -> "application/gpx+xml"
                 }
                 clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
@@ -1660,6 +1668,8 @@ class MainActivity : ComponentActivity() {
         rides.busy = true
         session.viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching(block) }
+            // Several rides in one file or link (#850): the list of received rides, over whatever is open.
+            (result.exceptionOrNull() as? io.github.nanunic9379.rideplan.ride.BundleInput)?.let { rides.busy = false; rides.bundleIn = it.received; return@launch }
             // Not while navigating (#399): it would end the navigation and lose the recording.
             if (rides.navigating) rides.hold(result) else open(result)
         }
