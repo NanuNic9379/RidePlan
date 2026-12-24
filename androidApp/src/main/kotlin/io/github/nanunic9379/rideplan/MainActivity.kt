@@ -132,6 +132,7 @@ import io.github.nanunic9379.rideplan.route.OutsideStop
 import io.github.nanunic9379.rideplan.route.outsideStops
 import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.areaIds
 import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.RoadDataStatus
@@ -712,10 +713,11 @@ class MainActivity : ComponentActivity() {
                         try {
                             withContext(Dispatchers.IO) {
                                 val progress: (Long) -> Unit = {}
+                                val parallel = PackProgress.width(store.data.settings.parallelDownloads)
                                 when (download) {
                                     is RegionDownload -> router.download(download.region, isActive = { isActive }, progress)
-                                    is CellsDownload -> router.download(download, isActive = { isActive }, progress)
-                                    is AreasDownload -> router.download(download, isActive = { isActive }, progress)
+                                    is CellsDownload -> router.download(download, isActive = { isActive }, progress, parallel = parallel)
+                                    is AreasDownload -> router.download(download, isActive = { isActive }, progress, parallel = parallel)
                                 }
                             }
                             finished(null)
@@ -1782,11 +1784,11 @@ class MainActivity : ComponentActivity() {
                 compute(ride, RoutingData.Region(data.region))
             }
             is CellsDownload -> {
-                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder) }
+                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder, PackProgress.width(store.data.settings.parallelDownloads)) }
                 compute(ride, RoutingData.Cells(data.cells, data.area))
             }
             is AreasDownload -> {
-                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder) }
+                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder, PackProgress.width(store.data.settings.parallelDownloads)) }
                 compute(ride, data.data)
             }
         }

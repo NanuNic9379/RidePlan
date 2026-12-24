@@ -19,6 +19,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.RegionDownload
@@ -101,8 +102,8 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     }
                     withContext(Dispatchers.IO) {
                         when (download) {
-                            is AreasDownload -> router.download(download, { job.isActive }, progress, holder)
-                            is CellsDownload -> router.download(download, { job.isActive }, progress, holder)
+                            is AreasDownload -> router.download(download, { job.isActive }, progress, holder, PackProgress.width(settings.parallelDownloads))
+                            is CellsDownload -> router.download(download, { job.isActive }, progress, holder, PackProgress.width(settings.parallelDownloads))
                             is RegionDownload -> Unit
                         }
                     }

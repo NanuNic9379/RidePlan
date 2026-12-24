@@ -356,6 +356,11 @@ data class AppSettings(
     val mapColors: MapColors = MapColors.DAYLIGHT,
     /** Road data only on Wi-Fi: it can weigh tens of MB. */
     val wifiOnly: Boolean = true,
+    /**
+     * Road data packs are fetched up to four at a time (#898); off = one at a time, as before.
+     * No settings row yet: it waits for the approved canvas.
+     */
+    val parallelDownloads: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
     /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */

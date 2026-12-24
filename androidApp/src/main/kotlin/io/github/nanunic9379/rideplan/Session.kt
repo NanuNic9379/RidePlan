@@ -15,6 +15,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.ArrivalMarks
 import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.BackgroundData
 import io.github.nanunic9379.rideplan.route.CellsDownload
@@ -307,8 +308,8 @@ class Session(app: Application) : AndroidViewModel(app) {
                 if ((plan is CellsDownload && plan.packs.isEmpty()) || (plan is AreasDownload && plan.ready)) return@withContext true
                 if (plan is RegionDownload || autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
                 when (plan) {
-                    is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION)
-                    is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION)
+                    is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = PackProgress.width(store?.data?.settings?.parallelDownloads != false))
+                    is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = PackProgress.width(store?.data?.settings?.parallelDownloads != false))
                     is RegionDownload -> Unit
                 }
                 true
