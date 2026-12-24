@@ -34,6 +34,13 @@ class ProfileStore(
     /** Runs at the end of [wipe], after the fresh profile is written: removes the old copies kept next to the file. */
     private val afterWipe: () -> Unit = {},
     /**
+     * What a wipe removes outside the profile (preferences, small files, scheduled work). Runs in [wipe] itself, and at
+     * the next start through [finishInterruptedWipe] when the process died first; never from the deferred cleanup of a
+     * write that failed, because by then the rider may have created new state that must stay. The marker is cleared
+     * only once it has run.
+     */
+    private val wipeExtras: () -> Unit = {},
+    /**
      * Whether a wipe was started and not finished (the process died first). The marker is written
      * before the wiped profile and cleared after [afterWipe], so a wipe is always completed at the
      * next start.
@@ -51,6 +58,12 @@ class ProfileStore(
 
     /** Set by [wipe] until the wiped profile is on the disk and [afterWipe] has removed the old copies. */
     private var copiesDirty = false
+
+    /** Set when the copy cleanup of the last wipe failed: the marker stays for the next start. */
+    private var copiesFailed = false
+
+    /** Set until [wipeExtras] has run for the last wipe; while set the wipe marker stays. */
+    private var extrasPending = false
 
     /** Set when the file on the phone was empty or damaged when it was opened; null = it was fine. */
     var recovery: ProfileRecovery? = null
@@ -120,8 +133,25 @@ class ProfileStore(
     private fun removeOldCopies() {
         if (!copiesDirty) return
         copiesDirty = false
-        // A failed cleanup leaves the marker: the next start tries again.
-        runCatching { afterWipe(); markWipe(false) }
+        // A failed cleanup, or extras still waiting, leaves the marker: the next start tries again.
+        copiesFailed = runCatching(afterWipe).isFailure
+        clearMarkerIfDone()
+    }
+
+    private fun clearMarkerIfDone() {
+        if (!copiesDirty && !copiesFailed && !extrasPending) runCatching { markWipe(false) }
+    }
+
+    /**
+     * After an interrupted wipe was found at the start: runs [wipeExtras] now, on the caller's thread, so the app can
+     * call it in the background instead of holding the store's creation. The marker stays until it has run.
+     */
+    fun finishInterruptedWipe() {
+        if (!ioLock.withLock { extrasPending }) return
+        val done = runCatching(wipeExtras).isSuccess
+        ioLock.withLock {
+            if (done) { extrasPending = false; clearMarkerIfDone() }
+        }
     }
 
     fun time(): Long = now()
@@ -141,12 +171,17 @@ class ProfileStore(
             raw = null
             runCatching { markWipe(true) }
             copiesDirty = true
+            extrasPending = true
             update { it.wiped(now()) }
         }
         flush()
         // The write above copied the old profile into the backup: nothing of it may stay on the phone.
         // If that write failed the copies are removed after the next successful one (see drain).
-        ioLock.withLock { if (!writeFailed) removeOldCopies() }
+        ioLock.withLock {
+            // The extras run here and only here (never in a deferred drain, see [wipeExtras]); a failure keeps the marker.
+            if (runCatching(wipeExtras).isSuccess) { extrasPending = false; clearMarkerIfDone() }
+            if (!writeFailed) removeOldCopies()
+        }
     }
 
     /** Outcome of the last backup or restore, to show in the profile; null = nothing to say. */
@@ -204,7 +239,10 @@ class ProfileStore(
             raw = null
             val fresh = ProfileData.fresh(now())
             val written = runCatching { write(encode(fresh)) }.isSuccess
-            if (written) runCatching { afterWipe(); markWipe(false) }
+            // The profile copies go now; the extras are left to [finishInterruptedWipe], so the app can run them off
+            // this thread, and the marker stays until they have run.
+            // A failed copy cleanup leaves the marker for the next start.
+            if (written) { copiesFailed = runCatching(afterWipe).isFailure; extrasPending = true }
             return fresh
         }
         val text = read()

@@ -31,8 +31,6 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.view.accessibility.AccessibilityManager
 import androidx.core.splashscreen.SplashScreen
@@ -789,6 +787,7 @@ class MainActivity : ComponentActivity() {
             rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },
             placeShortcuts = io.github.nanunic9379.rideplan.personal.PlaceShortcutActions(::pinPlaceShortcut),
         )
+        WipeLeftovers.crashReport = platform.crashReport
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
         setContent {
@@ -1637,15 +1636,12 @@ class MainActivity : ComponentActivity() {
         //   as soon as the wiped profile has no rides or places.
         // - The profile files: ProfileStore.wipe() replaces them and removes their copies.
         //
-        // Everything else outside the profile (crash report, Nostr file and key, road condition files, the preferences of
-        // crash capture, arrivals, followed rides, widgets, detection consent and report folder, scheduled work, the
-        // widget redraw) is cleared by WipeLeftovers, the profile store's afterWipe step. The wipe marker covers it, so
+        // Everything else outside the profile (crash report file, Nostr key and copies, road condition copies, the preferences of
+        // arrivals, followed rides, widgets, detection consent and report folder, scheduled data work, notices, the widget
+        // redraw) is cleared by WipeLeftovers, the profile store's wipeExtras step. The wipe marker covers it, so
         // a wipe interrupted by the process dying finishes it at the next start (#903, #909).
-        // That step runs inside store.wipe(), right after this function returns: the service and the screen follow it then.
-        Handler(Looper.getMainLooper()).post {
-            RideDetectionRuntime.actions?.forgetDetection()
-            AutomaticRideService.settingsChanged(this)
-        }
+        // That step runs inside store.wipe(), right after this function returns. The detection switches, the service and the
+        // crash report entry are reset there too, once the preferences are cleared, so memory and preferences agree.
     }
 
     /**

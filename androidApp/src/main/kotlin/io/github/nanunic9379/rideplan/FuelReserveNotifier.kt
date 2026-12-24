@@ -22,8 +22,8 @@ import kotlinx.coroutines.launch
  * figures and no place: a notice on a lock screen is seen by others. Everything is computed on the phone.
  */
 object FuelReserveNotifier {
-    private const val CHANNEL = "fuel_reserve"
-    private const val ID = 0x7e5e
+    const val CHANNEL = "fuel_reserve"
+    const val ID = 0x7e5e
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun check(context: Context) {

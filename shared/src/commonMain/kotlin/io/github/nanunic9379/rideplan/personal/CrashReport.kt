@@ -67,6 +67,11 @@ class CrashReportActions(
         pending = false
     }
 
+    /** The report file was removed behind this object ("Delete all data"): no entry stays. */
+    fun forget() {
+        pending = false
+    }
+
     fun switchTo(value: Boolean) {
         enabled = value
         enabledAction(value)

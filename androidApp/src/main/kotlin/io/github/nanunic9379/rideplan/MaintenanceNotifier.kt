@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
  * pendingMaintenanceNotices in the profile code), and "Remind me after 500 km" quiets one item.
  */
 object MaintenanceNotifier {
-    private const val CHANNEL = "maintenance"
+    const val CHANNEL = "maintenance"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun check(context: Context) {

@@ -143,11 +143,56 @@ class ProfilePersistenceTest {
         files.markWipe(true)
         val second = open2()
         assertTrue(second.data.bikes.none { it.id == "secret-bike" })
-        assertEquals(listOf("profile.json"), dir.listFiles().orEmpty().map { it.name })
         assertTrue(!File(dir, "profile.json").readText().contains("secret-bike"))
+        // The marker stays until the extras have run, which the app does in the background.
+        assertTrue(files.wipePending())
+        second.finishInterruptedWipe()
+        assertTrue(!files.wipePending())
+        assertEquals(listOf("profile.json"), dir.listFiles().orEmpty().map { it.name })
+    }
+
+    @Test
+    fun theExtrasRunInTheWipeButNotInTheDeferredCleanup() {
+        val files = ProfileFiles(dir)
+        var failing = false
+        var extras = 0
+        val store = ProfileStore(
+            read = files::read, write = { if (failing) error("disk full") else files.write(it) },
+            now = { 5L }, afterWipe = files::deleteCopies, wipeExtras = { extras++ },
+            wipePending = files::wipePending, markWipe = files::markWipe, executor = { it() },
+        )
+        addBike(store, "x")
+        failing = true
+        store.wipe()
+        assertEquals(1, extras)
+        assertTrue(files.wipePending())
+        failing = false
+        store.flush()
+        // The rider may have started again by now: the deferred cleanup must not run the extras a second time.
+        assertEquals(1, extras)
         assertTrue(!files.wipePending())
     }
 
+    @Test
+    fun aFailedExtrasStepKeepsTheMarkerAndTheNextStartRunsIt() {
+        val files = ProfileFiles(dir)
+        var fail = true
+        var extras = 0
+        fun open() = ProfileStore(
+            read = files::read, write = files::write, now = { 5L }, afterWipe = files::deleteCopies,
+            wipeExtras = { extras++; if (fail) error("keystore") },
+            wipePending = files::wipePending, markWipe = files::markWipe,
+        )
+        val first = open()
+        first.wipe()
+        assertTrue(files.wipePending())
+        fail = false
+        val second = open()
+        assertEquals(1, extras)
+        second.finishInterruptedWipe()
+        assertEquals(2, extras)
+        assertTrue(!files.wipePending())
+    }
     @Test
     fun aCompletedWipeLeavesNoMarker() {
         val files = ProfileFiles(dir)
