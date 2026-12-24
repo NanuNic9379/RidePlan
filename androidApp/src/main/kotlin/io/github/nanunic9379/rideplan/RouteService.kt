@@ -27,6 +27,7 @@ import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.PackRef
 import io.github.nanunic9379.rideplan.route.CellsDownload
+import io.github.nanunic9379.rideplan.route.AcrossRoute
 import io.github.nanunic9379.rideplan.route.CrossArea
 import io.github.nanunic9379.rideplan.route.AreaLeg
 import io.github.nanunic9379.rideplan.route.DataDownload
@@ -915,10 +916,11 @@ class RouteService(context: Context) {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
-            val parts = data.parts.mapIndexed { i, part ->
-                routeOnce(ride.copy(stops = part.leg.stops(ride.stops)), part.data, options, instructions, startHeading.takeIf { i == 0 }, false, priority, cancelled)
+            // A junction the engine cannot put on a road is moved (#913): see AcrossRoute.
+            val across = AcrossRoute.route(data.parts.map { it.leg }, areas()) { index, leg ->
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
             }
-            return CrossArea.join(parts, data.parts.map { it.leg })
+            return CrossArea.join(across.parts, across.legs)
         }
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
