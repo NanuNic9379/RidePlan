@@ -206,3 +206,30 @@ class RidePlanApplyTest {
         assertEquals(before, RidePlanApply.apply(before, before, emptyList()))
     }
 }
+
+class RiderStopsRefuelTest {
+    private fun st(id: Int, km: Double) = PricedStation(
+        StationOnRide(FuelStation(LatLon(45.0, 9.0 + km / 100)), km, 0.1),
+        StationPrice(id, LatLon(45.0, 9.0 + km / 100), 1.8, "2026-12-21", "Q8"), 0,
+    )
+    private val all = (1..150).map { st(it, it * 10.0) }
+    private val day = listOf(DaySpan(1, 0.0, 600.0))
+
+    @Test
+    fun theLastOwnStopBeforeTheReservePointWins() {
+        // Reserve at 230: stops at 180 and 240 -> the one before it refuels; the one after is not preferred.
+        val plan = RidePlanAdvisor.plan(all, day, 230.0, riderStops = listOf(all[17], all[23]), reserveZoneKm = 30.0)
+        assertEquals(180.0, plan.stops.first().km)
+        assertTrue(plan.stops.first().kept)
+    }
+
+    @Test
+    fun anOwnStopInTheReserveZoneStillRefuelsButNotPastIt() {
+        val inZone = RidePlanAdvisor.plan(all, day, 230.0, riderStops = listOf(all[24]), reserveZoneKm = 30.0)
+        assertEquals(listOf(250.0), inZone.stops.filter { it.kept }.map { it.km })
+        assertTrue(inZone.stops.first().kept)
+        // 270 km is past the empty tank (230 + 30 = 260): not a refuel, the plan suggests its own stop.
+        val past = RidePlanAdvisor.plan(all, day, 230.0, riderStops = listOf(all[26]), reserveZoneKm = 30.0)
+        assertTrue(past.stops.first().km < 240.0 && !past.stops.first().kept)
+    }
+}
