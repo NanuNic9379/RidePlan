@@ -3695,5 +3695,17 @@
     <string name="location_blocked_confirm">Ouvrir les paramètres</string>
     <string name="location_dialog_not_now">Pas maintenant</string>
     <string name="layers_ask_location">Proposer d’activer la localisation</string>
-    <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
+    <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>, <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>
+    <string name="old_route_by">Itinéraire mis à jour par %1$s</string>
+    <string name="old_route_reason">Itinéraire mis à jour : %1$s</string>
+    <string name="old_route_plain">Itinéraire mis à jour</string>
+    <string name="old_route_new">Nouveau</string>
+    <string name="old_route_old">Ancien</string>
+    <string name="old_route_hide">Masquer l’ancien itinéraire</string>
+    <string name="old_route_distance">%1$s, avant %2$s</string>
+    <string name="old_route_switch">Afficher l’ancien itinéraire après une mise à jour</string>
+    <string name="old_route_help">Quand une sortie reçue est mise à jour, la carte montre le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière qui dit qui l’a changé et pourquoi. Tu peux le masquer à tout moment.</string>
+    <string name="settings_syn_old_route">ancien itinéraire, gris, sortie mise à jour, itinéraire modifié, organisateur, bannière</string>
+    <string name="whats_new_1303_old_route">Quand une sortie partagée est mise à jour, la carte montre maintenant le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière comme « Itinéraire mis à jour par Marco : éboulement sur la SP12 ». La fiche de la sortie indique comment la distance a changé. Masque l’ancien itinéraire d’un toucher, ou désactive-le dans Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour.</string>
+    <string name="old_route_close">Fermer</string>,
 </resources>

@@ -941,6 +941,9 @@ private fun MapScreen(
         )
     }
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
+    // After a route update (#159): the old road in grey and a banner, until hidden.
+    val updatedSaved = if (ride != null && plan == null) store?.data?.sameRide(ride) else null
+    val oldRouteView = io.github.nanunic9379.rideplan.ride.OldRoute.view(updatedSaved?.update, store?.data?.settings?.showOldRoute != false)
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -959,7 +962,7 @@ private fun MapScreen(
         if (ride == null && offroad) OffroadLayers(roadColors)
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
-        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
+        if (ride != null) { RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
         // Only the planned stops are drawn; the price chips of every station come back with "Show all stations".
         if (cheapJson != null && planSettings?.showAllStations == true) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
         if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
@@ -1555,6 +1558,12 @@ private fun MapScreen(
                     val isOnline by (online ?: remember { kotlinx.coroutines.flow.flowOf<Boolean?>(null) }).collectAsState(null)
                     if ((plan != null || exploreChrome) && OfflineMapNotice.shows(isOnline, store?.data?.settings?.offlineMapNotice != false)) {
                         OfflineMapNoticeChip(Modifier.fillMaxWidth())
+                    }
+                    if (oldRouteView != null && updatedSaved != null && store != null) {
+                        io.github.nanunic9379.rideplan.ride.OldRouteBanner(
+                            oldRouteView,
+                            onHide = { store.update { it.hideOldRoute(updatedSaved.id) } },
+                        )
                     }
                     ImportStatus(rides)
                 }
