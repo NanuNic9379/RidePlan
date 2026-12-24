@@ -404,6 +404,18 @@ fun RidesTab(
     // Here, not in the actions sheet: the QR of a shared link stays up after that sheet is gone.
     RideShareHost(store, rides, actions, platform, shareFor?.let { id -> data.rides.firstOrNull { it.id == id } }, onDismiss = { shareFor = null })
 
+    // Several rides in one link or file (#850); the private zones and the trimmed ends apply to every ride, like a single share.
+    val shareSelected: (() -> Unit)? = if (data.settings.shareMany && actions?.shareText != null && actions.shareFiles != null) ({
+        val ids = selection.ids - hiddenIds
+        val entries = RideBundle.capped(data.rides.filter { it.id in ids }).mapNotNull { saved ->
+            val preview = SharePreview.of(saved.toRide(), data.privateZones, trimEnds = true, hideZones = true)
+            if (preview.empty) null else savedRideEntry(store, rides, saved, preview.ride)
+        }
+        val plan = RideBundle.plan(entries)
+        if (plan == null) snackbar?.let { scope.launch { it.showSnackbar(nothingToShare) } } else bundlePlan = plan
+        if (ids.size > RideBundle.MAX_RIDES) snackbar?.let { scope.launch { it.showSnackbar(cappedMessage) } }
+    }) else null
+
     // The rows rise in one after the other only the first time the list appears.
     val stagger = remember { !listShown }
     LaunchedEffect(Unit) { listShown = true }
@@ -426,6 +438,7 @@ fun RidesTab(
                     rides.selection = RideSelection()
                     firstCopy = duplicateRides(store, ids, { copyNames[it.id] ?: it.name.orEmpty() }, duplicatedMessage, undoSnackbar)
                 }) else null,
+                onShare = shareSelected,
                 onDelete = { confirmDelete = true },
             )
           } else if (toolsOn && (searching || q.text.isNotEmpty())) {
@@ -436,38 +449,28 @@ fun RidesTab(
                     runCatching { searchFocus.requestFocus() }
                     focusSearch = false
                 }
-            Text(
-                    pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() }, )
-                if (data.settings.shareMany && actions?.shareText != null && actions.shareFiles != null) {
-                    IconButton(
-                        onClick = {
-                            // The private zones and the trimmed ends apply to every ride, like a single share.
-                            val entries = RideBundle.capped(data.rides.filter { it.id in selection }).mapNotNull { saved ->
-                                val preview = SharePreview.of(saved.toRide(), data.privateZones, trimEnds = true, hideZones = true)
-                                if (preview.empty) null else savedRideEntry(store, rides, saved, preview.ride)
-                            }
-                            val plan = RideBundle.plan(entries)
-                            if (plan == null) snackbar?.let { scope.launch { it.showSnackbar(nothingToShare) } } else bundlePlan = plan
-                            if (selection.count > RideBundle.MAX_RIDES) snackbar?.let { scope.launch { it.showSnackbar(cappedMessage) } }
-                        }, modifier = Modifier.size(Touch.Glove), ) {
-                        Icon(AppIcons.Share, contentDescription = stringResource(Res.string.rides_share_selected))
-                    }
-                }
-                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(Touch.Glove)) {
-                    Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.rides_delete_selected), tint = MaterialTheme.colorScheme.error), }
+            }
             Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = q.text, onValueChange = { rides.query = q.copy(text = it.take(60)) }, placeholder = { Text(stringResource(Res.string.rides_search), maxLines = 1, overflow = TextOverflow.Ellipsis) }, leadingIcon = { Icon(AppIcons.Search, contentDescription = null) }, trailingIcon = {
+                value = q.text,
+                onValueChange = { rides.query = q.copy(text = it.take(60)) },
+                placeholder = { Text(stringResource(Res.string.rides_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                trailingIcon = {
                     IconButton(onClick = { rides.query = q.copy(text = ""); searching = false }, modifier = Modifier.size(Touch.Glove)) {
                         Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_search_clear))
                     }
-                }, singleLine = true, shape = Radius.Control, modifier = Modifier.weight(1f).focusRequester(searchFocus), )
+                },
+                singleLine = true,
+                shape = Radius.Control,
+                modifier = Modifier.weight(1f).focusRequester(searchFocus),
+            )
             if (data.rides.isNotEmpty()) IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
                 Box {
                     Icon(AppIcons.Sort, contentDescription = stringResource(Res.string.rides_sort), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (q.activeFilters.isNotEmpty() || q.sort != RideSort.LAST_OPENED) {
                         Box(Modifier.size(8.dp).align(Alignment.TopEnd).background(MaterialTheme.colorScheme.primary, CircleShape))
-                    },
+                    }
                 }
             }
             }
@@ -1127,9 +1130,9 @@ fun RidesSortSheetPreview() {
 
 enum class RidesToolsCase { FEW, LONG, ACTIVE }
 
-/** The top bar of the selection mode: close, how many are picked, Duplicate (#849) and Delete. */
+/** The top bar of the selection mode: close, how many are picked, Duplicate (#849), Share (#850) and Delete. */
 @Composable
-private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Unit)?, onDelete: () -> Unit) {
+private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Unit)?, onShare: (() -> Unit)?, onDelete: () -> Unit) {
     Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onExit, modifier = Modifier.size(Touch.Glove)) {
             Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_select_exit))
@@ -1142,6 +1145,11 @@ private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Uni
         if (onDuplicate != null) {
             IconButton(onClick = onDuplicate, modifier = Modifier.size(Touch.Glove)) {
                 Icon(AppIcons.Copy, contentDescription = stringResource(Res.string.rides_duplicate_selected))
+            }
+        }
+        if (onShare != null) {
+            IconButton(onClick = onShare, modifier = Modifier.size(Touch.Glove)) {
+                Icon(AppIcons.Share, contentDescription = stringResource(Res.string.rides_share_selected))
             }
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(Touch.Glove)) {
@@ -1160,7 +1168,7 @@ fun RidesSelectingPreview() {
     )
     val selection = RideSelection(setOf("a", "b"))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SelectionBar(selection.count, onExit = {}, onDuplicate = {}, onDelete = {})
+        SelectionBar(selection.count, onExit = {}, onDuplicate = {}, onShare = {}, onDelete = {})
         for (r in rows) {
             RideRow(
                 r, r.name.orEmpty(), updated = false, selecting = true, selected = r.id in selection,

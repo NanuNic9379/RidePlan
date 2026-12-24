@@ -183,7 +183,8 @@ data class SavedRide(
      * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
      * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
      */
-    val sentRoute: SavedSentRoute? = null, /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
+    val sentRoute: SavedSentRoute? = null,
+    /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
     val createdAt: Long? = null,
 ) {
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
