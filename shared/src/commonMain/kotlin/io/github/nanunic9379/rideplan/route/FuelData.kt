@@ -207,9 +207,12 @@ object FuelData {
     fun missingLists(sources: List<Source>, line: List<LatLon>): List<Pair<String, RoutingPack>> {
         val out = LinkedHashMap<String, Pair<String, RoutingPack>>()
         val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        // Whether a source has a cell's list, looked up once: a line has thousands of points in a few cells.
+        val present = HashMap<Pair<Int, String>, Boolean>()
+        fun has(i: Int, id: String) = present.getOrPut(i to id) { sources[i].read(id) != null }
         for (p in line) {
             val holding = sources.indices.flatMap { i -> level1[i].filter { it.contains(p) }.map { i to it } }
-            if (holding.isEmpty() || holding.any { (i, c) -> sources[i].read(c.id) != null }) continue
+            if (holding.isEmpty() || holding.any { (i, c) -> has(i, c.id) }) continue
             val (i, c) = holding.firstOrNull { it.second.fuel != null } ?: continue
             out.putIfAbsent(sources[i].area + "/" + c.id, sources[i].area to c)
         }
