@@ -118,6 +118,10 @@ class LivePositions(
     private var pictureStore: GroupPictureStore? = null
     private var pictureGroup = ""
     private val pictureSaveLock = Mutex()
+    @kotlin.concurrent.Volatile private var picturesLoaded = false
+    @kotlin.concurrent.Volatile private var picturesClosed = false
+    @kotlin.concurrent.Volatile private var pictureSaves = 0L
+    private var pictureSaved = 0L
 
     /**
      * Keeps the pictures received in this group on the phone (#892): what an earlier connection stored comes back at
@@ -128,16 +132,29 @@ class LivePositions(
         if (pictureStore != null) return
         pictureStore = store
         pictureGroup = groupId
+        store.allow(groupId)
         scope.launch(Dispatchers.Default) {
-            val saved = runCatching { store.load(groupId) }.getOrNull().orEmpty()
+            val saved = runCatching { store.load(groupId, clock()) }.getOrNull().orEmpty()
             pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) } }
+            // Saving starts only now: what came from the file is part of every later write, never dropped.
+            picturesLoaded = true
+            savePictures()
         }
     }
 
+    /** Writes the cache as it is now, in order, off the calling thread; never after [close] and never before the stored ones are merged. */
     private fun savePictures() {
         val store = pictureStore ?: return
+        if (!picturesLoaded || picturesClosed) return
+        val snapshot = pictureCache.value.all()
+        val ticket = ++pictureSaves
         scope.launch(Dispatchers.Default) {
-            pictureSaveLock.withLock { runCatching { store.save(pictureGroup, pictureCache.value.all()) } }
+            pictureSaveLock.withLock {
+                if (ticket > pictureSaved) {
+                    pictureSaved = ticket
+                    runCatching { store.save(pictureGroup, snapshot) }
+                }
+            }
         }
     }
 
@@ -172,9 +189,9 @@ class LivePositions(
                     item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r ->
-                            val before = pictureCache.value
-                            val after = before.with(r)
-                            if (after !== before) { pictureCache.value = after; savePictures() }
+                            var changed = false
+                            pictureCache.update { c -> c.with(r).also { changed = it !== c } }
+                            if (changed) savePictures()
                         }
                         null
                     }
@@ -333,6 +350,7 @@ class LivePositions(
         diagnostics?.invoke("closed: heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody dropped=${rejects.value}")
         nearby = null
         relay.close()
+        picturesClosed = true
         pictureCache.value = PictureCache()
         ridersSeen.value = emptySet()
         renewedHeard.value = false

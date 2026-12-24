@@ -15,11 +15,13 @@ class GroupPictureStoreTest {
     private val files = mutableMapOf<String, String>()
     private val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
 
-    private fun reopen(group: String) = store.load(group).fold(PictureCache()) { c, r -> c.with(r) }
+    private fun GroupPictureStore.allowSave(id: String) = allow(id)
+
+    private fun reopen(group: String) = store.load(group, 1_000).fold(PictureCache()) { c, r -> c.with(r) }
 
     @Test fun picturesComeBackAfterAClose() {
         val a = jpeg(1)
-        store.save("g1", listOf(got("k1", 1, a)))
+        store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
         assertEquals(mapOf("k1" to a), reopen("g1").pictures)
         assertTrue(reopen("other").pictures.isEmpty(), "per group")
     }
@@ -27,17 +29,17 @@ class GroupPictureStoreTest {
     @Test fun aNewerSequenceReplacesTheKeptPicture() {
         val a = jpeg(1)
         val b = jpeg(2)
-        store.save("g1", listOf(got("k1", 1, a)))
+        store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
         assertEquals(mapOf("k1" to b), reopen("g1").with(got("k1", 2, b)).pictures)
         assertEquals(mapOf("k1" to a), reopen("g1").with(got("k1", 1, b)).pictures, "an old one does not")
     }
 
     @Test fun aRemovalReplacesTheKeptPictureAndKeepsItFromComingBack() {
         val a = jpeg(1)
-        store.save("g1", listOf(got("k1", 1, a)))
+        store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
         val removed = reopen("g1").with(got("k1", 2, null))
         assertTrue(removed.pictures.isEmpty())
-        store.save("g1", removed.all())
+        store.allowSave("g1"); store.save("g1", removed.all())
         val again = reopen("g1")
         assertTrue(again.pictures.isEmpty())
         assertTrue(again.with(got("k1", 1, a)).pictures.isEmpty(), "the removal is kept with its sequence")
@@ -48,8 +50,8 @@ class GroupPictureStoreTest {
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         groups.onLeft = { ids -> ids.forEach { store.delete(it) } }
         val made = groups.create("Barletta", "Gory")
-        store.save(made.groupId, listOf(got("k1", 1, jpeg(1))))
-        store.save("kept", listOf(got("k2", 1, jpeg(2))))
+        store.allowSave(made.groupId); store.save(made.groupId, listOf(got("k1", 1, jpeg(1))))
+        store.allowSave("kept"); store.save("kept", listOf(got("k2", 1, jpeg(2))))
         groups.leaveGroup(made.groupId)
         assertNull(files[made.groupId])
         assertTrue(files.containsKey("kept"))
@@ -57,6 +59,26 @@ class GroupPictureStoreTest {
 
     @Test fun brokenTextIsIgnored() {
         files["g1"] = "{not json"
-        assertTrue(store.load("g1").isEmpty())
+        assertTrue(store.load("g1", 1_000).isEmpty())
+    }
+
+    @Test fun oldKeptPicturesAreDroppedOnLoad() {
+        store.allowSave("g1")
+        store.save("g1", listOf(got("fresh", 1, jpeg(1)).copy(sentAt = 1_000_000), got("stale", 1, jpeg(2)).copy(sentAt = 1_000)))
+        val now = 1_000 + GroupPictureStore.MAX_AGE_SECONDS + 1
+        assertEquals(setOf("fresh"), store.load("g1", now).map { it.rider }.toSet())
+    }
+
+    @Test fun aSaveAfterLeavingOrWipingNeverBringsTheFileBack() {
+        store.allowSave("g1")
+        store.delete("g1")
+        store.save("g1", listOf(got("k1", 1, jpeg(1))))
+        assertNull(files["g1"])
+        store.allowSave("g2")
+        store.save("g2", listOf(got("k1", 1, jpeg(1))))
+        assertTrue(files.containsKey("g2"))
+        store.forgetAll()
+        store.save("g2", listOf(got("k1", 2, jpeg(1))))
+        assertEquals(1, store.load("g2", 1_000).single().sequence.toInt())
     }
 }

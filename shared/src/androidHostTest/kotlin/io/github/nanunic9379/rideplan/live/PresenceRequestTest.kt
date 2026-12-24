@@ -34,7 +34,7 @@ class PresenceRequestTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, val picture: RiderPicture? = null, val pictureStore: GroupPictureStore? = null) {
+    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, var picture: RiderPicture? = null, val pictureStore: GroupPictureStore? = null) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         @Volatile var now = 0L
@@ -144,6 +144,46 @@ class PresenceRequestTest {
         val reopened = withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
         assertEquals(listOf(pic), reopened.values.toList())
         listener.cancel()
+    }
+
+    /** #892: the picture is read again when answering: switched off since sharing started, nothing is sent. */
+    @Test
+    fun noPictureWhenItWasSwitchedOff() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 11).toByte() })!!
+        val gory = Phone(picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        gory.picture = null
+        val pictures = scope.async { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
+        delay(300)
+        nico.listen(nicoId)
+        delay(2_000)
+        assertFalse(pictures.isCompleted)
+        pictures.cancel()
+    }
+
+    /** #892: what was kept is part of every later write, not replaced by the first picture received. */
+    @Test
+    fun keptPicturesAreNotDroppedByTheFirstSave() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 13).toByte() })!!
+        val old = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 17).toByte() })!!
+        val files = mutableMapOf<String, String>()
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
+        val gory = Phone(picture = pic)
+        val nico = Phone(pictureStore = store)
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        store.allow(nicoId)
+        store.save(nicoId, listOf(ReceivedPicture("someone-else", 1, kotlin.time.Clock.System.now().epochSeconds, old)))
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val got = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.size == 2 } } }
+        delay(300)
+        nico.listen(nicoId)
+        assertEquals(setOf(pic, old), got.await().values.toSet())
+        delay(500)
+        assertEquals(2, store.load(nicoId, kotlin.time.Clock.System.now().epochSeconds).size)
     }
 
     @Test

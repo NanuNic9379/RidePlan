@@ -413,10 +413,13 @@ class LiveShareHub(
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
         val out = schedule.now(fix, now, zones, inZone = inZoneShare()) ?: return
         lastAnswerMs = now
+        // Read again: the switch may have been turned off or the picture removed since sharing started (#892).
+        val picture = currentPicture()
+        positions.picture = picture
         scope.launch(sendContext) {
             runCatching { positions.send(out) }
-            // Only with an answer actually sent, so zones, "nothing in a private zone" and the gap all apply to the picture too (#892).
-            if (newRider) runCatching { positions.sendPictureNow() }
+            // Only with an answer actually sent, so zones, "nothing in a private zone" and the gap all apply to the picture too.
+            if (newRider && picture != null) runCatching { positions.sendPictureNow() }
         }
     }
 

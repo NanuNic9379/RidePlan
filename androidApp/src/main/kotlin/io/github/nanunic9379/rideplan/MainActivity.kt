@@ -1610,6 +1610,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()
+        session.groupPictures.forgetAll()
         File(filesDir, "group-pictures").deleteRecursively()
         VoskModels.wipe()
         session.prices.wipe()
