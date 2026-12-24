@@ -232,10 +232,11 @@
     <string name="zones_add">Add a private zone</string>
     <string name="zones_delete">Delete</string>
     <string name="zones_radius">%1$d m</string>
-    <string name="zones_suggested">Where your rides start or finish:</string>
-    <string name="zones_candidate">Start or finish of “%1$s” (%2$d rides)</string>
-    <string name="zones_candidate_unnamed">Start or finish of a ride (%1$d rides)</string>
-    <string name="zones_other_place">Another place</string>
+    <string name="place_input_label">Place</string>
+    <string name="place_input_here">Where I am now</string>
+    <string name="place_input_saved">One of my saved places</string>
+    <string name="place_input_coords">Enter coordinates</string>
+    <string name="zones_add_hint">Inside this circle your position is not shared.</string>
     <string name="zones_coords">Coordinates (lat, lon)</string>
     <string name="zones_coords_help">Long press the place in a map app and copy its coordinates.</string>
     <string name="zones_coords_invalid">These are not coordinates: write them like 40.6667, 16.6043.</string>
@@ -1808,7 +1809,6 @@
     <string name="places_empty">No saved places yet. Add one and it shows up on the Explore map, one tap from the fastest road there.</string>
     <string name="places_add">Add a place</string>
     <string name="places_move_up">Move up</string>
-    <string name="places_here">My position</string>
     <string name="places_here_failed">The position is not available now. Choose another option.</string>
     <string name="places_search">Search an address</string>
     <string name="places_search_loading">Searching…</string>
@@ -3790,6 +3790,7 @@
     <string name="tour_fn_ride_feedback_3">Switches for ratings and comments|Settings, People and privacy, Publish on Nostr</string>
     <string name="tour_functions_row">Included functions (%1$d)</string>
     <string name="whats_new_1306_tour_update">A richer guided tour: new steps for groups of friends, the Ride plan with days, Fix it, your own pace, searching your rides and the home screen widgets, and in More features each step now lists the functions it covers and where to find or switch each one. Start it from Settings, About and updates.</string>
+    <string name="whats_new_1307_place_input">Private zones and saved places now use the same place input: search an address, “Where I am now”, or (for a zone) one of your saved places, with coordinates tucked away under “Enter coordinates”. The “Start or finish of a ride” suggestions are gone.</string>
     <string name="tour_functions_expanded">Expanded</string>
     <string name="tour_functions_collapsed">Collapsed</string>
     <string name="old_route_by_reason">Route updated by %1$s: %2$s</string>

@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -35,34 +37,32 @@ import io.github.nanunic9379.rideplan.resources.zone_share_note
 import io.github.nanunic9379.rideplan.resources.zone_share_nothing
 import io.github.nanunic9379.rideplan.resources.zone_share_title
 import io.github.nanunic9379.rideplan.resources.zones_add
-import io.github.nanunic9379.rideplan.resources.zones_candidate
-import io.github.nanunic9379.rideplan.resources.zones_candidate_unnamed
-import io.github.nanunic9379.rideplan.resources.zones_coords
-import io.github.nanunic9379.rideplan.resources.zones_coords_help
-import io.github.nanunic9379.rideplan.resources.zones_coords_invalid
+import io.github.nanunic9379.rideplan.resources.zones_add_hint
 import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.resources.zones_empty
 import io.github.nanunic9379.rideplan.resources.zones_name
 import io.github.nanunic9379.rideplan.resources.zones_name_default
-import io.github.nanunic9379.rideplan.resources.zones_other_place
 import io.github.nanunic9379.rideplan.resources.zones_radius
 import io.github.nanunic9379.rideplan.resources.zones_save
-import io.github.nanunic9379.rideplan.resources.zones_suggested
 import io.github.nanunic9379.rideplan.resources.zones_text
 import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
-import io.github.nanunic9379.rideplan.ride.PrivateZones
+import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Private zones in the profile (#6): the list, delete, and adding one from where your rides
- * start and finish or from coordinates copied from a map app.
+ * Private zones in the profile (#6): the list, delete, and adding one with
+ * the shared place input (#897).
  */
 @Composable
-fun PrivateZonesSection(store: ProfileStore) {
+fun PrivateZonesSection(
+    store: ProfileStore,
+    locate: (suspend () -> LatLon?)? = null,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+) {
     val zones = store.data.privateZones
     var adding by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,8 +97,7 @@ fun PrivateZonesSection(store: ProfileStore) {
         }
     }
     if (adding) {
-        val candidates = remember(store.data) { PrivateZones.candidates(store.data.rides, zones).take(5) }
-        AddZoneDialog(candidates, onDismiss = { adding = false }) { place, name, radius ->
+        AddZoneDialog(store.data.places, locate, searchPlaces, onDismiss = { adding = false }) { place, name, radius ->
             adding = false
             store.update { it.addZone(PrivateZone.around(place, name, radius, ProfileData.newId())) }
         }
@@ -107,58 +106,22 @@ fun PrivateZonesSection(store: ProfileStore) {
 
 @Composable
 private fun AddZoneDialog(
-    candidates: List<PrivateZones.Candidate>,
+    savedPlaces: List<SavedPlace>,
+    locate: (suspend () -> LatLon?)?,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)?,
     onDismiss: () -> Unit,
     onSave: (place: LatLon, name: String, radiusM: Int) -> Unit,
 ) {
-    // Index in candidates, or -1 for coordinates typed by hand.
-    var picked by remember { mutableStateOf(if (candidates.isEmpty()) -1 else 0) }
-    var coords by remember { mutableStateOf("") }
+    val input = remember { PlaceInputState() }
     val defaultName = stringResource(Res.string.zones_name_default)
     var name by remember { mutableStateOf(defaultName) }
     var radius by remember { mutableStateOf(PrivateZone.DEFAULT_RADIUS_M) }
-    val place = if (picked >= 0) candidates.getOrNull(picked)?.point else PrivateZones.parseLatLon(coords)
+    val place = input.point
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.zones_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (candidates.isNotEmpty()) {
-                    Text(stringResource(Res.string.zones_suggested), style = MaterialTheme.typography.bodyMedium)
-                    candidates.forEachIndexed { i, c ->
-                        val label = c.rideName?.let { stringResource(Res.string.zones_candidate, it, c.rides) }
-                            ?: stringResource(Res.string.zones_candidate_unnamed, c.rides)
-                        Choice(label, picked == i) { picked = i }
-                    }
-                    Choice(stringResource(Res.string.zones_other_place), picked == -1) { picked = -1 }
-                }
-                if (picked == -1) {
-                    OutlinedTextField(
-                        value = coords,
-                        onValueChange = { coords = it },
-                        label = { Text(stringResource(Res.string.zones_coords)) },
-                        placeholder = { Text("40.6667, 16.6043") },
-                        isError = coords.isNotBlank() && place == null,
-                        supportingText = {
-                            Text(stringResource(if (coords.isNotBlank() && place == null) Res.string.zones_coords_invalid else Res.string.zones_coords_help))
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(30) },
-                    label = { Text(stringResource(Res.string.zones_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                ChoiceGrid(
-                    PrivateZone.RADII_M.map { stringResource(Res.string.zones_radius, it) },
-                    PrivateZone.RADII_M.indexOf(radius),
-                    onSelect = { radius = PrivateZone.RADII_M[it] },
-                )
-            }
+            AddZoneBody(input, savedPlaces, locate, searchPlaces, name, { name = it }, radius, { radius = it })
         },
         confirmButton = {
             Button(onClick = { place?.let { onSave(it, name.ifBlank { defaultName }, radius) } }, enabled = place != null, shape = Radius.Control) {
@@ -167,6 +130,36 @@ private fun AddZoneDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) } },
     )
+}
+
+/** What the private zone dialog holds; apart from the dialog window so a screenshot test can draw it. */
+@Composable
+fun AddZoneBody(
+    input: PlaceInputState,
+    savedPlaces: List<SavedPlace>,
+    locate: (suspend () -> LatLon?)?,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)?,
+    name: String,
+    onName: (String) -> Unit,
+    radius: Int,
+    onRadius: (Int) -> Unit,
+) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.zones_add_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PlaceInput(input, locate, searchPlaces, savedPlaces) { onName(it.take(SavedPlace.MAX_NAME)) }
+        OutlinedTextField(
+            value = name,
+            onValueChange = { onName(it.take(SavedPlace.MAX_NAME)) },
+            label = { Text(stringResource(Res.string.zones_name)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        ChoiceGrid(
+            PrivateZone.RADII_M.map { stringResource(Res.string.zones_radius, it) },
+            PrivateZone.RADII_M.indexOf(radius),
+            onSelect = { onRadius(PrivateZone.RADII_M[it]) },
+        )
+    }
 }
 
 @Composable

@@ -232,10 +232,11 @@
     <string name="zones_add">Añadir una zona privada</string>
     <string name="zones_delete">Eliminar</string>
     <string name="zones_radius">%1$d m</string>
-    <string name="zones_suggested">Donde empiezan o terminan tus rutas:</string>
-    <string name="zones_candidate">Salida o llegada de «%1$s» (%2$d rutas)</string>
-    <string name="zones_candidate_unnamed">Salida o llegada de una ruta (%1$d rutas)</string>
-    <string name="zones_other_place">Otro lugar</string>
+    <string name="place_input_label">Lugar</string>
+    <string name="place_input_here">Dónde estoy ahora</string>
+    <string name="place_input_saved">Uno de mis lugares guardados</string>
+    <string name="place_input_coords">Introducir coordenadas</string>
+    <string name="zones_add_hint">Dentro de este círculo tu posición no se comparte.</string>
     <string name="zones_coords">Coordenadas (lat, lon)</string>
     <string name="zones_coords_help">Mantén pulsado el lugar en una app de mapas y copia sus coordenadas.</string>
     <string name="zones_coords_invalid">Esto no son coordenadas: escríbelas como 40.6667, 16.6043.</string>
@@ -1808,7 +1809,6 @@
     <string name="places_empty">Aún no hay lugares guardados. Añade uno y aparecerá en el mapa Explorar, a un toque de la carretera más rápida.</string>
     <string name="places_add">Añadir un lugar</string>
     <string name="places_move_up">Subir</string>
-    <string name="places_here">Mi posición</string>
     <string name="places_here_failed">La posición no está disponible ahora. Elige otra opción.</string>
     <string name="places_search">Buscar una dirección</string>
     <string name="places_search_loading">Buscando…</string>
@@ -3808,6 +3808,7 @@
     <string name="tour_fn_ride_feedback_3">Interruptores de valoraciones y comentarios|Ajustes, Personas y privacidad, Publicar en Nostr</string>
     <string name="tour_functions_row">Funciones incluidas (%1$d)</string>
     <string name="whats_new_1306_tour_update">Un recorrido guiado más completo: pasos nuevos sobre grupos de amigos, el Plan del recorrido con días, Arreglarlo, tu propio ritmo, la búsqueda de rutas y los widgets de la pantalla de inicio; en Más funciones cada paso enumera las funciones que incluye y dónde encontrarlas o apagarlas. Empiézalo desde Ajustes, Información y actualizaciones.</string>
+    <string name="whats_new_1307_place_input">Las zonas privadas y los lugares guardados usan ahora la misma entrada de lugar: buscar una dirección, «Dónde estoy ahora» o (en una zona) uno de tus lugares guardados, con las coordenadas en «Introducir coordenadas». Desaparecen las sugerencias «Salida o llegada de una ruta».</string>
     <string name="tour_functions_expanded">Abierto</string>
     <string name="tour_functions_collapsed">Cerrado</string>
     <string name="old_route_by_reason">Ruta actualizada por %1$s: %2$s</string>

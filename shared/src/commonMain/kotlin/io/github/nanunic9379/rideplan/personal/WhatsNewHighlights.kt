@@ -94,6 +94,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
 import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
+import io.github.nanunic9379.rideplan.resources.whats_new_1307_place_input
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -588,6 +589,11 @@ object WhatsNewHighlights {
             1306,
             listOf(Highlight(AppIcons.Explore, Res.string.whats_new_1306_tour_update)),
             offersTour = true,
+        ),
+        // Private zones and saved places share one place input: search, Where I am now, a saved place, coordinates folded; no more ride start/finish guesses (#897).
+        WhatsNewRelease(
+            1307,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_1307_place_input)),
         ),
     )
 
