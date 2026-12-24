@@ -3668,7 +3668,14 @@
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>
     <string name="zone_share_note">In einer privaten Zone wird dein genauer Standort nie gesendet. Das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) zeigt Freunden grob, wo du bist; bei „Nichts senden“ verschwindest du von ihrer Karte, bis du die Zone verlässt.</string>
-    <string name="location_off_title">Standort ist aus</string>
+    <string name="rides_duplicate_selected">Ausgewählte Touren duplizieren</string>
+    <plurals name="snack_rides_duplicated">
+        <item quantity="one">%1$d Tour dupliziert</item>
+        <item quantity="other">%1$d Touren dupliziert</item>
+    </plurals>
+    <string name="setting_duplicate_selection">In der Auswahl duplizieren</string>
+    <string name="setting_duplicate_selection_sub">Zeigt die Schaltfläche „Duplizieren“, wenn du Touren in der Liste auswählst</string>
+    <string name="whats_new_1299_duplicate_many">Mehrere Touren duplizieren: Wenn du Touren in der Liste auswählst, erscheint die Schaltfläche „Duplizieren“, die alle auf einmal kopiert; „Rückgängig“ entfernt die Kopien. Du kannst sie im Sortier- und Filterblatt ausschalten.</string>, <string name="location_off_title">Standort ist aus</string>
     <string name="location_off_text">Schalte den Standort deines Telefons ein, damit RidePlan zeigen kann, wo du bist. Er verlässt nie das Telefon.</string>
     <string name="location_off_confirm">Einschalten</string>
     <string name="location_blocked_title">Standort nicht erlaubt</string>

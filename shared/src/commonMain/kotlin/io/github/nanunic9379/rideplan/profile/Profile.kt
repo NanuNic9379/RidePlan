@@ -664,6 +664,19 @@ data class ProfileData(
         return copy(rides = listOf(original.duplicate(newId, copyName, now)) + rides) to newId
     }
 
+    /**
+     * Adds a copy of every ride of [ids] in one step (#849), each named by [copyName] and made like
+     * [duplicate]. The copies go on top in the order of the list, so the first one is the copy of the
+     * first picked ride; their ids come back in that order. Null if none of [ids] exists. Undo is
+     * [deleteRides] of the returned ids: copies have no recorded tracks.
+     */
+    fun duplicateRides(ids: Set<String>, copyName: (SavedRide) -> String, now: Long, newId: () -> String = { Companion.newId() }): Pair<ProfileData, List<String>>? {
+        val originals = rides.filter { it.id in ids }
+        if (originals.isEmpty()) return null
+        val copies = originals.map { it.duplicate(newId(), copyName(it), now) }
+        return copy(rides = copies + rides) to copies.map { it.id }
+    }
+
     fun rename(id: String, name: String): ProfileData = change(id) { it.copy(name = name.trim().ifEmpty { null }) }
 
     fun setFavourite(id: String, favourite: Boolean): ProfileData = change(id) { it.copy(favourite = favourite) }

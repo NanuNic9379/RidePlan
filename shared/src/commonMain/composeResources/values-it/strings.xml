@@ -3668,7 +3668,14 @@
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>
     <string name="zone_share_note">In una zona privata la tua posizione esatta non viene mai inviata. L’area approssimativa (circa 5 km, senza velocità né direzione) permette agli amici di vedere più o meno dove sei; con Non inviare nulla sparisci dalla loro mappa finché non esci.</string>
-    <string name="location_off_title">La posizione è disattivata</string>
+    <string name="rides_duplicate_selected">Duplica i giri selezionati</string>
+    <plurals name="snack_rides_duplicated">
+        <item quantity="one">%1$d giro duplicato</item>
+        <item quantity="other">%1$d giri duplicati</item>
+    </plurals>
+    <string name="setting_duplicate_selection">Duplica in modalità selezione</string>
+    <string name="setting_duplicate_selection_sub">Mostra il pulsante Duplica quando selezioni dei giri nella lista</string>
+    <string name="whats_new_1299_duplicate_many">Duplicare più giri: quando selezioni dei giri nella lista compare il pulsante Duplica, che li copia tutti insieme; Annulla toglie le copie. Lo spegni nel foglio di ordinamento e filtri.</string>, <string name="location_off_title">La posizione è disattivata</string>
     <string name="location_off_text">Attiva la posizione del telefono così RidePlan può mostrarti dove sei. Non lascia mai il telefono.</string>
     <string name="location_off_confirm">Attiva</string>
     <string name="location_blocked_title">La posizione non è consentita</string>

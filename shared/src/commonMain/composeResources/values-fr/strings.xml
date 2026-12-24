@@ -3687,7 +3687,14 @@
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>
     <string name="zone_share_note">Dans une zone privée, ta position exacte n’est jamais envoyée. La zone approximative (environ 5 km, sans vitesse ni direction) laisse tes amis voir à peu près où tu es ; avec Ne rien envoyer, tu disparais de leur carte jusqu’à ta sortie.</string>
-    <string name="location_off_title">La localisation est désactivée</string>
+    <string name="rides_duplicate_selected">Dupliquer les trajets sélectionnés</string>
+    <plurals name="snack_rides_duplicated">
+        <item quantity="one">%1$d trajet dupliqué</item>
+        <item quantity="other">%1$d trajets dupliqués</item>
+    </plurals>
+    <string name="setting_duplicate_selection">Dupliquer dans la sélection</string>
+    <string name="setting_duplicate_selection_sub">Affiche le bouton Dupliquer quand tu sélectionnes des trajets dans la liste</string>
+    <string name="whats_new_1299_duplicate_many">Dupliquer plusieurs trajets : quand tu sélectionnes des trajets dans la liste, le bouton Dupliquer les copie tous d’un coup ; Annuler retire les copies. Tu peux le désactiver dans la feuille de tri et filtres.</string>, <string name="location_off_title">La localisation est désactivée</string>
     <string name="location_off_text">Active la localisation du téléphone pour que RidePlan puisse montrer où tu es. Elle ne quitte jamais le téléphone.</string>
     <string name="location_off_confirm">Activer</string>
     <string name="location_blocked_title">Localisation non autorisée</string>
