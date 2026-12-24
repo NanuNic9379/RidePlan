@@ -725,4 +725,18 @@ class WidgetModelTest {
             assertFalse(label, all(model).contains("Plan a ride to see fuel and cost."))
         }
     }
+
+    @Test
+    fun `with no ride planned the buttons skip every ride-dependent tile and later tiles backfill (#887)`() {
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        fun labels(config: WidgetConfig, size: WidgetSize) =
+            fuelCells(WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today, nowMs = nowMs).root).map { it.label }
+        // Default Fuel on 4x4: the Ride length and Ride day tiles are gone, the odometer stays.
+        val all = labels(WidgetConfig.of(WidgetPreset.FUEL), WidgetSize.S4X4)
+        assertFalse(all.toString(), all.any { it == "Ride length" || it == "Ride day" })
+        assertTrue(all.toString(), all.contains("Odometer"))
+        // 4x2 with ride tiles early in the list: later slots backfill.
+        val custom = WidgetConfig(preset = "fuel", fuelButtons = true, slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop", "next_ride_distance", "next_ride_day", "km_since_refuel", "tank_size"))
+        assertEquals(listOf("Safe range", "Since refuel", "Tank size"), labels(custom, WidgetSize.S4X2))
+    }
 }

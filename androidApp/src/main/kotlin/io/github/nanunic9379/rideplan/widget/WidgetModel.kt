@@ -216,7 +216,7 @@ object WidgetModels {
         } - buttonSlots).coerceAtLeast(1)
         // With the buttons on, tiles that only need a planned ride give way to the next ones, so the buttons never push the tiles out (#887).
         val skipNoRide = buttons != null && preset == WidgetPreset.FUEL
-        val configured = config.slotsFor(size).take(if (skipNoRide) WIDGET_MAX_SLOTS else capacity)
+        val configured = if (skipNoRide) config.slots.take(WIDGET_MAX_SLOTS).map(WidgetSlot::of) else config.slotsFor(size).take(capacity)
         // A widget saved before the tall sizes has only the first slots of its preset: the preset's later ones fill the new rows.
         val slots = if (tall && preset != WidgetPreset.CUSTOM) {
             configured + preset.slots.filter { it.id !in config.slots }.map { it as WidgetSlot? }.take((capacity - configured.size).coerceAtLeast(0))
@@ -250,7 +250,7 @@ object WidgetModels {
             )
         }
         val cells = if (skipNoRide) {
-            val kept = allCells.filterIndexed { i, c -> i == 0 || c.reason != WidgetEmpty.NO_NEXT_RIDE }
+            val kept = allCells.filterIndexed { i, c -> i == 0 || c.reason != WidgetEmpty.NO_NEXT_RIDE && c.reason != WidgetEmpty.NOTHING_PLANNED }
             kept.take(capacity)
         } else allCells
         // A custom widget never shows a blank: every unfilled slot of this size is a "+ Add" tile.
