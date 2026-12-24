@@ -144,6 +144,7 @@ object UpdateStore {
             return if (UpdateChannel.parse(preferences(context).getString("channel", null)) == UpdateChannel.BETA) UpdateChannel.BETA else UpdateChannel.STABLE
         }
         val prefs = preferences(context)
+        dropBetaStoredAsStable(prefs)
         val origin = prefs.getString("origin", null)?.let { runCatching { InstallOrigin.valueOf(it) }.getOrNull() } ?: run {
             // Never updated since install: a new rider. Recorded now, because later updates would look like "existing".
             val fresh = runCatching {
@@ -172,6 +173,14 @@ object UpdateStore {
         ui = null
     }
 
+    /**
+     * Before the channels, the "latest" Release was a v0.M.N beta that the old app stored as Stable
+     * (and the bridge build still is, #891): such a record is dropped, it must not count as a Stable.
+     */
+    private fun dropBetaStoredAsStable(prefs: android.content.SharedPreferences) {
+        if (UpdateRules.isStoredBetaTag(prefs.getString("stable_tag", null))) prefs.edit().remove("stable_code").remove("stable_tag").apply()
+    }
+
     /** A Stable manifest was seen: its version code, and that Stable exists from now on. */
     fun recordStable(context: Context, versionCode: Int, tag: String?) {
         preferences(context).edit().putInt("stable_code", versionCode).putString("stable_tag", tag).apply()
@@ -180,7 +189,8 @@ object UpdateStore {
     /** "1.0.0" when this build is the promoted Stable version the cached manifest names. */
     fun installedStableName(context: Context): String? {
         val prefs = preferences(context)
-        return prefs.getString("stable_tag", null)?.takeIf { prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
+        return prefs.getString("stable_tag", null)
+            ?.takeIf { !UpdateRules.isStoredBetaTag(it) && prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
     }
 
     fun lastCheckedMs(context: Context): Long? = preferences(context).getLong("last_check_ms", -1L).takeIf { it >= 0 }
@@ -189,7 +199,10 @@ object UpdateStore {
         preferences(context).edit().putLong("last_check_ms", System.currentTimeMillis()).apply()
     }
 
-    fun latestStableCode(context: Context): Int? = preferences(context).getInt("stable_code", 0).takeIf { it > 0 }
+    fun latestStableCode(context: Context): Int? {
+        val prefs = preferences(context)
+        return prefs.getInt("stable_code", 0).takeIf { it > 0 && !UpdateRules.isStoredBetaTag(prefs.getString("stable_tag", null)) }
+    }
 
     fun migrationNoticePending(context: Context): Boolean = preferences(context).getBoolean("migration_notice", false)
 

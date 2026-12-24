@@ -35,6 +35,14 @@ object UpdateManifest {
     const val BETA_RELEASES_READ = 10
 
     /**
+     * The Releases list also holds the routing-* data pre-releases, published in batches, which can
+     * push the newest app beta far down (#891): the list is read in pages of this size, newest first,
+     * until a page has an app pre-release, at most [RELEASE_PAGES_MAX] pages.
+     */
+    const val RELEASE_PAGE_SIZE = 30
+    const val RELEASE_PAGES_MAX = 5
+
+    /**
      * The release to offer, or null when it is not newer than [installedVersionCode], has no APK for
      * [supportedAbis], or has no usable SHA-256 digest (no install without a checksum). A manifest
      * that is not valid JSON, or lacks a tag, assets, names or URLs, throws. A tag with no number
@@ -90,6 +98,17 @@ object UpdateManifest {
         val tag = json.getValue("tag_name").jsonPrimitive.content
         return tag.takeIf { channelOf(json, tag) == UpdateChannel.STABLE }
     }
+
+    /** True when [releasesText] (one page of the Releases API) holds a published app pre-release "v0.M.N". */
+    fun hasBetaCandidate(releasesText: String): Boolean =
+        Json.parseToJsonElement(releasesText).jsonArray.map { it.jsonObject }.any { r ->
+            r["draft"].bool() != true && r["prerelease"].bool() == true &&
+                ((r["tag_name"] as? JsonPrimitive)?.contentOrNull?.let { UpdateRules.versionCodeFromTag(it) } != null)
+        }
+
+    /** The pages of the Releases API as one list. */
+    fun mergeReleasePages(pages: List<String>): String =
+        kotlinx.serialization.json.JsonArray(pages.flatMap { Json.parseToJsonElement(it).jsonArray }).toString()
 
     /**
      * The Beta check: [releasesText] is the answer of the GitHub API for the newest Releases. The

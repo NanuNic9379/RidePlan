@@ -75,6 +75,26 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a beta tag saved as stable by an old app is recognised`() {
+        assertTrue(UpdateRules.isStoredBetaTag("v0.2.1310"))
+        assertFalse(UpdateRules.isStoredBetaTag("v1.0.0"))
+        assertFalse(UpdateRules.isStoredBetaTag(null))
+    }
+
+    @Test
+    fun `the beta is found past a page full of routing pre-releases`() {
+        val routing = (1..30).joinToString(",") { """{"tag_name":"routing-it-$it","prerelease":true,"draft":false,"assets":[]}""" }
+        val page1 = "[$routing]"
+        val page2 = "[${release("v0.2.1310")}]"
+        assertFalse(UpdateManifest.hasBetaCandidate(page1))
+        assertTrue(UpdateManifest.hasBetaCandidate(page2))
+        val merged = UpdateManifest.mergeReleasePages(listOf(page1, page2))
+        val outcome = UpdateManifest.evaluateBeta(merged, 1300, abis) as UpdateOutcome.Available
+        assertEquals(1310, outcome.release.versionCode)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(page1, 1300, abis))
+    }
+
+    @Test
     fun `stable code is read only from a stable manifest`() {
         assertEquals(340, UpdateManifest.stableVersionCode(stableManifest()))
         assertNull(UpdateManifest.stableVersionCode(stableManifest(channel = "beta", tag = "v0.1.340")))

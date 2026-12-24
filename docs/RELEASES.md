@@ -115,6 +115,11 @@ python data/release_notes.py stable-check releases.json bugs.json "$(date -u +%Y
   every beta after the previous Stable, up to the promoted one, newest beta first, each note once
   (`promote-notes` in `data/release_notes.py`). A daily beta lists one note per merged PR so this works.
 
+**Finding the newest beta.** The Releases list also holds the many `routing-*` data pre-releases,
+published in batches. The app reads it in pages of 30, newest first, until a page has an app
+pre-release (at most 5 pages), and skips every non-app tag. A stored "Stable" record that is really a
+`v0.M.N` tag (saved by an older app) is dropped at start and never counts as a Stable.
+
 Pruning keeps the newest 30 pre-releases, about a month of daily betas: promote well inside that window.
 
 ## Update channels: Stable and Beta (#183)

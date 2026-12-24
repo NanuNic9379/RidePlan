@@ -109,10 +109,12 @@ jobs:
           bridge=$(python3 -I -c 'import json; print(str(json.load(open("gate.json"))["bridge"]).lower())')
           if [ "$publish" = "true" ]; then
             # Drafts of earlier failed runs (app tags only) are removed before a new publish.
-            python3 -I data/release_notes.py draft-tags releases.json | while read -r tag; do
+            # Never fatal: a draft has no tag to clean up, and a failure here must not stop the beta.
+            python3 -I data/release_notes.py draft-tags releases.json > drafts.txt
+            while read -r tag; do
               echo "Removing leftover draft $tag"
-              gh release delete "$tag" --yes --cleanup-tag
-            done
+              gh release delete "$tag" --yes || echo "::warning::Could not remove the leftover draft $tag"
+            done < drafts.txt
           fi
           echo "Last published beta: ${last:-none}. Publish: $publish ($reason)"
           echo "### Daily beta: $publish" >> "$GITHUB_STEP_SUMMARY"

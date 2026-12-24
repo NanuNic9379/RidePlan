@@ -38,14 +38,15 @@ data class ReleaseInfo(
 /**
  * Update from the GitHub Releases (#30, #183).
  * Stable: one static file, the manifest of the latest Release that is not a pre-release.
- * Beta: the newest ten Releases from the GitHub API, the pre-releases among them. No data sent
+ * Beta: the newest Releases from the GitHub API (pages until an app pre-release is found), the pre-releases among them. No data sent
  * beyond what every web request carries (IP address, "RidePlan-Android" as the client).
  */
 object GithubUpdater {
     // Static release asset avoids the anonymous REST API's shared 60-request/hour IP limit.
     private const val LATEST = "https://github.com/${BuildConfig.UPDATE_REPO}/releases/latest/download/rideplan-update.json"
-    private const val RELEASES = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases?per_page=${UpdateManifest.BETA_RELEASES_READ}"
+    private const val RELEASES = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases?per_page=${UpdateManifest.RELEASE_PAGE_SIZE}"
     private const val TIMEOUT_MS = 15_000
+    private const val RELEASES_PAGE_CAP = 1_048_576
 
     /** The outcome of a check on [channel]. Call off the main thread. Throws IOException when GitHub cannot be reached or answers badly. */
     fun check(context: Context, channel: UpdateChannel): UpdateOutcome {
@@ -60,7 +61,15 @@ object GithubUpdater {
         val stableText = runCatching { fetchStable() }.getOrNull()
         val stable = stableText?.let { runCatching { UpdateManifest.evaluateStable(it, installed, abis) }.getOrNull() }
         stableText?.let { rememberStable(prefs, it) }
-        val list = fetch(RELEASES, accept = "application/vnd.github+json") ?: throw IOException("GitHub releases list not found")
+        // routing-* pre-releases come in batches and can fill a page: read on until an app beta shows up.
+        val pages = mutableListOf<String>()
+        for (page in 1..UpdateManifest.RELEASE_PAGES_MAX) {
+            val text = fetch("$RELEASES&page=$page", accept = "application/vnd.github+json", cap = RELEASES_PAGE_CAP)
+                ?: if (page == 1) throw IOException("GitHub releases list not found") else break
+            pages += text
+            if (UpdateManifest.hasBetaCandidate(text) || text.trim() == "[]") break
+        }
+        val list = UpdateManifest.mergeReleasePages(pages)
         return UpdateManifest.evaluateBeta(list, installed, abis, stable)
     }
 
@@ -82,7 +91,7 @@ object GithubUpdater {
     /** The Stable manifest, or null when there is no Stable Release yet (GitHub answers 404 for "latest"). */
     private fun fetchStable(): String? = fetch(LATEST, accept = "application/json")
 
-    private fun fetch(url: String, accept: String): String? {
+    private fun fetch(url: String, accept: String, cap: Int = 524_288): String? {
         val conn = open(url).apply {
             setRequestProperty("Accept", accept)
             setRequestProperty("Cache-Control", "no-cache")
@@ -91,7 +100,7 @@ object GithubUpdater {
         try {
             if (conn.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("GitHub update manifest HTTP ${conn.responseCode}")
-            return conn.inputStream.use { io.github.nanunic9379.rideplan.route.RouteStream.readCapped(it, 524_288) }.decodeToString()
+            return conn.inputStream.use { io.github.nanunic9379.rideplan.route.RouteStream.readCapped(it, cap) }.decodeToString()
         } finally {
             conn.disconnect()
         }
