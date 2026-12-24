@@ -1701,6 +1701,8 @@ private fun MapScreen(
                             store.update { it.copy(settings = change(it.settings)) }
                             // #844: switching a photo layer on with nothing to draw says so, once, with a way to add or manage.
                             PhotoLayerHint.forChange(before, after, store.data.photoSpots)?.let { hint ->
+                                // The sheet is modal: close it, or the snackbar and its Manage action sit behind its scrim.
+                                layersOpen = false
                                 scope.launch {
                                     val message = getString(
                                         when (hint) {
