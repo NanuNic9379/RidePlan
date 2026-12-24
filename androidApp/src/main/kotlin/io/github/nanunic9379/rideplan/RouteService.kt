@@ -14,6 +14,7 @@ import io.github.nanunic9379.rideplan.ride.Town
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.MapRetention
+import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
@@ -317,24 +318,25 @@ class RouteService(context: Context) {
      * The cells of every area a ride crosses, one area after the other; progress counts over all of
      * them. [holder]: fetched by itself for it (#418), see the other [download].
      */
-    fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
+    fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
         if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
             val start = done
-            download(part, isActive, { progress(start + it) }, holder)
+            download(part, isActive, { progress(start + it) }, holder, parallel)
             done += part.bytes
         }
     }
 
     /**
-     * Downloads the missing packs one at a time, checks the SHA-256 of each and only then moves
+     * Downloads the missing packs, [parallel] at a time (see [PackProgress.width]), checks the SHA-256 of each and only then moves
      * its tiles into the shared directory. If interrupted, the completed packs are kept.
      * [holder]: the packs are fetched by themselves for it (#418): temporary, removed by
      * [releaseAndClean] once nothing needs them. Null: the rider asked, they stay (#266 aside).
+     * Progress counts the bytes of all packs together and never goes back.
      */
-    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
+    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
         if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
@@ -354,27 +356,29 @@ class RouteService(context: Context) {
             }
             area.tiles.mkdirs()
             installing += plan.packs.map { PackRef(plan.area, it.id) }
-            var done = 0L
+            // Bytes of every pack so far, summed for the caller; the packs run at the same time.
+            val tally = PackProgress(progress)
             // A block's fuel list serves all its cells (#653): fetched once per download, counted once.
             val fuelFiles = HashMap<String, ByteArray?>()
-            for (pack in plan.packs) {
-                staging.deleteRecursively()
+            fun fetch(pack: RoutingPack, active: () -> Boolean) {
+                // One staging directory per pack: concurrent downloads never share files.
+                val packStaging = File(staging, pack.id)
+                packStaging.deleteRecursively()
                 // Checked again before each unpack: other downloads may have used the space meanwhile.
                 if (!StorageFull.hasRoom(dir.usableSpace, pack.bytes)) throw RouteException(RouteError.NO_SPACE)
-                staging.mkdirs()
+                packStaging.mkdirs()
                 val digest = MessageDigest.getInstance("SHA-256")
                 get((pack.release?.let(::releaseUrl) ?: base) + pack.file).use { raw ->
-                    val start = done
-                    val hashed = DigestInputStream(RouteStream.CountingStream(raw) { progress(start + it) }, digest)
+                    val hashed = DigestInputStream(RouteStream.CountingStream(raw) { n -> synchronized(tally) { tally.update(pack.id, n) } }, digest)
                     // Do not close the zip stream: it would close the source before the hash is complete.
                     val zip = ZipInputStream(hashed)
                     while (true) {
-                        if (!isActive()) throw CancellationException()
+                        if (!active()) throw CancellationException()
                         val entry = zip.nextEntry ?: break
                         if (entry.isDirectory) continue
                         // Only Valhalla tiles: no name can escape the directory.
                         if (!TILE.matches(entry.name)) throw RouteException(RouteError.CHECKSUM, entry.name.take(40))
-                        val out = File(staging, entry.name)
+                        val out = File(packStaging, entry.name)
                         out.parentFile?.mkdirs()
                         out.outputStream().buffered(1 shl 16).use { zip.copyTo(it, 1 shl 16) }
                     }
@@ -383,7 +387,7 @@ class RouteService(context: Context) {
                 }
                 val sha = digest.digest().joinToString("") { "%02x".format(it) }
                 if (sha != pack.sha256) throw RouteException(RouteError.CHECKSUM)
-                val tiles = staging.walkTopDown().filter { it.isFile }.map { it.relativeTo(staging).invariantSeparatorsPath }.toList()
+                val tiles = packStaging.walkTopDown().filter { it.isFile }.map { it.relativeTo(packStaging).invariantSeparatorsPath }.toList()
                 // The tile list and the ledger entry come before the tiles move in: if the app is
                 // killed in between, the next cleanup finds a pack fetched by itself that is not
                 // installed and removes what was moved (#418), instead of leaving it forever.
@@ -396,19 +400,50 @@ class RouteService(context: Context) {
                     val target = File(area.tiles, rel)
                     target.parentFile?.mkdirs()
                     target.delete()
-                    if (!File(staging, rel).renameTo(target)) throw IOException("rename")
+                    if (!File(packStaging, rel).renameTo(target)) throw IOException("rename")
                 }
                 var fuelBytes = 0L
                 pack.fuel?.let { fuel ->
-                    if (fuel.file !in fuelFiles) fuelBytes = fuel.bytes
-                    downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles)
+                    // Small lists: one at a time, so that a shared list is fetched and counted once.
+                    synchronized(fuelFiles) {
+                        if (fuel.file !in fuelFiles) fuelBytes = fuel.bytes
+                        downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles)
+                    }
                 }
                 synchronized(packLock) {
                     area.installed.appendText(pack.id + "\n")
                     // Asked for by the rider: theirs now, even if an earlier automatic try left it listed.
                     if (holder == null) changeLedger { it.adopt(listOf(PackRef(plan.area, pack.id))) }
                 }
-                done += pack.bytes + fuelBytes
+                synchronized(tally) { tally.finish(pack.id, pack.bytes + fuelBytes) }
+                packStaging.deleteRecursively()
+            }
+            val width = minOf(parallel, plan.packs.size)
+            if (width <= 1) {
+                for (pack in plan.packs) fetch(pack, isActive)
+            } else {
+                // The first failure stops the others; it is the one reported.
+                val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+                val queue = java.util.concurrent.ConcurrentLinkedQueue(plan.packs)
+                val active = { failure.get() == null && isActive() }
+                val pool = java.util.concurrent.Executors.newFixedThreadPool(width)
+                try {
+                    repeat(width) {
+                        pool.execute {
+                            try {
+                                while (active()) fetch(queue.poll() ?: break, active)
+                            } catch (e: Throwable) {
+                                failure.compareAndSet(null, e)
+                            }
+                        }
+                    }
+                } finally {
+                    // Wait for every worker: nothing may still write into the staging directory afterwards.
+                    pool.shutdown()
+                    while (!pool.awaitTermination(1, java.util.concurrent.TimeUnit.SECONDS)) failure.compareAndSet(null, CancellationException())
+                }
+                failure.get()?.let { throw it }
+                if (!isActive()) throw CancellationException()
             }
             downloadRoadNotes(area, base, plan.cells)
             plan.cells.places?.let { downloadPlaces(area, base, it) }
