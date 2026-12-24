@@ -150,6 +150,8 @@ fun RideSheetSection(
     saved: SavedRide,
     shareText: ((String) -> Unit)?,
     fetchWeather: (suspend (String) -> String)? = null,
+    /** Called after the stops of the ride were replaced or restored (#768): the map shows the ride again. */
+    onStopsReplaced: () -> Unit = {},
 ) {
     val ride = remember(saved) { saved.toRide() }
     val pace = remember(store.data.rides, store.data.tracks, store.data.settings.riderPace) {
@@ -210,7 +212,7 @@ fun RideSheetSection(
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
     val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now, store.data.privateZones) else null
     val fetchState = remember(saved.id) { WeatherFetchState() }
-    val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now)
+    val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now, pace)
     var fixDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var alongDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var moved by remember(saved.id) { mutableStateOf<Pair<List<Int>, Int>?>(null) }
@@ -223,8 +225,9 @@ fun RideSheetSection(
     }
     tookShorter?.let { (before, km) ->
         ShorterTakenLine(km) {
-            store.update { it.restored(before) }
+            store.update { it.undoShorterVariant(before, store.time()) }
             tookShorter = null
+            onStopsReplaced()
         }
     }
     SheetWarningsCard(
@@ -243,11 +246,13 @@ fun RideSheetSection(
         FixSheet(warnings, day, onLeaveEarlier = { minutes, indices ->
             store.update { it.shiftStopTimes(saved.id, indices, minutes, store.time()) }
             moved = indices to minutes
+            tookShorter = null
         }, onShorter = { offer ->
             val before = saved
-            store.update { it.takeShorterVariant(saved.id, offer.variant.id, offer.newKm, store.time()) }
+            store.update { it.takeShorterVariant(saved.id, offer.variant.id, store.time()) }
             tookShorter = before to offer.newKm
             moved = null
+            onStopsReplaced()
         }, onDismiss = { fixDay = null })
     }
     alongDay?.let { day ->

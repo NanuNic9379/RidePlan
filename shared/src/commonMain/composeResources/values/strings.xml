@@ -3176,10 +3176,10 @@
     <string name="fix_moved">Times moved %1$d min earlier.</string>
     <string name="fix_undo">Undo</string>
     <string name="fix_short_title">Take the shorter variant</string>
-    <string name="fix_short_body">%1$s instead of %2$s. Arrive %3$s, %4$s before sunset.</string>
+    <string name="fix_short_body">About %1$s instead of %2$s. Arrive about %3$s, %4$s before sunset.</string>
     <string name="fix_chip_cold_stays">Cold stays</string>
     <string name="fix_confirm_short">Take the shorter variant</string>
-    <string name="fix_short_taken">Shorter variant taken: %1$s now.</string>
+    <string name="fix_short_taken">Shorter variant taken: about %1$s now.</string>
     <string name="tl_title">Along the route</string>
     <string name="tl_sub">Light and temperature when you get there</string>
     <string name="tl_daylight">Daylight</string>

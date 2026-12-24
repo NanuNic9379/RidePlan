@@ -3193,10 +3193,10 @@
     <string name="fix_moved">Heures avancées de %1$d min.</string>
     <string name="fix_undo">Annuler</string>
     <string name="fix_short_title">Prendre la variante plus courte</string>
-    <string name="fix_short_body">%1$s au lieu de %2$s. Arrivée à %3$s, %4$s avant le coucher du soleil.</string>
+    <string name="fix_short_body">Environ %1$s au lieu de %2$s. Arrivée vers %3$s, environ %4$s avant le coucher du soleil.</string>
     <string name="fix_chip_cold_stays">Le froid reste</string>
     <string name="fix_confirm_short">Prendre la variante plus courte</string>
-    <string name="fix_short_taken">Variante plus courte choisie : %1$s maintenant.</string>
+    <string name="fix_short_taken">Variante plus courte choisie : environ %1$s maintenant.</string>
     <string name="tl_title">Le long du parcours</string>
     <string name="tl_sub">Lumière et température quand tu y arrives</string>
     <string name="tl_daylight">Lumière du jour</string>

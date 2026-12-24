@@ -3175,10 +3175,10 @@
     <string name="fix_moved">Zeiten um %1$d Min. vorverlegt.</string>
     <string name="fix_undo">Rückgängig</string>
     <string name="fix_short_title">Die kürzere Variante nehmen</string>
-    <string name="fix_short_body">%1$s statt %2$s. Ankunft %3$s, %4$s vor Sonnenuntergang.</string>
+    <string name="fix_short_body">Etwa %1$s statt %2$s. Ankunft etwa %3$s, ca. %4$s vor Sonnenuntergang.</string>
     <string name="fix_chip_cold_stays">Kälte bleibt</string>
     <string name="fix_confirm_short">Die kürzere Variante nehmen</string>
-    <string name="fix_short_taken">Kürzere Variante gewählt: jetzt %1$s.</string>
+    <string name="fix_short_taken">Kürzere Variante gewählt: jetzt etwa %1$s.</string>
     <string name="tl_title">Entlang der Route</string>
     <string name="tl_sub">Licht und Temperatur, wenn du dort bist</string>
     <string name="tl_daylight">Tageslicht</string>

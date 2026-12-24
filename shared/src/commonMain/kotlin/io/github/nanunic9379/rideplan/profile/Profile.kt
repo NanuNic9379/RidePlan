@@ -518,21 +518,36 @@ data class ProfileData(
 
     /**
      * Takes the shorter variant [variantId] of ride [id] (#768): its stops replace the stretch it
-     * skips. The calculated road, times and forecast belong to the old stops, so they go and the
-     * ride is routed again; [km] is the estimate shown before. A new version for the group (#11).
+     * skips. The road is rebuilt from the stops, so the calculated shape goes; the kilometres,
+     * riding time and leg times are the estimates the offer showed ([ShorterVariant.result], timed
+     * at the same [Basis], so the sheet reads the same arrival). A ride with a recorded or imported
+     * track is left alone: its road cannot be rebuilt from the stops. A new version for the group (#11).
      */
-    fun takeShorterVariant(id: String, variantId: String, km: Double, now: Long): ProfileData = change(id) { r ->
+    fun takeShorterVariant(id: String, variantId: String, now: Long): ProfileData = change(id) { r ->
+        if (r.track.isNotEmpty()) return@change r
         val v = r.variants.firstOrNull { it.id == variantId }?.toVariant() ?: return@change r
-        val (stops, variants) = io.github.nanunic9379.rideplan.ride.ShorterVariant.applied(r.stops.map { it.toStop() }, r.variants.map { it.toVariant() }, v)
+        val basis = io.github.nanunic9379.rideplan.ride.ShorterVariant.Basis(r.km, r.seconds?.toDouble(), r.legSeconds)
+        val taken = io.github.nanunic9379.rideplan.ride.ShorterVariant.result(r.toRide(), v, basis) ?: return@change r
         val fresh = r.copy(
-            stops = stops.map(SavedStop::of), variants = variants.map(SavedVariant::of), km = km,
-            track = emptyList(), routeShape = null, seconds = null, legSeconds = null, tollKm = null, unpavedKm = null, forecast = null,
+            stops = taken.stops.map(SavedStop::of), variants = taken.variants.map(SavedVariant::of), km = taken.km,
+            seconds = taken.seconds?.let { kotlin.math.round(it).toLong() }, legSeconds = taken.legSeconds?.map { kotlin.math.round(it) },
+            routeShape = null, tollKm = null, unpavedKm = null, forecast = null,
         )
         fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
-    /** Puts [ride] back as it was before [takeShorterVariant] (Undo). */
-    fun restored(ride: SavedRide): ProfileData = change(ride.id) { ride }
+    /**
+     * Undo of [takeShorterVariant]: the stops, variants and road of [before] go back onto the ride
+     * as it is now, as an ordinary edit with its own new version, so a group does not take it for an
+     * old one and what changed elsewhere in the ride (notes, outings, day) stays.
+     */
+    fun undoShorterVariant(before: SavedRide, now: Long): ProfileData = change(before.id) { r ->
+        val fresh = r.copy(
+            stops = before.stops, variants = before.variants, km = before.km, seconds = before.seconds, legSeconds = before.legSeconds,
+            track = before.track, routeShape = before.routeShape, tollKm = before.tollKm, unpavedKm = before.unpavedKm, forecast = before.forecast,
+        )
+        if (fresh == r) r else fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
 
     /** The day the rider plans to ride [id] (#167); a new day is a new version for the group (#79). */
     fun setRideDate(id: String, day: Int?, now: Long): ProfileData = change(id) { r ->

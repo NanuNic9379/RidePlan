@@ -37,6 +37,7 @@ internal fun rememberSheetWarnings(
     fetchState: WeatherFetchState,
     canFetch: Boolean,
     now: Long,
+    pace: Double = 1.0,
 ): SheetWarnings {
     val settings = store.data.settings
     val thresholds = thresholdsOf(store)
@@ -64,9 +65,17 @@ internal fun rememberSheetWarnings(
     val verdicts = remember(days, forecast, midnight, firstDate, offset, thresholds) {
         DayVerdicts.of(days, ride.stops, midnight, firstDate, offset, forecast, thresholds)
     }
-    val shorter = if (!settings.shorterVariant || !settings.sunsetWarnings) emptyMap() else verdicts.mapNotNull { v ->
-        ShorterVariant.offer(ride, v, Timetable.legKm(ride), saved.km, table.ridingSeconds / 60.0, thresholds.darkLeadMinutes)?.let { v.day to it }
-    }.toMap()
+    // Only a ride whose road is rebuilt from its stops can take a variant (a recorded or imported track has no stops to rebuild it from).
+    val shorter = remember(verdicts, saved, ride, pace, settings.shorterVariant, settings.sunsetWarnings) {
+        if (!settings.shorterVariant || !settings.sunsetWarnings || saved.track.isNotEmpty()) emptyMap() else {
+            val basis = ShorterVariant.Basis(saved.km, saved.seconds?.toDouble(), saved.legSeconds)
+            verdicts.mapNotNull { v ->
+                ShorterVariant.offer(ride, v, basis, pace) { r, t ->
+                    DayVerdicts.of(DayPlan.of(r, t), r.stops, midnight, firstDate, offset, emptyList(), thresholds)
+                }?.let { v.day to it }
+            }.toMap()
+        }
+    }
     return SheetWarnings(
         sunsetOn = settings.sunsetWarnings,
         coldOn = settings.coldWarnings,
