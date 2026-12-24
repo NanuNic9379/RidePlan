@@ -3330,6 +3330,11 @@
     <string name="update_signature_title">Diese Kopie lässt sich nicht aktualisieren</string>
     <string name="update_checksum_title">Der Download war beschädigt</string>
     <string name="update_section_title">Updates</string>
+    <string name="update_channel_option_stable">Nur Stable</string>
+    <string name="update_channel_option_beta">Stable + Beta</string>
+    <string name="update_channel_summary_stable">Kanal: Nur Stable</string>
+    <string name="update_channel_summary_beta">Kanal: Stable + Beta</string>
+    <string name="whats_new_1427_channel_in_auto">Der Update-Kanal steckt jetzt in den automatischen Updates unter Info und Updates: Öffne ihn, um Nur Stable oder Stable + Beta zu wählen.</string>
     <string name="update_channel_title">Welche Versionen möchtest du?</string>
     <string name="update_channel_stable_text">Nur Versionen, die getestet wurden, bevor sie dich erreichen. Ein paar Mal im Jahr. Am besten für die meisten Fahrer.</string>
     <string name="update_channel_beta_text">Jede Verbesserung, sobald sie fertig ist, oft mehrmals pro Woche. Sie kann kleine Fehler haben.</string>

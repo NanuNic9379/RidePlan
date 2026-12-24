@@ -95,6 +95,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
+import io.github.nanunic9379.rideplan.resources.whats_new_1427_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -600,6 +601,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1426,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_1426_place_input)),
+        ),
+        // The Stable / Stable + Beta choice moved into the sheet of Automatic updates, which shows the current channel (#929).
+        WhatsNewRelease(
+            1427,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_1427_channel_in_auto)),
         ),
     )
 

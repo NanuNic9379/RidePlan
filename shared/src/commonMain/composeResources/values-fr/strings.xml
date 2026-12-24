@@ -3348,6 +3348,11 @@
     <string name="update_signature_title">Cette copie ne peut pas être mise à jour</string>
     <string name="update_checksum_title">Le téléchargement était endommagé</string>
     <string name="update_section_title">Mises à jour</string>
+    <string name="update_channel_option_stable">Stable uniquement</string>
+    <string name="update_channel_option_beta">Stable + Bêta</string>
+    <string name="update_channel_summary_stable">Canal : Stable uniquement</string>
+    <string name="update_channel_summary_beta">Canal : Stable + Bêta</string>
+    <string name="whats_new_1427_channel_in_auto">Le canal des mises à jour est maintenant dans Mises à jour automatiques, dans À propos et mises à jour : ouvre-le pour choisir Stable uniquement ou Stable + Bêta.</string>
     <string name="update_channel_title">Quelles versions veux-tu ?</string>
     <string name="update_channel_stable_text">Seulement des versions testées avant de t’arriver. Quelques fois par an. Le meilleur choix pour la plupart des motards.</string>
     <string name="update_channel_beta_text">Chaque amélioration dès qu’elle est prête, souvent plusieurs par semaine. Elle peut contenir de petits bugs.</string>

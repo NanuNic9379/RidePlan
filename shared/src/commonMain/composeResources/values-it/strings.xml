@@ -3330,6 +3330,11 @@
     <string name="update_signature_title">Questa copia non si può aggiornare</string>
     <string name="update_checksum_title">Il download era danneggiato</string>
     <string name="update_section_title">Aggiornamenti</string>
+    <string name="update_channel_option_stable">Solo Stable</string>
+    <string name="update_channel_option_beta">Stable + Beta</string>
+    <string name="update_channel_summary_stable">Canale: Solo Stable</string>
+    <string name="update_channel_summary_beta">Canale: Stable + Beta</string>
+    <string name="whats_new_1427_channel_in_auto">Il canale degli aggiornamenti ora è dentro Aggiornamenti automatici, in Info e aggiornamenti: aprilo per scegliere Solo Stable o Stable + Beta.</string>
     <string name="update_channel_title">Quali versioni vuoi?</string>
     <string name="update_channel_stable_text">Solo versioni provate prima che arrivino a te. Poche volte l’anno. La scelta migliore per la maggior parte dei motociclisti.</string>
     <string name="update_channel_beta_text">Ogni miglioria appena è pronta, spesso più volte a settimana. Può avere piccoli difetti.</string>

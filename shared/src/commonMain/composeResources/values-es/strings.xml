@@ -3348,6 +3348,11 @@
     <string name="update_signature_title">Esta copia no se puede actualizar</string>
     <string name="update_checksum_title">La descarga está dañada</string>
     <string name="update_section_title">Actualizaciones</string>
+    <string name="update_channel_option_stable">Solo Stable</string>
+    <string name="update_channel_option_beta">Stable + Beta</string>
+    <string name="update_channel_summary_stable">Canal: Solo Stable</string>
+    <string name="update_channel_summary_beta">Canal: Stable + Beta</string>
+    <string name="whats_new_1427_channel_in_auto">El canal de actualizaciones ahora está dentro de Actualizaciones automáticas, en Información y actualizaciones: ábrelo para elegir Solo Stable o Stable + Beta.</string>
     <string name="update_channel_title">¿Qué versiones quieres?</string>
     <string name="update_channel_stable_text">Solo versiones probadas antes de llegar a ti. Unas pocas veces al año. Lo mejor para la mayoría de los moteros.</string>
     <string name="update_channel_beta_text">Cada mejora en cuanto está lista, a menudo varias por semana. Puede tener pequeños fallos.</string>

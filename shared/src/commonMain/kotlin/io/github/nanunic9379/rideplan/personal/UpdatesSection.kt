@@ -28,10 +28,12 @@ import io.github.nanunic9379.rideplan.resources.update_available_title
 import io.github.nanunic9379.rideplan.resources.update_background_beta
 import io.github.nanunic9379.rideplan.resources.update_background_text
 import io.github.nanunic9379.rideplan.resources.update_background_title
-import io.github.nanunic9379.rideplan.resources.update_channel_beta
 import io.github.nanunic9379.rideplan.resources.update_channel_beta_text
-import io.github.nanunic9379.rideplan.resources.update_channel_stable
 import io.github.nanunic9379.rideplan.resources.update_channel_stable_text
+import io.github.nanunic9379.rideplan.resources.update_channel_option_beta
+import io.github.nanunic9379.rideplan.resources.update_channel_option_stable
+import io.github.nanunic9379.rideplan.resources.update_channel_summary_beta
+import io.github.nanunic9379.rideplan.resources.update_channel_summary_stable
 import io.github.nanunic9379.rideplan.resources.update_channel_title
 import io.github.nanunic9379.rideplan.resources.update_check_failed_text
 import io.github.nanunic9379.rideplan.resources.update_check_failed_title
@@ -127,17 +129,6 @@ fun UpdatesSection(
         )
     }
     SettingGroup(stringResource(Res.string.update_section_title)) {
-        // The choice of channel is hidden until the first Stable release (UpdateChannels.ENABLED).
-        if (UpdateChannels.ENABLED) {
-            Text(
-                stringResource(Res.string.update_channel_title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-            )
-            ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
-            ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
-            SettingDivider()
-        }
         installedStableName?.let {
             Text(
                 stringResource(Res.string.update_installed_stable, it),
@@ -176,18 +167,29 @@ fun UpdatesSection(
             } else emptyList(),
             // Until the channels are on, Beta is one switch in this sheet: off follows the Release
             // marked "latest", on follows every build, pre-releases included, installed like any update.
-            options = if (backgroundAvailable || !UpdateChannels.ENABLED) {
-                {
-                    if (backgroundAvailable) SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground)
-                    if (!UpdateChannels.ENABLED) {
-                        SettingOptionSwitch(
-                            stringResource(Res.string.update_beta_switch_title),
-                            channel == UpdateChannel.BETA,
-                            description = stringResource(Res.string.update_channel_beta_text),
-                        ) { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) }
-                    }
-                }
+            // With the channels on, the sheet also holds the choice of Stable or Beta (#929).
+            summary = if (UpdateChannels.ENABLED) {
+                stringResource(if (channel == UpdateChannel.BETA) Res.string.update_channel_summary_beta else Res.string.update_channel_summary_stable)
             } else null,
+            options = {
+                if (UpdateChannels.ENABLED) {
+                    Text(
+                        stringResource(Res.string.update_channel_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    )
+                    ChannelOption(stringResource(Res.string.update_channel_option_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
+                    ChannelOption(stringResource(Res.string.update_channel_option_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
+                }
+                if (backgroundAvailable) SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground)
+                if (!UpdateChannels.ENABLED) {
+                    SettingOptionSwitch(
+                        stringResource(Res.string.update_beta_switch_title),
+                        channel == UpdateChannel.BETA,
+                        description = stringResource(Res.string.update_channel_beta_text),
+                    ) { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) }
+                }
+            },
         )
     }
 }

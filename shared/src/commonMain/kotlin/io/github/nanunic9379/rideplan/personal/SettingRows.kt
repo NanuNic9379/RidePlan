@@ -88,10 +88,12 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
     options: (@Composable ColumnScope.() -> Unit)? = null,
     key: String? = null,
+    /** A second line under the title of a switch row that opens a sheet, e.g. the current choice. */
+    summary: String? = null,
 ) {
     // [key]: the search (#559) can send the rider here; the row then scrolls into view and flashes.
     Box(Modifier.settingFocus(key)) {
-        SettingRowContent(title, icon, checked, onChecked, value, enabled, explanation, facts, onClick, options)
+        SettingRowContent(title, icon, checked, onChecked, value, enabled, explanation, facts, onClick, options, summary)
     }
 }
 
@@ -130,6 +132,7 @@ private fun SettingRowContent(
     facts: List<String>,
     onClick: (() -> Unit)?,
     options: (@Composable ColumnScope.() -> Unit)?,
+    summary: String? = null,
 ) {
     val hasDetails = explanation != null || facts.isNotEmpty() || options != null
     var open by remember { mutableStateOf(false) }
@@ -161,7 +164,12 @@ private fun SettingRowContent(
             ) {
                 if (icon != null) RowIcon(icon, alpha)
                 // The "i" sits on the right, next to the switch, so every row ends in the same column (#516).
-                Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
+                if (summary != null) {
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = rowTitleStyle(), color = titleColor)
+                        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
                 Icon(
                     AppIcons.Info,
                     contentDescription = null,
