@@ -669,6 +669,7 @@ class MainActivity : ComponentActivity() {
         )
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
+            buildNumber = BuildConfig.VERSION_CODE,
             openUrl = ::openUrl,
             reportProblem = ::reportProblem,
             crashReport = CrashReportActions(

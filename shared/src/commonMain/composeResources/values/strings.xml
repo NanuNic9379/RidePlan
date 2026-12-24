@@ -550,6 +550,7 @@
     <string name="mapdata_delete_title">Delete this road data?</string>
     <string name="info_title">About and updates</string>
     <string name="info_version">Version %1$s</string>
+    <string name="info_version_build">Version %1$s (build %2$d)</string>
     <string name="update_check_text">When you open the app or come back to it, asks GitHub whether there is a new version</string>
     <string name="info_source">Source code</string>
     <string name="info_licences">Licences</string>
