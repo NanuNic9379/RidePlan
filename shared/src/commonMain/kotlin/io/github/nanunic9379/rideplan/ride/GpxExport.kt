@@ -40,7 +40,9 @@ object GpxExport {
         }
         val cap = ride.dayCap?.takeIf { it.valid }
         val avoid = RideLink.avoidCode(ride.avoid)
-        if (ride.version != null || cap != null || ride.date != null || avoid.isNotEmpty()) {
+        val creator = RiderRef.of(ride.creator?.nickname, ride.creator?.key)
+        val sender = RiderRef.of(ride.receivedFrom?.nickname, ride.receivedFrom?.key)
+        if (ride.version != null || cap != null || ride.date != null || avoid.isNotEmpty() || creator != null || sender != null) {
             sb.append("<extensions>")
             ride.version?.let { v ->
                 sb.append("<rideplan:version id=\"").append(escape(v.rideId)).append("\" number=\"").append(v.number)
@@ -50,6 +52,19 @@ object GpxExport {
             cap?.let { sb.append("<rideplan:days cap=\"").append(RideLink.dayCapCode(it)).append("\"/>") }
             // The ride day and the roads to avoid (#79), as in the ride link.
             ride.date?.let { sb.append("<rideplan:ride date=\"").append(RideDate.iso(it)).append("\"/>") }
+            // Who made the ride and who sends it (#847): the nickname and the public key, nothing else.
+            if (creator != null || sender != null) {
+                sb.append("<rideplan:origin")
+                creator?.let { c ->
+                    if (c.nickname.isNotEmpty()) sb.append(" creator=\"").append(escape(c.nickname)).append('"')
+                    c.key?.let { sb.append(" creatorKey=\"").append(it).append('"') }
+                }
+                sender?.let { s ->
+                    if (s.nickname.isNotEmpty()) sb.append(" sender=\"").append(escape(s.nickname)).append('"')
+                    s.key?.let { sb.append(" senderKey=\"").append(it).append('"') }
+                }
+                sb.append("/>")
+            }
             RideLink.parseAvoid(avoid).forEach { a ->
                 sb.append("<rideplan:avoid id=\"").append(escape(a.id)).append('"')
                 a.name?.let { sb.append(" name=\"").append(escape(it)).append('"') }

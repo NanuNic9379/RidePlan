@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,6 +59,7 @@ import io.github.nanunic9379.rideplan.nav.RideDisplayPlannedFuelPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanCardPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanFuelOnlyPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanDaysPreview
+import io.github.nanunic9379.rideplan.ride.RidePlanDayByDayPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanSheetPreview
 import io.github.nanunic9379.rideplan.ride.FuelStopDetailPreview
 import io.github.nanunic9379.rideplan.ride.CheapFuelNoDataPreview
@@ -74,6 +76,12 @@ import io.github.nanunic9379.rideplan.ride.RoadConditionOtherReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionUnpavedDetailPreview
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.NicknameNote
+import io.github.nanunic9379.rideplan.ride.RideCredit
+import io.github.nanunic9379.rideplan.ride.RideDetails
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
+import io.github.nanunic9379.rideplan.personal.RideDetailsCard
 import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -392,6 +400,24 @@ abstract class ScreenshotCases {
         }
     }
 
+    // Created by, Received from and Times on the ride page, and the nickname note of the share dialog (#847).
+    @Test
+    fun rideDetails() {
+        val key = "7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e"
+        val received = RideDetails(RideCredit.Rider(RiderRef("Marco", key)), RideCredit.Rider(RiderRef("Giulia")), 3)
+        val own = RideDetails(RideCredit.You, null, 0)
+        variants("ride-details") {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                RideDetailsCard(received)
+                RideDetailsCard(own)
+                NicknameNote(ShareIdentity(RiderRef("Marco", key), share = true))
+                NicknameNote(ShareIdentity(RiderRef("Marco", key), share = false))
+                NicknameNote(ShareIdentity(RiderRef("Marco"), share = true))
+                NicknameNote(ShareIdentity(RiderRef("", key), share = true))
+            }
+        }
+    }
+
     // The ride sheet and its two pages (#498), without a map.
     @Test
     fun rideSheetSummary() = variants("ride-sheet-summary") { RideSheetSummaryPreview() }
@@ -432,6 +458,9 @@ abstract class ScreenshotCases {
     fun ridePlanSheet() = variants("ride-plan-sheet") { RidePlanSheetPreview() }
     @Test
     fun ridePlanDays() = variants("ride-plan-days") { RidePlanDaysPreview() }
+
+    @Test
+    fun ridePlanDayByDay() = variants("ride-plan-day-by-day") { RidePlanDayByDayPreview() }
 
     @Test
     fun ridePlanStopDetail() = variants("ride-plan-stop-detail") { FuelStopDetailPreview() }

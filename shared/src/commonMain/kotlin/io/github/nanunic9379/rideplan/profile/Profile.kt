@@ -10,6 +10,8 @@ import io.github.nanunic9379.rideplan.ride.RideLink
 import io.github.nanunic9379.rideplan.ride.OldRoute
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Variant
@@ -124,6 +126,8 @@ data class SavedRide(
     val riddenNotes: Map<Long, String> = emptyMap(),
     /** Daily cap of a multi-day trip (#12), see [SavedDayCap]. */
     val dayCap: SavedDayCap? = null,
+    /** Days of the multi-day trip reached so far, from the first (#821); 0 = none. Changing the route starts over. */
+    val daysDone: Int = 0,
     /** Version of the ride (#11); null for rides saved before versions existed. */
     val version: RideVersion? = null,
     /** A newer version replaced this ride (#11): shown until you dismiss it. */
@@ -183,10 +187,14 @@ data class SavedRide(
      * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
      * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
      */
-    val sentRoute: SavedSentRoute? = null,
-    /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
+    val sentRoute: SavedSentRoute? = null, /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
+    val creator: RiderRef? = null, val receivedFrom: RiderRef? = null, /** Made on this phone, even after a newer version came back from somebody else (#847). */
+    val madeHere: Boolean = false, /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */,
     val createdAt: Long? = null,
 ) {
+    /** Made on this phone, see [Ride.isOwn]. */
+    val isOwn: Boolean get() = madeHere || (source == Ride.Source.PLANNED.name && creator == null && receivedFrom == null)
+
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
         startPlace == null && endPlace == null -> null
@@ -222,6 +230,7 @@ data class SavedRide(
         version = null,
         update = null,
         forecast = null,
+        daysDone = 0,
     )
     val lastRidden: Long? get() = ridden.maxOrNull()
 
@@ -265,7 +274,7 @@ data class SavedRide(
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
         sent = sentRoute?.let { s ->
             Ride.Sent(RideLink.SenderRoute(s.km, s.dataId, s.noMotorways), stops.map { it.toStop() }.map { it.point to it.kind }, options?.let(RideLink::parseOptions))
-        },
+        }, creator = creator, receivedFrom = receivedFrom, madeHere = isOwn,
     )
 
     companion object {
@@ -294,6 +303,9 @@ data class SavedRide(
             date = ride.date,
             avoid = ride.avoid.map(SavedAvoid::of),
             variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
+            creator = ride.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = ride.isOwn,
         )
     }
 
@@ -407,6 +419,10 @@ data class ProfileData(
      * The bike a ride is for (#102): the one chosen for it while it is in the garage, else the
      * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
      */
+    /** The rider as the rides they send show them (#847): the profile nickname, the Nostr key if there is one, and the switch. */
+    fun shareIdentity(pubkey: String?, storedKey: String? = null): ShareIdentity =
+        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname, storedKey)
+
     fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
 
     /** [bikeFor] for a ride of the list. */
@@ -436,11 +452,16 @@ data class ProfileData(
             riddenNotes = old.riddenNotes,
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
+            daysDone = if (fresh.sameRouteAs(old)) old.daysDone else 0,
             version = nextVersion(old, fresh, ride.version, now),
             // The road of a received update is only known once it is routed here: then the km are too.
             update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
             // The forecast knows which day and times it was asked for: a stale one is never shown.
             forecast = old.forecast,
+            // The ride keeps who made it and who sent it, even when what is saved came from a plain copy.
+            creator = fresh.creator ?: old.creator,
+            receivedFrom = fresh.receivedFrom ?: old.receivedFrom,
+            madeHere = old.madeHere || fresh.madeHere,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
@@ -493,6 +514,7 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
+            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
             update = diff.copy(
                 oldShape = oldShape,
                 oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
@@ -503,6 +525,11 @@ data class ProfileData(
             // A link from an older app carries no day: the one already here stays.
             date = ride.date ?: old.date,
             forecast = old.forecast,
+            // Who made it never changes; who sent this version replaces the previous sender.
+            // A ride made here stays made here, whoever sent the newer version.
+            creator = if (old.madeHere || old.isOwn) old.creator else ride.creator ?: old.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = old.isOwn,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }
@@ -645,6 +672,11 @@ data class ProfileData(
     fun setOutingSurface(id: String, day: Long, surface: RoadSurface?): ProfileData = change(id) { r ->
         if (day !in r.ridden) r
         else r.copy(riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name))
+    }
+
+    /** The days done of a multi-day trip after arriving at the end of [day] of [days] (#821), see [io.github.nanunic9379.rideplan.ride.DayProgress]. */
+    fun markDayDone(id: String, day: Int, days: Int): ProfileData = change(id) {
+        it.copy(daysDone = io.github.nanunic9379.rideplan.ride.DayProgress.afterArrival(it.daysDone, day, days))
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */

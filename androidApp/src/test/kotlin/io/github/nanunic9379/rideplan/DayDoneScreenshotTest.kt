@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nanunic9379.rideplan.nav.DayDone
+import io.github.nanunic9379.rideplan.nav.DayDoneCard
 import io.github.nanunic9379.rideplan.nav.DayDoneDialogPreview
 import io.github.nanunic9379.rideplan.nav.DayDoneLine
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
@@ -56,6 +57,23 @@ abstract class DayDoneCases {
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", tolerance)
     }
+
+    private fun card(name: String, dark: Boolean) {
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DayDoneCard(DayDone(day = 1, days = 3, nextSeconds = 5 * 3600.0 + 19 * 60, nextFrom = "Pescara", nextTo = "Vasto"))
+                    DayDoneCard(DayDone(day = 2, days = 3, nextSeconds = 45 * 60.0))
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", tolerance)
+    }
+
+    @Test fun dayDoneCardLight() = card("day-done-card-light-$lang.png", dark = false)
+
+    @Test fun dayDoneCardDark() = card("day-done-card-dark-$lang.png", dark = true)
 
     private fun dialog(name: String, dark: Boolean) {
         composeRule.setContent {

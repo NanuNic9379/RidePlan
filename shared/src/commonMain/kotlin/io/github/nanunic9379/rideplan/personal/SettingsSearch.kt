@@ -3,6 +3,9 @@ package io.github.nanunic9379.rideplan.personal
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.rider_pace_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_day_by_day
 import io.github.nanunic9379.rideplan.resources.rider_pace_help
 import io.github.nanunic9379.rideplan.resources.settings_syn_rider_pace
 import io.github.nanunic9379.rideplan.resources.Res
@@ -120,6 +123,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
 import io.github.nanunic9379.rideplan.resources.settings_syn_pip
 import io.github.nanunic9379.rideplan.resources.settings_syn_room_share
 import io.github.nanunic9379.rideplan.resources.settings_syn_launcher_shortcuts
+import io.github.nanunic9379.rideplan.resources.settings_syn_share_nickname
+import io.github.nanunic9379.rideplan.resources.share_nickname_text
+import io.github.nanunic9379.rideplan.resources.share_nickname_title
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_text
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_hide
@@ -331,6 +337,10 @@ object SettingEntries {
         "rider_pace", SettingsSection.PLANNING, Res.string.rider_pace_switch, Res.string.rider_pace_help, Res.string.settings_syn_rider_pace,
         toggle = switchOf({ it.riderPace }) { copy(riderPace = it) },
     )
+    val DayByDay = SettingEntry(
+        "day_by_day", SettingsSection.PLANNING, Res.string.day_by_day_switch, Res.string.day_by_day_help, Res.string.settings_syn_day_by_day,
+        toggle = switchOf({ it.dayByDay }) { copy(dayByDay = it) },
+    )
     val RideHints = SettingEntry(
         "ride_hints", SettingsSection.PLANNING, Res.string.ride_hints_switch, Res.string.ride_hints_help, Res.string.settings_syn_ride_hints,
         toggle = switchOf({ it.rideHints }) { copy(rideHints = it) },
@@ -428,6 +438,10 @@ object SettingEntries {
         toggle = switchOf({ it.launcherShortcuts }) { copy(launcherShortcuts = it) },
         available = { it?.placeShortcuts != null },
     )
+    val ShareNickname = SettingEntry(
+        "share_nickname", SettingsSection.PEOPLE, Res.string.share_nickname_title, Res.string.share_nickname_text, Res.string.settings_syn_share_nickname,
+        toggle = switchOf({ it.shareNickname }) { copy(shareNickname = it) },
+    )
     val RoomShare = SettingEntry(
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
@@ -459,11 +473,11 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
+        ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 

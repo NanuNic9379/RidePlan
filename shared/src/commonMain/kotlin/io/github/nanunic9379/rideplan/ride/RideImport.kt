@@ -123,7 +123,7 @@ internal object Gpx {
         } else track
         return Ride(
             name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version(),
-            date = parsed.date, avoid = parsed.avoid,
+            date = parsed.date, avoid = parsed.avoid, creator = parsed.creator, receivedFrom = parsed.sender,
             variants = Variant.sanitize(parsed.variants.mapNotNull { it.variant() }, guessed.size),
         )
     }
@@ -205,6 +205,8 @@ private data class GpxScanResult(
     val date: Int? = null,
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
     val variants: List<GpxVariantData> = emptyList(),
+    val creator: RiderRef? = null,
+    val sender: RiderRef? = null,
 ) {
     fun version(): RideVersion? = versionData?.version()
 }
@@ -227,6 +229,8 @@ private class GpxScanner(private val xml: String) {
     private var versionAttributes: String? = null
     private var dayCap: DayCap? = null
     private var date: Int? = null
+    private var creator: RiderRef? = null
+    private var sender: RiderRef? = null
     /** The roads to avoid (#79), each already in the link form of [RideLink.avoidCode]. */
     private val avoid = mutableListOf<String>()
     /** The `rte` being read when it is a variant (#88); its points are not stops of the ride. */
@@ -250,7 +254,7 @@ private class GpxScanner(private val xml: String) {
         }
         return GpxScanResult(track, routePoints, waypoints, metadataName, trackName, routeName, dayCap,
             versionAttributes?.let { GpxVersionData(it, metadataDescription) }, date,
-            RideLink.parseAvoid(avoid.joinToString("\u001f")), variants)
+            RideLink.parseAvoid(avoid.joinToString("\u001f")), variants, creator, sender)
     }
 
     private fun appendLeafText(from: Int, to: Int) {
@@ -351,6 +355,11 @@ private class GpxScanner(private val xml: String) {
         // The ride day and the roads to avoid (#79).
         if (name == "ride" && activePoint == null && stack.contains("metadata")) {
             if (date == null) date = xmlAttribute(attrs, "date")?.let(RideDate::parse)
+        }
+        // Who made the ride and who sent it (#847): a nickname and a key at most.
+        if (name == "origin" && activePoint == null && stack.contains("metadata")) {
+            creator = RiderRef.of(xmlAttribute(attrs, "creator"), xmlAttribute(attrs, "creatorKey"))
+            sender = RiderRef.of(xmlAttribute(attrs, "sender"), xmlAttribute(attrs, "senderKey"))
         }
         if (name == "avoid" && activePoint == null && stack.contains("metadata") && avoid.size < RideLink.MAX_AVOID) {
             val clean = { s: String? -> s.orEmpty().replace('\u001f', ' ').replace('\u001e', ' ') }

@@ -22,6 +22,10 @@ import io.github.nanunic9379.rideplan.resources.share_no_zones
 import io.github.nanunic9379.rideplan.resources.share_preview_empty
 import io.github.nanunic9379.rideplan.resources.share_preview_hidden
 import io.github.nanunic9379.rideplan.resources.share_preview_moved
+import io.github.nanunic9379.rideplan.resources.share_key_only_note
+import io.github.nanunic9379.rideplan.resources.share_nickname_key_note
+import io.github.nanunic9379.rideplan.resources.share_nickname_note
+import io.github.nanunic9379.rideplan.resources.share_nickname_off_note
 import io.github.nanunic9379.rideplan.resources.share_preview_plan_hidden
 import io.github.nanunic9379.rideplan.resources.share_preview_summary
 import io.github.nanunic9379.rideplan.personal.distanceText
@@ -47,6 +51,22 @@ internal fun HideZonesOption(zones: List<PrivateZone>, checked: Boolean, onChang
     } else {
         ShareOption(stringResource(Res.string.share_hide_zones, zones.size), checked, onChange)
     }
+}
+
+/** Tells, before anything leaves, whether the rider's nickname goes with the ride (#847), and where to change it. */
+@Composable
+fun NicknameNote(identity: ShareIdentity) {
+    val sent = identity.sent
+    Text(
+        when {
+            sent == null -> stringResource(Res.string.share_nickname_off_note)
+            sent.nickname.isEmpty() -> stringResource(Res.string.share_key_only_note)
+            sent.key != null -> stringResource(Res.string.share_nickname_key_note, sent.nickname)
+            else -> stringResource(Res.string.share_nickname_note, sent.nickname)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** What leaves the phone (#6): length, stops, and how far start and finish moved. */

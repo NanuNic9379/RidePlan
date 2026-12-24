@@ -97,6 +97,9 @@ object RideLink {
             sender?.takeIf { stopsOnly && ride.stops.size >= 2 }?.let(::senderCode).orEmpty(),
             // #88: the short or long variants, from their stops; older apps ignore them.
             variantsCode(ride.variants, ride.stops.size),
+            // #847: who made the ride and who sends it; older apps ignore them, a missing one is "Unknown".
+            riderCode(ride.creator),
+            riderCode(ride.receivedFrom),
         ).map { it.replace('\n', ' ') }.trimOptional()
         return PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(fields.joinToString("\n").encodeToByteArray())
     }
@@ -147,6 +150,8 @@ object RideLink {
             avoid = parseAvoid(f.getOrNull(AVOID_FIELD).orEmpty()),
             sent = sender?.let { Ride.Sent(it, stops.map { s -> s.point to s.kind }, options) },
             variants = parseVariants(f.getOrNull(VARIANTS_FIELD).orEmpty(), stops.size),
+            creator = parseRider(f.getOrNull(CREATOR_FIELD).orEmpty()),
+            receivedFrom = parseRider(f.getOrNull(SENDER_RIDER_FIELD).orEmpty()),
         )
         return Shared(ride, options, group)
     }
@@ -175,6 +180,24 @@ object RideLink {
 
     /** Position of the variants (#88), see [variantsCode]. (Field 11 of the design is the group's key since #197.) */
     internal const val VARIANTS_FIELD = 15
+
+    /** Position of who made the ride (#847), see [riderCode]. */
+    internal const val CREATOR_FIELD = 16
+
+    /** Position of who sent the ride (#847): the sender's nickname and key, which become "Received from". */
+    internal const val SENDER_RIDER_FIELD = 17
+
+    /** "nickname<SUB>key" (the key in hex, 64 characters), empty for an unknown rider. */
+    internal fun riderCode(r: RiderRef?): String {
+        val ref = RiderRef.of(r?.nickname, r?.key) ?: return ""
+        return (clean(ref.nickname) + (ref.key?.let { SUB + it } ?: "")).trimEnd()
+    }
+
+    internal fun parseRider(code: String): RiderRef? {
+        if (code.isEmpty()) return null
+        val p = code.split(SUB)
+        return RiderRef.of(p[0], p.getOrNull(1))
+    }
 
     private const val NAMES_SEP = "\u001d"
 
