@@ -953,47 +953,59 @@ private fun mergeBikes(local: List<Bike>, backup: List<Bike>): BikeMerge {
     val result = local.toMutableList()
     val idMap = mutableMapOf<String, String>()
     val added = mutableSetOf<String>()
+    // Local bikes that already took a backup bike: a second backup bike with the same name is another bike.
+    val matched = mutableSetOf<String>()
     fun key(b: Bike) = b.name.trim().lowercase()
     for (b in backup) {
         val i = result.indexOfFirst { it.id == b.id }.takeIf { it >= 0 }
-            ?: result.indexOfFirst { it.id !in added && key(it) == key(b) && it.canMergeWith(b) }.takeIf { it >= 0 }
+            ?: result.indexOfFirst { it.id !in added && it.id !in matched && key(it) == key(b) && it.canMergeWith(b) }.takeIf { it >= 0 }
         if (i == null) {
             // Same name but not mergeable: kept as its own bike. A bike seen twice in the backup is not doubled.
             if (result.none { it.id == b.id }) { result.add(b); added.add(b.id) }
             continue
         }
         val target = result[i]
+        matched.add(target.id)
         if (target.id != b.id) idMap[b.id] = target.id
         result[i] = target.mergedWith(b)
     }
     return BikeMerge(result, idMap, added)
 }
 
-/** Whether [other] is the same bike as this one: no conflict in engine, final drive or cooling. */
+/** Whether [other] is the same bike as this one: no conflict in engine class, moped, final drive or cooling. */
 private fun Bike.canMergeWith(other: Bike): Boolean =
-    (engine == Engine.ELECTRIC) == (other.engine == Engine.ELECTRIC) &&
+    engine == other.engine && moped == other.moped &&
         (finalDrive == other.finalDrive || finalDrive == FinalDrive.UNKNOWN || other.finalDrive == FinalDrive.UNKNOWN) &&
         (cooling == other.cooling || cooling == Cooling.UNKNOWN || other.cooling == Cooling.UNKNOWN)
 
 /** This bike (the local one) plus what [other] (the backup's) adds: the higher odometer, the union of the log and rules. */
 private fun Bike.mergedWith(other: Bike): Bike {
+    val log = (maintenanceLog + other.maintenanceLog).distinctBy { it.id }
     val rules = (maintenance.map { it.task } + other.maintenance.map { it.task }).distinct().mapNotNull { task ->
         val mine = maintenance.firstOrNull { it.task == task }
         val theirs = other.maintenance.firstOrNull { it.task == task }
-        // The rule serviced most recently wins; on a tie the local one stays.
-        if (mine == null || (theirs != null && (theirs.lastAt ?: Long.MIN_VALUE) > (mine.lastAt ?: Long.MIN_VALUE))) theirs else mine
+        if (mine == null) return@mapNotNull theirs
+        // The local interval settings stay; the last-done values are the newest of both rules and the merged log.
+        val newest = log.filter { it.covers(task) }.minWithOrNull(MaintenanceRecordOrder)
+        val candidates = listOfNotNull(
+            mine.lastKm to mine.lastAt,
+            theirs?.let { it.lastKm to it.lastAt },
+            newest?.let { it.odometerKm to it.completedAt },
+        )
+        // maxByOrNull keeps the first of equal values, so a tie stays with the local rule.
+        val best = candidates.maxByOrNull { it.second ?: Long.MIN_VALUE }
+        if (best == null) mine else mine.copy(lastKm = best.first, lastAt = best.second)
     }
     val fuelFromBackup = (other.lastRefuelAt ?: Long.MIN_VALUE) > (lastRefuelAt ?: Long.MIN_VALUE)
     return copy(
         odometerKm = maxOf(odometerKm, other.odometerKm),
         maintenance = rules,
-        maintenanceStopped = (maintenanceStopped + other.maintenanceStopped).distinct().filter { t -> rules.none { it.task == t } },
+        maintenanceStopped = (maintenanceStopped + other.maintenanceStopped).distinct(),
         maintenanceNotified = (maintenanceNotified + other.maintenanceNotified).distinct(),
         maintenanceSnoozedUntilKm = (maintenanceSnoozedUntilKm.keys + other.maintenanceSnoozedUntilKm.keys)
             .associateWith { maxOf(maintenanceSnoozedUntilKm[it] ?: 0, other.maintenanceSnoozedUntilKm[it] ?: 0) },
-        maintenanceLog = (maintenanceLog + other.maintenanceLog).distinctBy { it.id },
+        maintenanceLog = log,
         officialChecks = (officialChecks + other.officialChecks).distinctBy { it.id },
-        odometerFromRides = odometerFromRides || other.odometerFromRides,
         tankLitres = tankLitres ?: other.tankLitres,
         kmPerLitre = kmPerLitre ?: other.kmPerLitre,
         electricRangeKm = electricRangeKm ?: other.electricRangeKm,

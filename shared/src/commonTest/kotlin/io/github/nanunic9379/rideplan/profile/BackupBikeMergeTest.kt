@@ -92,4 +92,68 @@ class BackupBikeMergeTest {
         assertEquals(listOf("l", "r"), merged.bikes.map { it.id })
         assertEquals("r", merged.rides.single().bikeId)
     }
+
+    private fun mergeOne(local: Bike, remote: Bike) = data(listOf(local)).merge(data(listOf(remote))).first.bikes
+
+    @Test
+    fun aTaskStoppedOnEitherSideStaysStoppedEvenWithARule() {
+        val rule = MaintenanceRule(MaintenanceTask.TIRES, everyKm = 10000)
+        val local = Bike("l", "SH", maintenance = listOf(rule), maintenanceStopped = listOf(MaintenanceTask.TIRES))
+        val remote = Bike("r", "SH", maintenance = listOf(rule, MaintenanceRule(MaintenanceTask.BRAKE_PADS, everyKm = 1)), maintenanceStopped = listOf(MaintenanceTask.BRAKE_PADS))
+        val bike = mergeOne(local, remote).single()
+        assertEquals(setOf(MaintenanceTask.TIRES, MaintenanceTask.BRAKE_PADS), bike.maintenanceStopped.toSet())
+    }
+
+    @Test
+    fun odometerFromRidesKeepsTheLocalChoice() {
+        val bike = mergeOne(Bike("l", "SH", odometerFromRides = false), Bike("r", "SH", odometerFromRides = true)).single()
+        assertEquals(false, bike.odometerFromRides)
+    }
+
+    @Test
+    fun aMopedOrSmallEngineBackupBikeIsNotMergedIntoAnotherClass() {
+        val small = Bike("r", "Runner", engine = Engine.UP_TO_150, moped = true)
+        val bikes = mergeOne(Bike("l", "Runner"), small)
+        assertEquals(listOf("l", "r"), bikes.map { it.id })
+        assertEquals(true, bikes[1].moped)
+        // Same engine class but a different moped flag is kept apart too.
+        assertEquals(2, mergeOne(Bike("l", "Runner", engine = Engine.UP_TO_150), small).size)
+    }
+
+    @Test
+    fun ruleKeepsLocalIntervalAndTakesTheNewestLastDone() {
+        val local = Bike("l", "SH", maintenance = listOf(MaintenanceRule(MaintenanceTask.TIRES, everyKm = 5000, everyMonths = 6, lastKm = 100, lastAt = 10, source = IntervalSource.OWN)))
+        val remote = Bike("r", "SH", maintenance = listOf(
+            MaintenanceRule(MaintenanceTask.TIRES, everyKm = 20000, lastKm = 900, lastAt = 50),
+            MaintenanceRule(MaintenanceTask.BATTERY, everyMonths = 12, lastAt = 7),
+        ))
+        val bike = mergeOne(local, remote).single()
+        val tires = bike.maintenance.single { it.task == MaintenanceTask.TIRES }
+        assertEquals(5000, tires.everyKm)
+        assertEquals(6, tires.everyMonths)
+        assertEquals(IntervalSource.OWN, tires.source)
+        assertEquals(900, tires.lastKm)
+        assertEquals(50L, tires.lastAt)
+        assertEquals(MaintenanceRule(MaintenanceTask.BATTERY, everyMonths = 12, lastAt = 7), bike.maintenance.single { it.task == MaintenanceTask.BATTERY })
+    }
+
+    @Test
+    fun lastDoneFollowsTheMergedLog() {
+        val local = Bike("l", "SH", maintenance = listOf(MaintenanceRule(MaintenanceTask.ENGINE_OIL, everyKm = 6000, lastKm = 100, lastAt = 10)))
+        val remote = Bike("r", "SH", maintenanceLog = listOf(record("n", 5000, 80)))
+        val oil = mergeOne(local, remote).single().maintenance.single()
+        assertEquals(5000, oil.lastKm)
+        assertEquals(80L, oil.lastAt)
+        assertEquals(6000, oil.everyKm)
+    }
+
+    @Test
+    fun twoBackupBikesWithTheSameNameDoNotBothMergeIntoOneLocalBike() {
+        val local = data(listOf(Bike("l", "SH", odometerKm = 10)))
+        val backup = data(listOf(Bike("r1", "SH", odometerKm = 100), Bike("r2", "sh", odometerKm = 200)))
+        val bikes = local.merge(backup).first.bikes
+        assertEquals(listOf("l", "r2"), bikes.map { it.id })
+        assertEquals(100, bikes[0].odometerKm)
+        assertEquals(200, bikes[1].odometerKm)
+    }
 }
