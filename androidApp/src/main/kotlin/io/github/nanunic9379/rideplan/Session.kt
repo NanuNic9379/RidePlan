@@ -327,7 +327,12 @@ class Session(app: Application) : AndroidViewModel(app) {
                 // The local roads along the stretch, for rerouting after a wrong turn; none to fetch in the old data format.
                 for (plan in router.detailsAlong(stretch.points)) {
                     if (autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
-                    router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = width())
+                    // A build replaced since the phone got it has no Release any more: skip it, the update brings the new one.
+                    try {
+                        router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = width())
+                    } catch (e: RouteException) {
+                        if (e.cause !is RouteService.NotFound) throw e
+                    }
                 }
                 true
             }

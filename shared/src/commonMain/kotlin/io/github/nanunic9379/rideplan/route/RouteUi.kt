@@ -128,8 +128,8 @@ sealed interface RouteState {
 
 enum class RouteError { NETWORK, CHECKSUM, NO_SPACE, NO_ROUTE, ENGINE, WIFI_ONLY }
 
-class RouteException(val error: RouteError, val detail: String? = null) :
-    Exception(error.name + (detail?.let { ": $it" } ?: ""))
+class RouteException(val error: RouteError, val detail: String? = null, cause: Throwable? = null) :
+    Exception(error.name + (detail?.let { ": $it" } ?: ""), cause)
 
 /** What the user can do; the platform carries it out. */
 class RouteActions(

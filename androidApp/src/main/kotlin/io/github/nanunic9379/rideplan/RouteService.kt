@@ -474,8 +474,9 @@ class RouteService(context: Context) {
             downloadRoadNotes(area, base, plan.cells)
             plan.cells.places?.let { downloadPlaces(area, base, it) }
         } catch (e: IOException) {
-            // A full phone (ENOSPC) while unpacking says so, not "network" (#111).
-            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName)
+            // A full phone (ENOSPC) while unpacking says so, not "network" (#111). The cause tells a
+            // pack whose Release is gone (#898, [NotFound]) apart from no signal.
+            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName, e)
         } finally {
             installing -= plan.packs.map { PackRef(plan.area, it.id) }.toSet()
             staging.deleteRecursively()
@@ -1247,13 +1248,11 @@ class RouteService(context: Context) {
     }
 
     /**
-     * The ride on screen ([holder]) uses packs fetched earlier by themselves for another ride
-     * (#418): it holds them too, so they stay while it is open.
-     */
-    /**
      * The local roads (level 2 packs) along [route] that the phone does not have yet (#898), as one
      * download per area, nearest to the start first. Taken from the manifests on the phone, so no
      * network is needed to ask. Empty for data in the old format, which holds them already.
+     * The Release is the area's latest: if the phone's build is older and its Release is gone, the
+     * download fails with [NotFound] until the update check brings the new build.
      */
     fun detailsAlong(route: List<LatLon>): List<CellsDownload> {
         val releases = areas().associate { it.id to it.release }
@@ -1265,6 +1264,10 @@ class RouteService(context: Context) {
         }
     }
 
+    /**
+     * The ride on screen ([holder]) uses packs fetched earlier by themselves for another ride
+     * (#418): it holds them too, so they stay while it is open.
+     */
     fun hold(holder: String, points: List<LatLon>) {
         if (!ledgerFile.isFile) return
         val refs = AutoData.keep(localAreas(), listOf(points))
@@ -1392,5 +1395,6 @@ class RouteService(context: Context) {
         val TILE = Regex("""[012](/\d{3})+\.gph""")
     }
 
-    private class NotFound : IOException("HTTP 404")
+    /** The file is not on the server (HTTP 404). */
+    class NotFound : IOException("HTTP 404")
 }
