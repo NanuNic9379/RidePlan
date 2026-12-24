@@ -3669,4 +3669,17 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="old_route_by_reason">Route updated by %1$s: %2$s</string>
+    <string name="old_route_by">Route updated by %1$s</string>
+    <string name="old_route_reason">Route updated: %1$s</string>
+    <string name="old_route_plain">Route updated</string>
+    <string name="old_route_new">New</string>
+    <string name="old_route_old">Old</string>
+    <string name="old_route_hide">Hide old route</string>
+    <string name="old_route_distance">%1$s, was %2$s</string>
+    <string name="old_route_switch">Show the old route after an update</string>
+    <string name="old_route_help">When a ride you received is updated, the map shows the new route as usual and the previous one in grey underneath, with a banner saying who changed it and why. You can hide it at any time.</string>
+    <string name="settings_syn_old_route">old route, grey, updated ride, changed route, organiser, banner</string>
+    <string name="whats_new_1303_old_route">When a shared ride is updated, the map now shows the new route as usual and the old one in grey underneath, with a banner such as “Route updated by Marco: landslide on the SP12”. The ride card says how the distance changed. Hide the old route with one tap, or switch it off in Settings, Planning, Show the old route after an update.</string>
+    <string name="old_route_close">Close</string>
 </resources>

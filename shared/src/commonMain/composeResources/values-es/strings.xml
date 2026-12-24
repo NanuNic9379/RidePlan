@@ -3687,4 +3687,17 @@
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
     <string name="zone_share_note">En una zona privada tu posición exacta nunca se envía. El área aproximada (unos 5 km, sin velocidad ni dirección) deja que tus amigos vean más o menos dónde estás; con No enviar nada desapareces de su mapa hasta que salgas.</string>
+    <string name="old_route_by_reason">Ruta actualizada por %1$s: %2$s</string>
+    <string name="old_route_by">Ruta actualizada por %1$s</string>
+    <string name="old_route_reason">Ruta actualizada: %1$s</string>
+    <string name="old_route_plain">Ruta actualizada</string>
+    <string name="old_route_new">Nueva</string>
+    <string name="old_route_old">Antigua</string>
+    <string name="old_route_hide">Ocultar la ruta antigua</string>
+    <string name="old_route_distance">%1$s, antes %2$s</string>
+    <string name="old_route_switch">Mostrar la ruta antigua tras una actualización</string>
+    <string name="old_route_help">Cuando se actualiza una salida que recibiste, el mapa muestra la ruta nueva como siempre y la anterior en gris debajo, con un banner que dice quién la cambió y por qué. Puedes ocultarla cuando quieras.</string>
+    <string name="settings_syn_old_route">ruta antigua, gris, salida actualizada, ruta cambiada, organizador, banner</string>
+    <string name="whats_new_1303_old_route">Cuando se actualiza una salida compartida, el mapa muestra la ruta nueva como siempre y la antigua en gris debajo, con un banner como “Ruta actualizada por Marco: desprendimiento en la SP12”. La ficha de la salida indica cómo cambió la distancia. Oculta la ruta antigua con un toque, o desactívala en Ajustes, Planificación, Mostrar la ruta antigua tras una actualización.</string>
+    <string name="old_route_close">Cerrar</string>
 </resources>

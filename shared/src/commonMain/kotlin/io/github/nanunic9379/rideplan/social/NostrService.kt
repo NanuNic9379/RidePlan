@@ -460,7 +460,7 @@ class NostrService(
                 if (!apply) return FollowOutcome.Updated(savedId ?: return FollowOutcome.NotFound, outcome.best.version.number)
                 var newId = savedId
                 profile.update { p ->
-                    val (d, id) = p.receive(outcome.best.shared.ride, now)
+                    val (d, id) = p.receive(outcome.best.shared.ride, now, data.authorFor(outcome.best.event.pubkey)?.nickname.orEmpty())
                     newId = id
                     d
                 }
