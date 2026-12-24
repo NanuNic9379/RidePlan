@@ -153,13 +153,7 @@ class RideGroups(private val store: SocialStore, private val now: () -> Long) {
     }
 
     /** Leaves [groupId]: its secret is deleted and every ride that carried it is detached. */
-    fun leaveGroup(groupId: String) {
-        store.update { it.withoutGroup(groupId) }
-        onLeft?.invoke(setOf(groupId))
-    }
-
-    /** Called with the ids of the groups just left, so what the phone kept about them can go too (#892). */
-    var onLeft: ((Set<String>) -> Unit)? = null
+    fun leaveGroup(groupId: String) = store.update { it.withoutGroup(groupId) }
 
     /**
      * Leaves every group of [groupIds] in one store write. Returns what was taken away, so [restore]
@@ -172,7 +166,6 @@ class RideGroups(private val store: SocialStore, private val now: () -> Long) {
         val ids = gone.mapTo(HashSet()) { it.value.savedId }
         val left = LeftGroups(gone, d.groupLinks.filterValues { it in ids }, d.groupMembers.filterKeys { it in ids })
         store.update { it.withoutGroups(ids) }
-        onLeft?.invoke(ids)
         return left
     }
 

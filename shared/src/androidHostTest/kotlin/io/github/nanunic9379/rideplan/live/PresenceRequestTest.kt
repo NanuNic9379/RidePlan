@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.async
@@ -56,9 +57,11 @@ class PresenceRequestTest {
         }
         val fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 0.0, bearing = 0.0)
 
+        var lastListener: kotlinx.coroutines.Job? = null
+
         fun listen(groupId: String): Channel<List<FriendPosition>> {
             val ch = Channel<List<FriendPosition>>(Channel.UNLIMITED)
-            scope.launch(start = CoroutineStart.UNDISPATCHED) { hub.positionsOf(groupId).collect { ch.send(it) } }
+            lastListener = scope.launch(start = CoroutineStart.UNDISPATCHED) { hub.positionsOf(groupId).collect { ch.send(it) } }
             return ch
         }
     }
@@ -122,12 +125,12 @@ class PresenceRequestTest {
         pictures.cancel()
     }
 
-    /** #892: a picture once received stays on the phone after the connection closes. */
+    /** #892: a picture once received stays on the phone after the connection closes, but shows again only once its rider is heard. */
     @Test
-    fun aReceivedPictureSurvivesCloseAndReopen() = runBlocking {
+    fun aReceivedPictureIsKeptAfterCloseAndShownOnlyOnceItsRiderIsHeard() = runBlocking {
         val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 3).toByte() })!!
         val files = mutableMapOf<String, String>()
-        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text }, { held -> files.keys.retainAll(held) })
         val gory = Phone(picture = pic)
         val nico = Phone(pictureStore = store)
         val (goryId, nicoId) = join(gory, "Barletta", nico)
@@ -138,12 +141,13 @@ class PresenceRequestTest {
         val listener = nico.listen(nicoId)
         assertEquals(listOf(pic), first.await().values.toList())
         // The connection closes (last collector gone); nobody is there to send it again.
-        relays.breakSockets()
-        delay(500)
-        assertTrue(files.isNotEmpty())
-        val reopened = withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
-        assertEquals(listOf(pic), reopened.values.toList())
         listener.cancel()
+        nico.lastListener!!.cancelAndJoin()
+        relays.breakSockets()
+        delay(1_000)
+        assertTrue(files.isNotEmpty())
+        // Reopened: the kept picture waits for its rider (it may have been withdrawn meanwhile).
+        assertTrue(withTimeout(5_000) { nico.hub.picturesOf(nicoId).first() }.isEmpty())
     }
 
     /** #892: the picture is read again when answering: switched off since sharing started, nothing is sent. */
@@ -170,18 +174,19 @@ class PresenceRequestTest {
         val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 13).toByte() })!!
         val old = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 17).toByte() })!!
         val files = mutableMapOf<String, String>()
-        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text }, { held -> files.keys.retainAll(held) })
         val gory = Phone(picture = pic)
         val nico = Phone(pictureStore = store)
         val (goryId, nicoId) = join(gory, "Barletta", nico)
         store.allow(nicoId)
-        store.save(nicoId, listOf(ReceivedPicture("someone-else", 1, kotlin.time.Clock.System.now().epochSeconds, old)))
+        store.save(nicoId, listOf(ReceivedPicture("someone-else", 1, kotlin.time.Clock.System.now().epochSeconds, old)), kotlin.time.Clock.System.now().epochSeconds)
         shareOnce(gory, goryId)
         gory.skew += 15
-        val got = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.size == 2 } } }
+        val got = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
         delay(300)
         nico.listen(nicoId)
-        assertEquals(setOf(pic, old), got.await().values.toSet())
+        // Only the rider heard shows; the kept one of someone not heard yet waits, but stays in the file.
+        assertEquals(listOf(pic), got.await().values.toList())
         delay(500)
         assertEquals(2, store.load(nicoId, kotlin.time.Clock.System.now().epochSeconds).size)
     }

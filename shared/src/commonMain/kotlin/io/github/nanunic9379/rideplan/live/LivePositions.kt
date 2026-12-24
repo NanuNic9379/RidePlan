@@ -80,6 +80,8 @@ class LivePositions(
     private val pictureCache = MutableStateFlow(PictureCache())
     /** Riders heard so far (throwaway keys): a new one gets the picture again. */
     private val ridersSeen = MutableStateFlow<Set<String>>(emptySet())
+    /** Riders heard on this connection, by a position or a picture: a kept picture shows only once its rider is, since it may have been withdrawn while this phone was away (#892). */
+    private val heardRiders = MutableStateFlow<Set<String>>(emptySet())
     private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier, relayRefreshMs)
     private val sendLock = Mutex()
     private var sequence = 0L
@@ -129,8 +131,9 @@ class LivePositions(
         pictureStore = store
         pictureGroup = groupId
         store.allow(groupId)
-        scope.launch(Dispatchers.Default) {
+        scope.launch(relay.job + Dispatchers.Default) {
             val saved = runCatching { store.load(groupId, clock()) }.getOrNull().orEmpty()
+            if (picturesClosed) return@launch
             pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) } }
             savePictures()
         }
@@ -141,11 +144,11 @@ class LivePositions(
         val store = pictureStore ?: return
         if (picturesClosed) return
         val snapshot = pictureCache.value.all()
-        scope.launch(Dispatchers.Default) { runCatching { store.save(pictureGroup, snapshot) } }
+        store.saveLater(scope, pictureGroup, snapshot, clock())
     }
 
     /** Pictures of the other riders, by their throwaway key ([ReceivedPosition.rider]); memory only. */
-    val pictures: Flow<Map<String, RiderPicture>> get() = pictureCache.map { it.pictures }
+    val pictures: Flow<Map<String, RiderPicture>> get() = combine(pictureCache, heardRiders) { c, heard -> c.pictures.filterKeys { it in heard } }
 
     /** This session's throwaway public key (hex): how friends tell this rider's positions apart. */
     val rider: String get() = key.pubkey
@@ -175,6 +178,7 @@ class LivePositions(
                     item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r ->
+                            heardRiders.update { if (r.rider in it || it.size >= MAX_RIDERS) it else it + r.rider }
                             var changed = false
                             pictureCache.update { c -> c.with(r).also { changed = it !== c } }
                             if (changed) savePictures()
@@ -200,6 +204,7 @@ class LivePositions(
                 if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
             }
             position?.let { p ->
+                heardRiders.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 emit(p)
             }
@@ -339,6 +344,7 @@ class LivePositions(
         picturesClosed = true
         pictureCache.value = PictureCache()
         ridersSeen.value = emptySet()
+        heardRiders.value = emptySet()
         renewedHeard.value = false
     }
 

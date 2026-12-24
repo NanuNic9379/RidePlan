@@ -202,6 +202,7 @@ internal class PictureAnnouncer(
 ) {
     private var sent: RiderPicture? = null
     private var sentOnce = false
+    private var everSentPicture = false
     private var lastSentAt = Long.MIN_VALUE
     private var ridersAtSend = 0
 
@@ -221,11 +222,12 @@ internal class PictureAnnouncer(
 
     /**
      * What to send now for a presence request from a rider not seen yet (#892): the current picture,
-     * unless there is none or something was sent less than [requestGapSeconds] ago (anti-spam floor
-     * across requesters). Removals and changes still go through [next].
+     * unless something was sent less than [requestGapSeconds] ago (anti-spam floor across requesters).
+     * With no picture now but one shared before, the removal: a rider who was away when it was withdrawn
+     * keeps the old picture otherwise. Changes still go through [next].
      */
     fun onPresenceRequest(current: RiderPicture?, now: Long): Send? {
-        if (current == null) return null
+        if (current == null && !everSentPicture) return null
         if (lastSentAt != Long.MIN_VALUE && now - lastSentAt < requestGapSeconds) return null
         return Send(current)
     }
@@ -234,6 +236,7 @@ internal class PictureAnnouncer(
     fun sent(send: Send, ridersSeen: Int, now: Long) {
         sent = send.picture
         sentOnce = true
+        if (send.picture != null) everSentPicture = true
         lastSentAt = now
         ridersAtSend = ridersSeen
     }

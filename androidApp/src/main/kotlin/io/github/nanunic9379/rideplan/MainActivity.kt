@@ -629,8 +629,6 @@ class MainActivity : ComponentActivity() {
             lastSeenVersionCode = lastSeenVersionCode,
         )
         nostr = nostrService()
-        // Leaving a group also forgets the pictures kept from its members (#892).
-        nostr.groups.onLeft = { ids -> ids.forEach { session.groupPictures.delete(it) } }
         val rideDetection = io.github.nanunic9379.rideplan.personal.RideDetectionActions(
             active = RideDetectionRuntime.enabled(this),
             // Called only from the consent dialog on the You tab: confirming it is the consent (#398).
@@ -668,7 +666,10 @@ class MainActivity : ComponentActivity() {
             zones = { storeNow.data.privateZones },
             picture = { storeNow.data.profile.groupPicture },
             inZone = { storeNow.data.settings.inPrivateZone },
+            heldGroups = { nostrNow.groups.all().mapTo(HashSet()) { it.groupId } },
         )
+        // Pictures kept from groups the rider left (an Undo had its time) go now, and whenever a group connection closes (#892).
+        lifecycleScope.launch(Dispatchers.IO) { session.liveShare.pruneGroupPictures() }
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
             openUrl = ::openUrl,

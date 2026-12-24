@@ -34,6 +34,8 @@ class LiveShareSource(
     val picture: () -> RiderPicture? = { null },
     /** What to send inside a private zone (#866); read again at each fix. */
     val inZone: () -> PrivateZoneShare = { PrivateZoneShare.AREA },
+    /** The ids ([RideGroup.groupId]) of every group the rider holds; null = unknown, nothing is pruned (#892). */
+    val heldGroups: (() -> Set<String>)? = null,
 )
 
 /** Position sharing in progress (#199). [startedAtMs]: on the hub's monotonic clock. */
@@ -419,7 +421,7 @@ class LiveShareHub(
         scope.launch(sendContext) {
             runCatching { positions.send(out) }
             // Only with an answer actually sent, so zones, "nothing in a private zone" and the gap all apply to the picture too.
-            if (newRider && picture != null) runCatching { positions.sendPictureNow() }
+            if (newRider) runCatching { positions.sendPictureNow() }
         }
     }
 
@@ -479,7 +481,15 @@ class LiveShareHub(
         if (e.users <= 0) {
             entries.remove(id)
             e.positions.close()
+            pruneGroupPictures()
         }
+    }
+
+    /** Forgets the kept pictures of groups the rider left (#892); done when a connection closes and at start, so an Undo of a leave finds them. */
+    fun pruneGroupPictures() {
+        val store = pictureStore ?: return
+        val held = runCatching { source?.heldGroups?.invoke() }.getOrNull() ?: return
+        store.retain(held)
     }
 
     private companion object {

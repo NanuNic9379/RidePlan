@@ -136,6 +136,18 @@ class RiderPictureTest {
         assertEquals(a, x.onPresenceRequest(a, 110)!!.picture)
     }
 
+    @Test fun aWithdrawnPictureIsSentAsRemovalToNewRidersToo() {
+        val a = RiderPicture.of(jpeg(fill = 1))!!
+        val x = PictureAnnouncer(requestGapSeconds = 10)
+        // Never shared one: nothing to withdraw.
+        assertNull(x.onPresenceRequest(null, 0))
+        x.sent(PictureAnnouncer.Send(a), 0, 100)
+        x.sent(x.next(null, 0, 200)!!, 0, 200)
+        // A rider who was away at the removal asks later: it gets the removal.
+        val removal = x.onPresenceRequest(null, 300)!!
+        assertNull(removal.picture)
+    }
+
     @Test fun friendsGetTheirPictureApartFromPositions() {
         val a = RiderPicture.of(jpeg())!!
         val s = FriendsState()
