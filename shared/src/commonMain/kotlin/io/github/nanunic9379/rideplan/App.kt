@@ -83,6 +83,7 @@ import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.recogniseOutings
 import io.github.nanunic9379.rideplan.personal.PlatformActions
 import io.github.nanunic9379.rideplan.personal.TourCatalog
+import io.github.nanunic9379.rideplan.personal.TourFeatures
 import io.github.nanunic9379.rideplan.personal.LocalTourTargets
 import io.github.nanunic9379.rideplan.personal.TourOverlay
 import io.github.nanunic9379.rideplan.personal.TourTarget
@@ -709,7 +710,7 @@ fun App(
                         snackbar = snackbar,
                     )
                 }
-                if (touring) TourOverlay(rides, tourTargets, onClose = { rides.tourOpen = false })
+                if (touring) TourOverlay(rides, tourTargets, onClose = { rides.tourOpen = false }, features = TourFeatures.of(platform))
                 if (openingIntro) io.github.nanunic9379.rideplan.ui.OpeningIntro(onFinished = onOpeningIntroDone)
             }
           }

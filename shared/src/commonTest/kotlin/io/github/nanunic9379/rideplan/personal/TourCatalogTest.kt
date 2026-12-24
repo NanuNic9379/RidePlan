@@ -31,7 +31,7 @@ class TourCatalogTest {
         val basics = TourCatalog.steps(TourChapter.BASICS).size
         val more = TourCatalog.steps(TourChapter.MORE).size
         assertTrue(basics in 10..13, "The basics have $basics steps: keep them between 10 and 13")
-        assertTrue(more in 8..17, "More features has $more steps: keep it between 8 and 17")
+        assertTrue(more in 8..24, "More features has $more steps: keep it between 8 and 24")
         assertEquals(TourStep.entries.size, basics + more)
     }
 
@@ -72,6 +72,60 @@ class TourCatalogTest {
         assertTrue(TourStep.entries.count { it.target != null } >= 5)
         // "More features" starts on a real element too.
         assertTrue(TourCatalog.steps(TourChapter.MORE).first().target != null)
+    }
+
+    @Test
+    fun stepsOfMissingFeaturesAreSkipped() {
+        val none = TourFeatures(widgets = false, groups = false)
+        for (chapter in TourChapter.entries) {
+            val steps = TourCatalog.steps(chapter, none)
+            assertFalse(TourStep.WIDGETS in steps)
+            assertFalse(TourStep.GROUPS in steps)
+            assertTrue(steps.isNotEmpty())
+            assertEquals(TourCatalog.steps(chapter).size - TourCatalog.steps(chapter).count { !TourCatalog.available(it, none) }, steps.size)
+        }
+        assertTrue(TourStep.WIDGETS in TourCatalog.steps(TourChapter.MORE))
+        assertTrue(TourStep.GROUPS in TourCatalog.steps(TourChapter.BASICS))
+        assertTrue(TourStep.WIDGETS in TourCatalog.steps(TourChapter.MORE, TourFeatures(widgets = true, groups = false)))
+    }
+
+    @Test
+    fun navigationJumpsOverSkippedStepsAndChapterEndsFollowTheOfferedSteps() {
+        val none = TourFeatures(widgets = false, groups = false)
+        assertEquals(TourStep.GROUPS, TourCatalog.after(TourStep.GROUP))
+        assertEquals(TourStep.GARAGE, TourCatalog.after(TourStep.GROUP, none))
+        assertEquals(TourStep.GROUP, TourCatalog.before(TourStep.GARAGE, 0, none))
+        assertEquals(TourStep.NOSTR_WHAT, TourCatalog.after(TourStep.RIDE_DISPLAY, none))
+        assertEquals(null, TourCatalog.before(TourStep.NEW_RIDE, 0, none))
+        assertEquals(null, TourCatalog.before(TourStep.LAYERS, TourCatalog.firstIndex(TourChapter.MORE, none), none))
+        // The last step of each chapter is still the one that ends it, whichever steps are skipped.
+        for (features in listOf(TourFeatures.All, none)) {
+            for (chapter in TourChapter.entries) {
+                val steps = TourCatalog.steps(chapter, features)
+                assertEquals(listOf(steps.last()), steps.filter { TourCatalog.endsChapter(it, features) })
+            }
+            assertEquals(listOf(TourCatalog.steps(TourChapter.BASICS, features).last()), TourStep.entries.filter { TourCatalog.offersMore(it, features) })
+        }
+    }
+
+    @Test
+    fun everyMoreFeaturesStepListsItsFunctionsAndTheBasicsDoNot() {
+        for (step in TourStep.entries) {
+            val functions = TourFunctions.of(step)
+            if (step.chapter == TourChapter.MORE) {
+                assertTrue(functions.isNotEmpty(), "${step.key} lists no functions")
+                assertEquals(functions.size, functions.toSet().size, "${step.key} repeats a function string")
+            } else {
+                assertTrue(functions.isEmpty(), "${step.key} is in the basics: no function list")
+            }
+        }
+    }
+
+    @Test
+    fun aFunctionEntrySplitsIntoNameAndPlace() {
+        assertEquals("Weather" to "Settings, Planning", TourFunctions.split("Weather|Settings, Planning"))
+        assertEquals("Only a name" to null, TourFunctions.split("Only a name"))
+        assertEquals("Name" to null, TourFunctions.split(" Name | "))
     }
 
     @Test
