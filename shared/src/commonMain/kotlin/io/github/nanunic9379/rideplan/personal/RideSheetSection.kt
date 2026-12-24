@@ -80,6 +80,7 @@ import io.github.nanunic9379.rideplan.resources.update_ok
 import io.github.nanunic9379.rideplan.resources.update_removed
 import io.github.nanunic9379.rideplan.resources.update_snack
 import io.github.nanunic9379.rideplan.resources.update_replanned
+import io.github.nanunic9379.rideplan.resources.old_route_distance
 import io.github.nanunic9379.rideplan.resources.update_title
 import io.github.nanunic9379.rideplan.resources.update_unnamed
 import io.github.nanunic9379.rideplan.resources.version_note_add
@@ -120,6 +121,12 @@ fun RideUpdateCard(store: ProfileStore, saved: SavedRide) {
             content = MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(Res.string.update_title, update.from, update.to),
         )
+        io.github.nanunic9379.rideplan.ride.OldRoute.distanceChange(update)?.let { (new, old) ->
+            Text(
+                stringResource(Res.string.old_route_distance, distanceText(new), distanceText(old)),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
         TextButton(onClick = { store.update { it.dismissUpdate(saved.id) } }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.update_ok))
         }

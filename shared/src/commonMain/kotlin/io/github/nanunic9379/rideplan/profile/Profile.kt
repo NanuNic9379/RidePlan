@@ -7,6 +7,7 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideLink
+import io.github.nanunic9379.rideplan.ride.OldRoute
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -229,6 +230,9 @@ data class SavedRide(
      * Every point of the ride, for drawing its shape: the track, else the calculated road, and
      * only without both the stops joined by straight lines.
      */
+    /** True when [shape] is a real road or track and not the stops joined by straight lines. */
+    val hasRoadShape: Boolean get() = track.size >= 4 || routeShape != null
+
     val shape: List<LatLon>
         get() = when {
             track.size >= 4 -> track.chunked(2).filter { it.size == 2 }.map { LatLon(it[0], it[1]) }
@@ -402,7 +406,7 @@ data class ProfileData(
     fun save(ride: Ride, id: String?, now: Long): Pair<ProfileData, String> {
         val old = rides.firstOrNull { it.id == id }
         // The same ride is already here (a link or GPX of a ride you have, #11): update it, no copy.
-        if (old == null) sameRide(ride)?.let { return adopt(it, ride, now) }
+        if (old == null) sameRide(ride)?.let { return adopt(it, ride, now, "") }
         val newId = old?.id ?: newId()
         val fresh = SavedRide.from(ride, newId, now, old?.ridden.orEmpty())
         // An older version shown on the map must not overwrite the newer one you already have.
@@ -417,7 +421,8 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = nextVersion(old, fresh, ride.version, now),
-            update = old.update,
+            // The road of a received update is only known once it is routed here: then the km are too.
+            update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
             // The forecast knows which day and times it was asked for: a stale one is never shown.
             forecast = old.forecast,
         ).keepingShapeOf(old)
@@ -425,9 +430,9 @@ data class ProfileData(
     }
 
     /** A ride received by link (#48): saved at once, but in "Received" until you keep it. */
-    fun receive(ride: Ride, now: Long): Pair<ProfileData, String> {
+    fun receive(ride: Ride, now: Long, by: String = ""): Pair<ProfileData, String> {
         val existing = sameRide(ride)
-        if (existing != null) return adopt(existing, ride, now)
+        if (existing != null) return adopt(existing, ride, now, by)
         val (data, id) = save(ride, null, now)
         return data.change(id) { it.copy(received = Received(now)) } to id
     }
@@ -440,10 +445,12 @@ data class ProfileData(
      * leaves an [RideUpdate] note; what only lives here (notes, outings, favourite) stays.
      * The same or an older version changes nothing.
      */
-    private fun adopt(old: SavedRide, ride: Ride, now: Long): Pair<ProfileData, String> {
+    private fun adopt(old: SavedRide, ride: Ride, now: Long, by: String): Pair<ProfileData, String> {
         val incoming = ride.version ?: return this to old.id
         if (!incoming.isNewerThan(old.version)) return this to old.id
-        val saved = SavedRide.from(ride, old.id, now, old.ridden).copy(
+        val fresh = SavedRide.from(ride, old.id, now, old.ridden)
+        val oldShape = OldRoute.keep(old.hasRoadShape, old.shape, fresh.shape)
+        val saved = fresh.copy(
             name = ride.name ?: old.name,
             favourite = old.favourite,
             notes = old.notes,
@@ -454,7 +461,7 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
-            update = RideUpdate.between(old.toRide(), ride, now),
+            update = RideUpdate.between(old.toRide(), ride, now, by, oldShape, old.km.takeIf { it > 0 }, fresh.km.takeIf { it > 0 }),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,
             // A link from an older app carries no day: the one already here stays.
@@ -534,6 +541,9 @@ data class ProfileData(
 
     /** The "updated from vN to vM" note was read. */
     fun dismissUpdate(id: String): ProfileData = change(id) { it.copy(update = null) }
+
+    /** Takes the grey old road off the map (#159): "Hide old route" or closing the banner; the card stays. */
+    fun hideOldRoute(id: String): ProfileData = change(id) { s -> s.copy(update = s.update?.copy(oldShape = null, mapDismissed = true)) }
 
     /** Keeps a received ride among your own. */
     fun keep(id: String): ProfileData = change(id) { it.copy(received = null) }
