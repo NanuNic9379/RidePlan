@@ -1942,8 +1942,8 @@
     <string name="layers_fuel">Gasolineras y cargadores</string>
     <string name="layers_offline_notice">Aviso sin señal</string>
     <string name="layers_photo_hint">Aviso de capa de fotos vacía</string>
-    <string name="photo_layer_empty_photo">Aún no hay puntos fotográficos guardados. Mantén pulsado el mapa para añadir uno.</string>
-    <string name="photo_layer_empty_photographer">Aún no hay puntos de fotógrafo guardados. Mantén pulsado el mapa para añadir uno.</string>
+    <string name="photo_layer_empty_photo">Aún no hay puntos fotográficos guardados. Toca Gestionar para añadir uno.</string>
+    <string name="photo_layer_empty_photographer">Aún no hay puntos de fotógrafo guardados. Toca Gestionar para añadir uno.</string>
     <string name="photo_layer_off_photo">Todos tus puntos fotográficos están desactivados.</string>
     <string name="photo_layer_off_photographer">Todos tus puntos de fotógrafo están desactivados.</string>
     <string name="photo_layer_manage">Gestionar</string>

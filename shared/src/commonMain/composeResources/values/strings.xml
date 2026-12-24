@@ -1942,8 +1942,8 @@
     <string name="layers_fuel">Fuel and chargers</string>
     <string name="layers_offline_notice">No-signal notice</string>
     <string name="layers_photo_hint">Empty photo layer notice</string>
-    <string name="photo_layer_empty_photo">No photo spots saved yet. Long-press the map to add one.</string>
-    <string name="photo_layer_empty_photographer">No photographer spots saved yet. Long-press the map to add one.</string>
+    <string name="photo_layer_empty_photo">No photo spots saved yet. Tap Manage to add one.</string>
+    <string name="photo_layer_empty_photographer">No photographer spots saved yet. Tap Manage to add one.</string>
     <string name="photo_layer_off_photo">Your photo spots are all switched off.</string>
     <string name="photo_layer_off_photographer">Your photographer spots are all switched off.</string>
     <string name="photo_layer_manage">Manage</string>

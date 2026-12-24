@@ -1942,8 +1942,8 @@
     <string name="layers_fuel">Stations-service et bornes</string>
     <string name="layers_offline_notice">Avis sans signal</string>
     <string name="layers_photo_hint">Avis de couche photo vide</string>
-    <string name="photo_layer_empty_photo">Aucun lieu photo enregistré. Appuyez longuement sur la carte pour en ajouter un.</string>
-    <string name="photo_layer_empty_photographer">Aucun lieu de photographe enregistré. Appuyez longuement sur la carte pour en ajouter un.</string>
+    <string name="photo_layer_empty_photo">Aucun lieu photo enregistré. Touchez Gérer pour en ajouter un.</string>
+    <string name="photo_layer_empty_photographer">Aucun lieu de photographe enregistré. Touchez Gérer pour en ajouter un.</string>
     <string name="photo_layer_off_photo">Tous vos lieux photo sont désactivés.</string>
     <string name="photo_layer_off_photographer">Tous vos lieux de photographe sont désactivés.</string>
     <string name="photo_layer_manage">Gérer</string>
