@@ -249,6 +249,15 @@ more, the use per hour.
 - Routing quality on twisty roads is a coarse per-road score in Valhalla; the field comparison with
   Kurviger is still open (#75).
 
+## Adding a saved place or a private zone (#897)
+
+Both dialogs use one place input (`PlaceInput`, state in `PlaceInputState`): a search field (one second
+after the last key, three letters or more, the top five results; a picked result fills Name), "Where I am
+now", and coordinates (lat, lon) folded under "Enter coordinates". The private zone dialog also has "One of
+my saved places" (one tap turns, for example, Home into a zone, and fills Name), then Name (30 characters)
+and the 500 / 750 / 1000 m radius. Save is enabled only when the last choice gives a point. The dialogs
+never propose where saved rides start or finish: they save a point or an area, not a route.
+
 ## Quick trips to saved places (#170)
 
 "Go to" chips (the first four saved places, same as the Explore row, behind the saved places switch) sit

@@ -232,10 +232,11 @@
     <string name="zones_add">Ajouter une zone privée</string>
     <string name="zones_delete">Supprimer</string>
     <string name="zones_radius">%1$d m</string>
-    <string name="zones_suggested">Là où tes balades commencent ou finissent :</string>
-    <string name="zones_candidate">Départ ou arrivée de « %1$s » (%2$d balades)</string>
-    <string name="zones_candidate_unnamed">Départ ou arrivée d’une balade (%1$d balades)</string>
-    <string name="zones_other_place">Un autre lieu</string>
+    <string name="place_input_label">Lieu</string>
+    <string name="place_input_here">Où je suis maintenant</string>
+    <string name="place_input_saved">Un de mes lieux enregistrés</string>
+    <string name="place_input_coords">Saisir des coordonnées</string>
+    <string name="zones_add_hint">Dans ce cercle, ta position n’est pas partagée.</string>
     <string name="zones_coords">Coordonnées (lat, lon)</string>
     <string name="zones_coords_help">Appuie longuement sur le lieu dans une app de cartes et copie ses coordonnées.</string>
     <string name="zones_coords_invalid">Ce ne sont pas des coordonnées : écris-les comme 40.6667, 16.6043.</string>
@@ -1809,7 +1810,6 @@
     <string name="places_empty">Aucun lieu enregistré. Ajoutez-en un : il apparaît sur la carte Explorer, à un toucher de la route la plus rapide.</string>
     <string name="places_add">Ajouter un lieu</string>
     <string name="places_move_up">Monter</string>
-    <string name="places_here">Ma position</string>
     <string name="places_here_failed">La position n’est pas disponible pour le moment. Choisissez une autre option.</string>
     <string name="places_search">Rechercher une adresse</string>
     <string name="places_search_loading">Recherche en cours…</string>
@@ -3810,6 +3810,7 @@
     <string name="tour_fn_ride_feedback_3">Interrupteurs des notes et des commentaires|Réglages, Personnes et confidentialité, Publier sur Nostr</string>
     <string name="tour_functions_row">Fonctions incluses (%1$d)</string>
     <string name="whats_new_1306_tour_update">Une visite guidée plus riche : de nouvelles étapes sur les groupes d'amis, le Plan du trajet avec les journées, Corriger, votre propre rythme, la recherche des balades et les widgets de l'écran d'accueil ; dans Autres fonctions chaque étape liste les fonctions qu'elle inclut et où les trouver ou les désactiver. Lancez-la depuis Réglages, Infos et mises à jour.</string>
+    <string name="whats_new_1426_place_input">Les zones privées et les lieux enregistrés utilisent maintenant la même saisie : chercher une adresse, « Où je suis maintenant » ou (pour une zone) un de tes lieux enregistrés, avec les coordonnées sous « Saisir des coordonnées ». Les suggestions « Départ ou arrivée d’une balade » disparaissent.</string>
     <string name="tour_functions_expanded">Ouvert</string>
     <string name="tour_functions_collapsed">Fermé</string>
     <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>
