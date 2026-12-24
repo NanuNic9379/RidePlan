@@ -121,11 +121,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -f "$RUNNER_TEMP/release.jks"
-          # Same number as the app: commits on main + 100 (see androidApp/build.gradle.kts, #46).
-          # major.minor comes from gradle.properties (rideplan.versionMajorMinor, #831), like versionName.
+          # Same numbers as the app (androidApp/build.gradle.kts): the build number (versionCode) is
+          # commits on main + 100 (#46) and only grows; the version is <major.minor>.<patch> with
+          # patch = build - rideplan.versionPatchBase, so it restarts at 0 with every minor (#872).
           MAJOR_MINOR=$(sed -n 's/^rideplan\.versionMajorMinor=//p' gradle.properties | tr -d '\r ')
-          [[ "$MAJOR_MINOR" =~ ^0\.[0-9]+$ ]] || { echo "::error::rideplan.versionMajorMinor must look like 0.2"; exit 1; }
-          VERSION="$MAJOR_MINOR.$(( $(git rev-list --count HEAD) + 100 ))"
+          PATCH_BASE=$(sed -n 's/^rideplan\.versionPatchBase=//p' gradle.properties | tr -d '\r ')
+          [[ "$MAJOR_MINOR" =~ ^0\.[0-9]+$ ]] || { echo "::error::rideplan.versionMajorMinor must look like 0.3"; exit 1; }
+          [[ "$PATCH_BASE" =~ ^[0-9]+$ ]] || { echo "::error::rideplan.versionPatchBase must be a number"; exit 1; }
+          BUILD=$(( $(git rev-list --count HEAD) + 100 ))
+          PATCH=$(( BUILD - PATCH_BASE ))
+          [ "$PATCH" -ge 0 ] || { echo "::error::build $BUILD is below rideplan.versionPatchBase $PATCH_BASE: the tag would not be unique"; exit 1; }
+          VERSION="$MAJOR_MINOR.$PATCH"
+          echo "Version $VERSION, build $BUILD"
           mkdir -p out
           for f in androidApp/build/outputs/apk/github/release/*.apk; do
             abi=$(basename "$f" | sed -E 's/^androidApp-github-(.*)-release\.apk$/\1/')
@@ -135,13 +142,14 @@ jobs:
           # Checksums to verify a download (#390): sha256sum -c SHA256SUMS.txt
           (cd out && sha256sum RidePlan-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           python3 scripts/report_apk_size.py out/*.apk
-          python3 - "$VERSION" <<'PY'
+          python3 - "$VERSION" "$BUILD" <<'PY'
           import hashlib
           import json
           import pathlib
           import sys
 
           version = sys.argv[1]
+          build = int(sys.argv[2])
           repo = "NanuNic9379/RidePlan"
           assets = []
           for path in sorted(pathlib.Path("out").glob("*.apk")):
@@ -159,7 +167,7 @@ jobs:
           pathlib.Path("out/rideplan-update.json").write_text(
               json.dumps({
                   "tag_name": f"v{version}",
-                  "version_code": int(version.rsplit(".", 1)[1]),
+                  "version_code": build,  # the build number, not the patch in the tag (#872)
                   # Channels off (UpdateChannels.ENABLED false): "stable", because copies built
                   # before the app stopped checking the channel only take a "stable" manifest.
                   # Back to "beta" together with --prerelease when the channels are turned on.
@@ -173,12 +181,13 @@ jobs:
           # (no PR) falls back to the commit subject.
           gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > pr.json || echo '[]' > pr.json
           python3 -I data/release_notes.py notes pr.json "$(git log -1 --format=%s)" > headline.json
-          python3 - "$VERSION" <<'PY'
+          python3 - "$VERSION" "$BUILD" <<'PY'
           import json
           import pathlib
           import sys
 
           version = sys.argv[1]
+          build = sys.argv[2]
           head = json.loads(pathlib.Path("headline.json").read_text(encoding="utf-8"))
           manifest = pathlib.Path("out/rideplan-update.json")
           data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -199,6 +208,9 @@ jobs:
               "The signing certificate is listed in [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk).",
               "Build provenance: `gh attestation verify RidePlan-%s-<abi>.apk --repo NanuNic9379/RidePlan` (see SECURITY.md)." % version,
               "Android asks to allow \"install unknown apps\" for any app outside Google Play: that is normal.",
+              "",
+              # The app reads the build number from this line when the tag (v0.3.N) does not hold it (#872).
+              "Build %s" % build,
           ]
           pathlib.Path("notes.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY

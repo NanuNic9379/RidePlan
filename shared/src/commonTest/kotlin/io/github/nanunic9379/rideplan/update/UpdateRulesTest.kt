@@ -35,6 +35,27 @@ class UpdateRulesTest {
     }
 
     @Test
+    fun `from minor 3 the tag ends in a patch number, not in the version code`() {
+        // v0.3.0 is built from versionCode 1300: reading "0" from the tag would hide every later update (#872).
+        assertNull(UpdateRules.versionCodeFromTag("v0.3.0"))
+        assertNull(UpdateRules.versionCodeFromTag("v0.3.4"))
+        assertNull(UpdateRules.versionCodeFromTag("v0.10.2"))
+        assertTrue(UpdateRules.isBetaTag("v0.3.4"))
+        assertFalse(UpdateRules.isStableTag("v0.3.4"))
+        assertFalse(UpdateRules.isNewer("v0.3.4", 1))
+    }
+
+    @Test
+    fun `the build line of the Release notes carries the version code`() {
+        val body = "Title\n\nRider line.\n\n**Which APK**\n- x\n\nBuild 1350\n"
+        assertEquals(1350, UpdateRules.versionCodeFromBody(body))
+        assertEquals(1350, UpdateRules.versionCodeFromBody(body.replace("\n", "\r\n")))
+        assertNull(UpdateRules.versionCodeFromBody("Title\n\nA build 12 was fixed"))
+        assertNull(UpdateRules.versionCodeFromBody("Build 0"))
+        assertNull(UpdateRules.versionCodeFromBody(null))
+    }
+
+    @Test
     fun invalidTag() {
         assertNull(UpdateRules.versionCodeFromTag("0.1.42"))
         assertNull(UpdateRules.versionCodeFromTag("v0.1.42-beta"))

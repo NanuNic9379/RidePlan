@@ -109,8 +109,7 @@ schedule is disabled, re-enable it in the corresponding Actions workflow page.
 
 Every app-affecting push to `main` starts `.github/workflows/release.yml`. It checks out full Git
 history and sets the version code to the number of commits on `main` plus 100 when
-`RIDEPLAN_OFFICIAL_RELEASE=true`. The version name and GitHub Release tag are `0.M.N` and `v0.M.N` (M = `rideplan.versionMajorMinor` in `gradle.properties`, currently 0.2: change it there to bump the minor),
-where `N = commits + 100`. The release workflow builds GitHub-distribution APKs for each ABI and
+`RIDEPLAN_OFFICIAL_RELEASE=true`. The build number (`versionCode`, `version_code` in the manifest, the "Build N" line of the Release notes) is `commits + 100` and only grows. The version name and GitHub Release tag are `0.M.P` and `v0.M.P` (M = `rideplan.versionMajorMinor` in `gradle.properties`, currently 0.3), where `P = build - rideplan.versionPatchBase` restarts at 0 with every minor (#872). To start the next minor, set the new minor and the base in one PR (the steps are in `gradle.properties`). Tags up to `v0.2.*` end in the build number instead; the app never reads a version from a tag from `v0.3.*` on. The release workflow builds GitHub-distribution APKs for each ABI and
 publishes the update manifest. Each of these Releases is a **beta**: marked as a pre-release, with
 `version_code` and `channel: beta` in `rideplan-update.json` (#183). Documentation, data files,
 routing-data workflows, and other paths listed in `paths-ignore` do not trigger an APK release; the

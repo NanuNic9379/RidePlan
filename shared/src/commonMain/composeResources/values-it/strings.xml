@@ -549,6 +549,7 @@
     <string name="mapdata_delete_title">Eliminare questi dati stradali?</string>
     <string name="info_title">Info e aggiornamenti</string>
     <string name="info_version">Versione %1$s</string>
+    <string name="info_version_build">Versione %1$s (build %2$d)</string>
     <string name="update_check_text">Quando apri l’app o ci torni, chiede a GitHub se c’è una versione nuova</string>
     <string name="info_source">Codice sorgente</string>
     <string name="info_licences">Licenze</string>

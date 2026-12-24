@@ -84,7 +84,10 @@ jobs:
           mkdir -p beta
           gh release download "$BETA_TAG" --dir beta
           ls -la beta
-          code="${BETA_TAG##*.}"
+          # The build number is in the manifest: from minor 3 the tag ends in a patch number (#872).
+          code=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("version_code") or "")' beta/rideplan-update.json)
+          [ -z "$code" ] && [[ "$BETA_TAG" =~ ^v0\.[0-9]+\.([0-9]+)$ ]] && code="${BASH_REMATCH[1]}"
+          [[ "$code" =~ ^[0-9]+$ ]] || { echo "::error::$BETA_TAG has no build number"; exit 1; }
           echo "CODE=$code" >> "$GITHUB_ENV"
           [ "$code" -gt "$PREV_CODE" ] || { echo "::error::$BETA_TAG is not newer than the last Stable version"; exit 1; }
           (cd beta && sha256sum -c SHA256SUMS.txt)
@@ -118,11 +121,9 @@ jobs:
           cat out/rideplan-update.json
           # The betas since the last Stable version, for the notes.
           : > releases.jsonl
+          # promote-notes keeps the ones whose build number (notes "Build N", or a legacy tag) is in range.
           for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^v0\.[0-9]+\.[0-9]+$'); do
-            n="${tag##*.}"
-            if [ "$n" -gt "$PREV_CODE" ] && [ "$n" -le "$CODE" ]; then
-              gh release view "$tag" --json tagName,name,body --jq '{tag: .tagName, name: .name, body: .body}' >> releases.jsonl
-            fi
+            gh release view "$tag" --json tagName,name,body --jq '{tag: .tagName, name: .name, body: .body}' >> releases.jsonl
           done
           python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in open("releases.jsonl", encoding="utf-8") if l.strip()]))' > releases.json
           python3 -I data/release_notes.py promote-notes releases.json "$PREV_CODE" "$CODE" "$VERSION" > notes.md

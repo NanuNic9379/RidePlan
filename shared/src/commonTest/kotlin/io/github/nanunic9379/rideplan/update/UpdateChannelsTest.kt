@@ -139,6 +139,19 @@ class UpdateChannelsTest {
         assertEquals("Title only", (UpdateManifest.evaluateBeta(onlyHelp, 340, abis) as UpdateOutcome.Available).release.notes)
     }
 
+    @Test
+    fun `beta reads the version code of a minor 3 release from its build line`() {
+        // v0.3.2 has patch 2 but build 1350: the build decides, so it is newer than the old v0.2.1300 and than build 1349.
+        val body = "Title\\n\\nRider line.\\n\\nBuild 1350"
+        val list = "[" + release("v0.3.2", body = body) + "," + release("v0.2.1300") + "]"
+        val outcome = UpdateManifest.evaluateBeta(list, 1300, abis) as UpdateOutcome.Available
+        assertEquals("v0.3.2", outcome.release.tag)
+        assertEquals(1350, outcome.release.versionCode)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1350, abis))
+        // Without a build line the tag says nothing about the code: nothing is offered.
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta("[" + release("v0.3.2") + "]", 1, abis))
+    }
+
     // --- Edge cases
 
     @Test

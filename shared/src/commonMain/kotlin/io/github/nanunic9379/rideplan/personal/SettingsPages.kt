@@ -149,6 +149,7 @@ import io.github.nanunic9379.rideplan.resources.info_source
 import io.github.nanunic9379.rideplan.resources.app_logo
 import io.github.nanunic9379.rideplan.resources.info_title
 import io.github.nanunic9379.rideplan.resources.info_version
+import io.github.nanunic9379.rideplan.resources.info_version_build
 import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
@@ -1514,7 +1515,9 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             Image(painterResource(Res.drawable.app_logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(Radius.Card))
             Text("RidePlan", style = MaterialTheme.typography.headlineSmall)
             platform?.let {
-                Text(stringResource(Res.string.info_version, it.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (it.buildNumber > 0) stringResource(Res.string.info_version_build, it.versionName, it.buildNumber) else stringResource(Res.string.info_version, it.versionName),
+                    style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         platform?.updates?.let { up ->
