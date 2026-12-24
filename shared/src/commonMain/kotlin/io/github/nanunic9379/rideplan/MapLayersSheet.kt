@@ -30,6 +30,7 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.layers_fuel
 import io.github.nanunic9379.rideplan.resources.layers_offline_notice
+import io.github.nanunic9379.rideplan.resources.layers_photo_hint
 import io.github.nanunic9379.rideplan.resources.layers_title
 import io.github.nanunic9379.rideplan.resources.layers_viewpoints
 import io.github.nanunic9379.rideplan.resources.layers_lez
@@ -123,6 +124,9 @@ fun MapLayersSheet(
                 Box(Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 8.dp)) {
                     io.github.nanunic9379.rideplan.ride.ZtlLegend(showLez = settings.lezOnMap)
                 }
+            }
+            SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.layers_photo_hint), null, settings.photoLayerHint, preserveIconColors = true) { v ->
+                onSettings { it.copy(photoLayerHint = v) }
             }
             SwitchRow(AppIcons.Wifi, stringResource(Res.string.layers_offline_notice), null, settings.offlineMapNotice) { v ->
                 onSettings { it.copy(offlineMapNotice = v) }

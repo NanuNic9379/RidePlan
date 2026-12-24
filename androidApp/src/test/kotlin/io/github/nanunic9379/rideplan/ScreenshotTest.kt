@@ -82,6 +82,7 @@ import io.github.nanunic9379.rideplan.personal.GarageMaintenancePreview
 import io.github.nanunic9379.rideplan.personal.RoadReportDataPreview
 import io.github.nanunic9379.rideplan.personal.ColdHintPreview
 import io.github.nanunic9379.rideplan.personal.RideFixPreview
+import io.github.nanunic9379.rideplan.personal.RideFixShorterPreview
 import io.github.nanunic9379.rideplan.personal.RideTimelinePreview
 import io.github.nanunic9379.rideplan.personal.RideWarningsPreview
 import io.github.nanunic9379.rideplan.personal.WarnPreviewCase
@@ -519,6 +520,9 @@ abstract class ScreenshotCases {
 
     @Test
     fun sunsetColdFix() = variants("sunset-cold-fix") { RideFixPreview() }
+
+    @Test
+    fun sunsetColdFixShorter() = variants("sunset-cold-fix-shorter") { RideFixShorterPreview() }
 
     @Test
     fun sunsetColdTimeline() = variants("sunset-cold-timeline") { RideTimelinePreview() }
