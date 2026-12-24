@@ -341,10 +341,63 @@ class WidgetTest {
     }
 
     @Test
-    fun `fuel left leads the Fuel preset and the fuel buttons are off by default`() {
-        assertEquals(listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT), WidgetPreset.FUEL.slots.take(2))
-        assertFalse(WidgetConfig.of(WidgetPreset.FUEL).fuelButtons)
+    fun `fuel left leads the Fuel preset and the fuel buttons are on by default`() {
+        assertEquals(listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.LAST_REFUEL), WidgetPreset.FUEL.slots.take(3))
+        assertTrue(WidgetConfig.of(WidgetPreset.FUEL).fuelButtons)
+        assertFalse(WidgetConfig.of(WidgetPreset.CUSTOM).fuelButtons)
         assertEquals(WidgetSlotGroup.FUEL, WidgetSlot.FUEL_LEFT.group)
         assertEquals(WidgetSlot.KM_LEFT, WidgetSlot.of("km_left"))
+    }
+
+    private fun v1(preset: WidgetPreset, slots: List<WidgetSlot>, buttons: Boolean = false) =
+        WidgetConfig(version = 1, preset = preset.id, slots = slots.map { it.id }, fuelButtons = buttons)
+
+    private val oldFuel10 = listOf(
+        WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL,
+        WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE,
+    )
+    private val fuel878 = WidgetPreset.FUEL.slots.filter { it != WidgetSlot.LAST_REFUEL } + WidgetSlot.NEXT_SERVICE
+
+    @Test
+    fun `a saved fuel widget with an old default tile set moves to the current default and gets the buttons`() {
+        for (old in listOf(oldFuel10, oldFuel10.take(4), fuel878)) {
+            val loaded = WidgetConfig.decode(v1(WidgetPreset.FUEL, old).encode())!!
+            assertEquals(WidgetPreset.FUEL.slots.map { it.id }, loaded.slots)
+            assertTrue(loaded.fuelButtons)
+            assertEquals(WidgetConfig.CURRENT_VERSION, loaded.version)
+        }
+    }
+
+    @Test
+    fun `a fuel widget with customized tiles keeps them but gets the buttons`() {
+        val custom = listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.TANK_SIZE, WidgetSlot.KM_WEEK)
+        val loaded = WidgetConfig.decode(v1(WidgetPreset.FUEL, custom).encode())!!
+        assertEquals(custom.map { it.id }, loaded.slots)
+        assertTrue(loaded.fuelButtons)
+    }
+
+    @Test
+    fun `other presets are not touched by the migration`() {
+        val config = v1(WidgetPreset.BIKE, oldFuel10)
+        val loaded = WidgetConfig.decode(config.encode())!!
+        assertEquals(config.slots, loaded.slots)
+        assertFalse(loaded.fuelButtons)
+        assertEquals(WidgetConfig.CURRENT_VERSION, loaded.version)
+    }
+
+    @Test
+    fun `turning the fuel buttons off after the migration sticks`() {
+        val off = WidgetConfig.decode(v1(WidgetPreset.FUEL, oldFuel10).encode())!!.copy(fuelButtons = false)
+        val again = WidgetConfig.decode(off.encode())!!
+        assertFalse(again.fuelButtons)
+        assertEquals(off, again)
+    }
+
+    @Test
+    fun `the last refuel slot shows the fill-up moment or a dash`() {
+        val filled = summary(filledData())
+        assertEquals(WidgetValue.Refueled(now), WidgetValues.valueOf(WidgetSlot.LAST_REFUEL, filled, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_ESTIMATE), WidgetValues.valueOf(WidgetSlot.LAST_REFUEL, summary(data(bikes = listOf(tankBike()))), today))
+        assertEquals(WidgetSlotGroup.FUEL, WidgetSlot.LAST_REFUEL.group)
     }
 }

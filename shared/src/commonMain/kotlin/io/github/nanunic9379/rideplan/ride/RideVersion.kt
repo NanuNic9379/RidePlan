@@ -49,12 +49,29 @@ data class RideUpdate(
     val removed: List<String> = emptyList(),
     val replanned: Int = 0,
     val renamed: Boolean = false,
+    /** Who sent the new version (#159): their nickname, "" when unknown (a link carries no author). */
+    val by: String = "",
+    /** The road of the old version ([TrackCodec] lat/lon), drawn in grey under the new one; null = none or hidden. */
+    val oldShape: String? = null,
+    /** Length of the old and the new road in km, null when either is unknown. */
+    val oldKm: Double? = null,
+    val newKm: Double? = null,
+    /** The rider closed the banner on the map: the card stays, the map does not show it again. */
+    val mapDismissed: Boolean = false,
 ) {
     val routeChanged: Boolean get() = added.isNotEmpty() || removed.isNotEmpty()
 
     companion object {
         /** What changed from [old] to [new]: stops are matched by their place (about 10 m). */
-        fun between(old: Ride, new: Ride, at: Long): RideUpdate {
+        fun between(
+            old: Ride,
+            new: Ride,
+            at: Long,
+            by: String = "",
+            oldShape: String? = null,
+            oldKm: Double? = null,
+            newKm: Double? = null,
+        ): RideUpdate {
             fun key(s: Stop) = (s.point.lat * 10_000).toLong() to (s.point.lon * 10_000).toLong()
             val oldByKey = old.stops.associateBy(::key)
             val newKeys = new.stops.map(::key).toSet()
@@ -67,6 +84,10 @@ data class RideUpdate(
                 removed = old.stops.filter { key(it) !in newKeys }.map { it.name.orEmpty() },
                 replanned = new.stops.count { s -> oldByKey[key(s)]?.let { it.plan != s.plan } == true },
                 renamed = new.name != null && new.name != old.name,
+                by = by,
+                oldShape = oldShape,
+                oldKm = oldKm,
+                newKm = newKm,
             )
         }
     }

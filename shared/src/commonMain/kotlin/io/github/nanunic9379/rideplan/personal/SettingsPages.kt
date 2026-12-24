@@ -1024,6 +1024,18 @@ private fun PlanningSettings(store: ProfileStore) {
             checked = s.routeDiffWarning,
             onChecked = { v -> store.editSettings { copy(routeDiffWarning = v) } },
         )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.OldRoute,
+            checked = s.showOldRoute,
+            onChecked = { v -> store.editSettings { copy(showOldRoute = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RidesFilters,
+            checked = s.ridesFilters,
+            onChecked = { v -> store.editSettings { copy(ridesFilters = v) } },
+        )
     }
 }
 

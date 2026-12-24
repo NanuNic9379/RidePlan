@@ -171,6 +171,8 @@ import io.github.nanunic9379.rideplan.resources.room_share_ended
 import io.github.nanunic9379.rideplan.resources.plan_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
+import io.github.nanunic9379.rideplan.nav.LocationGate
+import io.github.nanunic9379.rideplan.nav.LocationGateDialog
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
@@ -956,6 +958,9 @@ private fun MapScreen(
         )
     }
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
+    // After a route update (#159): the old road in grey and a banner, until hidden.
+    val updatedSaved = if (ride != null && plan == null) store?.data?.sameRide(ride) else null
+    val oldRouteView = io.github.nanunic9379.rideplan.ride.OldRoute.view(updatedSaved?.update, store?.data?.settings?.showOldRoute != false)
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -974,7 +979,7 @@ private fun MapScreen(
         if (ride == null && offroad) OffroadLayers(roadColors)
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
-        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
+        if (ride != null) { RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
         // Only the planned stops are drawn; the price chips of every station come back with "Show all stations".
         if (cheapJson != null && planSettings?.showAllStations == true) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
         if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
@@ -1141,6 +1146,58 @@ private fun MapScreen(
     var locating by remember { mutableStateOf(false) }
     var locateFailed by remember { mutableStateOf(false) }
     var exploreFailed by remember { mutableStateOf(false) }
+    // Location is off or refused for good (#846): the dialog that sends the rider to the right settings.
+    var locationGate by remember { mutableStateOf<LocationGate?>(null) }
+    var waitingForLocationSettings by remember { mutableStateOf(false) }
+    fun locateMe() {
+        val nav = navigation ?: return
+        exploreLocating = true
+        scope.launch {
+            // The permission just given may leave the phone's location switch off: say so, no endless search.
+            val ask = store?.data?.settings?.askToTurnOnLocation != false
+            if (!nav.locationGranted()) {
+                // One explicit request only: asking again inside currentPosition() would make a second refusal permanent.
+                if (!nav.requestLocation()) {
+                    exploreLocating = false
+                    if (ask && nav.locationPermissionBlocked()) locationGate = LocationGate.PERMISSION_BLOCKED else exploreFailed = true
+                    return@launch
+                }
+                if (!nav.locationServicesOn() && ask) {
+                    exploreLocating = false
+                    locationGate = LocationGate.SERVICES_OFF
+                    return@launch
+                }
+            }
+            val here = nav.currentPosition()
+            exploreLocating = false
+            if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
+        }
+    }
+    // Back from the settings with everything on: centre on the position without another tap.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, navigation) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && waitingForLocationSettings) {
+                waitingForLocationSettings = false
+                val nav = navigation
+                if (nav != null && !exploreLocating && nav.locationGranted() && nav.locationServicesOn()) locateMe()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    locationGate?.let { gate ->
+        val nav = navigation
+        LocationGateDialog(
+            blocked = gate == LocationGate.PERMISSION_BLOCKED,
+            onNotNow = { locationGate = null },
+            onConfirm = {
+                locationGate = null
+                // Only a page that really opened is waited for: a later unrelated resume must not move the camera.
+                waitingForLocationSettings = (if (gate == LocationGate.PERMISSION_BLOCKED) nav?.openAppSettings() else nav?.openLocationSettings()) == true
+            },
+        )
+    }
     var planSheet by remember { mutableStateOf(0.dp) }
     var loopJob by remember { mutableStateOf<Job?>(null) }
     // Loops answer one start and one riding mode: a change sends the rider back to the form.
@@ -1519,6 +1576,12 @@ private fun MapScreen(
                     if ((plan != null || exploreChrome) && OfflineMapNotice.shows(isOnline, store?.data?.settings?.offlineMapNotice != false)) {
                         OfflineMapNoticeChip(Modifier.fillMaxWidth())
                     }
+                    if (oldRouteView != null && updatedSaved != null && store != null) {
+                        io.github.nanunic9379.rideplan.ride.OldRouteBanner(
+                            oldRouteView,
+                            onHide = { store.update { it.hideOldRoute(updatedSaved.id) } },
+                        )
+                    }
                     ImportStatus(rides)
                 }
                 // The riders of the group on the ride map (#200): their switch, where they appear.
@@ -1749,13 +1812,13 @@ private fun MapScreen(
                     SmallFloatingActionButton(
                         onClick = {
                             if (!exploreLocating) {
-                                exploreLocating = true
                                 exploreFailed = false
-                                scope.launch {
-                                    val here = navigation.currentPosition()
-                                    exploreLocating = false
-                                    if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
-                                }
+                                val gate = LocationGate.decide(
+                                    navigation.locationGranted(), navigation.locationServicesOn(), navigation.locationPermissionBlocked(),
+                                    store?.data?.settings?.askToTurnOnLocation != false,
+                                )
+                                if (gate == LocationGate.SERVICES_OFF || gate == LocationGate.PERMISSION_BLOCKED) locationGate = gate
+                                else locateMe()
                             }
                         },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar + (if (showFab) FabHeight else 0.dp)).padding(16.dp).size(Touch.Glove),

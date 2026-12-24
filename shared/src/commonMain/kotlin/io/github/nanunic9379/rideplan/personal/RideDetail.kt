@@ -157,6 +157,23 @@ internal fun deleteRide(store: ProfileStore, saved: SavedRide, message: String, 
 }
 
 /**
+ * Duplicates the [selected] rides of the list in one save (#849); the snackbar's Undo removes the
+ * copies again in one save. Returns the id of the first copy, or null if nothing was copied.
+ */
+internal fun duplicateRides(
+    store: ProfileStore,
+    selected: Set<String>,
+    copyName: (SavedRide) -> String,
+    message: String,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+): String? {
+    val (fresh, newIds) = store.data.duplicateRides(selected, copyName, store.time()) ?: return null
+    store.update { fresh }
+    undoSnackbar(message) { store.update { it.deleteRides(newIds.toSet()) } }
+    return newIds.first()
+}
+
+/**
  * Deletes the [selected] rides of the list with their recorded tracks in one step (#614); the
  * snackbar's Undo puts all of them back where they were. [message] says how many went.
  */

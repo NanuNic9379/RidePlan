@@ -208,6 +208,9 @@ sealed interface WidgetValue {
     data class Distance(val km: Double, val estimate: Boolean = false) : WidgetValue
     data class Duration(val seconds: Int) : WidgetValue
     data class Day(val epochDay: Int) : WidgetValue
+
+    /** The moment of the last fill-up (#887), in epoch millis: the text turns it into a day in the phone's zone. */
+    data class Refueled(val atMillis: Long) : WidgetValue
     data class Count(val n: Int) : WidgetValue
     data class Text(val text: String) : WidgetValue
 
@@ -288,6 +291,8 @@ object WidgetValues {
                 if (litres == null || fraction == null) WidgetValue.Empty(noEstimate(b)) else WidgetValue.FuelLeft(litres, fraction, b.reserve)
             } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
             WidgetSlot.KM_LEFT -> summary.bike?.let { b -> b.fuelKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(noEstimate(b)) }
+                ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+            WidgetSlot.LAST_REFUEL -> summary.bike?.let { b -> b.refuelAt?.let(WidgetValue::Refueled) ?: WidgetValue.Empty(WidgetEmpty.NO_ESTIMATE) }
                 ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
             WidgetSlot.SAFE_RANGE -> summary.bike?.safeRangeKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
             WidgetSlot.TANK_SIZE -> summary.bike?.tankLitres?.let { WidgetValue.Litres(it, estimate = false) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
