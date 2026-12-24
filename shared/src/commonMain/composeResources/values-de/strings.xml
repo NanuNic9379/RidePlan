@@ -746,6 +746,8 @@
     <string name="sheet_roads_help">Wie viele Kilometer der berechneten Route mautpflichtig und unbefestigt sind, in der Tourübersicht und im geteilten Text.</string>
     <string name="sunset_switch">Sonnenuntergangswarnung</string>
     <string name="sunset_help">Die Tourübersicht zeigt, wenn du nach Sonnenuntergang ankommst, und die Navigation warnt dich einmal, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Die Sonne wird auf deinem Handy berechnet, ohne Netz.</string>
+    <string name="shorter_variant_switch">Kürzere Variante bei „Beheben“</string>
+    <string name="shorter_variant_help">Kommt eine Tour nach Sonnenuntergang an und hat eine kürzere Variante, die noch im Hellen ankommt, bietet „Beheben“ sie an – mit neuer Strecke und Ankunft, bevor sich etwas ändert.</string>
     <string name="sheet_after_sunset">Du kommst nach Sonnenuntergang an (%1$s)</string>
     <string name="nav_sunset">In diesem Tempo kommst du nach Sonnenuntergang an (%1$s)</string>
     <string name="weather_switch">Wetter entlang der Tour</string>
@@ -2092,6 +2094,7 @@
     <string name="settings_syn_route_diff">andere Länge, geteilte Tour, QR, Link</string>
     <string name="settings_syn_sheet_roads">unbefestigt, Schotter, Offroad, Mautstraßen</string>
     <string name="settings_syn_sunset">dunkel, Nacht, Dämmerung, Sonnenuntergang, Licht</string>
+    <string name="settings_syn_shorter_variant">kürzer, kurze Route, Variante, Abkürzung, Sonnenuntergang, beheben</string>
     <string name="settings_syn_theme">dunkel, Dunkelmodus, hell, Nachtmodus, Aussehen</string>
     <string name="settings_syn_toll">Autobahn, Maut, Kosten, Preis, Gebühr</string>
     <string name="settings_syn_track_mode">Rennstrecke, Runde, Runden, Rundenzeiten, Circuit</string>
@@ -3177,6 +3180,11 @@
     <string name="fix_keep">Meinen Plan behalten</string>
     <string name="fix_moved">Zeiten um %1$d Min. vorverlegt.</string>
     <string name="fix_undo">Rückgängig</string>
+    <string name="fix_short_title">Die kürzere Variante nehmen</string>
+    <string name="fix_short_body">Etwa %1$s statt %2$s. Ankunft etwa %3$s, ca. %4$s vor Sonnenuntergang.</string>
+    <string name="fix_chip_cold_stays">Kälte bleibt</string>
+    <string name="fix_confirm_short">Die kürzere Variante nehmen</string>
+    <string name="fix_short_taken">Kürzere Variante gewählt: jetzt etwa %1$s.</string>
     <string name="tl_title">Entlang der Route</string>
     <string name="tl_sub">Licht und Temperatur, wenn du dort bist</string>
     <string name="tl_daylight">Tageslicht</string>
@@ -3655,6 +3663,7 @@
     <string name="settings_syn_member_details">mitglied, freund, markierung, antippen, details, hinfahren, route zum freund, gruppe, karte</string>
     <string name="whats_new_892_member_card">Tippe auf der Karte ein Gruppenmitglied oder einen Freund an: Eine Karte zeigt, wer es ist, wie aktuell die Position ist und wie weit, mit Hinfahren zur Routenplanung und Gruppe öffnen. Es wird nichts an andere gesendet. Abschaltbar unter Einstellungen, Personen und Datenschutz, Mitglieds-Details beim Antippen.</string>
     <string name="whats_new_893_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
+    <string name="whats_new_1302_shorter_variant">„Beheben“ kann jetzt die kürzere Variante einer Tour anbieten: Kommst du so vor Sonnenuntergang an, siehst du vor dem Bestätigen die neue Strecke, die Ankunftszeit und was sie löst, und „Rückgängig“ stellt die Tour wieder her. In den Einstellungen abschaltbar.</string>
     <string name="zone_share_title">In einer privaten Zone</string>
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>

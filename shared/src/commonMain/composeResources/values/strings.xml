@@ -747,6 +747,8 @@
     <string name="sheet_roads_help">How many km of the computed route are on toll roads and unpaved, on the ride sheet and in the shared text.</string>
     <string name="sunset_switch">Sunset warnings</string>
     <string name="sunset_help">The ride sheet tells you when you arrive after sunset, and navigation warns you once if your arrival moves past it. The sun is computed on your phone, no network needed.</string>
+    <string name="shorter_variant_switch">Shorter variant in Fix it</string>
+    <string name="shorter_variant_help">When a ride arrives after sunset and has a shorter variant that gets there in the light, Fix it offers it, with the new distance and arrival shown before anything changes.</string>
     <string name="sheet_after_sunset">You arrive after sunset (%1$s)</string>
     <string name="nav_sunset">At this pace you arrive after sunset (%1$s)</string>
     <string name="weather_switch">Weather along the ride</string>
@@ -2093,6 +2095,7 @@
     <string name="settings_syn_route_diff">different length, shared ride, qr, link</string>
     <string name="settings_syn_sheet_roads">unpaved, gravel, dirt, off road, toll roads</string>
     <string name="settings_syn_sunset">dark, night, dusk, sundown, light</string>
+    <string name="settings_syn_shorter_variant">shorter, short route, variant, shortcut, sunset, fix it</string>
     <string name="settings_syn_theme">dark, dark mode, light, night mode, appearance</string>
     <string name="settings_syn_toll">motorway, highway, cost, price, tariff</string>
     <string name="settings_syn_track_mode">circuit, lap, laps, race track, lap times</string>
@@ -3178,6 +3181,11 @@
     <string name="fix_keep">Keep my plan</string>
     <string name="fix_moved">Times moved %1$d min earlier.</string>
     <string name="fix_undo">Undo</string>
+    <string name="fix_short_title">Take the shorter variant</string>
+    <string name="fix_short_body">About %1$s instead of %2$s. Arrive about %3$s, %4$s before sunset.</string>
+    <string name="fix_chip_cold_stays">Cold stays</string>
+    <string name="fix_confirm_short">Take the shorter variant</string>
+    <string name="fix_short_taken">Shorter variant taken: about %1$s now.</string>
     <string name="tl_title">Along the route</string>
     <string name="tl_sub">Light and temperature when you get there</string>
     <string name="tl_daylight">Daylight</string>
@@ -3656,6 +3664,7 @@
     <string name="settings_syn_member_details">member, friend, marker, tap, details, go there, route to friend, group, card</string>
     <string name="whats_new_892_member_card">Tap a group member or a friend on the map: a card shows who they are, how fresh their position is and how far, with Go there to plan the way and Open group. Nothing is sent to anyone. Switch it off in Settings, People and privacy, Member details on tap.</string>
     <string name="whats_new_893_zone_area">Private zones: inside one, live sharing now sends only the approximate area (about 5 km, no speed or direction) instead of nothing, and you stay on your friends’ map. You can still choose to send nothing, in You, Private zones.</string>
+    <string name="whats_new_1302_shorter_variant">Fix it can now offer the shorter variant of a ride: when it gets you there before sunset, you see the new distance, the arrival time and what it fixes before you confirm, and Undo puts the ride back. You can turn it off in Settings.</string>
     <string name="zone_share_title">In a private zone</string>
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
