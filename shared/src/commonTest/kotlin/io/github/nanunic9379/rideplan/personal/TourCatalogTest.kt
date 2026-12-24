@@ -31,7 +31,7 @@ class TourCatalogTest {
         val basics = TourCatalog.steps(TourChapter.BASICS).size
         val more = TourCatalog.steps(TourChapter.MORE).size
         assertTrue(basics in 10..13, "The basics have $basics steps: keep them between 10 and 13")
-        assertTrue(more in 8..17, "More features has $more steps: keep it between 8 and 17")
+        assertTrue(more in 8..24, "More features has $more steps: keep it between 8 and 24")
         assertEquals(TourStep.entries.size, basics + more)
     }
 
@@ -72,6 +72,26 @@ class TourCatalogTest {
         assertTrue(TourStep.entries.count { it.target != null } >= 5)
         // "More features" starts on a real element too.
         assertTrue(TourCatalog.steps(TourChapter.MORE).first().target != null)
+    }
+
+    @Test
+    fun everyMoreFeaturesStepListsItsFunctionsAndTheBasicsDoNot() {
+        for (step in TourStep.entries) {
+            val functions = TourFunctions.of(step)
+            if (step.chapter == TourChapter.MORE) {
+                assertTrue(functions.isNotEmpty(), "${step.key} lists no functions")
+                assertEquals(functions.size, functions.toSet().size, "${step.key} repeats a function string")
+            } else {
+                assertTrue(functions.isEmpty(), "${step.key} is in the basics: no function list")
+            }
+        }
+    }
+
+    @Test
+    fun aFunctionEntrySplitsIntoNameAndPlace() {
+        assertEquals("Weather" to "Settings, Planning", TourFunctions.split("Weather|Settings, Planning"))
+        assertEquals("Only a name" to null, TourFunctions.split("Only a name"))
+        assertEquals("Name" to null, TourFunctions.split(" Name | "))
     }
 
     @Test

@@ -1,8 +1,10 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,11 +39,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -60,9 +64,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntRect
@@ -75,8 +83,6 @@ import io.github.nanunic9379.rideplan.resources.tour_chapter_more
 import io.github.nanunic9379.rideplan.resources.tour_chapter_pick
 import io.github.nanunic9379.rideplan.resources.tour_crash_text
 import io.github.nanunic9379.rideplan.resources.tour_crash_title
-import io.github.nanunic9379.rideplan.resources.tour_days_text
-import io.github.nanunic9379.rideplan.resources.tour_days_title
 import io.github.nanunic9379.rideplan.resources.tour_done
 import io.github.nanunic9379.rideplan.resources.tour_fuel_text
 import io.github.nanunic9379.rideplan.resources.tour_fuel_title
@@ -138,9 +144,25 @@ import io.github.nanunic9379.rideplan.resources.tour_warnings_text
 import io.github.nanunic9379.rideplan.resources.tour_warnings_title
 import io.github.nanunic9379.rideplan.resources.tour_weather_text
 import io.github.nanunic9379.rideplan.resources.tour_weather_title
+import io.github.nanunic9379.rideplan.resources.tour_groups_text
+import io.github.nanunic9379.rideplan.resources.tour_groups_title
+import io.github.nanunic9379.rideplan.resources.tour_fix_it_text
+import io.github.nanunic9379.rideplan.resources.tour_fix_it_title
+import io.github.nanunic9379.rideplan.resources.tour_ride_plan_text
+import io.github.nanunic9379.rideplan.resources.tour_ride_plan_title
+import io.github.nanunic9379.rideplan.resources.tour_rider_pace_text
+import io.github.nanunic9379.rideplan.resources.tour_rider_pace_title
+import io.github.nanunic9379.rideplan.resources.tour_rides_search_text
+import io.github.nanunic9379.rideplan.resources.tour_rides_search_title
+import io.github.nanunic9379.rideplan.resources.tour_widgets_text
+import io.github.nanunic9379.rideplan.resources.tour_widgets_title
+import io.github.nanunic9379.rideplan.resources.tour_functions_collapsed
+import io.github.nanunic9379.rideplan.resources.tour_functions_expanded
+import io.github.nanunic9379.rideplan.resources.tour_functions_row
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.reducedMotion
@@ -170,6 +192,7 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     NAVIGATE("navigate", TourChapter.BASICS, TourTarget.NAVIGATE, null, TourMock.RIDE_SHEET),
     SHARE("share", TourChapter.BASICS, TourTarget.SHARE, null, TourMock.RIDE_SHEET),
     GROUP("group", TourChapter.BASICS, null, null, TourMock.GROUP),
+    GROUPS("groups", TourChapter.BASICS, null, null, TourMock.GROUP),
     GARAGE("garage", TourChapter.BASICS, TourTarget.GARAGE, Page.YOU, null),
     OUTING("outing", TourChapter.BASICS, null, null, TourMock.OUTING),
     STATS("stats", TourChapter.BASICS, null, null, TourMock.STATS),
@@ -181,12 +204,16 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     ROUTE_OPTIONS("route_options", TourChapter.MORE, null, null, TourMock.PLAN),
     KNOW("know", TourChapter.MORE, null, null, TourMock.RIDE_SHEET),
     WARNINGS("warnings", TourChapter.MORE, null, null, null),
+    FIX_IT("fix_it", TourChapter.MORE, null, null, TourMock.RIDE_SHEET),
     FUEL("fuel", TourChapter.MORE, null, null, null),
     WEATHER("weather", TourChapter.MORE, null, null, null),
-    DAYS("days", TourChapter.MORE, null, null, null),
+    RIDE_PLAN("ride_plan", TourChapter.MORE, null, null, null),
+    RIDER_PACE("rider_pace", TourChapter.MORE, null, null, null),
+    RIDES_SEARCH("rides_search", TourChapter.MORE, null, null, null),
     OFFLINE("offline", TourChapter.MORE, null, null, null),
     VOICE("voice", TourChapter.MORE, null, null, null),
     RIDE_DISPLAY("ride_display", TourChapter.MORE, null, null, null),
+    WIDGETS("widgets", TourChapter.MORE, null, null, null),
     NOSTR_WHAT("nostr_what", TourChapter.MORE, null, null, TourMock.RELAYS),
     LIVE_SHARE("live_share", TourChapter.MORE, null, null, TourMock.GROUP),
     NOSTR_KEY("nostr_key", TourChapter.MORE, null, null, null),
@@ -277,7 +304,12 @@ private val TourStep.title: StringResource
         TourStep.FUEL -> Res.string.tour_fuel_title
         TourStep.PHOTO_SPOTS -> Res.string.tour_photo_spots_title
         TourStep.WEATHER -> Res.string.tour_weather_title
-        TourStep.DAYS -> Res.string.tour_days_title
+        TourStep.GROUPS -> Res.string.tour_groups_title
+        TourStep.FIX_IT -> Res.string.tour_fix_it_title
+        TourStep.RIDE_PLAN -> Res.string.tour_ride_plan_title
+        TourStep.RIDER_PACE -> Res.string.tour_rider_pace_title
+        TourStep.RIDES_SEARCH -> Res.string.tour_rides_search_title
+        TourStep.WIDGETS -> Res.string.tour_widgets_title
         TourStep.OFFLINE -> Res.string.tour_offline_title
         TourStep.VOICE -> Res.string.tour_voice_title
         TourStep.RIDE_DISPLAY -> Res.string.tour_ride_display_title
@@ -308,7 +340,12 @@ private val TourStep.text: StringResource
         TourStep.FUEL -> Res.string.tour_fuel_text
         TourStep.PHOTO_SPOTS -> Res.string.tour_photo_spots_text
         TourStep.WEATHER -> Res.string.tour_weather_text
-        TourStep.DAYS -> Res.string.tour_days_text
+        TourStep.GROUPS -> Res.string.tour_groups_text
+        TourStep.FIX_IT -> Res.string.tour_fix_it_text
+        TourStep.RIDE_PLAN -> Res.string.tour_ride_plan_text
+        TourStep.RIDER_PACE -> Res.string.tour_rider_pace_text
+        TourStep.RIDES_SEARCH -> Res.string.tour_rides_search_text
+        TourStep.WIDGETS -> Res.string.tour_widgets_text
         TourStep.OFFLINE -> Res.string.tour_offline_text
         TourStep.VOICE -> Res.string.tour_voice_text
         TourStep.RIDE_DISPLAY -> Res.string.tour_ride_display_text
@@ -339,7 +376,12 @@ private val TourStep.icon: ImageVector
         TourStep.FUEL -> AppIcons.Fuel
         TourStep.PHOTO_SPOTS -> AppIcons.PhotoSpotMarker
         TourStep.WEATHER -> AppIcons.Cloud
-        TourStep.DAYS -> AppIcons.Calendar
+        TourStep.GROUPS -> AppIcons.Group
+        TourStep.FIX_IT -> AppIcons.Wrench
+        TourStep.RIDE_PLAN -> AppIcons.Calendar
+        TourStep.RIDER_PACE -> AppIcons.History
+        TourStep.RIDES_SEARCH -> AppIcons.Search
+        TourStep.WIDGETS -> AppIcons.Phone
         TourStep.OFFLINE -> AppIcons.Download
         TourStep.VOICE -> AppIcons.Mic
         TourStep.RIDE_DISPLAY -> AppIcons.Route
@@ -670,6 +712,9 @@ private fun StepContent(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // "More features" steps say which functions they cover and where each one lives (#885).
+        val functions = TourFunctions.of(step)
+        if (functions.isNotEmpty()) key(step) { TourFunctionsFold(functions.map { stringResource(it) }) }
         if (last) {
             Text(
                 stringResource(Res.string.tour_reopen_hint),
@@ -701,6 +746,70 @@ private fun StepContent(
                     Text(doneLabel, textAlign = TextAlign.Center)
                 }
             }
+        }
+    }
+}
+
+/**
+ * The collapsed row "Included functions (N)" of a "More features" step (#885): a tap opens the list
+ * of functions, each with where to find it or its switch. The row is at least [Touch.Min] tall and
+ * the list opens without motion when the rider asked for reduced motion. [entries] are the
+ * "Function|Where" texts of [TourFunctions].
+ */
+@Composable
+internal fun TourFunctionsFold(entries: List<String>, startOpen: Boolean = false) {
+    var open by rememberSaveable { mutableStateOf(startOpen) }
+    val label = stringResource(Res.string.tour_functions_row, entries.size)
+    val state = stringResource(if (open) Res.string.tour_functions_expanded else Res.string.tour_functions_collapsed)
+    Column(Modifier.fillMaxWidth().clip(Radius.Control).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = Touch.Min)
+                .clickable(role = Role.Button) { open = !open }
+                .semantics(mergeDescendants = true) { stateDescription = state }
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            Icon(
+                AppIcons.Chevron,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.rotate(if (open) -90f else 90f),
+            )
+        }
+        AnimatedVisibility(open, enter = Motion.reveal, exit = Motion.conceal) {
+            Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
+                for (entry in entries) {
+                    val (name, where) = TourFunctions.split(entry)
+                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                        if (where != null) {
+                            Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A "More features" card as it looks in the tour, for the screenshot tests: [expanded] opens its function list. */
+@Composable
+fun TourStepCardPreview(step: TourStep, expanded: Boolean) {
+    Surface(shape = Radius.Sheet, color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        val chapterSteps = TourCatalog.steps(step.chapter)
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(Res.string.tour_progress, chapterSteps.indexOf(step) + 1, chapterSteps.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(stringResource(step.title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(step.text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TourFunctionsFold(TourFunctions.of(step).map { stringResource(it) }, startOpen = expanded)
         }
     }
 }
