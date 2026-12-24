@@ -38,6 +38,13 @@ object HomeWidgets {
         CoroutineScopeHolder.scope.launch(Dispatchers.Default) { sync(app, profile, force = true) }
     }
 
+    /**
+     * Writes the summary now and returns when it is saved and the widgets are asked to draw again. For a widget button
+     * (#916): its callback may be the only thing running in the process, so the work must finish before the callback
+     * returns, not in a scope the system can freeze right after.
+     */
+    suspend fun writeAndWait(context: Context, profile: ProfileStore) = sync(context.applicationContext, profile, force = true)
+
     private suspend fun sync(context: Context, profile: ProfileStore, force: Boolean = false) {
         val data = profile.data
         val store = WidgetStore(context)
