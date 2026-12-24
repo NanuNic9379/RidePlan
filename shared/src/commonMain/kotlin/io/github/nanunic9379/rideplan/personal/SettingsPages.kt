@@ -916,6 +916,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.ShorterVariant,
+            checked = s.shorterVariant,
+            onChecked = { v -> store.editSettings { copy(shorterVariant = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.Cold,
             checked = s.coldWarnings,
             onChecked = { v -> store.editSettings { copy(coldWarnings = v) } },

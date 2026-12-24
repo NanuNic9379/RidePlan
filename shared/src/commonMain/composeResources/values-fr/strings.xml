@@ -747,6 +747,8 @@
     <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="sunset_switch">Alerte coucher du soleil</string>
     <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur ton téléphone, sans réseau.</string>
+    <string name="shorter_variant_switch">Variante plus courte dans Corriger</string>
+    <string name="shorter_variant_help">Quand une sortie arrive après le coucher du soleil et a une variante plus courte qui arrive de jour, Corriger la propose, avec la nouvelle distance et l’arrivée avant tout changement.</string>
     <string name="sheet_after_sunset">Tu arrives après le coucher du soleil (%1$s)</string>
     <string name="nav_sunset">À ce rythme, tu arrives après le coucher du soleil (%1$s)</string>
     <string name="weather_switch">Météo le long de la sortie</string>
@@ -1941,6 +1943,12 @@
     <string name="layers_title">Couches de la carte</string>
     <string name="layers_fuel">Stations-service et bornes</string>
     <string name="layers_offline_notice">Avis sans signal</string>
+    <string name="layers_photo_hint">Avis de couche photo vide</string>
+    <string name="photo_layer_empty_photo">Aucun lieu photo enregistré. Touchez Gérer pour en ajouter un.</string>
+    <string name="photo_layer_empty_photographer">Aucun lieu de photographe enregistré. Touchez Gérer pour en ajouter un.</string>
+    <string name="photo_layer_off_photo">Tous vos lieux photo sont désactivés.</string>
+    <string name="photo_layer_off_photographer">Tous vos lieux de photographe sont désactivés.</string>
+    <string name="photo_layer_manage">Gérer</string>
     <string name="explore_offline_notice">Pas de signal : la carte n'affiche que les zones déjà vues ou chargées pour une sortie.</string>
     <string name="layers_viewpoints">Points de vue</string>
     <string name="layers_ztl">Zones à circulation limitée (ZTL)</string>
@@ -2093,6 +2101,7 @@
     <string name="settings_syn_route_diff">longueur différente, sortie partagée, qr, lien</string>
     <string name="settings_syn_sheet_roads">non goudronné, gravier, piste, hors piste, routes à péage</string>
     <string name="settings_syn_sunset">nuit, obscurité, crépuscule, coucher du soleil, lumière</string>
+    <string name="settings_syn_shorter_variant">plus court, trajet court, variante, raccourci, coucher du soleil, corriger</string>
     <string name="settings_syn_theme">sombre, mode sombre, clair, mode nuit, apparence</string>
     <string name="settings_syn_toll">autoroute, péage, coût, prix, tarif</string>
     <string name="settings_syn_track_mode">circuit, tour, tours, piste, temps au tour</string>
@@ -3189,6 +3198,11 @@
     <string name="fix_keep">Garder mon plan</string>
     <string name="fix_moved">Heures avancées de %1$d min.</string>
     <string name="fix_undo">Annuler</string>
+    <string name="fix_short_title">Prendre la variante plus courte</string>
+    <string name="fix_short_body">Environ %1$s au lieu de %2$s. Arrivée vers %3$s, environ %4$s avant le coucher du soleil.</string>
+    <string name="fix_chip_cold_stays">Le froid reste</string>
+    <string name="fix_confirm_short">Prendre la variante plus courte</string>
+    <string name="fix_short_taken">Variante plus courte choisie : environ %1$s maintenant.</string>
     <string name="tl_title">Le long du parcours</string>
     <string name="tl_sub">Lumière et température quand tu y arrives</string>
     <string name="tl_daylight">Lumière du jour</string>
@@ -3668,6 +3682,7 @@
     <string name="settings_syn_member_details">membre, ami, repère, toucher, détails, y aller, itinéraire vers un ami, groupe, fiche</string>
     <string name="whats_new_892_member_card">Touchez sur la carte un membre du groupe ou un ami : une fiche montre qui c’est, la fraîcheur de sa position et sa distance, avec Y aller pour planifier le chemin et Ouvrir le groupe. Rien n’est envoyé à personne. À désactiver dans Réglages, Personnes et confidentialité, Détails du membre au toucher.</string>
     <string name="whats_new_893_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
+    <string name="whats_new_1302_shorter_variant">Corriger peut maintenant proposer la variante plus courte d’une sortie : si elle vous fait arriver avant le coucher du soleil, vous voyez la nouvelle distance, l’heure d’arrivée et ce qu’elle règle avant de confirmer, et Annuler remet la sortie comme avant. Désactivable dans les Réglages.</string>
     <string name="zone_share_title">Dans une zone privée</string>
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>
@@ -3685,7 +3700,7 @@
     <string name="share_nickname_title">Partager mon pseudo avec les balades que je crée ou envoie</string>
     <string name="share_nickname_text">Activé : tes amis voient « Créée par » et « Reçue de » avec le pseudo de ton profil et, si Nostr est activé et a une clé, ta clé publique Nostr. Ce n’est pas signé : n’importe qui peut écrire n’importe quel nom. Désactivé : ils voient « Inconnu ». Rien d’autre sur toi n’accompagne une balade.</string>
     <string name="settings_syn_share_nickname">pseudo, nom, créé par, reçu de, détails de la balade, qui a envoyé, confidentialité, partager</string>
-    <string name="whats_new_894_ride_details">Détails de la balade : chaque balade montre sur sa page qui l’a créée et qui te l’a envoyée. Ton pseudo accompagne les balades que tu crées ou envoies ; désactive-le dans Réglages, Personnes et confidentialité, « Partager mon pseudo avec les balades que je crée ou envoie », et les autres verront « Inconnu ». La feuille de partage te prévient avant que quoi que ce soit parte.</string>
+    <string name="whats_new_1301_ride_details">Détails de la balade : chaque balade montre sur sa page qui l’a créée et qui te l’a envoyée. Ton pseudo accompagne les balades que tu crées ou envoies ; désactive-le dans Réglages, Personnes et confidentialité, « Partager mon pseudo avec les balades que je crée ou envoie », et les autres verront « Inconnu ». La feuille de partage te prévient avant que quoi que ce soit parte.</string>
     <string name="ride_details_unverified">Non vérifié : n’importe qui peut écrire ce nom</string>
     <string name="share_nickname_key_note">Ton pseudo %1$s et ta clé publique Nostr accompagnent cette balade, comme « Créée par » ou « Reçue de ». Les noms ne sont pas vérifiés. Désactive-le dans Réglages, Personnes et confidentialité.</string>
     <string name="share_key_only_note">Ta clé publique Nostr accompagne cette balade, comme « Créée par » ou « Reçue de ». Désactive-le dans Réglages, Personnes et confidentialité.</string>

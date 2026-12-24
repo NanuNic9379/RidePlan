@@ -144,6 +144,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_weather
 import io.github.nanunic9379.rideplan.resources.settings_syn_wifi_only
 import io.github.nanunic9379.rideplan.resources.sheet_roads_help
 import io.github.nanunic9379.rideplan.resources.sheet_roads_switch
+import io.github.nanunic9379.rideplan.resources.shorter_variant_help
+import io.github.nanunic9379.rideplan.resources.shorter_variant_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_shorter_variant
 import io.github.nanunic9379.rideplan.resources.sunset_help
 import io.github.nanunic9379.rideplan.resources.sunset_switch
 import io.github.nanunic9379.rideplan.resources.theme_note
@@ -306,6 +309,10 @@ object SettingEntries {
         "sunset", SettingsSection.PLANNING, Res.string.sunset_switch, Res.string.sunset_help, Res.string.settings_syn_sunset,
         toggle = switchOf({ it.sunsetWarnings }) { copy(sunsetWarnings = it) },
     )
+    val ShorterVariant = SettingEntry(
+        "shorter_variant", SettingsSection.PLANNING, Res.string.shorter_variant_switch, Res.string.shorter_variant_help, Res.string.settings_syn_shorter_variant,
+        toggle = switchOf({ it.shorterVariant }) { copy(shorterVariant = it) },
+    )
     val Cold = SettingEntry(
         "cold", SettingsSection.PLANNING, Res.string.cold_switch, Res.string.cold_help, Res.string.settings_syn_cold,
         toggle = switchOf({ it.coldWarnings }) { copy(coldWarnings = it) },
@@ -438,7 +445,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, ShorterVariant, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

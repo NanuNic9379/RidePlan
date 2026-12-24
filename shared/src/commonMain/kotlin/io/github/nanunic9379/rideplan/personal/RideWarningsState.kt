@@ -11,6 +11,7 @@ import io.github.nanunic9379.rideplan.ride.DaySegments
 import io.github.nanunic9379.rideplan.ride.DayVerdicts
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideWeather
+import io.github.nanunic9379.rideplan.ride.ShorterVariant
 import io.github.nanunic9379.rideplan.ride.StopWeather
 import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.WarnThresholds
@@ -36,6 +37,7 @@ internal fun rememberSheetWarnings(
     fetchState: WeatherFetchState,
     canFetch: Boolean,
     now: Long,
+    pace: Double = 1.0,
 ): SheetWarnings {
     val settings = store.data.settings
     val thresholds = thresholdsOf(store)
@@ -63,6 +65,17 @@ internal fun rememberSheetWarnings(
     val verdicts = remember(days, forecast, midnight, firstDate, offset, thresholds) {
         DayVerdicts.of(days, ride.stops, midnight, firstDate, offset, forecast, thresholds)
     }
+    // Only a ride whose road is rebuilt from its stops can take a variant (a recorded or imported track has no stops to rebuild it from).
+    val shorter = remember(verdicts, saved, ride, pace, settings.shorterVariant, settings.sunsetWarnings) {
+        if (!settings.shorterVariant || !settings.sunsetWarnings || saved.track.isNotEmpty()) emptyMap() else {
+            val basis = ShorterVariant.Basis(saved.km, saved.seconds?.toDouble(), saved.legSeconds)
+            verdicts.mapNotNull { v ->
+                ShorterVariant.offer(ride, v, basis, pace) { r, t ->
+                    DayVerdicts.of(DayPlan.of(r, t), r.stops, midnight, firstDate, offset, emptyList(), thresholds)
+                }?.let { v.day to it }
+            }.toMap()
+        }
+    }
     return SheetWarnings(
         sunsetOn = settings.sunsetWarnings,
         coldOn = settings.coldWarnings,
@@ -76,6 +89,7 @@ internal fun rememberSheetWarnings(
         assumedStartMinutes = RideWeather.DEFAULT_START_MINUTES.takeIf { weatherPlan?.assumedStart == true },
         checkableFromDay = (saved.date ?: today).let { ColdStatus.checkableFrom(it) }.takeIf { status == ColdStatus.TOO_FAR },
         forecastAgeMinutes = if (status == ColdStatus.KEPT) kept?.let { WeatherReading.ageMinutes(it.fetchedAt, now) } else null,
+        shorter = shorter,
     )
 }
 
