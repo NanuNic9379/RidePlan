@@ -205,13 +205,4 @@ class RidePlanApplyTest {
         assertEquals(listOf("A", "One", "B", "C"), RidePlanApply.apply(before, before, listOf(station)).stops.map { it.name })
         assertEquals(before, RidePlanApply.apply(before, before, emptyList()))
     }
-
-    @Test
-    fun theSignatureTracksTheStopsSoTheCardStaysAwayOnlyForThem() {
-        val before = ride()
-        val fresh = RidePlanApply.apply(before, before, listOf(station))
-        assertEquals(RidePlanApply.signature(fresh), RidePlanApply.signature(fresh.unrouted()))
-        // Undo gives the old stops back: the signature differs, so the card may come back.
-        assertTrue(RidePlanApply.signature(before) != RidePlanApply.signature(fresh))
-    }
 }

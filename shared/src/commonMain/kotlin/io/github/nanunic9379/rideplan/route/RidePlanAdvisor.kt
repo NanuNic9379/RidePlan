@@ -89,6 +89,9 @@ object RidePlanAdvisor {
     private const val EPS = 1e-6
     private const val MAX_STOPS = 120
 
+    /** How far past the reserve point (share of the range) a stop of the rider still counts, for a road that changed slightly. */
+    private const val RE_ROUTE_SHARE = 0.06
+
     /** A stop this close to a station (km) is that station. */
     private const val SAME_PLACE_KM = 0.05
 
@@ -113,13 +116,15 @@ object RidePlanAdvisor {
         // A removed stop is gone from the candidates: the plan is made again, so the stops after it move with it.
         val usable = FuelPlanner.candidates(stations).filter(isOpen).filter { it.price.id !in dismissed }
         val rider = riderStops.sortedBy { it.km }
+        // A stop of the rider a little past the reserve point still refuels: the road routed again after the stops were added is a little longer (#894).
+        val tolerance = leg * RE_ROUTE_SHARE
         val raw = ArrayList<FuelStopPlan>()
         val gaps = ArrayList<FuelGap>()
         for (day in days) {
             var cursor = day.startKm
             var reserve = cursor + leg
             while (reserve < day.endKm - EPS && raw.size < MAX_STOPS) {
-                val own = rider.lastOrNull { it.km > cursor + EPS && it.km <= reserve + EPS && it.km < day.endKm - EPS }
+                val own = rider.lastOrNull { it.km > cursor + EPS && it.km <= reserve + tolerance + EPS && it.km < day.endKm - EPS }
                 if (own != null) {
                     raw += FuelStopPlan(raw.size, 'A', day.day, day.startKm, own, reserve, reserve - PLAN_WINDOW_KM, listOf(own), FuelStopWhy.RIDER_STOP)
                     cursor = own.km
@@ -235,10 +240,4 @@ object RidePlanApply {
         val fresh = withDays.withFuelStopsAdded(fuel)
         return if (fresh == before) before else fresh
     }
-
-    /**
-     * What identifies the stops of a ride after the plan was added: the card stays hidden while the ride has exactly
-     * these stops (the road routed again does not change them), and comes back when the rider changes them or undoes.
-     */
-    fun signature(ride: Ride): List<Triple<String?, Stop.Kind, Boolean>> = ride.stops.map { Triple(it.name, it.kind, it.overnight) }
 }

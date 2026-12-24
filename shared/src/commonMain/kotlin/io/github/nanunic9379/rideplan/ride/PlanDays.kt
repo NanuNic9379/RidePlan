@@ -261,4 +261,17 @@ object PlanDays {
         val released = stage.endStop?.takeIf { stage.overnight && it != candidate.index }?.let { ride.withOvernight(it, false) } ?: ride
         return DayMoves.moved(released, planned.stages, day, candidate)
     }
+
+    /**
+     * The days of [planned] written into the ride as overnight stops (#894): each end is a stop of the ride (the stop
+     * within walking distance, else a new one named for the town) and the day cap goes. The days then belong to the
+     * stops, so a road routed again a little longer keeps the same days; a bare cap would cut them somewhere else.
+     */
+    fun committed(planned: PlannedDays, towns: List<Town>): Ride {
+        val ride = planned.ride
+        if (planned.stages.size < 2 || ride.line.size < 2) return ride
+        val geo = Polyline(ride.line)
+        val scale = if (geo.length > 1e-9) ride.lengthKm / geo.length else 1.0
+        return withEnds(ride, planned.stages, planned.stages.dropLast(1).map { it.endKm }, towns, geo, scale)
+    }
 }
