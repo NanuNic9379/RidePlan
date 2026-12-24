@@ -93,13 +93,17 @@ class CrossAreaLongRidesTest {
 
     @Test
     fun aRideWithNoWayAcrossAnswersFast() {
-        // Malta, Iceland and New York have no area that meets the ones around them.
+        // Malta and Iceland have no area that meets the ones around them; New York is more areas away than a ride may cross.
         val valletta = LatLon(35.899, 14.514)
         val reykjavik = LatLon(64.147, -21.942)
         val newYork = LatLon(40.713, -74.006)
         for (to in listOf(valletta, reykjavik, newYork)) {
             val ride = listOf(bari, to)
             val start = System.nanoTime()
+            // No chain of areas leads there (within the limit): the answer comes before any junction is searched.
+            val from = areas.first { it.covers(bari) }
+            val dest = areas.first { it.covers(to) }
+            assertTrue(!CrossArea.connected(areas, from, dest), "$to is within reach of the start")
             assertNull(CrossArea.split(areas, ride), "$to")
             MissingCoverage.of(areas, ride)
             RoutingAreas.toRead(areas, ride, 4)

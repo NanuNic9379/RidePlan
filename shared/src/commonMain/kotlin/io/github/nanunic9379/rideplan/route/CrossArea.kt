@@ -169,6 +169,8 @@ object CrossArea {
      * little riding. Gives up after [MAX_SEARCHES] searches. Null if none.
      */
     internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? {
+        // No chain of areas touching each other leads from a to b: no search can find a way.
+        if (!connected(areas, a, b)) return null
         // Found once per call: the places deep in both areas of a pair, the junction of each step.
         val deep = HashMap<Pair<String, String>, List<Place>>()
         val met = HashMap<Triple<String, String, LatLon>, List<LatLon>>()
@@ -221,6 +223,80 @@ object CrossArea {
         for (between in 0..MAX_BETWEEN) go(a, from, setOf(a.id), between)?.let { return it }
         return null
     }
+
+    private class Neighbours(val areas: List<RoutingArea>, val of: Map<String, List<String>>)
+
+    /** Replaced as a whole, never changed (like [recent]): the neighbours of the last list of areas asked about. */
+    private var neighbours: Neighbours? = null
+
+    /**
+     * Whether [b] can be reached from [a] through at most [MAX_BETWEEN] areas in between, each one
+     * overlapping the next ([overlap]): a ride cannot cross from Italy to Malta when no area of the
+     * list is in between, and Bari - New York is too many areas away. Never too strict: a junction
+     * needs a place inside both outlines, so where this says no, [through] would search all its
+     * junctions in vain. The neighbours are worked out once per list of areas.
+     */
+    internal fun connected(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea): Boolean {
+        val n = neighbours?.takeIf { it.areas === areas || it.areas == areas } ?: run {
+            val of = HashMap<String, MutableList<String>>()
+            for (i in areas.indices) for (k in i + 1 until areas.size) {
+                if (overlap(areas[i], areas[k])) {
+                    of.getOrPut(areas[i].id) { ArrayList() } += areas[k].id
+                    of.getOrPut(areas[k].id) { ArrayList() } += areas[i].id
+                }
+            }
+            Neighbours(areas, of).also { neighbours = it }
+        }
+        // An area not in the list is not ruled out: through works on what it is given.
+        if (areas.none { it.id == a.id } || areas.none { it.id == b.id }) return true
+        var layer = listOf(a.id)
+        val seen = hashSetOf(a.id)
+        repeat(MAX_BETWEEN + 1) {
+            if (b.id in layer) return true
+            layer = layer.flatMap { n.of[it].orEmpty() }.filter { seen.add(it) }
+        }
+        return b.id in layer
+    }
+
+    /**
+     * Whether the outlines of [x] and [y] share any ground: a corner of one inside the other, or
+     * two edges crossing. Areas with no outline count by their boxes.
+     */
+    private fun overlap(x: RoutingArea, y: RoutingArea): Boolean {
+        if (!boxesMeet(x, y)) return false
+        if (!x.hasOutline || !y.hasOutline) return true
+        for (r in x.outline) for (q in y.outline) {
+            if (r.minLat > q.maxLat || q.minLat > r.maxLat || r.minLon > q.maxLon || q.minLon > r.maxLon) continue
+            if (r.lats.indices.any { i -> q.contains(LatLon(r.lats[i], r.lons[i])) } ||
+                q.lats.indices.any { i -> r.contains(LatLon(q.lats[i], q.lons[i])) }
+            ) return true
+            if (edgesCross(r, q)) return true
+        }
+        return false
+    }
+
+    private fun edgesCross(r: RoutingArea.Ring, q: RoutingArea.Ring): Boolean {
+        var j = r.lats.lastIndex
+        for (i in r.lats.indices) {
+            val ay = r.lats[j]; val ax = r.lons[j]; val by = r.lats[i]; val bx = r.lons[i]
+            j = i
+            if (maxOf(ay, by) < q.minLat || minOf(ay, by) > q.maxLat || maxOf(ax, bx) < q.minLon || minOf(ax, bx) > q.maxLon) continue
+            var l = q.lats.lastIndex
+            for (k in q.lats.indices) {
+                val cy = q.lats[l]; val cx = q.lons[l]; val dy = q.lats[k]; val dx = q.lons[k]
+                l = k
+                val d1 = side(ax, ay, bx, by, cx, cy)
+                val d2 = side(ax, ay, bx, by, dx, dy)
+                val d3 = side(cx, cy, dx, dy, ax, ay)
+                val d4 = side(cx, cy, dx, dy, bx, by)
+                if (d1 * d2 < 0 && d3 * d4 < 0) return true
+            }
+        }
+        return false
+    }
+
+    private fun side(ax: Double, ay: Double, bx: Double, by: Double, px: Double, py: Double) =
+        (bx - ax) * (py - ay) - (by - ay) * (px - ax)
 
     private fun boxesMeet(a: RoutingArea, b: RoutingArea) =
         a.bbox[0] <= b.bbox[2] && b.bbox[0] <= a.bbox[2] && a.bbox[1] <= b.bbox[3] && b.bbox[1] <= a.bbox[3]
