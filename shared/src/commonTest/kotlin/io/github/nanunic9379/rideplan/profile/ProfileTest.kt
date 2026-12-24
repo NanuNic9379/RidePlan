@@ -24,6 +24,55 @@ class ProfileTest {
         ProfileStore(read = { disk.text }, write = { disk.text = it }, backup = { disk.backups++ }, now = { t })
 
     @Test
+    fun aFailedWriteIsRetriedByTheNextFlush() {
+        val disk = Disk()
+        var failures = 0
+        val queue = ArrayDeque<() -> Unit>()
+        val store = ProfileStore(
+            read = { disk.text },
+            write = { if (failures > 0) { failures--; error("disk full") } else disk.text = it },
+            now = { 1000 },
+            executor = { queue.add(it) },
+        )
+        failures = 1
+        store.update { it.copy(bikes = it.bikes + Bike(id = "late", name = "late")) }
+        queue.removeFirst()()
+        assertTrue(store.writeFailed)
+        assertTrue(disk.text?.contains("late") != true)
+        store.flush()
+        assertTrue(!store.writeFailed)
+        assertTrue(disk.text!!.contains("late"))
+    }
+
+    @Test
+    fun aFailedWriteDoesNotOverwriteANewerChange() {
+        val disk = Disk()
+        var failing = false
+        lateinit var store: ProfileStore
+        var ready = false
+        store = ProfileStore(
+            read = { disk.text },
+            write = {
+                if (ready && failing) {
+                    failing = false
+                    // A newer change arrives while this write is failing.
+                    store.update { d -> d.copy(bikes = d.bikes + Bike(id = "newer", name = "newer")) }
+                    error("disk full")
+                } else disk.text = it
+            },
+            now = { 1000 },
+            executor = { },
+        )
+        ready = true
+        failing = true
+        store.update { it.copy(bikes = it.bikes + Bike(id = "older", name = "older")) }
+        store.flush()
+        store.flush()
+        val text = disk.text!!
+        assertTrue(text.contains("newer") && text.contains("older"), text)
+    }
+
+    @Test
     fun aRoutedRideKeepsTheShapeOfItsRoad() {
         // The road bends between the stops: the saved ride draws it, not straight lines.
         val road = (0..400).map { i -> LatLon(40.66 + i * 0.0001, 16.6 - i * 0.002 + kotlin.math.sin(i / 10.0) * 0.003) }
