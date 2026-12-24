@@ -37,6 +37,14 @@ object UpdateManifest {
     const val BETA_RELEASES_READ = 10
 
     /**
+     * The Releases list also holds the routing-* data pre-releases, published in batches, which can
+     * push the newest app beta far down (#891): the list is read in pages of this size, newest first,
+     * until a page has an app pre-release, at most [RELEASE_PAGES_MAX] pages.
+     */
+    const val RELEASE_PAGE_SIZE = 30
+    const val RELEASE_PAGES_MAX = 5
+
+    /**
      * The release to offer, or null when it is not newer than [installedVersionCode], has no APK for
      * [supportedAbis], or has no usable SHA-256 digest (no install without a checksum). A manifest
      * that is not valid JSON, or lacks a tag, assets, names or URLs, throws. A tag with no number
@@ -93,6 +101,17 @@ object UpdateManifest {
         return tag.takeIf { channelOf(json, tag) == UpdateChannel.STABLE }
     }
 
+    /** True when [releasesText] (one page of the Releases API) holds a published app pre-release "v0.M.N". */
+    fun hasBetaCandidate(releasesText: String): Boolean =
+        Json.parseToJsonElement(releasesText).jsonArray.map { it.jsonObject }.any { r ->
+            r["draft"].bool() != true && r["prerelease"].bool() == true &&
+                ((r["tag_name"] as? JsonPrimitive)?.contentOrNull?.let { UpdateRules.versionCodeFromTag(it) } != null)
+        }
+
+    /** The pages of the Releases API as one list. */
+    fun mergeReleasePages(pages: List<String>): String =
+        kotlinx.serialization.json.JsonArray(pages.flatMap { Json.parseToJsonElement(it).jsonArray }).toString()
+
     /**
      * The Beta check: [releasesText] is the answer of the GitHub API for the newest Releases. The
      * pre-release flag is the source of truth: only pre-releases that are not drafts, with a beta tag,
@@ -136,8 +155,16 @@ object UpdateManifest {
     fun notesFromBody(release: JsonObject): String? {
         val body = (release["body"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull ?: return null
         val paragraphs = body.replace("\r\n", "\n").split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }
-        val text = paragraphs.getOrNull(1)?.takeUnless { it.startsWith("**") } ?: paragraphs.firstOrNull()
-        return text?.replace(Regex("\\s+"), " ")?.take(MAX_NOTES)?.ifEmpty { null }
+        val text = paragraphs.getOrNull(1)?.takeUnless { it.startsWith("**") } ?: paragraphs.firstOrNull() ?: return null
+        // A daily beta lists one "- note" per PR: shown as sentences, not as raw dashes.
+        val lines = text.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        val joined = if (lines.size > 0 && lines.all { it.startsWith("- ") }) {
+            lines.map { it.removePrefix("- ").trim().trimEnd('.', '!', '?') }.filter { it.isNotEmpty() }
+                .joinToString(". ").let { if (it.isEmpty()) it else "$it." }
+        } else {
+            text
+        }
+        return joined.replace(Regex("\\s+"), " ").take(MAX_NOTES).ifEmpty { null }
     }
 
     private sealed interface Pick {
@@ -171,8 +198,14 @@ object UpdateManifest {
     private fun versionCodeOf(json: JsonObject, tag: String): Int? =
         ((json["version_code"] as? JsonPrimitive)?.intOrNull)?.takeIf { it > 0 } ?: UpdateRules.versionCodeFromTag(tag)
 
-    /** The manifest's "channel", else what the tag says; null for a tag that is neither. */
+    /**
+     * What the tag says for a beta tag "v0.M.N", whatever the manifest's "channel" claims: the bridge
+     * build (#891) and the older builds that were "latest" carry "stable" so old installs accept
+     * them, but they are betas and must not pin a new install to Stable. Otherwise the manifest's
+     * "channel", else what the tag says; null for a tag that is neither.
+     */
     private fun channelOf(json: JsonObject, tag: String): UpdateChannel? {
+        if (UpdateRules.isBetaTag(tag)) return UpdateChannel.BETA
         when ((json["channel"] as? JsonPrimitive)?.contentOrNull) {
             "stable" -> return UpdateChannel.STABLE
             "beta" -> return UpdateChannel.BETA

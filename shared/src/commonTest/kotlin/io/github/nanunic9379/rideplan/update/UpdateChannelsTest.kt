@@ -66,6 +66,35 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a beta tag is a beta whatever its manifest says`() {
+        // The bridge build and the old latest betas say "stable" for old installs (#891).
+        val bridge = stableManifest(tag = "v0.2.1310", code = 1310, channel = "stable", apk = "RidePlan-0.2.1310-arm64-v8a.apk")
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(bridge, 1300, abis, channelsEnabled = true))
+        assertNull(UpdateManifest.stableVersionCode(bridge))
+        assertNull(UpdateManifest.stableTag(bridge))
+    }
+
+    @Test
+    fun `a beta tag saved as stable by an old app is recognised`() {
+        assertTrue(UpdateRules.isStoredBetaTag("v0.2.1310"))
+        assertFalse(UpdateRules.isStoredBetaTag("v1.0.0"))
+        assertFalse(UpdateRules.isStoredBetaTag(null))
+    }
+
+    @Test
+    fun `the beta is found past a page full of routing pre-releases`() {
+        val routing = (1..30).joinToString(",") { """{"tag_name":"routing-it-$it","prerelease":true,"draft":false,"assets":[]}""" }
+        val page1 = "[$routing]"
+        val page2 = "[${release("v0.2.1310")}]"
+        assertFalse(UpdateManifest.hasBetaCandidate(page1))
+        assertTrue(UpdateManifest.hasBetaCandidate(page2))
+        val merged = UpdateManifest.mergeReleasePages(listOf(page1, page2))
+        val outcome = UpdateManifest.evaluateBeta(merged, 1300, abis) as UpdateOutcome.Available
+        assertEquals(1310, outcome.release.versionCode)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(page1, 1300, abis))
+    }
+
+    @Test
     fun `stable code is read only from a stable manifest`() {
         assertEquals(340, UpdateManifest.stableVersionCode(stableManifest()))
         assertNull(UpdateManifest.stableVersionCode(stableManifest(channel = "beta", tag = "v0.1.340")))
@@ -130,6 +159,14 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a daily beta list of notes reads as sentences without dashes`() {
+        val body = "2 changes since the last beta\\n\\n- Faster routing.\\n- New tour step\\n\\n**Which APK to download**\\n- arm64"
+        val list = "[" + release("v0.1.343", body = body) + "]"
+        val notes = (UpdateManifest.evaluateBeta(list, 340, abis) as UpdateOutcome.Available).release.notes
+        assertEquals("Faster routing. New tour step.", notes)
+    }
+
+    @Test
     fun `beta notes are the title and the rider line and never the download help`() {
         val body = "Fuel stops show price age\\n\\nYou now see how old each price is.\\n\\n**Which APK to download**\\n- arm64"
         val list = "[" + release("v0.1.343", body = body) + "]"
@@ -148,7 +185,7 @@ class UpdateChannelsTest {
         val apk = "RidePlan-0.3.0-arm64-v8a.apk"
         val manifest = stableManifest(tag = tag, code = 1297, channel = "stable", apk = apk)
         assertEquals(tag, (UpdateManifest.parse(manifest, 1296, abis))?.tag)
-        assertEquals(1297, (UpdateManifest.evaluateStable(manifest, 1296, abis) as UpdateOutcome.Available).release.versionCode)
+        assertEquals(1297, (UpdateManifest.evaluateStable(manifest, 1296, abis, channelsEnabled = false) as UpdateOutcome.Available).release.versionCode)
         // The old manifest without version_code still works: the tag ends in the build.
         val noCode = stableManifest(tag = tag, code = null, channel = null, apk = apk)
         assertEquals(1297, (UpdateManifest.evaluateStable(noCode, 1296, abis, channelsEnabled = false) as UpdateOutcome.Available).release.versionCode)
@@ -179,7 +216,7 @@ class UpdateChannelsTest {
     fun `the manifest version_name is carried to the release`() {
         val manifest = stableManifest(tag = "v0.3.1297", code = 1297, channel = "beta", apk = "RidePlan-0.3.0-arm64-v8a.apk")
             .replaceFirst("{", "{\"version_name\":\"0.3.0\",")
-        val r = UpdateManifest.evaluateStable(manifest, 1290, abis) as UpdateOutcome.Available
+        val r = UpdateManifest.evaluateStable(manifest, 1290, abis, channelsEnabled = false) as UpdateOutcome.Available
         assertEquals("0.3.0", UpdateRules.displayVersion(r.release.declaredVersion, r.release.apkName, r.release.tag))
     }
 
@@ -243,9 +280,18 @@ class UpdateChannelsTest {
     }
 
     @Test
-    fun `the full whats new sheet is for stable only`() {
+    fun `the full whats new sheet shows on both channels`() {
         assertTrue(UpdateChannels.showsFullWhatsNew(UpdateChannel.STABLE))
-        assertFalse(UpdateChannels.showsFullWhatsNew(UpdateChannel.BETA))
+        assertTrue(UpdateChannels.showsFullWhatsNew(UpdateChannel.BETA))
+    }
+
+    @Test
+    fun `an old stored channel is dropped once so an existing install follows beta`() {
+        assertNull(UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = false))
+        val stored = UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = false)
+        assertEquals(UpdateChannel.BETA, UpdateChannels.resolve(stored, InstallOrigin.EXISTING, stableExists = false).channel)
+        // After the migration a choice made with the channels on is kept.
+        assertEquals(UpdateChannel.STABLE, UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = true))
     }
 
     // --- Notification throttling

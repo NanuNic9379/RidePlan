@@ -34,6 +34,9 @@ object UpdateRules {
     /** A beta tag, "v0.M.N". */
     fun isBetaTag(tag: String): Boolean = betaTagPattern.matches(tag.trim())
 
+    /** A stored "stable" tag that is really a beta "v0.M.N" (an old app saved the latest beta as Stable, #891). */
+    fun isStoredBetaTag(tag: String?): Boolean = tag != null && isBetaTag(tag)
+
     /** A stable tag, "vX.Y.Z" with X at least 1. */
     fun isStableTag(tag: String): Boolean = stableTagPattern.matches(tag.trim())
 

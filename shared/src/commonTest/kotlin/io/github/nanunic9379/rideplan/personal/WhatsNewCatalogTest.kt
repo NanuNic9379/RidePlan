@@ -34,6 +34,15 @@ class WhatsNewCatalogTest {
     }
 
     @Test
+    fun aJumpOverSeveralBetasShowsEveryEntryUpToTheInstalledOne() {
+        // Stable A (1297) to Stable B (1302), a promoted beta: every entry in (A, B] in one sheet, none after B (#891).
+        assertEquals(listOf(1302, 1301, 1300, 1299, 1298), codesSince(1302, lastSeen = 1297))
+        assertTrue(WhatsNewCatalog.shouldShow(1302, isDebugBuild = false, lastSeenVersionCode = 1297))
+        // A beta rider who already saw 1299 only gets what came after it.
+        assertEquals(listOf(1302, 1301, 1300), codesSince(1302, lastSeen = 1299))
+    }
+
+    @Test
     fun updateWithoutHighlightsDoesNotOpenIt() {
         // Nothing new since 493: fixes only, the dialog stays closed.
         assertFalse(WhatsNewCatalog.shouldShow(495, isDebugBuild = false, lastSeenVersionCode = 494))

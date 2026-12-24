@@ -38,10 +38,11 @@ sealed interface UpdateOutcome {
 /** The rules of the two channels, without platform code. */
 object UpdateChannels {
     /**
-     * Stable and Beta are off until the first Stable release: every build is published as a normal
-     * Release marked "latest", everyone follows it, and the channel choice is hidden.
+     * Stable and Beta are on (#891): betas are published as pre-releases with a `channel: beta`
+     * manifest, Stable Releases come from promote.yml, and the channel choice is shown. Until the first
+     * Stable exists a new install follows Beta.
      */
-    const val ENABLED: Boolean = false
+    const val ENABLED: Boolean = true
 
     /** At most one background notification for betas in this time. */
     const val BETA_NOTIFICATION_INTERVAL_MS: Long = 24 * 60 * 60 * 1000L
@@ -73,8 +74,20 @@ object UpdateChannels {
             else -> latestStableVersionCode != null && installedVersionCode > latestStableVersionCode
         }
 
-    /** The full What's New sheet is for Stable; Beta riders get a short message with "See changes". */
-    fun showsFullWhatsNew(channel: UpdateChannel): Boolean = channel == UpdateChannel.STABLE
+    /**
+     * The full What's New sheet (and the tour offer) shows on both channels (#891): with no Stable
+     * yet everyone is on Beta, and a daily beta brings every entry since the last version seen in one
+     * sheet. Beta riders also get "See changes" in the update banner.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun showsFullWhatsNew(channel: UpdateChannel): Boolean = true
+
+    /**
+     * The channel stored by the channels-off era (the old Beta switch, "stable" or "beta") is dropped
+     * once, the first time the channels are on, so that an existing install resolves to Beta (#891).
+     */
+    fun storedChannelAfterMigration(stored: UpdateChannel?, alreadyMigrated: Boolean): UpdateChannel? =
+        if (alreadyMigrated) stored else null
 
     /**
      * Whether the background check may post a notification for [foundCode]. Never twice for the

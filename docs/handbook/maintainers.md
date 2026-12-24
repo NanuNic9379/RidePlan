@@ -61,10 +61,14 @@ build plus a release build and an emulator launch test.
 ## Releases
 
 1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
-   publishes the beta Release `v0.M.N` (a pre-release) with `rideplan-update.json` (build number = commits on
-   `main` + 100; the tag keeps the build number, the title shows the 0.M.P version, #872). Documentation, `data/` and `routing-*` workflow changes do not trigger it.
-   A tested beta becomes the Stable version `vX.Y.Z` with the **Promote** workflow (a copy, not a
-   rebuild); see [RELEASES.md](../RELEASES.md#update-channels-stable-and-beta-183).
+   keeps them as an Actions artifact (an internal build, no Release). Once a day the same workflow
+   publishes the beta Release `v0.M.B` (a pre-release) with `rideplan-update.json`, but only if a
+   What's New entry or a merged PR labelled `release:fix` landed since the last beta. The build number
+   B is commits on `main` + 100 and the tag keeps it; the title, the APK names and the version riders
+   see show the 0.M.P version, with P = B - `rideplan.versionPatchBase` (#872). Documentation, `data/`
+   and `routing-*` workflow changes do not trigger a build. A beta that has been out 7 days with no
+   open P1 bug becomes the Stable version `vX.Y.Z` with the **Promote** workflow (a copy, not a
+   rebuild); see [RELEASES.md](../RELEASES.md#release-cadence-891).
 2. If the release brings a change riders notice (a new feature, a visible redesign, changed
    behaviour), add its highlights to What's New; fixes get no entry. One entry
    in `WhatsNewHighlights` (`shared/.../personal/WhatsNewHighlights.kt`) keyed by the release code
@@ -72,9 +76,9 @@ build plus a release build and an emulator launch test.
    update only when it brings at least one entry newer than the last release seen (never on a fresh
    install, which gets the tour offer): it lists those highlights, newest first. An update without
    entries opens nothing and just records the new version.
-   The dialog links to all changes on GitHub Releases and can offer the guided tour. It opens on the
-   Stable channel only: Beta riders get a short message with "See changes" in the update banner,
-   and nothing is recorded as seen on Beta, so the Stable sheet lists everything they skipped.
+   The dialog links to all changes on GitHub Releases and can offer the guided tour. It opens on
+   both channels (#891): with no Stable yet everyone is on Beta. Beta riders also get "See changes"
+   in the update banner.
 3. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
 4. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
 5. If the signing secret is missing the workflow warns and publishes nothing.

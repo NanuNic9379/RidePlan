@@ -16,6 +16,10 @@ on:
         description: "The Stable version, X.Y.Z with X at least 1, for example 1.0.0"
         type: string
         required: true
+      ignore_soak:
+        description: "Skip the soak check (the beta out for STABLE_AFTER_DAYS with no open P1 bug); owner decision only"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,6 +35,7 @@ jobs:
     permissions:
       contents: write # create the Release and its tag
       attestations: read # gh attestation verify
+      issues: read # open P1 bugs, for the soak check (#891)
     runs-on: ubuntu-latest # never a self-hosted runner: a workflow that publishes releases is not for those
     timeout-minutes: 20
     env:
@@ -58,10 +63,27 @@ jobs:
             || { echo "::error::Release $BETA_TAG does not exist"; exit 1; }
           [ "$pre" = "true" ] || { echo "::error::$BETA_TAG is not a published beta (pre-release)"; exit 1; }
 
+      - name: Check the beta has been out long enough with no open P1 bug (#891)
+        env:
+          IGNORE_SOAK: ${{ inputs.ignore_soak }}
+        run: |
+          gh release list --limit 1000 --json tagName,isPrerelease,isDraft,publishedAt > soak-releases.json
+          gh issue list --state open --label P1 --label bug --limit 200 --json number,title > soak-bugs.json
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if python3 -I data/release_notes.py stable-check soak-releases.json soak-bugs.json "$now" "$BETA_TAG"; then
+            exit 0
+          fi
+          if [ "$IGNORE_SOAK" = "true" ]; then
+            echo "::warning::Soak check skipped by hand (ignore_soak)."
+            exit 0
+          fi
+          echo "::error::$BETA_TAG is not ready for Stable (see above). Run again with ignore_soak to override."
+          exit 1
+
       - name: Stop if the beta was promoted before
         run: |
           # Every Stable Release says where it came from in its manifest ("promoted_from").
-          gh release list --limit 200 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease | not) | .tagName' > stable.txt
+          gh release list --limit 1000 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease | not) | .tagName' > stable.txt
           : > promoted.txt
           while read -r tag; do
             [[ "$tag" =~ ^v[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || continue
@@ -118,7 +140,7 @@ jobs:
           cat out/rideplan-update.json
           # The betas since the last Stable version, for the notes.
           : > releases.jsonl
-          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^v0\.[0-9]+\.[0-9]+$'); do
+          for tag in $(gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep -E '^v0\.[0-9]+\.[0-9]+$'); do
             n="${tag##*.}"
             if [ "$n" -gt "$PREV_CODE" ] && [ "$n" -le "$CODE" ]; then
               gh release view "$tag" --json tagName,name,body --jq '{tag: .tagName, name: .name, body: .body}' >> releases.jsonl
