@@ -3335,7 +3335,7 @@
     <string name="update_channel_option_beta">Stable + Beta</string>
     <string name="update_channel_summary_stable">Channel: Stable only</string>
     <string name="update_channel_summary_beta">Channel: Stable + Beta</string>
-    <string name="whats_new_1427_channel_in_auto">The update channel now sits inside Automatic updates in About and updates: open it to pick Stable only or Stable + Beta.</string>
+    <string name="whats_new_1464_channel_in_auto">The update channel now sits inside Automatic updates in About and updates: open it to pick Stable only or Stable + Beta.</string>
     <string name="update_channel_title">Which versions do you want?</string>
     <string name="update_channel_stable_text">Only versions that were tested before they reach you. A few times a year. Best for most riders.</string>
     <string name="update_channel_beta_text">Every improvement as soon as it is ready, often several a week. It can have small bugs.</string>

@@ -95,7 +95,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
-import io.github.nanunic9379.rideplan.resources.whats_new_1427_channel_in_auto
+import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -148,10 +148,10 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
  */
 object WhatsNewHighlights {
     /** Entries up to this code are not checked against [MIN_NEW_CODE]. */
-    const val LEGACY_MAX_CODE = 1306
+    const val LEGACY_MAX_CODE = 1426
 
     /** Lowest code a newer entry may use: just above the last release published when it was set. */
-    const val MIN_NEW_CODE = 1409
+    const val MIN_NEW_CODE = 1464
 
     val releases: List<WhatsNewRelease> = listOf(
         WhatsNewRelease(
@@ -604,8 +604,8 @@ object WhatsNewHighlights {
         ),
         // The Stable / Stable + Beta choice moved into the sheet of Automatic updates, which shows the current channel (#929).
         WhatsNewRelease(
-            1427,
-            listOf(Highlight(AppIcons.Download, Res.string.whats_new_1427_channel_in_auto)),
+            1464,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_1464_channel_in_auto)),
         ),
     )
 
