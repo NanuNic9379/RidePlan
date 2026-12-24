@@ -56,6 +56,11 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.fix_chip_cold
+import io.github.nanunic9379.rideplan.resources.fix_chip_cold_stays
+import io.github.nanunic9379.rideplan.resources.fix_confirm_short
+import io.github.nanunic9379.rideplan.resources.fix_short_body
+import io.github.nanunic9379.rideplan.resources.fix_short_title
+import io.github.nanunic9379.rideplan.resources.fix_short_taken
 import io.github.nanunic9379.rideplan.resources.fix_chip_sunset
 import io.github.nanunic9379.rideplan.resources.fix_confirm_leave
 import io.github.nanunic9379.rideplan.resources.fix_confirm_pack
@@ -141,6 +146,8 @@ import io.github.nanunic9379.rideplan.ride.LeaveEarlier
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideWeather
 import io.github.nanunic9379.rideplan.ride.StopPlan
+import io.github.nanunic9379.rideplan.ride.ShorterOffer
+import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ride.StopWeather
 import io.github.nanunic9379.rideplan.ride.SunsetWatch
 import io.github.nanunic9379.rideplan.ride.WarnThresholds
@@ -174,6 +181,8 @@ internal class SheetWarnings(
     /** First day the ride can be checked for the cold, when it is too far ahead. */
     val checkableFromDay: Int?,
     val forecastAgeMinutes: Long?,
+    /** The shorter variant that fixes the day, by day (#768); empty when the rider turned it off or none helps. */
+    val shorter: Map<Int, ShorterOffer> = emptyMap(),
 ) {
     val hasTimes: Boolean get() = verdicts.firstOrNull()?.plan?.hasTimes == true
     val coldKnown: Boolean get() = status == ColdStatus.CHECKED || status == ColdStatus.KEPT
@@ -463,13 +472,13 @@ private fun dayRoute(ride: Ride, v: DayVerdict): String {
 // Suggested actions
 // ---------------------------------------------------------------------------------------------
 
-private enum class FixChoice { LEAVE, PACK }
+private enum class FixChoice { LEAVE, PACK, SHORTER }
 
 /**
  * "Make this ride work" (#231): the options that fix what the card found. The best one is
  * preselected and each says what it fixes; "Leave earlier" shows the new times before anything
- * changes ([onLeaveEarlier] applies them, and the sheet then offers Undo). The shorter variant is
- * not offered yet.
+ * changes ([onLeaveEarlier] applies them, and the sheet then offers Undo). "Take the shorter
+ * variant" (#768) shows its distance, arrival and what it fixes; [onShorter] applies it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -477,6 +486,7 @@ internal fun FixSheet(
     m: SheetWarnings,
     day: Int,
     onLeaveEarlier: (minutes: Int, indices: List<Int>) -> Unit,
+    onShorter: (ShorterOffer) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val v = m.verdicts.firstOrNull { it.day == day }
@@ -485,7 +495,7 @@ internal fun FixSheet(
         return
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        FixContent(m, v, onLeaveEarlier, onDismiss, Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding())
+        FixContent(m, v, onLeaveEarlier, onShorter, onDismiss, Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding())
     }
 }
 
@@ -494,6 +504,7 @@ internal fun FixContent(
     m: SheetWarnings,
     v: DayVerdict,
     onLeaveEarlier: (minutes: Int, indices: List<Int>) -> Unit,
+    onShorter: (ShorterOffer) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -501,7 +512,10 @@ internal fun FixContent(
     val h24 = is24HourClock()
     val shift = v.leaveEarlierMinutes?.takeIf { m.sunsetOn && v.isDark && v.plan.shiftable.isNotEmpty() }
     val packs = m.coldOn && m.coldKnown && v.isCold
-    var choice by remember(v.day) { mutableStateOf(if (shift != null) FixChoice.LEAVE else FixChoice.PACK) }
+    val shorter = m.shorter[v.day]?.takeIf { m.sunsetOn }
+    var choice by remember(v.day) {
+        mutableStateOf(if (shift != null) FixChoice.LEAVE else if (packs || shorter == null) FixChoice.PACK else FixChoice.SHORTER)
+    }
     var gear by remember(v.day) { mutableStateOf(setOf<Int>()) }
     val newStart = if (shift != null) v.plan.startMinutes?.let { StopPlan.timeText(LeaveEarlier.shifted(it, -shift), h24) }.orEmpty() else ""
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -518,6 +532,22 @@ internal fun FixContent(
                 body = stringResource(Res.string.fix_leave_body, newStart, newArrive, before),
                 onSelect = { choice = FixChoice.LEAVE },
                 chips = { WarnChip(stringResource(Res.string.fix_chip_sunset), ChipKind.OK) },
+            )
+        }
+        if (shorter != null) {
+            val arrive = StopPlan.timeText(SunsetWatch.clockMinutes(shorter.arriveMillis, m.offsetMinutes), h24)
+            FixOption(
+                selected = choice == FixChoice.SHORTER,
+                title = stringResource(Res.string.fix_short_title),
+                body = stringResource(
+                    Res.string.fix_short_body,
+                    distanceText(shorter.newKm), distanceText(shorter.currentKm), arrive, durationText(shorter.marginMinutes * 60.0),
+                ),
+                onSelect = { choice = FixChoice.SHORTER },
+                chips = {
+                    WarnChip(stringResource(Res.string.fix_chip_sunset), ChipKind.OK)
+                    if (shorter.coldStays) WarnChip(stringResource(Res.string.fix_chip_cold_stays), ChipKind.COLD)
+                },
             )
         }
         if (packs) {
@@ -542,15 +572,23 @@ internal fun FixContent(
             }
         }
         val leaving = choice == FixChoice.LEAVE && shift != null
+        val taking = choice == FixChoice.SHORTER && shorter != null
         Button(
             onClick = {
                 if (leaving && shift != null) onLeaveEarlier(-shift, v.plan.shiftable)
+                if (taking && shorter != null) onShorter(shorter)
                 onDismiss()
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             shape = Radius.Control,
         ) {
-            Text(if (leaving) stringResource(Res.string.fix_confirm_leave, newStart) else stringResource(Res.string.fix_confirm_pack))
+            Text(
+                when {
+                    leaving -> stringResource(Res.string.fix_confirm_leave, newStart)
+                    taking -> stringResource(Res.string.fix_confirm_short)
+                    else -> stringResource(Res.string.fix_confirm_pack)
+                },
+            )
         }
         TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.fix_keep)) }
     }
@@ -588,11 +626,18 @@ private fun FixOption(
 
 /** The line shown after the times were moved: what changed, and Undo. */
 @Composable
-internal fun TimesMovedLine(minutes: Int, onUndo: () -> Unit) {
+internal fun TimesMovedLine(minutes: Int, onUndo: () -> Unit) = UndoLine(stringResource(Res.string.fix_moved, minutes), onUndo)
+
+/** The line shown after the shorter variant was taken (#768): what the ride is now, and Undo. */
+@Composable
+internal fun ShorterTakenLine(km: Double, onUndo: () -> Unit) = UndoLine(stringResource(Res.string.fix_short_taken, distanceText(km)), onUndo)
+
+@Composable
+private fun UndoLine(text: String, onUndo: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(shape = Radius.Card, color = c.secondaryContainer, contentColor = c.onSecondaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.fix_moved, minutes), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
             TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.fix_undo)) }
         }
     }
