@@ -3653,4 +3653,13 @@
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>
     <string name="zone_share_note">In una zona privata la tua posizione esatta non viene mai inviata. L’area approssimativa (circa 5 km, senza velocità né direzione) permette agli amici di vedere più o meno dove sei; con Non inviare nulla sparisci dalla loro mappa finché non esci.</string>
+    <string name="location_off_title">La posizione è disattivata</string>
+    <string name="location_off_text">Attiva la posizione del telefono così RidePlan può mostrarti dove sei. Non lascia mai il telefono.</string>
+    <string name="location_off_confirm">Attiva</string>
+    <string name="location_blocked_title">La posizione non è consentita</string>
+    <string name="location_blocked_text">RidePlan non può chiederla di nuovo. Apri le impostazioni dell’app, tocca Autorizzazioni → Posizione e scegli “Solo con l’app in uso”.</string>
+    <string name="location_blocked_confirm">Apri impostazioni</string>
+    <string name="location_dialog_not_now">Non ora</string>
+    <string name="layers_ask_location">Chiedi di attivare la posizione</string>
+    <string name="whats_new_894_location_off">Posizione disattivata? Il pulsante della posizione ora te lo spiega e apre le impostazioni di posizione del telefono, poi centra la mappa al tuo ritorno. Se la posizione è negata per sempre, ti porta alle impostazioni dell’app. Puoi disattivarlo nei livelli della mappa.</string>
 </resources>

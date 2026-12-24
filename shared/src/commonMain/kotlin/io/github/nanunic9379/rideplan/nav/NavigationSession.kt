@@ -89,6 +89,21 @@ interface NavigationPlatform {
     /** Asks for the foreground location permission if needed; true when granted. */
     suspend fun requestLocation(): Boolean
 
+    /** The location permission is already given (#846); no prompt. */
+    fun locationGranted(): Boolean = true
+
+    /** The phone's own location switch is on (#846); where it cannot be told, true. */
+    fun locationServicesOn(): Boolean = true
+
+    /** The permission was refused for good, so the system will not ask again (#846). */
+    fun locationPermissionBlocked(): Boolean = false
+
+    /** Opens the phone's location settings (#846), where the switch is. */
+    fun openLocationSettings() {}
+
+    /** Opens the settings page of the app (#846), where the permission can be given again. */
+    fun openAppSettings() {}
+
     /**
      * The last position the phone already knows, without asking for permission or starting the
      * GPS; null when there is none or the permission was not given. Used for the map colours.

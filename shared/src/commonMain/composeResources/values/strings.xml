@@ -3654,4 +3654,13 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_off_text">Turn on your phone’s location so RidePlan can show where you are. It never leaves the phone.</string>
+    <string name="location_off_confirm">Turn on</string>
+    <string name="location_blocked_title">Location is not allowed</string>
+    <string name="location_blocked_text">RidePlan can’t ask again. Open the app settings, tap Permissions → Location, and choose “While using the app”.</string>
+    <string name="location_blocked_confirm">Open settings</string>
+    <string name="location_dialog_not_now">Not now</string>
+    <string name="layers_ask_location">Ask to turn on location</string>
+    <string name="whats_new_894_location_off">Location off? Tapping the location button now explains it and opens the phone’s location settings, then centres the map when you are back. If location is not allowed for good, it takes you to the app settings. You can turn this off in the map layers.</string>
 </resources>

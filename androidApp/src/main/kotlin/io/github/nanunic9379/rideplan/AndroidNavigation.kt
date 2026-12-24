@@ -25,6 +25,8 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.core.app.ActivityCompat
+import androidx.core.location.LocationManagerCompat
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.WindowManager
@@ -96,6 +98,9 @@ class AndroidNavigation(
     }
     private var pending: CompletableDeferred<Boolean>? = null
     private val permissionRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.keys.any { it == Manifest.permission.ACCESS_FINE_LOCATION || it == Manifest.permission.ACCESS_COARSE_LOCATION }) {
+            activity.getSharedPreferences("navigation", Context.MODE_PRIVATE).edit().putBoolean("location_asked", true).apply()
+        }
         pending?.complete(granted())
         pending = null
     }
@@ -146,6 +151,24 @@ class AndroidNavigation(
 
     private fun granted(): Boolean = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         .any { ContextCompat.checkSelfPermission(activity, it) == PackageManager.PERMISSION_GRANTED }
+
+    override fun locationGranted(): Boolean = granted()
+
+    override fun locationServicesOn(): Boolean = locations?.let { LocationManagerCompat.isLocationEnabled(it) } ?: true
+
+    // Asked at least once and the system no longer shows its prompt: refused for good (#846).
+    override fun locationPermissionBlocked(): Boolean = !granted() &&
+        activity.getSharedPreferences("navigation", Context.MODE_PRIVATE).getBoolean("location_asked", false) &&
+        !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+
+    // Plain settings page, no Google resolution dialog: the F-Droid flavour has no Play services.
+    override fun openLocationSettings() {
+        runCatching { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+    }
+
+    override fun openAppSettings() {
+        runCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}"))) }
+    }
 
     /** Asked once per screen: on Android 13+ the navigation notification (#65) needs it. */
     private var askedNotifications = false

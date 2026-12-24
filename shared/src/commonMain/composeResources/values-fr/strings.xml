@@ -3672,4 +3672,13 @@
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>
     <string name="zone_share_note">Dans une zone privée, ta position exacte n’est jamais envoyée. La zone approximative (environ 5 km, sans vitesse ni direction) laisse tes amis voir à peu près où tu es ; avec Ne rien envoyer, tu disparais de leur carte jusqu’à ta sortie.</string>
+    <string name="location_off_title">La localisation est désactivée</string>
+    <string name="location_off_text">Active la localisation du téléphone pour que RidePlan puisse montrer où tu es. Elle ne quitte jamais le téléphone.</string>
+    <string name="location_off_confirm">Activer</string>
+    <string name="location_blocked_title">Localisation non autorisée</string>
+    <string name="location_blocked_text">RidePlan ne peut plus la demander. Ouvre les paramètres de l’app, touche Autorisations → Position et choisis « Pendant l’utilisation de l’app ».</string>
+    <string name="location_blocked_confirm">Ouvrir les paramètres</string>
+    <string name="location_dialog_not_now">Pas maintenant</string>
+    <string name="layers_ask_location">Proposer d’activer la localisation</string>
+    <string name="whats_new_894_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
 </resources>
