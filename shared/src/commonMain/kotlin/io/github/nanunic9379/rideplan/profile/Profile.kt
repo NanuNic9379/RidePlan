@@ -183,7 +183,12 @@ data class SavedRide(
     /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
     val creator: RiderRef? = null,
     val receivedFrom: RiderRef? = null,
+    /** Made on this phone, even after a newer version came back from somebody else (#847). */
+    val madeHere: Boolean = false,
 ) {
+    /** Made on this phone, see [Ride.isOwn]. */
+    val isOwn: Boolean get() = madeHere || (source == Ride.Source.PLANNED.name && creator == null && receivedFrom == null)
+
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
         startPlace == null && endPlace == null -> null
@@ -255,6 +260,7 @@ data class SavedRide(
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
         creator = creator,
         receivedFrom = receivedFrom,
+        madeHere = isOwn,
     )
 
     companion object {
@@ -284,6 +290,7 @@ data class SavedRide(
             variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
             creator = ride.creator,
             receivedFrom = ride.receivedFrom,
+            madeHere = ride.isOwn,
         )
     }
 
@@ -436,6 +443,7 @@ data class ProfileData(
             // The ride keeps who made it and who sent it, even when what is saved came from a plain copy.
             creator = fresh.creator ?: old.creator,
             receivedFrom = fresh.receivedFrom ?: old.receivedFrom,
+            madeHere = old.madeHere || fresh.madeHere,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
@@ -477,8 +485,10 @@ data class ProfileData(
             date = ride.date ?: old.date,
             forecast = old.forecast,
             // Who made it never changes; who sent this version replaces the previous sender.
-            creator = ride.creator ?: old.creator,
+            // A ride made here stays made here, whoever sent the newer version.
+            creator = if (old.madeHere || old.isOwn) old.creator else ride.creator ?: old.creator,
             receivedFrom = ride.receivedFrom,
+            madeHere = old.isOwn,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }

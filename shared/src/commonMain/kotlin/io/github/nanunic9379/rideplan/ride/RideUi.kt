@@ -815,7 +815,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            title, actions?.shareFiles, saved, zones,
+            title, actions?.shareFiles, saved, zones, identity,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
@@ -887,7 +887,7 @@ fun RideSheet(
                         identity = identity,
                     ) { shown, asLink, together, mode ->
                         asking = false
-                        val out = (identity ?: ShareIdentity(null, false)).stamp(shown)
+                        val out = shown.stampedFor(identity)
                         if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname, title))
                         else { onGpxMode(mode); share(out, title, mode) }
                     }

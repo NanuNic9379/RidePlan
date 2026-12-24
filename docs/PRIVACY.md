@@ -226,6 +226,14 @@ are often your home or garage, so before anything leaves the phone the app can b
 Private zones are stored only in the profile file on the phone (and in the backup file, if you
 make one); they are never shared.
 
+**Who made the ride, who sent it (Created by, Received from).** A ride you create or send carries your
+profile nickname and, only if Nostr is switched on and has a key, your Nostr public key, in the QR and
+link and in the GPX file (a `rideplan:origin` entry). They are unsigned: anyone can write any name there, so
+RidePlan shows them as not verified. They are never published on Nostr and nothing else about you goes with
+a ride. Settings, People and privacy, "Share my nickname with rides I create or send" (on by default) turns
+this off: the ride then goes out as unknown, on rides you forward too. The share sheet says what goes before
+anything leaves. The ride you receive keeps the names it came with, in the ride's file on your phone.
+
 **Ride together (ride groups).** When you turn on "Ride together" while sharing a ride as QR and
 link, the app makes a random group key (32 bytes) and adds it to the link. Like the rest of the
 ride, the key travels only inside the link, after the `#` sign: the browser does not send it to

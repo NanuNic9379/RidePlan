@@ -407,6 +407,8 @@ abstract class ScreenshotCases {
                 RideDetailsCard(own)
                 NicknameNote(ShareIdentity(RiderRef("Marco", key), share = true))
                 NicknameNote(ShareIdentity(RiderRef("Marco", key), share = false))
+                NicknameNote(ShareIdentity(RiderRef("Marco"), share = true))
+                NicknameNote(ShareIdentity(RiderRef("", key), share = true))
             }
         }
     }

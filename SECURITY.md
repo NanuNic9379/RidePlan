@@ -105,6 +105,13 @@ Live positions are encrypted so only the group can read them, yet relays still s
 and the outer part of each short-lived event. Treat group links and keys as private, as
 [the privacy policy](docs/PRIVACY.md) explains.
 
+## Names on shared rides
+
+A ride sent as a link, QR or GPX file can carry the sender's nickname and, if Nostr is on, their public
+key as "Created by" and "Received from". They are not signed, so anyone can write any name:
+the app marks them as not verified and they prove nothing about who made a ride. They are never put in
+published Nostr rides, and the switch "Share my nickname with rides I create or send" turns them off.
+
 ## Ordinary bugs
 
 The project email, rideplan.app.assistance@gmail.com, is for ordinary bugs and suggestions only, never for vulnerabilities:

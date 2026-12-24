@@ -99,13 +99,14 @@ class RideOriginTest {
 
     @Test
     fun forwardingKeepsTheCreatorAndReplacesTheSender() {
-        val me = ShareIdentity(giulia, share = true)
+        val giuliaKey = RiderRef("Giulia", "a".repeat(64))
+        val me = ShareIdentity(giuliaKey, share = true)
         val received = planned(creator = marco, from = RiderRef("Luca"), source = Ride.Source.RIDEPLAN_LINK)
         val out = me.stamp(received)
         assertEquals(marco, out.creator)
-        assertEquals(giulia, out.receivedFrom)
+        assertEquals(giuliaKey, out.receivedFrom)
         // With the switch off somebody else's creator still goes on; only this rider is hidden.
-        val off = ShareIdentity(giulia, share = false).stamp(received)
+        val off = ShareIdentity(giuliaKey, share = false).stamp(received)
         assertEquals(marco, off.creator)
         assertNull(off.receivedFrom)
     }
@@ -160,20 +161,73 @@ class RideOriginTest {
     }
 
     @Test
-    fun detailsRowsFollowWhoOwnsTheRide() {
-        val me = ShareIdentity(marco)
-        val own = RideDetails.of(planned(), 2, me)
+    fun detailsRowsFollowWhoMadeTheRide() {
+        val own = RideDetails.of(planned(), 2)
         assertEquals(RideCredit.You, own.createdBy)
         assertNull(own.receivedFrom)
         assertEquals(2, own.timesRidden)
-        val got = RideDetails.of(planned(creator = marco, from = giulia, source = Ride.Source.RIDEPLAN_LINK), 0, me)
-        assertEquals(RideCredit.You, got.createdBy)
+        // A received ride's creator is never "You", even when it names this rider.
+        val got = RideDetails.of(planned(creator = marco, from = giulia, source = Ride.Source.RIDEPLAN_LINK), 0)
+        assertEquals(RideCredit.Rider(marco), got.createdBy)
         assertEquals(RideCredit.Rider(giulia), got.receivedFrom)
-        val gpx = RideDetails.of(planned(source = Ride.Source.GPX), 0, me)
+        val gpx = RideDetails.of(planned(source = Ride.Source.GPX), 0)
         assertEquals(RideCredit.Unknown, gpx.createdBy)
         assertNull(gpx.receivedFrom)
-        val fromOldApp = RideDetails.of(planned(source = Ride.Source.RIDEPLAN_LINK), 0, me)
-        assertEquals(RideCredit.Unknown, fromOldApp.receivedFrom)
+        assertEquals(RideCredit.Unknown, RideDetails.of(planned(source = Ride.Source.RIDEPLAN_LINK), 0).receivedFrom)
+    }
+
+    @Test
+    fun aNicknameAloneNeverMakesMeTheCreator() {
+        val me = ShareIdentity(RiderRef("Marco"), share = false)
+        assertFalse(me.isMe(RiderRef("Marco")))
+        // Planned here with the switch off: unknown, not the nickname.
+        assertNull(me.stamp(planned()).creator)
+        assertEquals(RiderRef("Marco"), ShareIdentity(RiderRef("Marco"), share = true).stamp(planned()).creator)
+    }
+
+    @Test
+    fun switchOffWithStoredOriginSendsNothingInGpxOrLink() {
+        val stored = planned(creator = marco, from = giulia, source = Ride.Source.RIDEPLAN_LINK)
+        val off = ShareIdentity(marco, share = false)
+        val out = stored.stampedFor(off)
+        assertNull(out.receivedFrom)
+        assertNull(out.creator)
+        assertFalse("rideplan:origin" in GpxExport.write(out, "x").replace("xmlns:rideplan", ""))
+        assertNull(RideLink.decode(RideLink.encode(out)).ride.receivedFrom)
+        // No identity at all (an export that cannot stamp): nothing goes out.
+        val none = stored.stampedFor(null)
+        assertNull(none.creator)
+        assertNull(none.receivedFrom)
+        val zone = emptyList<io.github.nanunic9379.rideplan.profile.PrivateZone>()
+        val savedRide = SavedRide.from(stored, "r1", 1L)
+        val files = RideExport.files(listOf(savedRide), zone, null) { "x" }
+        assertFalse(files.single().second.contains("Giulia"))
+        assertFalse(files.single().second.contains("Marco"))
+    }
+
+    @Test
+    fun newerVersionOfMyOwnRideStaysMine() {
+        val v1 = planned().copy(version = RideVersion("rid", 1, "", 1000L))
+        val saved = SavedRide.from(v1, "id1", 1L)
+        assertTrue(saved.isOwn)
+        val data = ProfileData(profile = Profile("p", createdAt = 0), rides = listOf(saved))
+        val newer = planned(from = giulia, source = Ride.Source.RIDEPLAN_LINK)
+            .copy(version = RideVersion("rid", 2, "", 2000L), stops = stops + Stop("C", LatLon(41.0, 17.0)))
+        val (after, _) = data.receive(newer, 3000L)
+        val now = after.rides.single()
+        assertTrue(now.isOwn)
+        assertEquals(giulia, now.receivedFrom)
+        assertEquals(RideCredit.You, RideDetails.of(now.toRide(), 0).createdBy)
+    }
+
+    @Test
+    fun nicknamesAreCleaned() {
+        assertEquals("Marco", RiderRef.cleanNickname("\u202EMarco\u200B\u2066\uFEFF"))
+        assertEquals("a b", RiderRef.cleanNickname("a \u2028\u2029 \n b"))
+        assertEquals("ab", RiderRef.cleanNickname("a\uD800b"))
+        val emoji = "\uD83C\uDFCD"
+        assertEquals(RiderRef.MAX_NICKNAME, RiderRef.cleanNickname(emoji.repeat(100)).let { it.length / 2 })
+        assertEquals("x", RiderRef.cleanNickname("   x   "))
     }
 
     @Test

@@ -166,9 +166,11 @@ data class Ride(
     val creator: RiderRef? = null,
     /** Who sent the ride last, by link or QR (#847); replaced at every new import. Null = not known. */
     val receivedFrom: RiderRef? = null,
+    /** Made on this phone even though it was edited elsewhere and came back (#847); kept with the saved ride, never sent. */
+    val madeHere: Boolean = false,
 ) {
-    /** Planned on this phone and never received: "Created by" is this rider, there is no "Received from". */
-    val isOwn: Boolean get() = source == Source.PLANNED && creator == null && receivedFrom == null
+    /** Made on this phone: "Created by" is this rider. Planned here and never received, or marked [madeHere]. */
+    val isOwn: Boolean get() = madeHere || (source == Source.PLANNED && creator == null && receivedFrom == null)
 
     /**
      * The sender's [route] with the [stops] (point and kind) and [options] the link came with:

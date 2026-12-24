@@ -17,12 +17,17 @@ import io.github.nanunic9379.rideplan.resources.ride_details_received_from
 import io.github.nanunic9379.rideplan.resources.ride_details_times
 import io.github.nanunic9379.rideplan.resources.ride_details_title
 import io.github.nanunic9379.rideplan.resources.ride_details_unknown
+import io.github.nanunic9379.rideplan.resources.ride_details_unverified
 import io.github.nanunic9379.rideplan.resources.ride_details_you
 import io.github.nanunic9379.rideplan.ride.RideCredit
 import io.github.nanunic9379.rideplan.ride.RideDetails
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+/** The public key that goes with a shared ride (#847): only while Nostr is switched on and has a key. */
+fun io.github.nanunic9379.rideplan.personal.PlatformActions?.shareKey(): String? =
+    this?.nostr?.takeIf { it.data.enabled }?.data?.signer?.pubkey
 
 /**
  * The permanent Details card of the ride page (#847): who created the ride, who sent it last, and,
@@ -34,10 +39,10 @@ fun RideDetailsCard(details: RideDetails, onTimes: (() -> Unit)? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(stringResource(Res.string.ride_details_title))
         RowGroup {
-            NavRow(AppIcons.Person, stringResource(Res.string.ride_details_created_by), trailing = creditText(details.createdBy), onClick = null)
+            NavRow(AppIcons.Person, stringResource(Res.string.ride_details_created_by), subtitle = unverified(details.createdBy), trailing = creditText(details.createdBy), onClick = null)
             details.receivedFrom?.let {
                 GroupDivider()
-                NavRow(AppIcons.Inbox, stringResource(Res.string.ride_details_received_from), trailing = creditText(it), onClick = null)
+                NavRow(AppIcons.Inbox, stringResource(Res.string.ride_details_received_from), subtitle = unverified(it), trailing = creditText(it), onClick = null)
             }
             if (details.timesRidden > 0) {
                 GroupDivider()
@@ -57,6 +62,11 @@ fun RideDetailsCard(details: RideDetails, onTimes: (() -> Unit)? = null) {
         )
     }
 }
+
+/** A name somebody else wrote is not checked by anything: say so under the row. */
+@Composable
+private fun unverified(credit: RideCredit): String? =
+    if (credit is RideCredit.Rider) stringResource(Res.string.ride_details_unverified) else null
 
 /** "You", "Unknown", or "Marco · npub1x7k…q4f": the nickname and the short key, whichever there are. */
 @Composable

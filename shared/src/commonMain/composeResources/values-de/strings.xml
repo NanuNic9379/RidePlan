@@ -3659,12 +3659,15 @@
     <string name="ride_details_times">Zeiten</string>
     <string name="ride_details_you">Du</string>
     <string name="ride_details_unknown">Unbekannt</string>
-    <string name="ride_details_note_own">„Erhalten von“ erscheint erst, wenn dir jemand diese Tour schickt.</string>
-    <string name="ride_details_note_received">„Erstellt von“ ändert sich nie. „Erhalten von“ ist, wer dir diese Tour zuletzt geschickt hat.</string>
-    <string name="share_nickname_note">Dein Spitzname %1$s geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Sonst nichts über dich. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
-    <string name="share_nickname_off_note">Dein Spitzname geht nicht mit dieser Tour mit: andere sehen „Unbekannt“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ändern.</string>
+    <string name="ride_details_note_own">„Erhalten von“ erscheint erst, wenn dir jemand diese Tour schickt. Namen sind nicht überprüft.</string>
+    <string name="ride_details_note_received">„Erstellt von“ ändert sich nie. „Erhalten von“ ist, wer dir diese Tour zuletzt geschickt hat. Namen sind nicht überprüft.</string>
+    <string name="share_nickname_note">Dein Spitzname %1$s geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Namen sind nicht überprüft. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
+    <string name="share_nickname_off_note">Weder dein Spitzname noch dein Schlüssel gehen mit dieser Tour mit: andere sehen „Unbekannt“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ändern.</string>
     <string name="share_nickname_title">Meinen Spitznamen mit Touren teilen, die ich erstelle oder sende</string>
-    <string name="share_nickname_text">An: Freunde sehen „Erstellt von“ und „Erhalten von“ mit dem Spitznamen deines Profils und einer Kurzform deines Nostr-Schlüssels, falls du einen hast. Aus: Sie sehen „Unbekannt“. Nichts sonst über dich geht mit einer Tour mit.</string>
+    <string name="share_nickname_text">An: Freunde sehen „Erstellt von“ und „Erhalten von“ mit dem Spitznamen deines Profils und, wenn Nostr an ist und einen Schlüssel hat, deinem öffentlichen Nostr-Schlüssel. Nicht signiert: Jeder kann jeden Namen schreiben. Aus: Sie sehen „Unbekannt“. Nichts sonst über dich geht mit einer Tour mit.</string>
     <string name="settings_syn_share_nickname">spitzname, name, erstellt von, erhalten von, tourdetails, absender, datenschutz, teilen</string>
     <string name="whats_new_894_ride_details">Tourdetails: Jede Tour zeigt auf ihrer Seite, wer sie erstellt und wer sie dir geschickt hat. Dein Spitzname geht mit den Touren mit, die du erstellst oder sendest; schalte ihn in den Einstellungen unter Menschen und Datenschutz bei „Meinen Spitznamen mit Touren teilen, die ich erstelle oder sende“ aus, dann sehen andere „Unbekannt“. Das Teilen-Blatt sagt es dir, bevor etwas dein Gerät verlässt.</string>
+    <string name="ride_details_unverified">Nicht überprüft: Jeder kann diesen Namen schreiben</string>
+    <string name="share_nickname_key_note">Dein Spitzname %1$s und dein öffentlicher Nostr-Schlüssel gehen mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Namen sind nicht überprüft. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
+    <string name="share_key_only_note">Dein öffentlicher Nostr-Schlüssel geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
 </resources>

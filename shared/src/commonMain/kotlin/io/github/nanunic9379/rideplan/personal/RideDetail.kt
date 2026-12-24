@@ -189,7 +189,7 @@ internal fun RideShareHost(
     var qr by remember { mutableStateOf<String?>(null) }
     val share = actions?.shareGpx
     val groups = platform?.nostr?.groups
-    val identity = store.data.shareIdentity(platform?.nostr?.data?.signer?.pubkey)
+    val identity = store.data.shareIdentity(platform.shareKey())
     if (saved != null && share != null) {
         val id = saved.id
         val ride = remember(saved) { saved.toRide() }
@@ -508,7 +508,7 @@ fun RideDetailPage(
         }
         // Who made the ride and who sent it (#847); the outings count only for a ride that is kept.
         RideDetailsCard(
-            RideDetails.of(saved.toRide(), if (received == null) saved.ridden.size else 0, store.data.shareIdentity(platform?.nostr?.data?.signer?.pubkey)),
+            RideDetails.of(saved.toRide(), if (received == null) saved.ridden.size else 0),
             onTimes = { sheet = DetailSheet.HISTORY },
         )
         val rows = buildList {

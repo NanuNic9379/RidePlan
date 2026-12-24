@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.personal.shareKey
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -227,6 +228,7 @@ internal fun GroupLinkRenewalHost(
                     // The notice is sealed with the old key, so it goes on after the key is replaced.
                     platform.roomShare?.hub?.let { hub -> scope.launch { runCatching { hub.announceRenewal(old) } } }
                     val out = SharePreview.of(saved.toRide(), store.data.privateZones, trimEnds = true).ride
+                        .stampedFor(store.data.shareIdentity(platform.shareKey()))
                     qr = savedRideLink(store, rides, saved, out, renewed.groupKey)
                 } else onClose()
             },
