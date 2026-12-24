@@ -1128,10 +1128,19 @@ private fun MapScreen(
         exploreLocating = true
         scope.launch {
             // The permission just given may leave the phone's location switch off: say so, no endless search.
-            if (!nav.locationGranted() && nav.requestLocation() && !nav.locationServicesOn() && store?.data?.settings?.askToTurnOnLocation != false) {
-                exploreLocating = false
-                locationGate = LocationGate.SERVICES_OFF
-                return@launch
+            val ask = store?.data?.settings?.askToTurnOnLocation != false
+            if (!nav.locationGranted()) {
+                // One explicit request only: asking again inside currentPosition() would make a second refusal permanent.
+                if (!nav.requestLocation()) {
+                    exploreLocating = false
+                    if (ask && nav.locationPermissionBlocked()) locationGate = LocationGate.PERMISSION_BLOCKED else exploreFailed = true
+                    return@launch
+                }
+                if (!nav.locationServicesOn() && ask) {
+                    exploreLocating = false
+                    locationGate = LocationGate.SERVICES_OFF
+                    return@launch
+                }
             }
             val here = nav.currentPosition()
             exploreLocating = false
@@ -1158,8 +1167,8 @@ private fun MapScreen(
             onNotNow = { locationGate = null },
             onConfirm = {
                 locationGate = null
-                waitingForLocationSettings = true
-                if (gate == LocationGate.PERMISSION_BLOCKED) nav?.openAppSettings() else nav?.openLocationSettings()
+                // Only a page that really opened is waited for: a later unrelated resume must not move the camera.
+                waitingForLocationSettings = (if (gate == LocationGate.PERMISSION_BLOCKED) nav?.openAppSettings() else nav?.openLocationSettings()) == true
             },
         )
     }

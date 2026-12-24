@@ -98,11 +98,11 @@ interface NavigationPlatform {
     /** The permission was refused for good, so the system will not ask again (#846). */
     fun locationPermissionBlocked(): Boolean = false
 
-    /** Opens the phone's location settings (#846), where the switch is. */
-    fun openLocationSettings() {}
+    /** Opens the phone's location settings (#846), where the switch is; true when the page opened. */
+    fun openLocationSettings(): Boolean = false
 
-    /** Opens the settings page of the app (#846), where the permission can be given again. */
-    fun openAppSettings() {}
+    /** Opens the settings page of the app (#846), where the permission can be given again; true when the page opened. */
+    fun openAppSettings(): Boolean = false
 
     /**
      * The last position the phone already knows, without asking for permission or starting the

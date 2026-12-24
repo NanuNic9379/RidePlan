@@ -3662,5 +3662,5 @@
     <string name="location_blocked_confirm">Open settings</string>
     <string name="location_dialog_not_now">Not now</string>
     <string name="layers_ask_location">Ask to turn on location</string>
-    <string name="whats_new_894_location_off">Location off? Tapping the location button now explains it and opens the phone’s location settings, then centres the map when you are back. If location is not allowed for good, it takes you to the app settings. You can turn this off in the map layers.</string>
+    <string name="whats_new_1290_location_off">Location off? Tapping the location button now explains it and opens the phone’s location settings, then centres the map when you are back. If location is not allowed for good, it takes you to the app settings. You can turn this off in the map layers.</string>
 </resources>

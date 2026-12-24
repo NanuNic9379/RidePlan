@@ -3661,5 +3661,5 @@
     <string name="location_blocked_confirm">Einstellungen öffnen</string>
     <string name="location_dialog_not_now">Nicht jetzt</string>
     <string name="layers_ask_location">Zum Einschalten des Standorts auffordern</string>
-    <string name="whats_new_894_location_off">Standort aus? Die Standort-Taste erklärt es jetzt und öffnet die Standorteinstellungen des Telefons, danach zentriert sich die Karte, sobald du zurück bist. Ist der Standort dauerhaft nicht erlaubt, führt sie zu den App-Einstellungen. Du kannst das in den Kartenebenen ausschalten.</string>
+    <string name="whats_new_1290_location_off">Standort aus? Die Standort-Taste erklärt es jetzt und öffnet die Standorteinstellungen des Telefons, danach zentriert sich die Karte, sobald du zurück bist. Ist der Standort dauerhaft nicht erlaubt, führt sie zu den App-Einstellungen. Du kannst das in den Kartenebenen ausschalten.</string>
 </resources>

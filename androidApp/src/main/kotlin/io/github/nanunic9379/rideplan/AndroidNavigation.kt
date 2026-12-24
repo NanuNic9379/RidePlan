@@ -99,7 +99,9 @@ class AndroidNavigation(
     private var pending: CompletableDeferred<Boolean>? = null
     private val permissionRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.keys.any { it == Manifest.permission.ACCESS_FINE_LOCATION || it == Manifest.permission.ACCESS_COARSE_LOCATION }) {
-            activity.getSharedPreferences("navigation", Context.MODE_PRIVATE).edit().putBoolean("location_asked", true).apply()
+            // A request that came back refused without the system saying "ask again" is a refusal for good (#846).
+            val blocked = !granted() && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+            activity.getSharedPreferences("navigation", Context.MODE_PRIVATE).edit().putBoolean("location_blocked", blocked).apply()
         }
         pending?.complete(granted())
         pending = null
@@ -156,19 +158,22 @@ class AndroidNavigation(
 
     override fun locationServicesOn(): Boolean = locations?.let { LocationManagerCompat.isLocationEnabled(it) } ?: true
 
-    // Asked at least once and the system no longer shows its prompt: refused for good (#846).
-    override fun locationPermissionBlocked(): Boolean = !granted() &&
-        activity.getSharedPreferences("navigation", Context.MODE_PRIVATE).getBoolean("location_asked", false) &&
-        !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+    // Only what the last request itself answered counts (#846): a dialog dismissed, an expired "Only this time" or a revoke in Settings leave it unset.
+    override fun locationPermissionBlocked(): Boolean {
+        val preferences = activity.getSharedPreferences("navigation", Context.MODE_PRIVATE)
+        if (granted()) {
+            if (preferences.getBoolean("location_blocked", false)) preferences.edit().putBoolean("location_blocked", false).apply()
+            return false
+        }
+        return preferences.getBoolean("location_blocked", false)
+    }
 
     // Plain settings page, no Google resolution dialog: the F-Droid flavour has no Play services.
-    override fun openLocationSettings() {
-        runCatching { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-    }
+    override fun openLocationSettings(): Boolean =
+        runCatching { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }.isSuccess
 
-    override fun openAppSettings() {
-        runCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}"))) }
-    }
+    override fun openAppSettings(): Boolean =
+        runCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}"))) }.isSuccess
 
     /** Asked once per screen: on Android 13+ the navigation notification (#65) needs it. */
     private var askedNotifications = false

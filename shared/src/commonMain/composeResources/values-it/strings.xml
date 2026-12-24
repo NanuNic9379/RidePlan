@@ -3661,5 +3661,5 @@
     <string name="location_blocked_confirm">Apri impostazioni</string>
     <string name="location_dialog_not_now">Non ora</string>
     <string name="layers_ask_location">Chiedi di attivare la posizione</string>
-    <string name="whats_new_894_location_off">Posizione disattivata? Il pulsante della posizione ora te lo spiega e apre le impostazioni di posizione del telefono, poi centra la mappa al tuo ritorno. Se la posizione è negata per sempre, ti porta alle impostazioni dell’app. Puoi disattivarlo nei livelli della mappa.</string>
+    <string name="whats_new_1290_location_off">Posizione disattivata? Il pulsante della posizione ora te lo spiega e apre le impostazioni di posizione del telefono, poi centra la mappa al tuo ritorno. Se la posizione è negata per sempre, ti porta alle impostazioni dell’app. Puoi disattivarlo nei livelli della mappa.</string>
 </resources>
