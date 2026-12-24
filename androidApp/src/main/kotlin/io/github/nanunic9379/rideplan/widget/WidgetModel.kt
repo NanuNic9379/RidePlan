@@ -202,11 +202,13 @@ object WidgetModels {
         }
         // A tall widget shows as many extra rows as its height holds at the rider's font size.
         val tall = size.tall
-        val rows = if (tall) fitRows(heightDp, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START) 1 else 0, insets = insets) else 0
-        val perRow = perRow(fontScale)
-        // The fuel buttons take the bottom row (#878): 3 slots on 4x2 and taller, 1 on 4x1 and 2x2, none on 2x1.
+        // The fuel buttons take a row of their own out of the height; the tile row stays whatever is left (#887).
         val buttons = fuelButtons(context, config, summary.bike, size, nowMs)
-        val buttonSlots = if (buttons == null) 0 else if (tall || size == WidgetSize.S4X2) perRow else 1
+        val buttonHeight = if (buttons == null) 0 else (BUTTON_ROW_DP * fontScale.coerceAtLeast(1f)).toInt()
+        val rows = if (tall) fitRows(heightDp - buttonHeight, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START || (buttons != null && preset == WidgetPreset.FUEL)) 1 else 0, insets = insets) else 0
+        val perRow = perRow(fontScale)
+        // The fuel buttons take the bottom row (#878): 3 slots on 4x2, 1 on 4x1 and 2x2, none on 2x1. A tall widget gives them their own row (rows above are reduced by the height they need), never a tile row (#887).
+        val buttonSlots = if (buttons == null || tall) 0 else if (size == WidgetSize.S4X2) perRow else 1
         val capacity = (when {
             !tall -> size.maxSlots
             preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START -> perRow * rows
@@ -255,10 +257,13 @@ object WidgetModels {
         val tiles = if (preset == WidgetPreset.CUSTOM) {
             List((capacity - cells.size).coerceAtLeast(0)) { WidgetCell(context.getString(R.string.widget_add), "", add = true) }
         } else emptyList()
+        // The header says when the tank was filled, unless the Last refuel tile already does (#887).
+        val lastRefuelLabels = setOf(text.label(WidgetSlot.LAST_REFUEL), text.label(WidgetSlot.LAST_REFUEL, short = true))
+        val lastRefuelShown = cells.any { it.label in lastRefuelLabels }
         val header = WidgetNode.Header(
             contextOf(preset, summary, text, context, hidden, today),
             if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) ""
-            else if (preset == WidgetPreset.FUEL && !hidden && summary.bike?.refuelAt != null) text.filledAgo(summary.bike!!.refuelAt!!, nowMs)
+            else if (preset == WidgetPreset.FUEL && !hidden && !lastRefuelShown && summary.bike?.refuelAt != null) text.filledAgo(summary.bike!!.refuelAt!!, nowMs)
             else time(summary, text, cells.any { it.estimate }, locked = hidden),
             hidden,
         )
@@ -408,6 +413,9 @@ object WidgetModels {
      * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
      * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
      */
+    /** The height of the fuel buttons row, with its gap, in dp at font scale 1. */
+    private const val BUTTON_ROW_DP = 44
+
     internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int, insets: WidgetInsets = WidgetInsets.DEFAULT): Int {
         val f = fontScale.coerceAtLeast(1f)
         val header = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * f)

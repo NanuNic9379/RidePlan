@@ -208,6 +208,8 @@ class WidgetScreenshotTest {
                 Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val oldModel = WidgetModels.build(text, context, WidgetConfig(preset = "fuel", slots = old, theme = WidgetTheme.LIGHT.id, fuelButtons = true), data, true, WidgetSize.S4X2, today, nowMs = now)
                     WidgetPreview(oldModel, WidgetSize.S4X2)
+                    val oldTall = WidgetModels.build(text, context, WidgetConfig(preset = "fuel", slots = old, theme = WidgetTheme.LIGHT.id, fuelButtons = true), data, true, WidgetSize.S4X3, today, nowMs = now)
+                    WidgetPreview(oldTall, WidgetSize.S4X3)
                     val current = WidgetModels.build(text, context, WidgetConfig.of(WidgetPreset.FUEL).copy(theme = WidgetTheme.LIGHT.id), data, true, WidgetSize.S4X2, today, nowMs = now)
                     WidgetPreview(current, WidgetSize.S4X2)
                 }

@@ -665,7 +665,11 @@ class WidgetModelTest {
     @Test
     fun `the header says when the tank was filled and hides it with the figures`() {
         fun header(model: WidgetModel) = ((model.root as WidgetNode.Col).items.first() as WidgetNode.Header).trailing
-        assertEquals("Filled up 4${NB}days ago", header(fuel(fuelSummary(), WidgetSize.S4X2)))
+        val noTile = WidgetConfig.of(WidgetPreset.FUEL).copy(slots = listOf("fuel_left", "km_left", "safe_range"))
+        val withoutTile = WidgetModels.build(WidgetText(context, false), context, noTile, fuelSummary(), true, WidgetSize.S4X2, today, nowMs = nowMs)
+        assertEquals("Filled up 4${NB}days ago", header(withoutTile))
+        // The Last refuel tile says it already: the header does not repeat it.
+        assertFalse(header(fuel(fuelSummary(), WidgetSize.S4X2)).startsWith("Filled up"))
         assertEquals("", header(fuel(fuelSummary(), WidgetSize.S4X2, hide = true)).takeIf { it.isEmpty() } ?: "")
     }
 
@@ -707,5 +711,18 @@ class WidgetModelTest {
         assertEquals(WidgetText.BLANK, tile(fuelSummary(), hide = true).value)
         val today = fuelSummary().let { it.copy(bike = it.bike!!.copy(refuelAt = nowMs)) }
         assertEquals("Today", tile(today).value)
+    }
+
+    @Test
+    fun `tall fuel widgets keep a tile row and drop the note when the buttons are on (#887)`() {
+        val config = WidgetConfig(preset = "fuel", slots = oldFuelSlots, fuelButtons = true)
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        for (size in listOf(WidgetSize.S4X2, WidgetSize.S4X3, WidgetSize.S4X4)) for (height in listOf(200, 220, 260)) for (scale in listOf(1f, 1.15f, 1.3f)) {
+            val model = WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today, heightDp = height, fontScale = scale, nowMs = nowMs)
+            val label = "$size $height dp x$scale"
+            assertTrue(label, fuelCells(model.root).size >= 3)
+            assertEquals(label, listOf(WidgetTarget.FilledUp), targets(model))
+            assertFalse(label, all(model).contains("Plan a ride to see fuel and cost."))
+        }
     }
 }
