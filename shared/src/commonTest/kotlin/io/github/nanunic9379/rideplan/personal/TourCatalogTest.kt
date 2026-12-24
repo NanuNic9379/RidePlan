@@ -75,6 +75,40 @@ class TourCatalogTest {
     }
 
     @Test
+    fun stepsOfMissingFeaturesAreSkipped() {
+        val none = TourFeatures(widgets = false, groups = false)
+        for (chapter in TourChapter.entries) {
+            val steps = TourCatalog.steps(chapter, none)
+            assertFalse(TourStep.WIDGETS in steps)
+            assertFalse(TourStep.GROUPS in steps)
+            assertTrue(steps.isNotEmpty())
+            assertEquals(TourCatalog.steps(chapter).size - TourCatalog.steps(chapter).count { !TourCatalog.available(it, none) }, steps.size)
+        }
+        assertTrue(TourStep.WIDGETS in TourCatalog.steps(TourChapter.MORE))
+        assertTrue(TourStep.GROUPS in TourCatalog.steps(TourChapter.BASICS))
+        assertTrue(TourStep.WIDGETS in TourCatalog.steps(TourChapter.MORE, TourFeatures(widgets = true, groups = false)))
+    }
+
+    @Test
+    fun navigationJumpsOverSkippedStepsAndChapterEndsFollowTheOfferedSteps() {
+        val none = TourFeatures(widgets = false, groups = false)
+        assertEquals(TourStep.GROUPS, TourCatalog.after(TourStep.GROUP))
+        assertEquals(TourStep.GARAGE, TourCatalog.after(TourStep.GROUP, none))
+        assertEquals(TourStep.GROUP, TourCatalog.before(TourStep.GARAGE, 0, none))
+        assertEquals(TourStep.NOSTR_WHAT, TourCatalog.after(TourStep.RIDE_DISPLAY, none))
+        assertEquals(null, TourCatalog.before(TourStep.NEW_RIDE, 0, none))
+        assertEquals(null, TourCatalog.before(TourStep.LAYERS, TourCatalog.firstIndex(TourChapter.MORE, none), none))
+        // The last step of each chapter is still the one that ends it, whichever steps are skipped.
+        for (features in listOf(TourFeatures.All, none)) {
+            for (chapter in TourChapter.entries) {
+                val steps = TourCatalog.steps(chapter, features)
+                assertEquals(listOf(steps.last()), steps.filter { TourCatalog.endsChapter(it, features) })
+            }
+            assertEquals(listOf(TourCatalog.steps(TourChapter.BASICS, features).last()), TourStep.entries.filter { TourCatalog.offersMore(it, features) })
+        }
+    }
+
+    @Test
     fun everyMoreFeaturesStepListsItsFunctionsAndTheBasicsDoNot() {
         for (step in TourStep.entries) {
             val functions = TourFunctions.of(step)

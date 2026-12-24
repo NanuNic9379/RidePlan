@@ -222,6 +222,16 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     RIDE_FEEDBACK("ride_feedback", TourChapter.MORE, null, null, null),
 }
 
+/** What this platform offers that some tour steps are about; a step of a missing feature is skipped. */
+data class TourFeatures(val widgets: Boolean = true, val groups: Boolean = true) {
+    companion object {
+        val All = TourFeatures()
+
+        /** Home-screen widgets and group live sharing exist only where the platform provides them. */
+        fun of(platform: PlatformActions?) = TourFeatures(widgets = platform?.homeWidgets != null, groups = platform?.roomShare != null)
+    }
+}
+
 /** When the guided tour is offered and how each step shows. */
 object TourCatalog {
     /**
@@ -231,17 +241,35 @@ object TourCatalog {
     fun shouldOffer(pending: Boolean, whatsNewOpen: Boolean, navigating: Boolean, tourOpen: Boolean): Boolean =
         pending && !whatsNewOpen && !navigating && !tourOpen
 
-    /** The steps of [chapter], in order. */
-    fun steps(chapter: TourChapter): List<TourStep> = TourStep.entries.filter { it.chapter == chapter }
+    /** Whether [step] is shown on a platform with these [features]: a feature the platform lacks has no step. */
+    fun available(step: TourStep, features: TourFeatures = TourFeatures.All): Boolean = when (step) {
+        TourStep.WIDGETS -> features.widgets
+        TourStep.GROUPS -> features.groups
+        else -> true
+    }
+
+    /** The steps of [chapter] this platform offers, in order. */
+    fun steps(chapter: TourChapter, features: TourFeatures = TourFeatures.All): List<TourStep> =
+        TourStep.entries.filter { it.chapter == chapter && available(it, features) }
 
     /** Where [chapter] starts in [TourStep.entries]. */
-    fun firstIndex(chapter: TourChapter): Int = TourStep.entries.indexOfFirst { it.chapter == chapter }.coerceAtLeast(0)
+    fun firstIndex(chapter: TourChapter, features: TourFeatures = TourFeatures.All): Int =
+        steps(chapter, features).firstOrNull()?.ordinal ?: TourStep.entries.indexOfFirst { it.chapter == chapter }.coerceAtLeast(0)
 
     /** The last step of its chapter: the one that ends the tour, or offers the next chapter. */
-    fun endsChapter(step: TourStep): Boolean = steps(step.chapter).last() == step
+    fun endsChapter(step: TourStep, features: TourFeatures = TourFeatures.All): Boolean = steps(step.chapter, features).lastOrNull() == step
 
     /** The end of the basics offers the second chapter, which a rider starting there is already in. */
-    fun offersMore(step: TourStep): Boolean = step.chapter == TourChapter.BASICS && endsChapter(step)
+    fun offersMore(step: TourStep, features: TourFeatures = TourFeatures.All): Boolean =
+        step.chapter == TourChapter.BASICS && endsChapter(step, features)
+
+    /** The offered step after [step] in [TourStep.entries], or null at the end. */
+    fun after(step: TourStep, features: TourFeatures = TourFeatures.All): TourStep? =
+        TourStep.entries.drop(step.ordinal + 1).firstOrNull { available(it, features) }
+
+    /** The offered step before [step] that is not before [startIndex], or null. */
+    fun before(step: TourStep, startIndex: Int, features: TourFeatures = TourFeatures.All): TourStep? =
+        TourStep.entries.take(step.ordinal).lastOrNull { it.ordinal >= startIndex && available(it, features) }
 
     /** How a step shows. */
     sealed interface View {
@@ -451,9 +479,9 @@ private class ShownStep {
  * the target has to scroll into view), never a blank screen in between.
  */
 @Composable
-fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Unit) {
+fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Unit, features: TourFeatures = TourFeatures.All) {
     val all = TourStep.entries
-    val startIndex = remember { TourCatalog.firstIndex(rides.tourChapter) }
+    val startIndex = remember { TourCatalog.firstIndex(rides.tourChapter, features) }
     var index by rememberSaveable { mutableIntStateOf(startIndex) }
     val step = all[index.coerceIn(0, all.lastIndex)]
     // Where the rider was: the tour gives it back when it ends, however it ends.
@@ -501,9 +529,14 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
     val view = shown.view
     val spot = shown.spot
     val close = onClose
-    val back: () -> Unit = { if (current != null && current.ordinal > startIndex) index = current.ordinal - 1 }
-    val next: () -> Unit = { if (current != null) { if (TourCatalog.endsChapter(current)) close() else index = current.ordinal + 1 } }
-    val more: () -> Unit = { index = TourCatalog.firstIndex(TourChapter.MORE) }
+    val back: () -> Unit = { if (current != null) TourCatalog.before(current, startIndex, features)?.let { index = it.ordinal } }
+    val next: () -> Unit = {
+        if (current != null) {
+            val following = TourCatalog.after(current, features)
+            if (TourCatalog.endsChapter(current, features) || following == null) close() else index = following.ordinal
+        }
+    }
+    val more: () -> Unit = { index = TourCatalog.firstIndex(TourChapter.MORE, features) }
     Box(
         Modifier
             .fillMaxSize()
@@ -516,16 +549,16 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
     ) {
         Dim(spot)
         if (current != null && view != null) {
-            val chapterSteps = TourCatalog.steps(current.chapter)
+            val chapterSteps = TourCatalog.steps(current.chapter, features)
             val content: @Composable (Boolean) -> Unit = { compact ->
                 StepContent(
                     step = current,
                     position = chapterSteps.indexOf(current) + 1,
                     count = chapterSteps.size,
                     compact = compact,
-                    canBack = current.ordinal > startIndex,
-                    last = TourCatalog.endsChapter(current),
-                    offersMore = TourCatalog.offersMore(current),
+                    canBack = TourCatalog.before(current, startIndex, features) != null,
+                    last = TourCatalog.endsChapter(current, features),
+                    offersMore = TourCatalog.offersMore(current, features),
                     onBack = back,
                     onNext = next,
                     onMore = more,
@@ -659,8 +692,8 @@ private fun Picture(step: TourStep, mock: TourMock?, modifier: Modifier) {
 }
 
 /**
- * Progress, Skip, title, text and Back/Next. The whole block is a pane announced politely, so
- * TalkBack reads each new step; the buttons are at least [Touch.Min] tall. At the end of the
+ * Progress, Skip, title, text and Back/Next. The title and text are a polite live region, so
+ * TalkBack reads each new step (not the function fold); the buttons are at least [Touch.Min] tall. At the end of the
  * basics ([offersMore]) a first button goes on into "More features" and Done ends the tour.
  */
 @Composable
@@ -683,7 +716,6 @@ private fun StepContent(
             .padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 12.dp)
             .semantics {
                 paneTitle = tourName
-                liveRegion = LiveRegionMode.Polite
                 traversalIndex = -1f
             },
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -701,17 +733,21 @@ private fun StepContent(
                 }
             }
         }
-        Text(
-            stringResource(step.title),
-            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(step.text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // Only the title and the text are announced when the step changes; the function fold below
+        // stays outside the live region, so opening it does not make TalkBack read the step again.
+        Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(step.title),
+                style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(step.text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         // "More features" steps say which functions they cover and where each one lives (#885).
         val functions = TourFunctions.of(step)
         if (functions.isNotEmpty()) key(step) { TourFunctionsFold(functions.map { stringResource(it) }) }
