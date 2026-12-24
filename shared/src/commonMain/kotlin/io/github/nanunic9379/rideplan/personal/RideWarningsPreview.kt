@@ -139,7 +139,7 @@ fun RideTimelinePreview() {
 fun RideFixPreview() {
     val m = exampleWarnings(WarnPreviewCase.MAIN)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        FixContent(m, m.verdicts.first(), { _, _ -> }, {}, Modifier.verticalScroll(rememberScrollState()))
+        FixContent(m, m.verdicts.first(), { _, _ -> }, {}, {}, Modifier.verticalScroll(rememberScrollState()))
     }
 }
 
@@ -179,5 +179,25 @@ fun WarningThresholdsPreview() {
             stringResource(Res.string.cold_at_note, "1\u00A0°C"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** "Make this ride work" with the shorter variant (#768): distance, arrival, margin and what it fixes. */
+@Composable
+fun RideFixShorterPreview() {
+    val base = exampleWarnings(WarnPreviewCase.MAIN)
+    val variant = io.github.nanunic9379.rideplan.ride.Variant(
+        "a1", "Short", 1, 3, listOf(Stop("Sasso Marconi", LatLon(44.31, 11.315), Stop.Kind.VIA)),
+    )
+    val ride = base.ride.copy(variants = listOf(variant))
+    val v = base.verdicts.first()
+    val offer = io.github.nanunic9379.rideplan.ride.ShorterVariant.offer(ride, v, listOf(58.0, 31.0, 53.0), 142.0, 235.0, 0)
+    val m = SheetWarnings(
+        base.sunsetOn, base.coldOn, base.status, base.verdicts, ride, base.thresholds, base.forecast, base.offsetMinutes,
+        base.firstMidnight, base.assumedStartMinutes, base.checkableFromDay, base.forecastAgeMinutes,
+        shorter = listOfNotNull(offer?.let { v.day to it }).toMap(),
+    )
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        FixContent(m, v, { _, _ -> }, {}, {}, Modifier.verticalScroll(rememberScrollState()))
     }
 }

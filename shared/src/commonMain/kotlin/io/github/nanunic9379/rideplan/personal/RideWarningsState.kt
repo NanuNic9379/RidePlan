@@ -11,6 +11,7 @@ import io.github.nanunic9379.rideplan.ride.DaySegments
 import io.github.nanunic9379.rideplan.ride.DayVerdicts
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideWeather
+import io.github.nanunic9379.rideplan.ride.ShorterVariant
 import io.github.nanunic9379.rideplan.ride.StopWeather
 import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.WarnThresholds
@@ -63,6 +64,9 @@ internal fun rememberSheetWarnings(
     val verdicts = remember(days, forecast, midnight, firstDate, offset, thresholds) {
         DayVerdicts.of(days, ride.stops, midnight, firstDate, offset, forecast, thresholds)
     }
+    val shorter = if (!settings.shorterVariant || !settings.sunsetWarnings) emptyMap() else verdicts.mapNotNull { v ->
+        ShorterVariant.offer(ride, v, Timetable.legKm(ride), saved.km, table.ridingSeconds / 60.0, thresholds.darkLeadMinutes)?.let { v.day to it }
+    }.toMap()
     return SheetWarnings(
         sunsetOn = settings.sunsetWarnings,
         coldOn = settings.coldWarnings,
@@ -76,6 +80,7 @@ internal fun rememberSheetWarnings(
         assumedStartMinutes = RideWeather.DEFAULT_START_MINUTES.takeIf { weatherPlan?.assumedStart == true },
         checkableFromDay = (saved.date ?: today).let { ColdStatus.checkableFrom(it) }.takeIf { status == ColdStatus.TOO_FAR },
         forecastAgeMinutes = if (status == ColdStatus.KEPT) kept?.let { WeatherReading.ageMinutes(it.fetchedAt, now) } else null,
+        shorter = shorter,
     )
 }
 

@@ -214,10 +214,17 @@ fun RideSheetSection(
     var fixDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var alongDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var moved by remember(saved.id) { mutableStateOf<Pair<List<Int>, Int>?>(null) }
+    var tookShorter by remember(saved.id) { mutableStateOf<Pair<SavedRide, Double>?>(null) }
     moved?.let { (indices, minutes) ->
         TimesMovedLine(-minutes) {
             store.update { it.shiftStopTimes(saved.id, indices, -minutes, store.time()) }
             moved = null
+        }
+    }
+    tookShorter?.let { (before, km) ->
+        ShorterTakenLine(km) {
+            store.update { it.restored(before) }
+            tookShorter = null
         }
     }
     SheetWarningsCard(
@@ -236,6 +243,11 @@ fun RideSheetSection(
         FixSheet(warnings, day, onLeaveEarlier = { minutes, indices ->
             store.update { it.shiftStopTimes(saved.id, indices, minutes, store.time()) }
             moved = indices to minutes
+        }, onShorter = { offer ->
+            val before = saved
+            store.update { it.takeShorterVariant(saved.id, offer.variant.id, offer.newKm, store.time()) }
+            tookShorter = before to offer.newKm
+            moved = null
         }, onDismiss = { fixDay = null })
     }
     alongDay?.let { day ->

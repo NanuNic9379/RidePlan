@@ -747,6 +747,8 @@
     <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="sunset_switch">Alerte coucher du soleil</string>
     <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur ton téléphone, sans réseau.</string>
+    <string name="shorter_variant_switch">Variante plus courte dans Corriger</string>
+    <string name="shorter_variant_help">Quand une sortie arrive après le coucher du soleil et a une variante plus courte qui arrive de jour, Corriger la propose, avec la nouvelle distance et l’arrivée avant tout changement.</string>
     <string name="sheet_after_sunset">Tu arrives après le coucher du soleil (%1$s)</string>
     <string name="nav_sunset">À ce rythme, tu arrives après le coucher du soleil (%1$s)</string>
     <string name="weather_switch">Météo le long de la sortie</string>
@@ -2093,6 +2095,7 @@
     <string name="settings_syn_route_diff">longueur différente, sortie partagée, qr, lien</string>
     <string name="settings_syn_sheet_roads">non goudronné, gravier, piste, hors piste, routes à péage</string>
     <string name="settings_syn_sunset">nuit, obscurité, crépuscule, coucher du soleil, lumière</string>
+    <string name="settings_syn_shorter_variant">plus court, trajet court, variante, raccourci, coucher du soleil, corriger</string>
     <string name="settings_syn_theme">sombre, mode sombre, clair, mode nuit, apparence</string>
     <string name="settings_syn_toll">autoroute, péage, coût, prix, tarif</string>
     <string name="settings_syn_track_mode">circuit, tour, tours, piste, temps au tour</string>
@@ -3189,6 +3192,11 @@
     <string name="fix_keep">Garder mon plan</string>
     <string name="fix_moved">Heures avancées de %1$d min.</string>
     <string name="fix_undo">Annuler</string>
+    <string name="fix_short_title">Prendre la variante plus courte</string>
+    <string name="fix_short_body">%1$s au lieu de %2$s. Arrivée à %3$s, %4$s avant le coucher du soleil.</string>
+    <string name="fix_chip_cold_stays">Le froid reste</string>
+    <string name="fix_confirm_short">Prendre la variante plus courte</string>
+    <string name="fix_short_taken">Variante plus courte choisie : %1$s maintenant.</string>
     <string name="tl_title">Le long du parcours</string>
     <string name="tl_sub">Lumière et température quand tu y arrives</string>
     <string name="tl_daylight">Lumière du jour</string>
@@ -3668,6 +3676,7 @@
     <string name="settings_syn_member_details">membre, ami, repère, toucher, détails, y aller, itinéraire vers un ami, groupe, fiche</string>
     <string name="whats_new_892_member_card">Touchez sur la carte un membre du groupe ou un ami : une fiche montre qui c’est, la fraîcheur de sa position et sa distance, avec Y aller pour planifier le chemin et Ouvrir le groupe. Rien n’est envoyé à personne. À désactiver dans Réglages, Personnes et confidentialité, Détails du membre au toucher.</string>
     <string name="whats_new_893_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
+    <string name="whats_new_897_shorter_variant">Corriger peut maintenant proposer la variante plus courte d’une sortie : si elle vous fait arriver avant le coucher du soleil, vous voyez la nouvelle distance, l’heure d’arrivée et ce qu’elle règle avant de confirmer, et Annuler remet la sortie comme avant. Désactivable dans les Réglages.</string>
     <string name="zone_share_title">Dans une zone privée</string>
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>

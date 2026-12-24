@@ -516,6 +516,24 @@ data class ProfileData(
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
+    /**
+     * Takes the shorter variant [variantId] of ride [id] (#768): its stops replace the stretch it
+     * skips. The calculated road, times and forecast belong to the old stops, so they go and the
+     * ride is routed again; [km] is the estimate shown before. A new version for the group (#11).
+     */
+    fun takeShorterVariant(id: String, variantId: String, km: Double, now: Long): ProfileData = change(id) { r ->
+        val v = r.variants.firstOrNull { it.id == variantId }?.toVariant() ?: return@change r
+        val (stops, variants) = io.github.nanunic9379.rideplan.ride.ShorterVariant.applied(r.stops.map { it.toStop() }, r.variants.map { it.toVariant() }, v)
+        val fresh = r.copy(
+            stops = stops.map(SavedStop::of), variants = variants.map(SavedVariant::of), km = km,
+            track = emptyList(), routeShape = null, seconds = null, legSeconds = null, tollKm = null, unpavedKm = null, forecast = null,
+        )
+        fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
+
+    /** Puts [ride] back as it was before [takeShorterVariant] (Undo). */
+    fun restored(ride: SavedRide): ProfileData = change(ride.id) { ride }
+
     /** The day the rider plans to ride [id] (#167); a new day is a new version for the group (#79). */
     fun setRideDate(id: String, day: Int?, now: Long): ProfileData = change(id) { r ->
         val fresh = r.copy(date = day)

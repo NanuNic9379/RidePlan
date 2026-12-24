@@ -746,6 +746,8 @@
     <string name="sheet_roads_help">Quanti km del percorso calcolato sono su strade a pedaggio e sterrate, nella scheda del giro e nel testo condiviso.</string>
     <string name="sunset_switch">Avvisi al tramonto</string>
     <string name="sunset_help">La scheda del giro ti dice quando arrivi dopo il tramonto e la navigazione ti avvisa una volta se l’arrivo slitta oltre il tramonto. Il sole è calcolato sul telefono, senza rete.</string>
+    <string name="shorter_variant_switch">Variante più corta in Sistemalo</string>
+    <string name="shorter_variant_help">Quando un giro arriva dopo il tramonto e ha una variante più corta che arriva con la luce, Sistemalo la propone, con la nuova distanza e l’arrivo mostrati prima di cambiare qualsiasi cosa.</string>
     <string name="sheet_after_sunset">Arrivi dopo il tramonto (%1$s)</string>
     <string name="nav_sunset">Di questo passo arrivi dopo il tramonto (%1$s)</string>
     <string name="weather_switch">Meteo lungo il giro</string>
@@ -2086,6 +2088,7 @@
     <string name="settings_syn_route_diff">lunghezza diversa, giro condiviso, qr, link</string>
     <string name="settings_syn_sheet_roads">sterrato, ghiaia, fuoristrada, strade a pedaggio</string>
     <string name="settings_syn_sunset">buio, notte, tramonto, crepuscolo, luce</string>
+    <string name="settings_syn_shorter_variant">più corto, percorso breve, variante, scorciatoia, tramonto, sistemalo</string>
     <string name="settings_syn_theme">scuro, tema scuro, chiaro, modalità notte, aspetto</string>
     <string name="settings_syn_toll">autostrada, casello, costo, prezzo, pedaggio</string>
     <string name="settings_syn_track_mode">circuito, giro, giri, pista, tempi sul giro</string>
@@ -3171,6 +3174,11 @@
     <string name="fix_keep">Tieni il mio piano</string>
     <string name="fix_moved">Orari anticipati di %1$d min.</string>
     <string name="fix_undo">Annulla</string>
+    <string name="fix_short_title">Prendi la variante più corta</string>
+    <string name="fix_short_body">%1$s invece di %2$s. Arrivi alle %3$s, %4$s prima del tramonto.</string>
+    <string name="fix_chip_cold_stays">Il freddo resta</string>
+    <string name="fix_confirm_short">Prendi la variante più corta</string>
+    <string name="fix_short_taken">Variante più corta scelta: ora %1$s.</string>
     <string name="tl_title">Lungo il percorso</string>
     <string name="tl_sub">Luce e temperatura quando ci arrivi</string>
     <string name="tl_daylight">Luce del giorno</string>
@@ -3649,6 +3657,7 @@
     <string name="settings_syn_member_details">membro, amico, segnaposto, tocco, dettagli, vai lì, percorso verso un amico, gruppo, scheda</string>
     <string name="whats_new_892_member_card">Tocca sulla mappa un membro del gruppo o un amico: una scheda mostra chi è, quanto è recente la sua posizione e quanto dista, con Vai lì per pianificare la strada e Apri il gruppo. Non viene inviato nulla a nessuno. Si disattiva in Impostazioni, Persone e privacy, Dettagli del membro al tocco.</string>
     <string name="whats_new_893_zone_area">Zone private: dentro una zona la condivisione live ora invia solo l’area approssimativa (circa 5 km, senza velocità né direzione) invece di niente, e resti sulla mappa degli amici. Puoi ancora scegliere di non inviare nulla, in Tu, Zone private.</string>
+    <string name="whats_new_897_shorter_variant">Sistemalo può ora proporre la variante più corta di un giro: se ti porta a destinazione prima del tramonto, vedi la nuova distanza, l’orario di arrivo e cosa risolve prima di confermare, e Annulla rimette il giro com’era. Si può disattivare nelle Impostazioni.</string>
     <string name="zone_share_title">In una zona privata</string>
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>
