@@ -3790,7 +3790,21 @@
     <string name="tour_fn_ride_feedback_2">Commentaires, d'abord ceux des personnes que vous suivez|Page d'une balade partagée sur Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interrupteurs des notes et des commentaires|Réglages, Personnes et confidentialité, Publier sur Nostr</string>
     <string name="tour_functions_row">Fonctions incluses (%1$d)</string>
-    <string name="whats_new_1303_tour_update">Une visite guidée plus riche : de nouvelles étapes sur les groupes d'amis, le Plan du trajet avec les journées, Corriger, votre propre rythme, la recherche des balades et les widgets de l'écran d'accueil ; dans Autres fonctions chaque étape liste les fonctions qu'elle inclut et où les trouver ou les désactiver. Lancez-la depuis Réglages, Infos et mises à jour.</string>
+    <string name="whats_new_1304_tour_update">Une visite guidée plus riche : de nouvelles étapes sur les groupes d'amis, le Plan du trajet avec les journées, Corriger, votre propre rythme, la recherche des balades et les widgets de l'écran d'accueil ; dans Autres fonctions chaque étape liste les fonctions qu'elle inclut et où les trouver ou les désactiver. Lancez-la depuis Réglages, Infos et mises à jour.</string>
     <string name="tour_functions_expanded">Ouvert</string>
     <string name="tour_functions_collapsed">Fermé</string>
+    <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>
+    <string name="old_route_by">Itinéraire mis à jour par %1$s</string>
+    <string name="old_route_reason">Itinéraire mis à jour : %1$s</string>
+    <string name="old_route_plain">Itinéraire mis à jour</string>
+    <string name="old_route_new">Nouveau</string>
+    <string name="old_route_old">Ancien</string>
+    <string name="old_route_hide">Masquer l’ancien itinéraire</string>
+    <string name="old_route_distance">%1$s, avant %2$s</string>
+    <string name="old_route_switch">Afficher l’ancien itinéraire après une mise à jour</string>
+    <string name="old_route_help">Quand une sortie reçue est mise à jour, la carte montre le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière qui dit qui l’a changé et pourquoi. Tu peux le masquer à tout moment.</string>
+    <string name="settings_syn_old_route">ancien itinéraire, gris, sortie mise à jour, itinéraire modifié, organisateur, bannière</string>
+    <string name="whats_new_1303_old_route">Quand une sortie partagée est mise à jour, la carte montre maintenant le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière comme « Itinéraire mis à jour par Marco : éboulement sur la SP12 ». La fiche de la sortie indique comment la distance a changé. Masque l’ancien itinéraire d’un toucher, ou désactive-le dans Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour.</string>
+    <string name="old_route_close">Fermer</string>
+    <string name="tour_fn_fix_it_6">L’ancien itinéraire en gris après la mise à jour d'une balade|Bannière de la carte ; Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour</string>
 </resources>

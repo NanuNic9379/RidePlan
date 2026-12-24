@@ -3790,7 +3790,21 @@
     <string name="tour_fn_ride_feedback_2">Comentarios, primero los de quien sigues|Página de una ruta compartida en Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interruptores de valoraciones y comentarios|Ajustes, Personas y privacidad, Publicar en Nostr</string>
     <string name="tour_functions_row">Funciones incluidas (%1$d)</string>
-    <string name="whats_new_1303_tour_update">Un recorrido guiado más completo: pasos nuevos sobre grupos de amigos, el Plan del recorrido con días, Arreglarlo, tu propio ritmo, la búsqueda de rutas y los widgets de la pantalla de inicio; en Más funciones cada paso enumera las funciones que incluye y dónde encontrarlas o apagarlas. Empiézalo desde Ajustes, Información y actualizaciones.</string>
+    <string name="whats_new_1304_tour_update">Un recorrido guiado más completo: pasos nuevos sobre grupos de amigos, el Plan del recorrido con días, Arreglarlo, tu propio ritmo, la búsqueda de rutas y los widgets de la pantalla de inicio; en Más funciones cada paso enumera las funciones que incluye y dónde encontrarlas o apagarlas. Empiézalo desde Ajustes, Información y actualizaciones.</string>
     <string name="tour_functions_expanded">Abierto</string>
     <string name="tour_functions_collapsed">Cerrado</string>
+    <string name="old_route_by_reason">Ruta actualizada por %1$s: %2$s</string>
+    <string name="old_route_by">Ruta actualizada por %1$s</string>
+    <string name="old_route_reason">Ruta actualizada: %1$s</string>
+    <string name="old_route_plain">Ruta actualizada</string>
+    <string name="old_route_new">Nueva</string>
+    <string name="old_route_old">Antigua</string>
+    <string name="old_route_hide">Ocultar la ruta antigua</string>
+    <string name="old_route_distance">%1$s, antes %2$s</string>
+    <string name="old_route_switch">Mostrar la ruta antigua tras una actualización</string>
+    <string name="old_route_help">Cuando se actualiza una salida que recibiste, el mapa muestra la ruta nueva como siempre y la anterior en gris debajo, con un banner que dice quién la cambió y por qué. Puedes ocultarla cuando quieras.</string>
+    <string name="settings_syn_old_route">ruta antigua, gris, salida actualizada, ruta cambiada, organizador, banner</string>
+    <string name="whats_new_1303_old_route">Cuando se actualiza una salida compartida, el mapa muestra la ruta nueva como siempre y la antigua en gris debajo, con un banner como “Ruta actualizada por Marco: desprendimiento en la SP12”. La ficha de la salida indica cómo cambió la distancia. Oculta la ruta antigua con un toque, o desactívala en Ajustes, Planificación, Mostrar la ruta antigua tras una actualización.</string>
+    <string name="old_route_close">Cerrar</string>
+    <string name="tour_fn_fix_it_6">La ruta antigua en gris tras actualizar una ruta|Banner del mapa; Ajustes, Planificación, Mostrar la ruta antigua tras una actualización</string>
 </resources>

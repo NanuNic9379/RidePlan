@@ -3771,7 +3771,21 @@
     <string name="tour_fn_ride_feedback_2">Commenti, prima quelli di chi segui|Pagina di un giro condiviso su Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interruttori per valutazioni e commenti|Impostazioni, Persone e privacy, Pubblica su Nostr</string>
     <string name="tour_functions_row">Funzioni incluse (%1$d)</string>
-    <string name="whats_new_1303_tour_update">Un tour guidato più ricco: nuovi passi su gruppi di amici, Piano del giro con i giorni, Sistemalo, il tuo passo, la ricerca dei giri e i widget della schermata Home; in Altre funzioni ogni passo elenca le funzioni che include e dove trovarle o spegnerle. Avvialo da Impostazioni, Info e aggiornamenti.</string>
+    <string name="whats_new_1304_tour_update">Un tour guidato più ricco: nuovi passi su gruppi di amici, Piano del giro con i giorni, Sistemalo, il tuo passo, la ricerca dei giri e i widget della schermata Home; in Altre funzioni ogni passo elenca le funzioni che include e dove trovarle o spegnerle. Avvialo da Impostazioni, Info e aggiornamenti.</string>
     <string name="tour_functions_expanded">Aperto</string>
     <string name="tour_functions_collapsed">Chiuso</string>
+    <string name="old_route_by_reason">Percorso aggiornato da %1$s: %2$s</string>
+    <string name="old_route_by">Percorso aggiornato da %1$s</string>
+    <string name="old_route_reason">Percorso aggiornato: %1$s</string>
+    <string name="old_route_plain">Percorso aggiornato</string>
+    <string name="old_route_new">Nuovo</string>
+    <string name="old_route_old">Vecchio</string>
+    <string name="old_route_hide">Nascondi il vecchio percorso</string>
+    <string name="old_route_distance">%1$s, prima %2$s</string>
+    <string name="old_route_switch">Mostra il vecchio percorso dopo un aggiornamento</string>
+    <string name="old_route_help">Quando un giro che hai ricevuto viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello precedente in grigio sotto, con un banner che dice chi lo ha cambiato e perché. Puoi nasconderlo quando vuoi.</string>
+    <string name="settings_syn_old_route">vecchio percorso, grigio, giro aggiornato, percorso cambiato, organizzatore, banner</string>
+    <string name="whats_new_1303_old_route">Quando un giro condiviso viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello vecchio in grigio sotto, con un banner come “Percorso aggiornato da Marco: frana sulla SP12”. La scheda del giro dice come è cambiata la distanza. Nascondi il vecchio percorso con un tocco, o disattivalo in Impostazioni, Pianificazione, Mostra il vecchio percorso dopo un aggiornamento.</string>
+    <string name="old_route_close">Chiudi</string>
+    <string name="tour_fn_fix_it_6">Il vecchio percorso in grigio dopo l'aggiornamento di un giro|Banner sulla mappa; Impostazioni, Pianificazione, Mostra il vecchio percorso dopo un aggiornamento</string>
 </resources>

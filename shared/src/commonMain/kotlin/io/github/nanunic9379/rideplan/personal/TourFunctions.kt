@@ -62,6 +62,7 @@ object TourFunctions {
             Res.string.tour_fn_fix_it_3,
             Res.string.tour_fn_fix_it_4,
             Res.string.tour_fn_fix_it_5,
+            Res.string.tour_fn_fix_it_6,
         ),
         TourStep.FUEL to listOf(
             Res.string.tour_fn_fuel_1,
