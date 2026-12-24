@@ -109,27 +109,6 @@ object PrivateZones {
         return ride.copy(track = track, stops = distinct, route = null, variants = Variant.remap(ride.variants) { newIndex[it] })
     }
 
-    /**
-     * Places worth protecting that are not yet covered by a zone: where the saved rides start
-     * and finish, most frequent first. Points closer than [mergeM] count as one place.
-     */
-    fun candidates(rides: List<SavedRide>, zones: List<PrivateZone>, mergeM: Double = 300.0): List<Candidate> {
-        val groups = mutableListOf<Candidate>()
-        for (saved in rides) {
-            val line = saved.toRide().line
-            if (line.isEmpty()) continue
-            for (p in listOf(line.first(), line.last()).distinct()) {
-                if (zones.any { it.contains(p) }) continue
-                val i = groups.indexOfFirst { distanceKm(it.point, p) * 1000 <= mergeM }
-                if (i < 0) groups += Candidate(p, saved.name, 1) else groups[i] = groups[i].copy(rides = groups[i].rides + 1)
-            }
-        }
-        return groups.sortedByDescending { it.rides }
-    }
-
-    /** A place where [rides] saved rides start or finish; [rideName]: the first of them. */
-    data class Candidate(val point: LatLon, val rideName: String?, val rides: Int)
-
     private val coords = Regex("""(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)""")
 
     /** "40.6667, 16.6043", "40.6667 16.6043" or "geo:40.6667,16.6043": as copied from a map app. */

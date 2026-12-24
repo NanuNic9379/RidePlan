@@ -231,10 +231,11 @@
     <string name="zones_add">Privatzone hinzufügen</string>
     <string name="zones_delete">Löschen</string>
     <string name="zones_radius">%1$d m</string>
-    <string name="zones_suggested">Wo deine Touren beginnen oder enden:</string>
-    <string name="zones_candidate">Start oder Ziel von „%1$s“ (%2$d Touren)</string>
-    <string name="zones_candidate_unnamed">Start oder Ziel einer Tour (%1$d Touren)</string>
-    <string name="zones_other_place">Ein anderer Ort</string>
+    <string name="place_input_label">Ort</string>
+    <string name="place_input_here">Wo ich gerade bin</string>
+    <string name="place_input_saved">Einer meiner gespeicherten Orte</string>
+    <string name="place_input_coords">Koordinaten eingeben</string>
+    <string name="zones_add_hint">Innerhalb dieses Kreises wird dein Standort nicht geteilt.</string>
     <string name="zones_coords">Koordinaten (Breite, Länge)</string>
     <string name="zones_coords_help">Halte den Ort in einer Karten-App gedrückt und kopiere die Koordinaten.</string>
     <string name="zones_coords_invalid">Das sind keine Koordinaten: Schreibe sie wie 40.6667, 16.6043.</string>
@@ -1808,7 +1809,6 @@
     <string name="places_empty">Noch keine gespeicherten Orte. Füge einen hinzu, und er erscheint auf der Entdecken-Karte, einen Tipp von der schnellsten Straße entfernt.</string>
     <string name="places_add">Ort hinzufügen</string>
     <string name="places_move_up">Nach oben</string>
-    <string name="places_here">Meine Position</string>
     <string name="places_here_failed">Die Position ist gerade nicht verfügbar. Wähle eine andere Option.</string>
     <string name="places_search">Adresse suchen</string>
     <string name="places_search_loading">Suche läuft…</string>
@@ -3791,6 +3791,7 @@
     <string name="tour_fn_ride_feedback_3">Schalter für Bewertungen und Kommentare|Einstellungen, Menschen und Datenschutz, Auf Nostr veröffentlichen</string>
     <string name="tour_functions_row">Enthaltene Funktionen (%1$d)</string>
     <string name="whats_new_1306_tour_update">Eine reichhaltigere geführte Tour: neue Schritte zu Freundesgruppen, Tourenplan mit Tagen, Beheben, deinem eigenen Tempo, der Tourensuche und den Widgets auf dem Startbildschirm; in Weitere Funktionen listet jeder Schritt die enthaltenen Funktionen auf und wo du sie findest oder ausschaltest. Starte sie unter Einstellungen, Info und Updates.</string>
+    <string name="whats_new_1426_place_input">Private Zonen und gespeicherte Orte nutzen jetzt dieselbe Ortseingabe: Adresse suchen, „Wo ich gerade bin“ oder (bei einer Zone) einen deiner gespeicherten Orte; Koordinaten stehen unter „Koordinaten eingeben“. Die Vorschläge „Start oder Ziel einer Tour“ entfallen.</string>
     <string name="tour_functions_expanded">Geöffnet</string>
     <string name="tour_functions_collapsed">Geschlossen</string>
     <string name="old_route_by_reason">Route aktualisiert von %1$s: %2$s</string>

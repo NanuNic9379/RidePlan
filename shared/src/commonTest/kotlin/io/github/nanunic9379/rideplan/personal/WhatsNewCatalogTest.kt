@@ -116,8 +116,8 @@ class WhatsNewHighlightsGuardTest {
 
     @Test
     fun anUpdaterFromTheLastReleaseSeesTheRenumberedEntries() {
-        val shown = WhatsNewCatalog.releasesSince(1300, isDebugBuild = false, lastSeenVersionCode = 1288).map { it.code }
-        assertEquals(codes.filter { it >= WhatsNewHighlights.MIN_NEW_CODE && it <= 1300 }.sortedDescending(), shown)
+        val shown = WhatsNewCatalog.releasesSince(codes.max(), isDebugBuild = false, lastSeenVersionCode = WhatsNewHighlights.MIN_NEW_CODE - 1).map { it.code }
+        assertEquals(codes.filter { it >= WhatsNewHighlights.MIN_NEW_CODE }.sortedDescending(), shown)
         assertTrue(shown.isNotEmpty())
     }
 }

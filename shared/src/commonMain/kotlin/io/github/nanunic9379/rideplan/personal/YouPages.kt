@@ -297,9 +297,11 @@ fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.githu
 
 /** Private zones (#6) on a page of their own. */
 @Composable
-fun ZonesPage(store: ProfileStore, rides: RideScreenState) {
+fun ZonesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?,
+    searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+) {
     SubPage(stringResource(Res.string.zones_title), onBack = { rides.back() }) {
-        PrivateZonesSection(store)
+        PrivateZonesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces)
     }
 }
 
