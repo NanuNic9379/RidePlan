@@ -12,6 +12,8 @@ enum class AppScreen(val map: Boolean) {
     /** A ride open on the map: planning, preview, a saved ride. */
     RIDE_MAP(map = true),
     WELCOME(map = false),
+    /** Community rides (#98): their own map with a list of rides other riders published. */
+    EXPLORE_RIDES(map = true),
     /** The Map tab, with the bottom bar. */
     EXPLORE(map = true),
     /** The Rides and You tabs and the pages opened on them. */

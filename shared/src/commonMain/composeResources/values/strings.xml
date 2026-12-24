@@ -3893,4 +3893,78 @@
         <item quantity="one">%1$d ride was left out: too many in one share, or not readable.</item>
         <item quantity="other">%1$d rides were left out: too many in one share, or not readable.</item>
     </plurals>
+
+    <!-- Explore rides (#98) -->
+    <string name="explore_rides_entry">Community rides</string>
+    <string name="explore_rides_title">Community rides</string>
+    <string name="explore_rides_filters">Filters</string>
+    <string name="explore_rides_all">All</string>
+    <string name="explore_rides_search_here">Search this area</string>
+    <string name="explore_rides_from_relays">from your relays</string>
+    <string name="explore_rides_too_wide">The map shows too much for one search. Zoom in and search again.</string>
+    <string name="explore_rides_no_relays">No relay is set up. Add one in Settings, under Nostr.</string>
+    <string name="explore_rides_empty_title">No rides here yet</string>
+    <string name="explore_rides_empty_text">Widen the map or remove some filters. You can also be the first to publish one.</string>
+    <string name="explore_rides_empty_action">Widen the search</string>
+    <string name="explore_rides_offline_title">You are offline</string>
+    <string name="explore_rides_offline_text">Other riders’ rides come from Nostr relays. The ones you saved are in My rides.</string>
+    <string name="explore_rides_offline_action">Open My rides</string>
+    <string name="explore_rides_saved_header">Saved from the community</string>
+    <string name="explore_rides_loading">Searching your relays…</string>
+    <string name="explore_rides_answered">%1$d of %2$d relays answered</string>
+    <string name="explore_rides_untitled">Untitled ride</string>
+    <string name="explore_rides_new">new</string>
+    <string name="explore_rides_author_anonymous">A rider</string>
+    <string name="explore_rides_close">Close</string>
+    <plurals name="explore_rides_count">
+        <item quantity="one">%1$d ride in this area</item>
+        <item quantity="other">%1$d rides in this area</item>
+    </plurals>
+    <plurals name="explore_rides_stops">
+        <item quantity="one">%1$d stop</item>
+        <item quantity="other">%1$d stops</item>
+    </plurals>
+    <string name="explore_filter_title">Filter rides</string>
+    <string name="explore_filter_length">Length</string>
+    <string name="explore_filter_duration">Duration</string>
+    <string name="explore_filter_style">Style</string>
+    <string name="explore_filter_up_to">Up to %1$s</string>
+    <string name="explore_filter_over">Over %1$s</string>
+    <string name="explore_filter_duration_short">A couple of hours</string>
+    <string name="explore_filter_duration_half">Half a day</string>
+    <string name="explore_filter_duration_full">Full day</string>
+    <string name="explore_filter_duration_days">Several days</string>
+    <string name="explore_filter_style_curves">Curves</string>
+    <string name="explore_filter_style_quiet">Quiet</string>
+    <string name="explore_filter_style_fast">Fast</string>
+    <string name="explore_filter_style_dirt">Dirt</string>
+    <string name="explore_filter_photos">Only with photos</string>
+    <string name="explore_filter_photos_text">Rides with a photo spot at one of their stops</string>
+    <string name="explore_filter_bike">Suits my bike</string>
+    <string name="explore_filter_bike_text">Hides rides longer than your bike’s range on a tank</string>
+    <string name="explore_filter_reset">Reset</string>
+    <plurals name="explore_filter_show">
+        <item quantity="one">Show %1$d ride</item>
+        <item quantity="other">Show %1$d rides</item>
+    </plurals>
+    <string name="explore_preview_published_today">Published today</string>
+    <string name="explore_preview_published_yesterday">Published yesterday</string>
+    <string name="explore_preview_published_days">Published %1$d days ago</string>
+    <string name="explore_preview_stat_length">length</string>
+    <string name="explore_preview_stat_time">on the road, about</string>
+    <string name="explore_preview_stat_stops">stops</string>
+    <string name="explore_preview_no_votes">No votes yet</string>
+    <string name="explore_preview_votes">%1$s · %2$d votes</string>
+    <string name="explore_preview_comments">%1$d comments</string>
+    <string name="explore_preview_after_ride">You can vote and comment after you have ridden this ride.</string>
+    <string name="explore_preview_view_map">View on map</string>
+    <string name="explore_preview_plan">Plan from here</string>
+    <string name="explore_preview_save">Save</string>
+    <string name="explore_preview_saved">Saved</string>
+    <string name="explore_preview_saving">Saving…</string>
+    <string name="explore_preview_save_failed">The ride could not be saved. Check your connection and try again.</string>
+    <string name="explore_preview_share">Share</string>
+    <string name="explore_setting_title">Explore published rides</string>
+    <string name="explore_setting_text">Shows in Explore the rides other riders published near you. Needs sharing on Nostr to be on.</string>
+    <string name="whats_new_1427_explore_rides">Explore community rides: from the map, open Community rides to see the rides other riders published on Nostr in the area you are looking at, filter them by length, duration and style, and save one or plan from its start. It has its own switch in Settings, under Nostr.</string>
 </resources>

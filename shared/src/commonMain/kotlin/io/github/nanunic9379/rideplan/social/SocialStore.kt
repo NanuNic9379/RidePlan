@@ -130,6 +130,11 @@ data class SocialData(
     val myRatings: Map<String, RideRating> = emptyMap(),
     /** Comments the rider deleted: hidden on this phone at once, whatever the relays do. */
     val deletedEvents: List<String> = emptyList(),
+    /**
+     * Browse the rides other riders published, from Explore (#98). On unless the rider turns it off,
+     * but it only works while [enabled] is on: so it is on by default only when Nostr is.
+     */
+    val exploreRides: Boolean = true,
     /** Check the followed rides once a day in the background, on Wi-Fi only (#160). Off by default. */
     val dailyCheck: Boolean = false,
     /** Send relay traffic through a SOCKS proxy such as Orbot/Tor (#161). Off by default. */
@@ -137,6 +142,9 @@ data class SocialData(
     val proxyHost: String = RelayProxy.DEFAULT_HOST,
     val proxyPort: Int = RelayProxy.DEFAULT_PORT,
 ) {
+    /** Explore rides is available: Nostr is on and so is its own switch (#98). */
+    val exploreOn: Boolean get() = enabled && exploreRides
+
     /** The proxy to use, or null when it is off or its address is not usable: never a silent direct fallback while on. */
     val relayProxy: RelayProxy? get() = if (proxyEnabled) RelayProxy.of(proxyHost, proxyPort) else null
 

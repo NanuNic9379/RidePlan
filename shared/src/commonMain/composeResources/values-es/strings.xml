@@ -3911,4 +3911,78 @@
         <item quantity="one">%1$d ruta se dejó fuera: demasiadas en un envío o no se pudo leer.</item>
         <item quantity="other">%1$d rutas se dejaron fuera: demasiadas en un envío o no se pudieron leer.</item>
     </plurals>
+
+    <!-- Explorar rutas (#98) -->
+    <string name="explore_rides_entry">Rutas de la comunidad</string>
+    <string name="explore_rides_title">Rutas de la comunidad</string>
+    <string name="explore_rides_filters">Filtros</string>
+    <string name="explore_rides_all">Todas</string>
+    <string name="explore_rides_search_here">Buscar en esta zona</string>
+    <string name="explore_rides_from_relays">de tus relays</string>
+    <string name="explore_rides_too_wide">El mapa muestra demasiado para una sola búsqueda. Acércate y busca de nuevo.</string>
+    <string name="explore_rides_no_relays">No hay ningún relay configurado. Añade uno en Ajustes, en Nostr.</string>
+    <string name="explore_rides_empty_title">Aún no hay rutas aquí</string>
+    <string name="explore_rides_empty_text">Amplía el mapa o quita algún filtro. También puedes ser el primero en publicar una.</string>
+    <string name="explore_rides_empty_action">Ampliar la búsqueda</string>
+    <string name="explore_rides_offline_title">Estás sin conexión</string>
+    <string name="explore_rides_offline_text">Las rutas de otros llegan desde relays de Nostr. Las que ya guardaste están en Mis rutas.</string>
+    <string name="explore_rides_offline_action">Abrir Mis rutas</string>
+    <string name="explore_rides_saved_header">Guardadas de la comunidad</string>
+    <string name="explore_rides_loading">Buscando en tus relays…</string>
+    <string name="explore_rides_answered">%1$d de %2$d relays han respondido</string>
+    <string name="explore_rides_untitled">Ruta sin nombre</string>
+    <string name="explore_rides_new">nueva</string>
+    <string name="explore_rides_author_anonymous">Un motorista</string>
+    <string name="explore_rides_close">Cerrar</string>
+    <plurals name="explore_rides_count">
+        <item quantity="one">%1$d ruta en esta zona</item>
+        <item quantity="other">%1$d rutas en esta zona</item>
+    </plurals>
+    <plurals name="explore_rides_stops">
+        <item quantity="one">%1$d parada</item>
+        <item quantity="other">%1$d paradas</item>
+    </plurals>
+    <string name="explore_filter_title">Filtrar rutas</string>
+    <string name="explore_filter_length">Longitud</string>
+    <string name="explore_filter_duration">Duración</string>
+    <string name="explore_filter_style">Estilo</string>
+    <string name="explore_filter_up_to">Hasta %1$s</string>
+    <string name="explore_filter_over">Más de %1$s</string>
+    <string name="explore_filter_duration_short">Un par de horas</string>
+    <string name="explore_filter_duration_half">Medio día</string>
+    <string name="explore_filter_duration_full">Día completo</string>
+    <string name="explore_filter_duration_days">Varios días</string>
+    <string name="explore_filter_style_curves">Curvas</string>
+    <string name="explore_filter_style_quiet">Tranquila</string>
+    <string name="explore_filter_style_fast">Rápida</string>
+    <string name="explore_filter_style_dirt">Tierra</string>
+    <string name="explore_filter_photos">Solo con fotos</string>
+    <string name="explore_filter_photos_text">Rutas con un punto de fotos en una de sus paradas</string>
+    <string name="explore_filter_bike">Aptas para mi moto</string>
+    <string name="explore_filter_bike_text">Oculta las rutas más largas que la autonomía de tu moto con un depósito</string>
+    <string name="explore_filter_reset">Restablecer</string>
+    <plurals name="explore_filter_show">
+        <item quantity="one">Mostrar %1$d ruta</item>
+        <item quantity="other">Mostrar %1$d rutas</item>
+    </plurals>
+    <string name="explore_preview_published_today">Publicada hoy</string>
+    <string name="explore_preview_published_yesterday">Publicada ayer</string>
+    <string name="explore_preview_published_days">Publicada hace %1$d días</string>
+    <string name="explore_preview_stat_length">longitud</string>
+    <string name="explore_preview_stat_time">en moto, aprox.</string>
+    <string name="explore_preview_stat_stops">paradas</string>
+    <string name="explore_preview_no_votes">Aún sin votos</string>
+    <string name="explore_preview_votes">%1$s · %2$d votos</string>
+    <string name="explore_preview_comments">%1$d comentarios</string>
+    <string name="explore_preview_after_ride">Podrás votar y comentar cuando hayas hecho esta ruta.</string>
+    <string name="explore_preview_view_map">Ver en el mapa</string>
+    <string name="explore_preview_plan">Planificar desde aquí</string>
+    <string name="explore_preview_save">Guardar</string>
+    <string name="explore_preview_saved">Guardada</string>
+    <string name="explore_preview_saving">Guardando…</string>
+    <string name="explore_preview_save_failed">No se pudo guardar la ruta. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="explore_preview_share">Compartir</string>
+    <string name="explore_setting_title">Explorar rutas publicadas</string>
+    <string name="explore_setting_text">Muestra en Explorar las rutas que otros motoristas han publicado cerca de ti. Necesita tener activa la compartición en Nostr.</string>
+    <string name="whats_new_1427_explore_rides">Explora las rutas de la comunidad: desde el mapa abre Rutas de la comunidad para ver las que otros motoristas han publicado en Nostr en la zona que estás mirando, filtrarlas por longitud, duración y estilo, y guardar una o planificar desde su salida. Tiene su propio interruptor en Ajustes, en Nostr.</string>
 </resources>

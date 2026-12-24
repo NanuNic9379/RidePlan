@@ -95,6 +95,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
+import io.github.nanunic9379.rideplan.resources.whats_new_1427_explore_rides
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -600,6 +601,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1426,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_1426_place_input)),
+        ),
+        // Community rides in Explore (#98): rides other riders published on Nostr, found by the area of the map, with filters, Save and Plan from here; its own switch under Nostr.
+        WhatsNewRelease(
+            1427,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_1427_explore_rides)),
         ),
     )
 

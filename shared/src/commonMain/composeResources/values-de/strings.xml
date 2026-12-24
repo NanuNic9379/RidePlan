@@ -3892,4 +3892,78 @@
         <item quantity="one">%1$d Tour wurde weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
         <item quantity="other">%1$d Touren wurden weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
     </plurals>
+
+    <!-- Touren entdecken (#98) -->
+    <string name="explore_rides_entry">Community-Touren</string>
+    <string name="explore_rides_title">Community-Touren</string>
+    <string name="explore_rides_filters">Filter</string>
+    <string name="explore_rides_all">Alle</string>
+    <string name="explore_rides_search_here">In diesem Gebiet suchen</string>
+    <string name="explore_rides_from_relays">von deinen Relays</string>
+    <string name="explore_rides_too_wide">Die Karte zeigt zu viel für eine Suche. Zoome näher heran und suche erneut.</string>
+    <string name="explore_rides_no_relays">Kein Relay eingerichtet. Füge in den Einstellungen unter Nostr eines hinzu.</string>
+    <string name="explore_rides_empty_title">Hier noch keine Touren</string>
+    <string name="explore_rides_empty_text">Vergrößere die Karte oder entferne Filter. Du kannst auch die erste Tour veröffentlichen.</string>
+    <string name="explore_rides_empty_action">Suche erweitern</string>
+    <string name="explore_rides_offline_title">Du bist offline</string>
+    <string name="explore_rides_offline_text">Die Touren anderer kommen von Nostr-Relays. Die, die du gespeichert hast, findest du unter Meine Touren.</string>
+    <string name="explore_rides_offline_action">Meine Touren öffnen</string>
+    <string name="explore_rides_saved_header">Aus der Community gespeichert</string>
+    <string name="explore_rides_loading">Suche auf deinen Relays …</string>
+    <string name="explore_rides_answered">%1$d von %2$d Relays haben geantwortet</string>
+    <string name="explore_rides_untitled">Tour ohne Namen</string>
+    <string name="explore_rides_new">neu</string>
+    <string name="explore_rides_author_anonymous">Ein Fahrer</string>
+    <string name="explore_rides_close">Schließen</string>
+    <plurals name="explore_rides_count">
+        <item quantity="one">%1$d Tour in diesem Gebiet</item>
+        <item quantity="other">%1$d Touren in diesem Gebiet</item>
+    </plurals>
+    <plurals name="explore_rides_stops">
+        <item quantity="one">%1$d Halt</item>
+        <item quantity="other">%1$d Halte</item>
+    </plurals>
+    <string name="explore_filter_title">Touren filtern</string>
+    <string name="explore_filter_length">Länge</string>
+    <string name="explore_filter_duration">Dauer</string>
+    <string name="explore_filter_style">Stil</string>
+    <string name="explore_filter_up_to">Bis %1$s</string>
+    <string name="explore_filter_over">Über %1$s</string>
+    <string name="explore_filter_duration_short">Ein paar Stunden</string>
+    <string name="explore_filter_duration_half">Halber Tag</string>
+    <string name="explore_filter_duration_full">Ganzer Tag</string>
+    <string name="explore_filter_duration_days">Mehrere Tage</string>
+    <string name="explore_filter_style_curves">Kurvig</string>
+    <string name="explore_filter_style_quiet">Ruhig</string>
+    <string name="explore_filter_style_fast">Schnell</string>
+    <string name="explore_filter_style_dirt">Gelände</string>
+    <string name="explore_filter_photos">Nur mit Fotos</string>
+    <string name="explore_filter_photos_text">Touren mit einem Fotospot an einem ihrer Halte</string>
+    <string name="explore_filter_bike">Passt zu meinem Motorrad</string>
+    <string name="explore_filter_bike_text">Blendet Touren aus, die länger als die Reichweite deines Motorrads mit einer Tankfüllung sind</string>
+    <string name="explore_filter_reset">Zurücksetzen</string>
+    <plurals name="explore_filter_show">
+        <item quantity="one">%1$d Tour anzeigen</item>
+        <item quantity="other">%1$d Touren anzeigen</item>
+    </plurals>
+    <string name="explore_preview_published_today">Heute veröffentlicht</string>
+    <string name="explore_preview_published_yesterday">Gestern veröffentlicht</string>
+    <string name="explore_preview_published_days">Vor %1$d Tagen veröffentlicht</string>
+    <string name="explore_preview_stat_length">Länge</string>
+    <string name="explore_preview_stat_time">auf der Straße, etwa</string>
+    <string name="explore_preview_stat_stops">Halte</string>
+    <string name="explore_preview_no_votes">Noch keine Bewertungen</string>
+    <string name="explore_preview_votes">%1$s · %2$d Bewertungen</string>
+    <string name="explore_preview_comments">%1$d Kommentare</string>
+    <string name="explore_preview_after_ride">Du kannst bewerten und kommentieren, sobald du diese Tour gefahren bist.</string>
+    <string name="explore_preview_view_map">Auf der Karte ansehen</string>
+    <string name="explore_preview_plan">Ab hier planen</string>
+    <string name="explore_preview_save">Speichern</string>
+    <string name="explore_preview_saved">Gespeichert</string>
+    <string name="explore_preview_saving">Speichere …</string>
+    <string name="explore_preview_save_failed">Die Tour konnte nicht gespeichert werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="explore_preview_share">Teilen</string>
+    <string name="explore_setting_title">Veröffentlichte Touren entdecken</string>
+    <string name="explore_setting_text">Zeigt in Entdecken die Touren, die andere Fahrer in deiner Nähe veröffentlicht haben. Das Teilen über Nostr muss aktiv sein.</string>
+    <string name="whats_new_1427_explore_rides">Community-Touren entdecken: Öffne auf der Karte Community-Touren, um die Touren zu sehen, die andere Fahrer auf Nostr im angezeigten Gebiet veröffentlicht haben. Filtere nach Länge, Dauer und Stil, speichere eine Tour oder plane ab ihrem Start. Der Schalter dafür steht in den Einstellungen unter Nostr.</string>
 </resources>

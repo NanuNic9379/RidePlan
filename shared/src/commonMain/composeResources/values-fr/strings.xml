@@ -3911,4 +3911,78 @@
         <item quantity="one">%1$d trajet a été laissé de côté : trop nombreux dans un partage, ou illisible.</item>
         <item quantity="other">%1$d trajets ont été laissés de côté : trop nombreux dans un partage, ou illisibles.</item>
     </plurals>
+
+    <!-- Explorer les balades (#98) -->
+    <string name="explore_rides_entry">Balades de la communauté</string>
+    <string name="explore_rides_title">Balades de la communauté</string>
+    <string name="explore_rides_filters">Filtres</string>
+    <string name="explore_rides_all">Toutes</string>
+    <string name="explore_rides_search_here">Chercher dans cette zone</string>
+    <string name="explore_rides_from_relays">de tes relais</string>
+    <string name="explore_rides_too_wide">La carte montre trop de choses pour une seule recherche. Zoome et cherche de nouveau.</string>
+    <string name="explore_rides_no_relays">Aucun relais n’est configuré. Ajoutes-en un dans Réglages, sous Nostr.</string>
+    <string name="explore_rides_empty_title">Pas encore de balade ici</string>
+    <string name="explore_rides_empty_text">Élargis la carte ou retire des filtres. Tu peux aussi être le premier à en publier une.</string>
+    <string name="explore_rides_empty_action">Élargir la recherche</string>
+    <string name="explore_rides_offline_title">Tu es hors ligne</string>
+    <string name="explore_rides_offline_text">Les balades des autres viennent des relais Nostr. Celles que tu as enregistrées sont dans Mes balades.</string>
+    <string name="explore_rides_offline_action">Ouvrir Mes balades</string>
+    <string name="explore_rides_saved_header">Enregistrées depuis la communauté</string>
+    <string name="explore_rides_loading">Recherche sur tes relais…</string>
+    <string name="explore_rides_answered">%1$d relais sur %2$d ont répondu</string>
+    <string name="explore_rides_untitled">Balade sans nom</string>
+    <string name="explore_rides_new">nouvelle</string>
+    <string name="explore_rides_author_anonymous">Un motard</string>
+    <string name="explore_rides_close">Fermer</string>
+    <plurals name="explore_rides_count">
+        <item quantity="one">%1$d balade dans cette zone</item>
+        <item quantity="other">%1$d balades dans cette zone</item>
+    </plurals>
+    <plurals name="explore_rides_stops">
+        <item quantity="one">%1$d arrêt</item>
+        <item quantity="other">%1$d arrêts</item>
+    </plurals>
+    <string name="explore_filter_title">Filtrer les balades</string>
+    <string name="explore_filter_length">Longueur</string>
+    <string name="explore_filter_duration">Durée</string>
+    <string name="explore_filter_style">Style</string>
+    <string name="explore_filter_up_to">Jusqu’à %1$s</string>
+    <string name="explore_filter_over">Plus de %1$s</string>
+    <string name="explore_filter_duration_short">Quelques heures</string>
+    <string name="explore_filter_duration_half">Demi-journée</string>
+    <string name="explore_filter_duration_full">Journée entière</string>
+    <string name="explore_filter_duration_days">Plusieurs jours</string>
+    <string name="explore_filter_style_curves">Virages</string>
+    <string name="explore_filter_style_quiet">Tranquille</string>
+    <string name="explore_filter_style_fast">Rapide</string>
+    <string name="explore_filter_style_dirt">Piste</string>
+    <string name="explore_filter_photos">Seulement avec photos</string>
+    <string name="explore_filter_photos_text">Balades avec un spot photo à l’un de leurs arrêts</string>
+    <string name="explore_filter_bike">Adaptées à ma moto</string>
+    <string name="explore_filter_bike_text">Masque les balades plus longues que l’autonomie de ta moto avec un plein</string>
+    <string name="explore_filter_reset">Réinitialiser</string>
+    <plurals name="explore_filter_show">
+        <item quantity="one">Afficher %1$d balade</item>
+        <item quantity="other">Afficher %1$d balades</item>
+    </plurals>
+    <string name="explore_preview_published_today">Publiée aujourd’hui</string>
+    <string name="explore_preview_published_yesterday">Publiée hier</string>
+    <string name="explore_preview_published_days">Publiée il y a %1$d jours</string>
+    <string name="explore_preview_stat_length">longueur</string>
+    <string name="explore_preview_stat_time">à moto, environ</string>
+    <string name="explore_preview_stat_stops">arrêts</string>
+    <string name="explore_preview_no_votes">Pas encore de vote</string>
+    <string name="explore_preview_votes">%1$s · %2$d votes</string>
+    <string name="explore_preview_comments">%1$d commentaires</string>
+    <string name="explore_preview_after_ride">Tu pourras voter et commenter après avoir fait cette balade.</string>
+    <string name="explore_preview_view_map">Voir sur la carte</string>
+    <string name="explore_preview_plan">Planifier d’ici</string>
+    <string name="explore_preview_save">Enregistrer</string>
+    <string name="explore_preview_saved">Enregistrée</string>
+    <string name="explore_preview_saving">Enregistrement…</string>
+    <string name="explore_preview_save_failed">La balade n’a pas pu être enregistrée. Vérifie ta connexion et réessaie.</string>
+    <string name="explore_preview_share">Partager</string>
+    <string name="explore_setting_title">Explorer les balades publiées</string>
+    <string name="explore_setting_text">Affiche dans Explorer les balades que d’autres motards ont publiées près de toi. Le partage sur Nostr doit être activé.</string>
+    <string name="whats_new_1427_explore_rides">Explore les balades de la communauté : depuis la carte, ouvre Balades de la communauté pour voir celles que d’autres motards ont publiées sur Nostr dans la zone affichée, les filtrer par longueur, durée et style, puis en enregistrer une ou planifier depuis son départ. Elle a son propre interrupteur dans Réglages, sous Nostr.</string>
 </resources>

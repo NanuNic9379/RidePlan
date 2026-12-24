@@ -533,6 +533,7 @@ fun App(
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
                     store == null || rides.ride != null -> AppScreen.RIDE_MAP
                     !store.data.profile.welcomed -> AppScreen.WELCOME
+                    rides.onMap && rides.exploringRides && platform?.nostr?.data?.exploreOn == true -> AppScreen.EXPLORE_RIDES
                     rides.onMap -> AppScreen.EXPLORE
                     else -> AppScreen.PERSONAL
                 }
@@ -669,8 +670,9 @@ fun App(
                     }
                     AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
+                    AppScreen.EXPLORE_RIDES -> if (store != null && platform?.nostr != null) io.github.nanunic9379.rideplan.ExploreRidesScreen(platform.nostr, store, rides, platform.online, dark, settings?.mapColors ?: MapColors.DAYLIGHT, MapStart.of(mapViews?.load(), store.data.rides), importActions?.shareText)
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch, exploreRides = platform?.nostr?.takeIf { it.data.exploreOn }?.let { { rides.exploringRides = true } }) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }, roadConditions)
@@ -781,6 +783,8 @@ private fun MapScreen(
     online: kotlinx.coroutines.flow.Flow<Boolean>? = null,
     /** Details and photo of a tapped viewpoint (#589); null = the sheet shows only what the map holds. */
     placeFetch: io.github.nanunic9379.rideplan.place.PlaceFetch? = null,
+    /** Opens the community rides (#98); null = not offered (Nostr or its switch is off). */
+    exploreRides: (() -> Unit)? = null,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -1589,6 +1593,7 @@ private fun MapScreen(
                     }
                     if (exploreChrome && store != null) {
                         ExploreSearchPill(store.data.profile, onClick = { startPlanning() }, onProfile = { rides.tab(io.github.nanunic9379.rideplan.ride.Page.YOU) })
+                        if (exploreRides != null) ExploreRidesEntry(exploreRides)
                         if (store.data.settings.quickPlaces && navigation != null) {
                             // "Go to" a saved place (#170): the fastest road from here, started in one tap.
                             QuickPlacesRow(

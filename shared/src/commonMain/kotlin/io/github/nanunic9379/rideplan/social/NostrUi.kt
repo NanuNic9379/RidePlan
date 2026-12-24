@@ -138,6 +138,8 @@ import io.github.nanunic9379.rideplan.resources.emergency_state_on
 import io.github.nanunic9379.rideplan.resources.feedback_row_title
 import io.github.nanunic9379.rideplan.resources.feedback_setting_ask
 import io.github.nanunic9379.rideplan.resources.feedback_setting_ask_text
+import io.github.nanunic9379.rideplan.resources.explore_setting_text
+import io.github.nanunic9379.rideplan.resources.explore_setting_title
 import io.github.nanunic9379.rideplan.resources.feedback_setting_comments
 import io.github.nanunic9379.rideplan.resources.feedback_setting_comments_text
 import io.github.nanunic9379.rideplan.resources.feedback_setting_ratings
@@ -181,6 +183,8 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
         Text(stringResource(Res.string.nostr_intro), style = MaterialTheme.typography.bodyMedium)
         RowGroup {
             SwitchRow(AppIcons.Explore, stringResource(Res.string.nostr_enable), stringResource(Res.string.nostr_enable_text), data.enabled) { nostr.setEnabled(it) }
+            GroupDivider()
+            SwitchRow(AppIcons.Route, stringResource(Res.string.explore_setting_title), stringResource(Res.string.explore_setting_text), data.exploreRides, enabled = data.enabled) { nostr.setExploreRides(it) }
         }
         NoteCard(
             AppIcons.Warning,

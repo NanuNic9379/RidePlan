@@ -32,6 +32,7 @@ import io.github.nanunic9379.rideplan.profile.SavedPlace
 import io.github.nanunic9379.rideplan.profile.marker
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.explore_profile
+import io.github.nanunic9379.rideplan.resources.explore_rides_entry
 import io.github.nanunic9379.rideplan.resources.explore_search_hint
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -125,3 +126,24 @@ internal fun savedPlacesJson(places: List<SavedPlace>): String =
     places.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { p ->
         """{"type":"Feature","properties":{"name":${JsonPrimitive(p.name)}},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     }
+
+/** The way into the community rides (#98): a small chip under the search pill, shown only while that feature is on. */
+@Composable
+fun ExploreRidesEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = 36.dp),
+    ) {
+        Row(
+            Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 36.dp).padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(AppIcons.Route, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(Res.string.explore_rides_entry), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}

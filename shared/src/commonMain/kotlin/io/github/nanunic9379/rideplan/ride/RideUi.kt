@@ -461,7 +461,20 @@ class RideScreenState {
         settingsQuery = ""
         choosingPhotoSpot = false
         photoSpotCoordinate = null
+        exploringRides = false
         page = to
+    }
+
+    /** "Community rides" (#98) is open over the Explore map. */
+    var exploringRides by mutableStateOf(false)
+
+    /** Set by the community rides screen: closes what is open on it (a ride, the filters) and says so; false when nothing is. */
+    var exploreBack: (() -> Boolean)? = null
+
+    /** Back on the community rides: closes what is open on it, else the screen itself. */
+    fun closeExploreRides() {
+        if (exploreBack?.invoke() == true) return
+        exploringRides = false
     }
 
     val onMap: Boolean get() = ride != null || page == Page.MAP
@@ -586,7 +599,8 @@ class RideScreenState {
         route = RouteState.Idle
         savedId = null
         sheetPage = null
-        if (page == Page.MAP && !fromPlan) page = Page.HOME
+        // From a community ride seen on the map (#98) back goes to the community rides, still on the map.
+        if (page == Page.MAP && !fromPlan && !exploringRides) page = Page.HOME
         stopsEdited = false
         navigating = false
         approachTo = null

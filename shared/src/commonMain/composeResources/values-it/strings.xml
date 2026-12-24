@@ -3892,4 +3892,78 @@
         <item quantity="one">%1$d giro è stato lasciato fuori: troppi in una condivisione, o non leggibile.</item>
         <item quantity="other">%1$d giri sono stati lasciati fuori: troppi in una condivisione, o non leggibili.</item>
     </plurals>
+
+    <!-- Esplora giri (#98) -->
+    <string name="explore_rides_entry">Giri della community</string>
+    <string name="explore_rides_title">Giri della community</string>
+    <string name="explore_rides_filters">Filtri</string>
+    <string name="explore_rides_all">Tutti</string>
+    <string name="explore_rides_search_here">Cerca in quest’area</string>
+    <string name="explore_rides_from_relays">dai tuoi relay</string>
+    <string name="explore_rides_too_wide">La mappa mostra troppo per una sola ricerca. Avvicinati e cerca di nuovo.</string>
+    <string name="explore_rides_no_relays">Nessun relay impostato. Aggiungine uno in Impostazioni, sotto Nostr.</string>
+    <string name="explore_rides_empty_title">Ancora nessun giro qui</string>
+    <string name="explore_rides_empty_text">Allarga la mappa o togli qualche filtro. Puoi anche essere il primo a pubblicarne uno.</string>
+    <string name="explore_rides_empty_action">Allarga la ricerca</string>
+    <string name="explore_rides_offline_title">Sei offline</string>
+    <string name="explore_rides_offline_text">I giri degli altri arrivano dai relay Nostr. Quelli che hai già salvato li trovi in I miei giri.</string>
+    <string name="explore_rides_offline_action">Apri I miei giri</string>
+    <string name="explore_rides_saved_header">Salvati dalla community</string>
+    <string name="explore_rides_loading">Cerco sui tuoi relay…</string>
+    <string name="explore_rides_answered">%1$d di %2$d relay hanno risposto</string>
+    <string name="explore_rides_untitled">Giro senza nome</string>
+    <string name="explore_rides_new">nuovo</string>
+    <string name="explore_rides_author_anonymous">Un motociclista</string>
+    <string name="explore_rides_close">Chiudi</string>
+    <plurals name="explore_rides_count">
+        <item quantity="one">%1$d giro in quest’area</item>
+        <item quantity="other">%1$d giri in quest’area</item>
+    </plurals>
+    <plurals name="explore_rides_stops">
+        <item quantity="one">%1$d sosta</item>
+        <item quantity="other">%1$d soste</item>
+    </plurals>
+    <string name="explore_filter_title">Filtra i giri</string>
+    <string name="explore_filter_length">Lunghezza</string>
+    <string name="explore_filter_duration">Durata</string>
+    <string name="explore_filter_style">Stile</string>
+    <string name="explore_filter_up_to">Fino a %1$s</string>
+    <string name="explore_filter_over">Più di %1$s</string>
+    <string name="explore_filter_duration_short">Un paio d’ore</string>
+    <string name="explore_filter_duration_half">Mezza giornata</string>
+    <string name="explore_filter_duration_full">Giornata intera</string>
+    <string name="explore_filter_duration_days">Più giorni</string>
+    <string name="explore_filter_style_curves">Curve</string>
+    <string name="explore_filter_style_quiet">Tranquillo</string>
+    <string name="explore_filter_style_fast">Veloce</string>
+    <string name="explore_filter_style_dirt">Sterrato</string>
+    <string name="explore_filter_photos">Solo con foto</string>
+    <string name="explore_filter_photos_text">Giri con un punto foto in una delle soste</string>
+    <string name="explore_filter_bike">Adatti alla mia moto</string>
+    <string name="explore_filter_bike_text">Nasconde i giri più lunghi dell’autonomia della tua moto con un pieno</string>
+    <string name="explore_filter_reset">Azzera</string>
+    <plurals name="explore_filter_show">
+        <item quantity="one">Mostra %1$d giro</item>
+        <item quantity="other">Mostra %1$d giri</item>
+    </plurals>
+    <string name="explore_preview_published_today">Pubblicato oggi</string>
+    <string name="explore_preview_published_yesterday">Pubblicato ieri</string>
+    <string name="explore_preview_published_days">Pubblicato %1$d giorni fa</string>
+    <string name="explore_preview_stat_length">lunghezza</string>
+    <string name="explore_preview_stat_time">in moto, circa</string>
+    <string name="explore_preview_stat_stops">soste</string>
+    <string name="explore_preview_no_votes">Ancora nessun voto</string>
+    <string name="explore_preview_votes">%1$s · %2$d voti</string>
+    <string name="explore_preview_comments">%1$d commenti</string>
+    <string name="explore_preview_after_ride">Potrai votare e commentare dopo aver fatto questo giro.</string>
+    <string name="explore_preview_view_map">Vedi sulla mappa</string>
+    <string name="explore_preview_plan">Pianifica da qui</string>
+    <string name="explore_preview_save">Salva</string>
+    <string name="explore_preview_saved">Salvato</string>
+    <string name="explore_preview_saving">Salvo…</string>
+    <string name="explore_preview_save_failed">Non sono riuscito a salvare il giro. Controlla la connessione e riprova.</string>
+    <string name="explore_preview_share">Condividi</string>
+    <string name="explore_setting_title">Esplora giri pubblicati</string>
+    <string name="explore_setting_text">Mostra in Esplora i giri che altri motociclisti hanno pubblicato vicino a te. Serve la condivisione su Nostr attiva.</string>
+    <string name="whats_new_1427_explore_rides">Esplora i giri della community: dalla mappa apri Giri della community per vedere i giri che altri motociclisti hanno pubblicato su Nostr nella zona che stai guardando, filtrarli per lunghezza, durata e stile, e salvarne uno o pianificare dalla sua partenza. Ha un interruttore suo in Impostazioni, sotto Nostr.</string>
 </resources>
