@@ -139,7 +139,7 @@ fun RideTimelinePreview() {
 fun RideFixPreview() {
     val m = exampleWarnings(WarnPreviewCase.MAIN)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        FixContent(m, m.verdicts.first(), { _, _ -> }, {}, Modifier.verticalScroll(rememberScrollState()))
+        FixContent(m, m.verdicts.first(), { _, _ -> }, {}, {}, Modifier.verticalScroll(rememberScrollState()))
     }
 }
 
@@ -179,5 +179,32 @@ fun WarningThresholdsPreview() {
             stringResource(Res.string.cold_at_note, "1\u00A0°C"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** "Make this ride work" with the shorter variant (#768): distance, arrival, margin and what it fixes. */
+@Composable
+fun RideFixShorterPreview() {
+    val base = exampleWarnings(WarnPreviewCase.MAIN)
+    val variant = io.github.nanunic9379.rideplan.ride.Variant(
+        "a1", "Short", 1, 3, listOf(Stop("Sasso Marconi", LatLon(44.3084, 11.3156), Stop.Kind.VIA)),
+    )
+    // The ride leaves at 13:30 and takes 3 h 55 for 142 km, as the card above says.
+    val stops = base.ride.stops.mapIndexed { i, s -> if (i == 0) s.copy(plan = io.github.nanunic9379.rideplan.ride.StopPlan(time = 810)) else s }
+    val ride = base.ride.copy(stops = stops, variants = listOf(variant))
+    val basis = io.github.nanunic9379.rideplan.ride.ShorterVariant.Basis(142.0, 235 * 60.0, null)
+    val verdictsOf = { r: Ride, t: io.github.nanunic9379.rideplan.ride.Timetable ->
+        DayVerdicts.of(DayPlan.of(r, t), r.stops, base.firstMidnight, FIRST_DATE, OFFSET, emptyList(), base.thresholds)
+    }
+    val table = io.github.nanunic9379.rideplan.ride.Timetable.of(ride, basis.km, basis.seconds, null)
+    val v = DayVerdicts.of(DayPlan.of(ride, table), ride.stops, base.firstMidnight, FIRST_DATE, OFFSET, base.forecast, base.thresholds).first()
+    val offer = io.github.nanunic9379.rideplan.ride.ShorterVariant.offer(ride, v, basis, 1.0, verdictsOf)
+    val m = SheetWarnings(
+        base.sunsetOn, base.coldOn, base.status, listOf(v), ride, base.thresholds, base.forecast, base.offsetMinutes,
+        base.firstMidnight, base.assumedStartMinutes, base.checkableFromDay, base.forecastAgeMinutes,
+        shorter = listOfNotNull(offer?.let { v.day to it }).toMap(),
+    )
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        FixContent(m, v, { _, _ -> }, {}, {}, Modifier.verticalScroll(rememberScrollState()))
     }
 }

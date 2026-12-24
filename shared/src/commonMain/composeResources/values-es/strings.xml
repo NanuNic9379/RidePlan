@@ -747,6 +747,8 @@
     <string name="sheet_roads_help">Cuántos km de la ruta calculada son de peaje y sin asfaltar, en la ficha de la ruta y en el texto compartido.</string>
     <string name="sunset_switch">Avisos de puesta de sol</string>
     <string name="sunset_help">La ficha de la ruta te dice cuándo llegas después de la puesta de sol y la navegación te avisa una vez si la llegada pasa de la puesta de sol. El sol se calcula en tu teléfono, sin red.</string>
+    <string name="shorter_variant_switch">Variante más corta en Arreglarlo</string>
+    <string name="shorter_variant_help">Cuando una ruta llega después de la puesta de sol y tiene una variante más corta que llega con luz, Arreglarlo la ofrece, con la nueva distancia y la llegada antes de cambiar nada.</string>
     <string name="sheet_after_sunset">Llegas después de la puesta de sol (%1$s)</string>
     <string name="nav_sunset">A este ritmo llegas después de la puesta de sol (%1$s)</string>
     <string name="weather_switch">Tiempo a lo largo de la ruta</string>
@@ -2099,6 +2101,7 @@
     <string name="settings_syn_route_diff">longitud distinta, ruta compartida, qr, enlace</string>
     <string name="settings_syn_sheet_roads">sin asfaltar, grava, tierra, offroad, carreteras de peaje</string>
     <string name="settings_syn_sunset">oscuridad, noche, anochecer, puesta de sol, luz</string>
+    <string name="settings_syn_shorter_variant">más corta, ruta corta, variante, atajo, puesta de sol, arreglarlo</string>
     <string name="settings_syn_theme">oscuro, modo oscuro, claro, modo noche, apariencia</string>
     <string name="settings_syn_toll">autopista, peaje, coste, precio, tarifa</string>
     <string name="settings_syn_track_mode">circuito, vuelta, vueltas, pista, tiempos por vuelta</string>
@@ -3195,6 +3198,11 @@
     <string name="fix_keep">Mantener mi plan</string>
     <string name="fix_moved">Horas adelantadas %1$d min.</string>
     <string name="fix_undo">Deshacer</string>
+    <string name="fix_short_title">Tomar la variante más corta</string>
+    <string name="fix_short_body">Unos %1$s en vez de %2$s. Llegas hacia las %3$s, unos %4$s antes de la puesta de sol.</string>
+    <string name="fix_chip_cold_stays">El frío sigue</string>
+    <string name="fix_confirm_short">Tomar la variante más corta</string>
+    <string name="fix_short_taken">Variante más corta elegida: ahora unos %1$s.</string>
     <string name="tl_title">A lo largo de la ruta</string>
     <string name="tl_sub">Luz y temperatura cuando llegas</string>
     <string name="tl_daylight">Luz del día</string>
@@ -3674,6 +3682,7 @@
     <string name="settings_syn_member_details">miembro, amigo, marcador, tocar, detalles, ir allí, ruta al amigo, grupo, tarjeta</string>
     <string name="whats_new_892_member_card">Toca en el mapa a un miembro del grupo o a un amigo: una tarjeta muestra quién es, qué tan reciente es su posición y a qué distancia, con Ir allí para planificar el camino y Abrir grupo. No se envía nada a nadie. Se desactiva en Ajustes, Personas y privacidad, Detalles del miembro al tocar.</string>
     <string name="whats_new_893_zone_area">Zonas privadas: dentro de una, compartir en directo ahora envía solo el área aproximada (unos 5 km, sin velocidad ni dirección) en vez de nada, y sigues en el mapa de tus amigos. Aún puedes elegir no enviar nada, en Tú, Zonas privadas.</string>
+    <string name="whats_new_1302_shorter_variant">Arreglarlo ahora puede ofrecer la variante más corta de una ruta: si llegas antes de la puesta de sol, ves la nueva distancia, la hora de llegada y qué resuelve antes de confirmar, y Deshacer deja la ruta como estaba. Se puede desactivar en Ajustes.</string>
     <string name="zone_share_title">En una zona privada</string>
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
