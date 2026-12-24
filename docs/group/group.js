@@ -24,7 +24,7 @@
     ok = /^[A-Za-z0-9_-]{1,400}$/.test(data) && lines.length === 3 && lines[0] === 'g1' && /^[A-Za-z0-9_-]{43}$/.test(lines[2]);
     if (ok && lines[1]) document.getElementById('name').textContent = t.named.replace('%1', lines[1]);
   } catch (e) { ok = false; }
-  if (ok) open.href = 'rideplan://group#' + data;
+  if (ok) open.href = AppLink.appLinks('group', data).intent;
   else { open.hidden = true; document.getElementById('broken').hidden = false; }
 })();
 window.addEventListener('hashchange', function () { location.reload(); });

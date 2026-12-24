@@ -43,6 +43,7 @@
     <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap contributors</a>, ODbL.</small></p>
   <p><small data-t="privacy">The whole ride is in the link, after the "#" sign: the browser does not send it to any server.</small></p>
 </main>
+<script src="../app-link.js"></script>
 <script src="ride-link.js"></script>
 <script>
 // English by default; Italian, German, French and Spanish by the browser's language.
@@ -190,10 +191,10 @@ if (LANG !== 'en') {
 
     if (ios) { $('open').style.display = $('openIntent').style.display = 'none'; }
     else {
-      // Prefer the standard custom URI scheme: unlike intent://, it is not Chromium-specific.
-      $('open').href = 'rideplan://r?d=' + data;
-      $('openIntent').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
-        'S.browser_fallback_url=' + encodeURIComponent('https://github.com/NanuNic9379/RidePlan/releases/latest') + ';end';
+      // intent:// is what Chrome on Android honours (#388); the plain scheme stays as the alternative.
+      var links = AppLink.appLinks('r', data);
+      $('open').href = links.intent;
+      $('openIntent').href = links.scheme;
     }
     $('copy').addEventListener('click', function () {
       var link = location.href, b = this;
