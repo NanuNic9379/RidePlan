@@ -3665,6 +3665,6 @@
     <string name="old_route_switch">Show the old route after an update</string>
     <string name="old_route_help">When a ride you received is updated, the map shows the new route as usual and the previous one in grey underneath, with a banner saying who changed it and why. You can hide it at any time.</string>
     <string name="settings_syn_old_route">old route, grey, updated ride, changed route, organiser, banner</string>
-    <string name="whats_new_898_old_route">When a shared ride is updated, the map now shows the new route as usual and the old one in grey underneath, with a banner such as “Route updated by Marco: landslide on the SP12”. The ride card says how the distance changed. Hide the old route with one tap, or switch it off in Settings, Planning, Show the old route after an update.</string>
+    <string name="whats_new_1303_old_route">When a shared ride is updated, the map now shows the new route as usual and the old one in grey underneath, with a banner such as “Route updated by Marco: landslide on the SP12”. The ride card says how the distance changed. Hide the old route with one tap, or switch it off in Settings, Planning, Show the old route after an update.</string>
     <string name="old_route_close">Close</string>
 </resources>

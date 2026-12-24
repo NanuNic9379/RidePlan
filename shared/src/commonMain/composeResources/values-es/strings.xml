@@ -3683,6 +3683,6 @@
     <string name="old_route_switch">Mostrar la ruta antigua tras una actualización</string>
     <string name="old_route_help">Cuando se actualiza una salida que recibiste, el mapa muestra la ruta nueva como siempre y la anterior en gris debajo, con un banner que dice quién la cambió y por qué. Puedes ocultarla cuando quieras.</string>
     <string name="settings_syn_old_route">ruta antigua, gris, salida actualizada, ruta cambiada, organizador, banner</string>
-    <string name="whats_new_898_old_route">Cuando se actualiza una salida compartida, el mapa muestra la ruta nueva como siempre y la antigua en gris debajo, con un banner como “Ruta actualizada por Marco: desprendimiento en la SP12”. La ficha de la salida indica cómo cambió la distancia. Oculta la ruta antigua con un toque, o desactívala en Ajustes, Planificación, Mostrar la ruta antigua tras una actualización.</string>
+    <string name="whats_new_1303_old_route">Cuando se actualiza una salida compartida, el mapa muestra la ruta nueva como siempre y la antigua en gris debajo, con un banner como “Ruta actualizada por Marco: desprendimiento en la SP12”. La ficha de la salida indica cómo cambió la distancia. Oculta la ruta antigua con un toque, o desactívala en Ajustes, Planificación, Mostrar la ruta antigua tras una actualización.</string>
     <string name="old_route_close">Cerrar</string>
 </resources>

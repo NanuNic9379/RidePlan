@@ -88,7 +88,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
-import io.github.nanunic9379.rideplan.resources.whats_new_898_old_route
+import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -543,8 +543,8 @@ object WhatsNewHighlights {
         ),
         // After a route update the map shows the old road in grey under the new one, with a banner, and the card says the km change (#159).
         WhatsNewRelease(
-            898,
-            listOf(Highlight(AppIcons.Route, Res.string.whats_new_898_old_route)),
+            1303,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_1303_old_route)),
         ),
     )
 

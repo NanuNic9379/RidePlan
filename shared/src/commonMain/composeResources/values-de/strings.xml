@@ -3664,6 +3664,6 @@
     <string name="old_route_switch">Alte Route nach einer Aktualisierung zeigen</string>
     <string name="old_route_help">Wird eine empfangene Tour aktualisiert, zeigt die Karte die neue Route wie gewohnt und die bisherige grau darunter, mit einem Banner, wer sie geändert hat und warum. Du kannst sie jederzeit ausblenden.</string>
     <string name="settings_syn_old_route">alte Route, grau, aktualisierte Tour, geänderte Route, Organisator, Banner</string>
-    <string name="whats_new_898_old_route">Wird eine geteilte Tour aktualisiert, zeigt die Karte jetzt die neue Route wie gewohnt und die alte grau darunter, mit einem Banner wie „Route aktualisiert von Marco: Erdrutsch auf der SP12“. Die Tourkarte zeigt, wie sich die Strecke geändert hat. Blende die alte Route mit einem Tipp aus oder schalte sie in Einstellungen, Planung, Alte Route nach einer Aktualisierung zeigen ab.</string>
+    <string name="whats_new_1303_old_route">Wird eine geteilte Tour aktualisiert, zeigt die Karte jetzt die neue Route wie gewohnt und die alte grau darunter, mit einem Banner wie „Route aktualisiert von Marco: Erdrutsch auf der SP12“. Die Tourkarte zeigt, wie sich die Strecke geändert hat. Blende die alte Route mit einem Tipp aus oder schalte sie in Einstellungen, Planung, Alte Route nach einer Aktualisierung zeigen ab.</string>
     <string name="old_route_close">Schließen</string>
 </resources>

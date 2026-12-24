@@ -3683,6 +3683,6 @@
     <string name="old_route_switch">Afficher l’ancien itinéraire après une mise à jour</string>
     <string name="old_route_help">Quand une sortie reçue est mise à jour, la carte montre le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière qui dit qui l’a changé et pourquoi. Tu peux le masquer à tout moment.</string>
     <string name="settings_syn_old_route">ancien itinéraire, gris, sortie mise à jour, itinéraire modifié, organisateur, bannière</string>
-    <string name="whats_new_898_old_route">Quand une sortie partagée est mise à jour, la carte montre maintenant le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière comme « Itinéraire mis à jour par Marco : éboulement sur la SP12 ». La fiche de la sortie indique comment la distance a changé. Masque l’ancien itinéraire d’un toucher, ou désactive-le dans Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour.</string>
+    <string name="whats_new_1303_old_route">Quand une sortie partagée est mise à jour, la carte montre maintenant le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière comme « Itinéraire mis à jour par Marco : éboulement sur la SP12 ». La fiche de la sortie indique comment la distance a changé. Masque l’ancien itinéraire d’un toucher, ou désactive-le dans Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour.</string>
     <string name="old_route_close">Fermer</string>
 </resources>
