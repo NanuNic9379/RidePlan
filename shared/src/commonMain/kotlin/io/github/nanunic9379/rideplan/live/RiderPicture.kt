@@ -188,11 +188,14 @@ internal class PictureCache private constructor(
  * When to send this rider's picture to the group, without platform or clock: once when there is
  * one to send, again when it changes or is removed, again when a rider not seen before shows up
  * (no relay keeps ephemeral events: a late joiner would never get it) but not more often than
- * every [minGapSeconds], and every [refreshSeconds] anyway for riders who only watch.
+ * every [minGapSeconds], and every [refreshSeconds] anyway for riders who only watch. A "who is
+ * there?" request from a rider not seen yet (#892) sends it at once, at most every
+ * [requestGapSeconds] whoever asks.
  */
 internal class PictureAnnouncer(
     private val minGapSeconds: Long = 60,
     private val refreshSeconds: Long = 600,
+    private val requestGapSeconds: Long = 10,
 ) {
     private var sent: RiderPicture? = null
     private var sentOnce = false
@@ -211,6 +214,17 @@ internal class PictureAnnouncer(
         if (ridersSeen > ridersAtSend && since >= minGapSeconds) return Send(current)
         if (since >= refreshSeconds) return Send(current)
         return null
+    }
+
+    /**
+     * What to send now for a presence request from a rider not seen yet (#892): the current picture,
+     * unless there is none or something was sent less than [requestGapSeconds] ago (anti-spam floor
+     * across requesters). Removals and changes still go through [next].
+     */
+    fun onPresenceRequest(current: RiderPicture?, now: Long): Send? {
+        if (current == null) return null
+        if (lastSentAt != Long.MIN_VALUE && now - lastSentAt < requestGapSeconds) return null
+        return Send(current)
     }
 
     /** [send] reached at least one relay at [now]. */

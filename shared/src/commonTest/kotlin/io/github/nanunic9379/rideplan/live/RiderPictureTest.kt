@@ -121,6 +121,21 @@ class RiderPictureTest {
         assertNull(x.next(null, 5, 2000))
     }
 
+    @Test fun presenceRequestSendsThePictureAtOnceWithAnAntiSpamFloor() {
+        val a = RiderPicture.of(jpeg(fill = 1))!!
+        val x = PictureAnnouncer(minGapSeconds = 60, refreshSeconds = 600, requestGapSeconds = 10)
+        // Nothing to share: nothing to send.
+        assertNull(x.onPresenceRequest(null, 0))
+        // Never sent: at once, even though the ordinary rules would wait for a new rider and a minute.
+        val first = x.onPresenceRequest(a, 100)!!
+        assertEquals(a, first.picture)
+        x.sent(first, 1, 100)
+        // Another joiner within 10 s: floor.
+        assertNull(x.onPresenceRequest(a, 105))
+        // Later: again, regardless of the one-minute rule.
+        assertEquals(a, x.onPresenceRequest(a, 110)!!.picture)
+    }
+
     @Test fun friendsGetTheirPictureApartFromPositions() {
         val a = RiderPicture.of(jpeg())!!
         val s = FriendsState()

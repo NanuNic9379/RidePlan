@@ -13,6 +13,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,16 +34,23 @@ class PresenceRequestTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA) {
+    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, val picture: RiderPicture? = null) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         @Volatile var now = 0L
-        val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = Dispatchers.Default).apply {
+        /** Seconds added to the real clock of the group connection (the announcer's floor is in seconds). */
+        @Volatile var skew = 0L
+        private val keyStore = OwnKeys()
+        val hub = LiveShareHub(
+            relays, scope, clock = { now }, sendContext = Dispatchers.Default, ownKeys = keyStore,
+            open = { g, r, t, s -> LivePositions(g.secret, g.nickname, r, t, s, clock = { kotlin.time.Clock.System.now().epochSeconds + skew }, keyStore = keyStore, slot = g.id) },
+        ).apply {
             source = LiveShareSource(
                 groupFor = { id -> groups.resolve(id) },
                 relays = { listOf("wss://one.example.org") },
                 zones = { zones },
                 inZone = { inZone },
+                picture = { picture },
             )
         }
         val fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 0.0, bearing = 0.0)
@@ -76,6 +85,22 @@ class PresenceRequestTest {
         // No further fix from the sender: only the answer to the request can bring the position.
         val list = withTimeout(5_000) { heard.receive() }
         assertEquals(listOf("Gory"), list.map { it.nickname })
+    }
+
+    /** #892: the joiner's request also brings the sender's picture, which no relay kept. */
+    @Test
+    fun aNewListenerGetsThePictureAtOnce() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 7).toByte() })!!
+        val gory = Phone(picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        // Past the anti-spam floor since the first picture, which nobody was there to hear.
+        gory.skew += 15
+        val pictures = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
+        delay(300)
+        nico.listen(nicoId)
+        assertEquals(listOf(pic), pictures.await().values.toList())
     }
 
     @Test

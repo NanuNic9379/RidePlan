@@ -187,7 +187,14 @@ class LivePositions(
         if (requestListener != null) return
         requestListener = scope.launch(relay.job) {
             relay.events.collect { e ->
-                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && presenceCodec.open(e, clock(), verifier)) onPresenceRequest?.invoke()
+                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && e.pubkey !in ownKeys && presenceCodec.open(e, clock(), verifier)) {
+                    // A rider not heard yet is a joiner: send the picture now, relays only (#892).
+                    if (e.pubkey !in ridersSeen.value) {
+                        val now = clock()
+                        publishPicture(announcer.onPresenceRequest(ownPicture.value, now), now)
+                    }
+                    onPresenceRequest?.invoke()
+                }
             }
         }
     }
@@ -267,8 +274,12 @@ class LivePositions(
 
     /** The picture after a position, when [announcer] says so; over the relays only, never Bluetooth. */
     private fun sendPictureIfDue(now: Long) {
+        publishPicture(announcer.next(ownPicture.value, ridersSeen.value.size, now), now)
+    }
+
+    private fun publishPicture(due: PictureAnnouncer.Send?, now: Long) {
+        due ?: return
         val seen = ridersSeen.value.size
-        val due = announcer.next(ownPicture.value, seen, now) ?: return
         val published = runCatching { relay.publish(pictureCodec.seal(due.picture, if (slot.isEmpty()) ++pictureSequence else ownKeys.nextSequence("$slot#picture"), now)) }.getOrDefault(0)
         if (published > 0) announcer.sent(due, seen, now)
     }
