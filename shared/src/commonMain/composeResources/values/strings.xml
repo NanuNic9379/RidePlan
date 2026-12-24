@@ -3654,4 +3654,12 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="rides_duplicate_selected">Duplicate selected rides</string>
+    <plurals name="snack_rides_duplicated">
+        <item quantity="one">%1$d ride duplicated</item>
+        <item quantity="other">%1$d rides duplicated</item>
+    </plurals>
+    <string name="setting_duplicate_selection">Duplicate in selection mode</string>
+    <string name="setting_duplicate_selection_sub">Show a Duplicate button when you select rides in the list</string>
+    <string name="whats_new_894_duplicate_many">Duplicated rides: the copies are named “(copy)”. A new Duplicate button appears when you select rides in the list: it copies them all at once and Undo removes the copies. You can turn it off in the sort and filter sheet.</string>
 </resources>

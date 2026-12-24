@@ -3672,4 +3672,12 @@
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
     <string name="zone_share_note">En una zona privada tu posición exacta nunca se envía. El área aproximada (unos 5 km, sin velocidad ni dirección) deja que tus amigos vean más o menos dónde estás; con No enviar nada desapareces de su mapa hasta que salgas.</string>
+    <string name="rides_duplicate_selected">Duplicar las rutas seleccionadas</string>
+    <plurals name="snack_rides_duplicated">
+        <item quantity="one">%1$d ruta duplicada</item>
+        <item quantity="other">%1$d rutas duplicadas</item>
+    </plurals>
+    <string name="setting_duplicate_selection">Duplicar en la selección</string>
+    <string name="setting_duplicate_selection_sub">Muestra el botón Duplicar al seleccionar rutas en la lista</string>
+    <string name="whats_new_894_duplicate_many">Duplicar varias rutas: al seleccionar rutas en la lista aparece el botón Duplicar, que las copia todas a la vez; Deshacer quita las copias. Puedes desactivarlo en la hoja de orden y filtros.</string>
 </resources>

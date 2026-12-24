@@ -560,6 +560,8 @@ data class AppSettings(
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */
     val updatedBadge: Boolean = true,
+    /** The Duplicate button in the selection bar of the Rides list (#849). */
+    val duplicateInSelection: Boolean = true,
     /** Show saved places with a photo on the map (#254, #607). Saving the first one turns it on. */
     val photoSpots: Boolean = true,
     /** Show where photographers say they are on the map (#607). Saving the first one turns it on. */

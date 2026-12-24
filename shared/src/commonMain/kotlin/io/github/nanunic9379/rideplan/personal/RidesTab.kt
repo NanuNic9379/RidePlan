@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -152,6 +153,11 @@ import io.github.nanunic9379.rideplan.resources.sort_longest
 import io.github.nanunic9379.rideplan.resources.sort_name
 import io.github.nanunic9379.rideplan.resources.sort_not_done
 import io.github.nanunic9379.rideplan.resources.sort_title
+import io.github.nanunic9379.rideplan.resources.setting_duplicate_selection
+import io.github.nanunic9379.rideplan.resources.setting_duplicate_selection_sub
+import io.github.nanunic9379.rideplan.resources.rides_duplicate_selected
+import io.github.nanunic9379.rideplan.resources.snack_rides_duplicated
+import io.github.nanunic9379.rideplan.resources.ride_copy_name
 import io.github.nanunic9379.rideplan.resources.setting_updated_badge
 import io.github.nanunic9379.rideplan.resources.setting_updated_badge_sub
 import io.github.nanunic9379.rideplan.resources.tag_received
@@ -285,6 +291,24 @@ fun RidesTab(
     val sections = order.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
     // A ride that went away or that a filter now hides cannot stay picked (#614).
     val selection = rides.selection
+    // The copies made from the selection (#849): the first one is shown and framed once.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var firstCopy by remember { mutableStateOf<String?>(null) }
+    val copyNames = if (selection.active && data.settings.duplicateInSelection) {
+        selection.ids.associateWith { id -> stringResource(Res.string.ride_copy_name, titles[id].orEmpty()) }
+    } else emptyMap()
+    val duplicatedMessage = pluralStringResource(Res.plurals.snack_rides_duplicated, selection.count, selection.count)
+    // Rows before the sections: title, "go to" places, search field, import status. Each section adds its label (#849).
+    val goTo = io.github.nanunic9379.rideplan.profile.QuickTrip.row(data.places, data.settings.quickPlaces)
+    var position = 2 + (if (onGoTo != null && goTo.isNotEmpty() && !selection.active) 1 else 0) + (if (searching || q.text.isNotEmpty()) 1 else 0)
+    val positions = HashMap<String, Int>()
+    for ((_, list) in sections) { position += 1; list.forEach { positions[it.id] = position++ } }
+    LaunchedEffect(firstCopy) {
+        val id = firstCopy ?: return@LaunchedEffect
+        positions[id]?.let { listState.animateScrollToItem(it) }
+        kotlinx.coroutines.delay(2500)
+        firstCopy = null
+    }
     LaunchedEffect(shown) { rides.selection = rides.selection.keepOnly(shown.mapTo(HashSet()) { it.id }) }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
@@ -337,6 +361,7 @@ fun RidesTab(
     LaunchedEffect(Unit) { listShown = true }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding() + 8.dp,
             bottom = padding.calculateBottomPadding() + 96.dp,
@@ -345,19 +370,16 @@ fun RidesTab(
     ) {
         item {
           if (selection.active) {
-            Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { rides.selection = RideSelection() }, modifier = Modifier.size(Touch.Glove)) {
-                    Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_select_exit))
-                }
-                Text(
-                    pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(Touch.Glove)) {
-                    Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.rides_delete_selected), tint = MaterialTheme.colorScheme.error)
-                }
-            }
+            SelectionBar(
+                selection.count,
+                onExit = { rides.selection = RideSelection() },
+                onDuplicate = if (data.settings.duplicateInSelection) ({
+                    val ids = selection.ids
+                    rides.selection = RideSelection()
+                    firstCopy = duplicateRides(store, ids, { copyNames[it.id] ?: it.name.orEmpty() }, duplicatedMessage, undoSnackbar)
+                }) else null,
+                onDelete = { confirmDelete = true },
+            )
           } else {
             Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -458,7 +480,8 @@ fun RidesTab(
                     onOpen = { if (selection.active) rides.selection = selection.toggle(saved.id) else rides.open(Dest.RideDetail(saved.id)) },
                     onActions = { actionsFor = saved.id },
                     onSelect = { rides.selection = selection.toggle(saved.id) },
-                    modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger)),
+                    modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger))
+                        .then(if (saved.id == firstCopy) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, Radius.Card) else Modifier),
                 )
             }
             index += list.size
@@ -837,6 +860,17 @@ private fun UpdatedBadgeSwitch(store: ProfileStore) {
     ) { on -> store.update { it.copy(settings = it.settings.copy(updatedBadge = on)) } }
 }
 
+/** The switch of the Duplicate button in the selection bar (#849). */
+@Composable
+private fun DuplicateInSelectionSwitch(store: ProfileStore) {
+    SwitchRow(
+        AppIcons.Copy,
+        stringResource(Res.string.setting_duplicate_selection),
+        subtitle = stringResource(Res.string.setting_duplicate_selection_sub),
+        checked = store.data.settings.duplicateInSelection,
+    ) { on -> store.update { it.copy(settings = it.settings.copy(duplicateInSelection = on)) } }
+}
+
 /** "Delete" as a sheet row: in the error colour, last, apart from the rest. */
 @Composable
 private fun DeleteRow(onClick: () -> Unit) {
@@ -916,6 +950,7 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, longestKm: Double
                 checked = q.chip == RideChip.FAVOURITES,
             ) { on -> q = q.copy(chip = if (on) RideChip.FAVOURITES else RideChip.ALL) }
             UpdatedBadgeSwitch(store)
+            DuplicateInSelectionSwitch(store)
             val bikes = RideFilter.bikes(store.data)
             if (bikes.isNotEmpty()) {
                 SectionLabel(stringResource(Res.string.filter_bike))
@@ -948,3 +983,46 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, longestKm: Double
 
 /** True once the Rides list has been shown in this run of the app: its stagger plays once. */
 private var listShown = false
+
+/** The top bar of the selection mode: close, how many are picked, Duplicate (#849) and Delete. */
+@Composable
+private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Unit)?, onDelete: () -> Unit) {
+    Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onExit, modifier = Modifier.size(Touch.Glove)) {
+            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_select_exit))
+        }
+        Text(
+            pluralStringResource(Res.plurals.rides_selected, count, count),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (onDuplicate != null) {
+            IconButton(onClick = onDuplicate, modifier = Modifier.size(Touch.Glove)) {
+                Icon(AppIcons.Copy, contentDescription = stringResource(Res.string.rides_duplicate_selected))
+            }
+        }
+        IconButton(onClick = onDelete, modifier = Modifier.size(Touch.Glove)) {
+            Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.rides_delete_selected), tint = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/** The selection bar over three rides, two picked. For the screenshot tests (#849). */
+@Composable
+fun RidesSelectingPreview() {
+    val rows = listOf(
+        SavedRide(id = "a", name = "Monza circuit loop", savedAt = 1, km = 58.0, source = "GPX", stops = listOf(io.github.nanunic9379.rideplan.profile.SavedStop("Start", 45.0, 9.0), io.github.nanunic9379.rideplan.profile.SavedStop("End", 45.1, 9.1))),
+        SavedRide(id = "b", name = "Stelvio Pass day", savedAt = 2, km = 142.0, source = "GPX", stops = listOf(io.github.nanunic9379.rideplan.profile.SavedStop("Start", 45.0, 9.0), io.github.nanunic9379.rideplan.profile.SavedStop("End", 45.1, 9.1))),
+        SavedRide(id = "c", name = "Sunday coast ride", savedAt = 3, km = 96.0, source = "GPX", stops = listOf(io.github.nanunic9379.rideplan.profile.SavedStop("Start", 45.0, 9.0), io.github.nanunic9379.rideplan.profile.SavedStop("End", 45.1, 9.1))),
+    )
+    val selection = RideSelection(setOf("a", "b"))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SelectionBar(selection.count, onExit = {}, onDuplicate = {}, onDelete = {})
+        for (r in rows) {
+            RideRow(
+                r, r.name.orEmpty(), updated = false, selecting = true, selected = r.id in selection,
+                onOpen = {}, onActions = {}, onSelect = {}, modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+}
