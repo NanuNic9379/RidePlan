@@ -169,8 +169,14 @@ object UpdateManifest {
     private fun versionCodeOf(json: JsonObject, tag: String): Int? =
         ((json["version_code"] as? JsonPrimitive)?.intOrNull)?.takeIf { it > 0 } ?: UpdateRules.versionCodeFromTag(tag)
 
-    /** The manifest's "channel", else what the tag says; null for a tag that is neither. */
+    /**
+     * What the tag says for a beta tag "v0.M.N", whatever the manifest's "channel" claims: the bridge
+     * build (#891) and the older builds that were "latest" carry "stable" so old installs accept
+     * them, but they are betas and must not pin a new install to Stable. Otherwise the manifest's
+     * "channel", else what the tag says; null for a tag that is neither.
+     */
     private fun channelOf(json: JsonObject, tag: String): UpdateChannel? {
+        if (UpdateRules.isBetaTag(tag)) return UpdateChannel.BETA
         when ((json["channel"] as? JsonPrimitive)?.contentOrNull) {
             "stable" -> return UpdateChannel.STABLE
             "beta" -> return UpdateChannel.BETA

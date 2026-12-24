@@ -66,6 +66,15 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a beta tag is a beta whatever its manifest says`() {
+        // The bridge build and the old latest betas say "stable" for old installs (#891).
+        val bridge = stableManifest(tag = "v0.2.1310", code = 1310, channel = "stable", apk = "RidePlan-0.2.1310-arm64-v8a.apk")
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(bridge, 1300, abis, channelsEnabled = true))
+        assertNull(UpdateManifest.stableVersionCode(bridge))
+        assertNull(UpdateManifest.stableTag(bridge))
+    }
+
+    @Test
     fun `stable code is read only from a stable manifest`() {
         assertEquals(340, UpdateManifest.stableVersionCode(stableManifest()))
         assertNull(UpdateManifest.stableVersionCode(stableManifest(channel = "beta", tag = "v0.1.340")))

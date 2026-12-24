@@ -128,39 +128,74 @@ class Promote(unittest.TestCase):
         self.assertNotIn("Newer than", notes)
         self.assertLess(notes.index("Title C"), notes.index("Rider line B."))
 
+    def test_stable_notes_are_the_union_of_every_beta_once(self):
+        tail = "\n\n**Which APK to download**\n- x"
+        releases = [
+            {"tag": "v0.2.1300", "body": "3 changes since the last beta\n\n- Rides can be searched.\n- Fuel widget fixed." + tail},
+            {"tag": "v0.2.1310", "body": "1 change since the last beta\n\n- fuel widget fixed!\n- Day by day shows progress." + tail},
+            {"tag": "v0.2.1320", "body": "Older style\n\nOne paragraph rider note." + tail},
+            {"tag": "v0.2.1330", "body": "Newer than the promoted beta\n\n- Must not appear." + tail},
+            {"tag": "v0.2.1290", "body": "Already in the last Stable\n\n- Old note." + tail},
+        ]
+        notes = rn.promote_notes(releases, 1290, 1320, "1.0.0")
+        for wanted in ("Rides can be searched.", "Day by day shows progress.", "One paragraph rider note."):
+            self.assertIn("- " + wanted, notes)
+        self.assertEqual(notes.lower().count("fuel widget fixed"), 1)
+        self.assertNotIn("Must not appear", notes)
+        self.assertNotIn("Old note", notes)
+        self.assertIn("`v0.2.1320`", notes)
+
     def test_stable_tags_are_never_pruned(self):
         tags = ["v0.1.%d" % n for n in range(300, 345)] + ["v1.0.0", "v1.1.0", "v10.2.3"]
         self.assertFalse({"v1.0.0", "v1.1.0", "v10.2.3"} & set(rn.select_prune(tags, 1)))
 
+def _rel(tag, pre=True, draft=False):
+    return {"tagName": tag, "isPrerelease": pre, "isDraft": draft}
+
+
+def _kt(*codes):
+    return "class WhatsNewRelease(val code: Int)\n" + "".join(" WhatsNewRelease(\n  %d,\n  x),\n" % c for c in codes)
+
+
 class DailyTrainTests(unittest.TestCase):
-    TAGS = ["v0.2.1300", "v0.2.1290", "v1.0.0", "routing-x"]
+    REL = [_rel("v0.2.1300"), _rel("v0.2.1290"), _rel("v1.0.0", pre=False), _rel("routing-x", pre=False)]
 
     def test_first_beta_always_publishes(self):
-        self.assertTrue(rn.beta_gate(0, [], [], [])["publish"])
+        self.assertTrue(rn.beta_gate("", _kt(5), [], [], [])["publish"])
 
     def test_no_new_commit_never_publishes(self):
-        self.assertFalse(rn.beta_gate(1400, self.TAGS, [], [])["publish"])
+        self.assertFalse(rn.beta_gate(_kt(1), _kt(1, 2), self.REL, [], [])["publish"])
 
-    def test_new_whats_new_entry_publishes(self):
-        self.assertTrue(rn.beta_gate(1301, self.TAGS, [], ["a"])["publish"])
+    def test_new_whats_new_entry_in_the_diff_publishes(self):
+        self.assertTrue(rn.beta_gate(_kt(1), _kt(1, 2), self.REL, [], ["a"])["publish"])
 
-    def test_entry_not_above_last_tag_does_not_publish(self):
-        self.assertFalse(rn.beta_gate(1300, self.TAGS, [], ["a"])["publish"])
+    def test_old_entries_do_not_publish_whatever_their_code(self):
+        # A code above the last tag that was already there at that tag changes nothing.
+        self.assertFalse(rn.beta_gate(_kt(1, 1400), _kt(1, 1400), self.REL, [], ["a"])["publish"])
 
     def test_fix_pr_since_last_tag_publishes(self):
         prs = [{"number": 7, "mergeCommit": {"oid": "a"}}]
-        gate = rn.beta_gate(1300, self.TAGS, prs, ["a", "b"])
+        gate = rn.beta_gate(_kt(1), _kt(1), self.REL, prs, ["a", "b"])
         self.assertTrue(gate["publish"])
         self.assertIn("#7", gate["reason"])
 
     def test_fix_pr_older_than_last_tag_is_ignored(self):
         prs = [{"number": 7, "mergeCommit": {"oid": "old"}}]
-        self.assertFalse(rn.beta_gate(1300, self.TAGS, prs, ["a"])["publish"])
+        self.assertFalse(rn.beta_gate(_kt(1), _kt(1), self.REL, prs, ["a"])["publish"])
 
-    def test_whats_new_code_is_read_from_the_kotlin_table(self):
-        kt = "class WhatsNewRelease(val code: Int)\n WhatsNewRelease(\n 1299,\n x)\n WhatsNewRelease(\n            1303,\n"
-        self.assertEqual(rn.whats_new_max_code(kt), 1303)
-        self.assertEqual(rn.whats_new_max_code(""), 0)
+    def test_entries_are_counted_from_the_kotlin_table(self):
+        self.assertEqual(rn.whats_new_added(_kt(1299), _kt(1299, 1303)), 1)
+        self.assertEqual(rn.whats_new_added("", ""), 0)
+
+    def test_drafts_are_not_published_betas(self):
+        rels = [_rel("v0.2.1300"), _rel("v0.2.1400", draft=True)]
+        self.assertEqual(rn.last_beta_tag(rels), "v0.2.1300")
+        self.assertFalse(rn.beta_gate(_kt(1), _kt(1, 2), [_rel("v0.2.1400", draft=True)], [], ["a"])["last_tag"])
+
+    def test_bridge_until_a_prerelease_beta_exists(self):
+        old = [_rel("v0.2.1300", pre=False), _rel("v0.2.1290", pre=False)]
+        self.assertTrue(rn.beta_gate(_kt(1), _kt(1, 2), old, [], ["a"])["bridge"])
+        self.assertFalse(rn.beta_gate(_kt(1), _kt(1, 2), self.REL, [], ["a"])["bridge"])
 
     def test_train_notes_join_the_rider_lines_of_the_new_prs(self):
         prs = [

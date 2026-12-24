@@ -6,8 +6,10 @@
                                                            notes of a Stable Release from the betas it brings (#183)
   python release_notes.py promote-manifest BETA_MANIFEST VERSION REPO
                                                            the Stable manifest of a promoted beta (#183)
-  python release_notes.py gate WHATS_NEW_KT TAGS_FILE FIX_PRS_JSON NEW_COMMITS_FILE
+  python release_notes.py last-beta RELEASES_JSON          newest published (non-draft) app tag "v0.M.N", or nothing (#891)
+  python release_notes.py gate NEW_KT OLD_KT RELEASES_JSON FIX_PRS_JSON NEW_COMMITS_FILE
                                                            does the daily beta train have anything to publish? (#891)
+  python release_notes.py draft-tags RELEASES_JSON         leftover draft app tags, one per line (#891)
   python release_notes.py train-notes PRS_JSON NEW_COMMITS_FILE
                                                            notes of a daily beta from the PRs merged since the last one (#891)
   python release_notes.py stable-check RELEASES_JSON P1_BUGS_JSON NOW [BETA_TAG]
@@ -19,6 +21,7 @@ used) or a single PR object. An empty or unreadable file falls back to FALLBACK_
 Pruning only ever selects tags that match ^v0\\.M\\.\\d+$ for any minor M (the app Releases). Anything else, such
 as `routing-*` or a Stable Release "vX.Y.Z" (X at least 1), is never returned, whatever KEEP is.
 """
+import collections
 import datetime
 import json
 import re
@@ -114,21 +117,54 @@ def beta_headline(body, fallback=""):
     return _one_line(parts[0]) if parts else _one_line(fallback)
 
 
+def beta_rider_lines(body, fallback=""):
+    """The rider notes of a beta from its Release body, in order.
+
+    A daily beta lists one "- ..." item per PR; an older beta has one rider paragraph. Both come
+    after the title paragraph and before the "**Which APK to download**" block. With none, the
+    title (or [fallback]) stands in, so every beta is represented.
+    """
+    parts = [p.strip() for p in (body or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
+    out = []
+    for part in parts[1:]:
+        if part.startswith("**"):
+            break
+        lines = [ln.strip() for ln in part.split("\n") if ln.strip()]
+        if all(ln.startswith("- ") for ln in lines):
+            out += [_one_line(ln[2:]) for ln in lines]
+        else:
+            out.append(_one_line(part))
+    out = [x for x in out if x]
+    if out:
+        return out
+    title = _one_line(parts[0]) if parts else _one_line(fallback)
+    return [title] if title else []
+
+
 def promote_notes(releases, prev_code, code, version):
-    """Notes of Stable [version]: what the betas after the last Stable (prev_code, code] brought, newest first."""
+    """Notes of Stable [version] (#891): the union of the rider notes of every beta after the last
+    Stable, up to the promoted one (prev_code, code], newest beta first, each note once."""
     picked = []
     for r in releases:
         n = beta_code(r.get("tag"))
         if n is not None and prev_code < n <= code:
             picked.append((n, r))
+    seen = set()
+    notes = []
+    for _, r in sorted(picked, key=lambda x: -x[0]):
+        for line in beta_rider_lines(r.get("body"), r.get("name") or r.get("tag") or ""):
+            key = re.sub(r"\W+", " ", line).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                notes.append(line)
+    promoted = next((r.get("tag") for _, r in picked if _ == code), None)
     lines = ["RidePlan %s" % version, ""]
-    if picked:
+    if notes:
         lines.append("**What changed since the last Stable version**")
-        for _, r in sorted(picked, key=lambda x: -x[0]):
-            lines.append("- " + beta_headline(r.get("body"), r.get("name") or r.get("tag") or ""))
+        lines += ["- " + n for n in notes]
         lines.append("")
     lines += [
-        "This Release is a tested beta, promoted without a rebuild: the files are the ones of `v0.1.%d`, byte for byte." % code,
+        "This Release is a tested beta, promoted without a rebuild: the files are the ones of `%s`, byte for byte." % (promoted or "the beta with version code %d" % code),
         "Verify the download: compare the SHA-256 of the file with `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`).",
         "The signing certificate is listed in [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk).",
     ]
@@ -156,40 +192,54 @@ def promote_manifest(beta, version, repo):
 WHATS_NEW_CODE = re.compile(r"WhatsNewRelease\(\s*(\d+)\s*,")
 
 
-def whats_new_max_code(kotlin_text):
-    """Highest version code with a What's New entry in WhatsNewHighlights.kt, or 0."""
-    return max((int(c) for c in WHATS_NEW_CODE.findall(kotlin_text or "")), default=0)
+def whats_new_added(old_text, new_text):
+    """How many What's New entries [new_text] has that [old_text] (WhatsNewHighlights.kt) did not."""
+    old = collections.Counter(WHATS_NEW_CODE.findall(old_text or ""))
+    new = collections.Counter(WHATS_NEW_CODE.findall(new_text or ""))
+    return sum((new - old).values())
 
 
-def last_beta_code(tags):
-    """Highest version code among the published app tags "v0.M.N", or None when there is none."""
-    codes = [c for c in (beta_code(t) for t in tags) if c is not None]
-    return max(codes) if codes else None
+def published_app_releases(releases):
+    """The non-draft Releases whose tag is an app tag "v0.M.N"; drafts are leftovers, never published."""
+    return [r for r in releases or [] if not r.get("isDraft") and beta_code(r.get("tagName")) is not None]
 
 
-def beta_gate(whats_new_code, tags, fix_prs, new_commits):
+def last_beta_tag(releases):
+    """The published app tag with the highest version code, or None."""
+    pub = published_app_releases(releases)
+    return max(pub, key=lambda r: beta_code(r["tagName"]))["tagName"] if pub else None
+
+
+def beta_gate(old_kt, new_kt, releases, fix_prs, new_commits):
     """Should the daily train publish a beta? (#891)
 
-    Yes when something rider-visible landed since the last published beta: a What's New entry above
-    that beta's version code, or a merged PR labelled `release:fix` whose merge commit is in
-    [new_commits] (the commits after the last published tag). The first beta (no tag) always publishes.
-    Returns {"publish": bool, "reason": str, "last_code": int|None}.
+    Yes when something rider-visible landed since the last published beta: [new_kt] (the current
+    WhatsNewHighlights.kt) gained What's New entries against [old_kt] (the file at that beta's tag),
+    or a merged PR labelled `release:fix` has its merge commit in [new_commits] (the commits after
+    that tag). Drafts never count as published. The first beta (no published tag) always publishes.
+    "bridge" is true until a pre-release beta exists: the first daily beta is then also published as
+    "latest", so installs from before the channels (which follow only "latest") update into a build
+    that has them.
+    Returns {"publish": bool, "reason": str, "last_tag": str|None, "bridge": bool}.
     """
-    last = last_beta_code(tags)
+    last = last_beta_tag(releases)
+    bridge = not any(r.get("isPrerelease") for r in published_app_releases(releases))
+    out = {"last_tag": last, "bridge": bridge}
     if last is None:
-        return {"publish": True, "reason": "no beta published yet", "last_code": None}
+        return dict(out, publish=True, reason="no beta published yet")
     if not new_commits:
-        return {"publish": False, "reason": "no commits since the last beta (code %d)" % last, "last_code": last}
-    if whats_new_code > last:
-        return {"publish": True, "reason": "new What's New entry (code %d > %d)" % (whats_new_code, last), "last_code": last}
+        return dict(out, publish=False, reason="no commits since %s" % last)
+    added = whats_new_added(old_kt, new_kt)
+    if added > 0:
+        return dict(out, publish=True, reason="%d new What's New entr%s since %s" % (added, "y" if added == 1 else "ies", last))
     commits = set(new_commits)
     fixes = sorted(
         pr["number"] for pr in (fix_prs or [])
         if ((pr.get("mergeCommit") or {}).get("oid") or "") in commits
     )
     if fixes:
-        return {"publish": True, "reason": "release:fix PR(s) merged: " + ", ".join("#%d" % n for n in fixes), "last_code": last}
-    return {"publish": False, "reason": "nothing rider-visible since the last beta (code %d)" % last, "last_code": last}
+        return dict(out, publish=True, reason="release:fix PR(s) merged: " + ", ".join("#%d" % n for n in fixes))
+    return dict(out, publish=False, reason="nothing rider-visible since %s" % last)
 
 
 def _parse_time(text):
@@ -239,7 +289,7 @@ def train_notes(prs, new_commits):
     riders = [r for r in (rider_line(pr.get("body")) for pr in picked) if r]
     title = "%d change%s since the last beta" % (len(picked), "" if len(picked) == 1 else "s")
     rider = " ".join(r if r[-1] in ".!?" else r + "." for r in riders)
-    return {"title": title, "rider": rider, "banner": banner_note(title, rider)}
+    return {"title": title, "rider": rider, "riders": riders, "banner": banner_note(title, rider)}
 
 
 def _load_pr(path):
@@ -276,15 +326,30 @@ def main(argv):
             commits = [line.strip() for line in f if line.strip()]
         print(json.dumps(train_notes(_load_pr(argv[2]) or [], commits)))
         return 0
-    if len(argv) == 6 and argv[1] == "gate":
+    if len(argv) == 3 and argv[1] == "last-beta":
         with open(argv[2], encoding="utf-8") as f:
-            code = whats_new_max_code(f.read())
-        with open(argv[3], encoding="utf-8") as f:
-            tags = [line.strip() for line in f if line.strip()]
-        fix_prs = _load_pr(argv[4]) or []
-        with open(argv[5], encoding="utf-8") as f:
+            print(last_beta_tag(json.load(f)) or "")
+        return 0
+    if len(argv) == 3 and argv[1] == "draft-tags":
+        with open(argv[2], encoding="utf-8") as f:
+            for r in json.load(f):
+                if r.get("isDraft") and beta_code(r.get("tagName")) is not None:
+                    print(r["tagName"])
+        return 0
+    if len(argv) == 7 and argv[1] == "gate":
+        with open(argv[2], encoding="utf-8") as f:
+            new_kt = f.read()
+        try:
+            with open(argv[3], encoding="utf-8") as f:
+                old_kt = f.read()
+        except OSError:
+            old_kt = ""
+        with open(argv[4], encoding="utf-8") as f:
+            releases = json.load(f)
+        fix_prs = _load_pr(argv[5]) or []
+        with open(argv[6], encoding="utf-8") as f:
             commits = [line.strip() for line in f if line.strip()]
-        print(json.dumps(beta_gate(code, tags, fix_prs, commits)))
+        print(json.dumps(beta_gate(old_kt, new_kt, releases, fix_prs, commits)))
         return 0
     if len(argv) in (5, 6) and argv[1] == "stable-check":
         with open(argv[2], encoding="utf-8") as f:

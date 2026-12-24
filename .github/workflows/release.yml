@@ -40,8 +40,10 @@ on:
 permissions:
   contents: read
 
+# Internal builds of pushes get a group each, so a push never takes the place of a pending daily or
+# manual run (a group keeps one pending run only). Publishing runs and promote.yml share "release".
 concurrency:
-  group: release
+  group: ${{ github.event_name == 'push' && format('release-build-{0}', github.sha) || 'release' }}
   cancel-in-progress: false
 
 jobs:
@@ -76,31 +78,48 @@ jobs:
             exit 0
           fi
           [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Betas are only published from main"; exit 1; }
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' > tags.txt
-          last=$(grep -E '^v0\.[0-9]+\.[0-9]+$' tags.txt | sort -t. -k3,3n | tail -n 1 || true)
+          gh release list --limit 1000 --json tagName,isDraft,isPrerelease > releases.json
+          # Only published Releases count: a draft is a leftover of a failed run.
+          last=$(python3 -I data/release_notes.py last-beta releases.json)
+          kt=shared/src/commonMain/kotlin/io/github/nanunic9379/rideplan/personal/WhatsNewHighlights.kt
+          : > old-whatsnew.kt
           if [ -n "$last" ]; then
             git rev-parse -q --verify "refs/tags/$last^{commit}" > /dev/null || { echo "::error::Tag $last is not in the checkout"; exit 1; }
             git rev-list "$last..HEAD" > commits.txt
+            git show "$last:$kt" > old-whatsnew.kt 2> /dev/null || : > old-whatsnew.kt
           else
             git rev-list HEAD > commits.txt
           fi
           # Merged PRs labelled release:fix: a rider-visible fix that has no What's New entry.
           gh pr list --state merged --base main --label release:fix --limit 200 --json number,mergeCommit > fixprs.json
-          python3 -I data/release_notes.py gate \
-            shared/src/commonMain/kotlin/io/github/nanunic9379/rideplan/personal/WhatsNewHighlights.kt \
-            tags.txt fixprs.json commits.txt > gate.json
+          python3 -I data/release_notes.py gate "$kt" old-whatsnew.kt releases.json fixprs.json commits.txt > gate.json
           cat gate.json
           publish=$(python3 -I -c 'import json; print(str(json.load(open("gate.json"))["publish"]).lower())')
           reason=$(python3 -I -c 'import json; print(json.load(open("gate.json"))["reason"])')
+          # force overrides the gate, never the rule that a published beta is not published again:
+          # with no commit since the last beta there is nothing to build.
           if [ "$publish" != "true" ] && [ "$FORCE" = "true" ]; then
-            publish=true
-            reason="forced by hand ($reason)"
+            if [ -s commits.txt ]; then
+              publish=true
+              reason="forced by hand ($reason)"
+            else
+              reason="$reason; force ignored, no commit since the last beta"
+            fi
+          fi
+          bridge=$(python3 -I -c 'import json; print(str(json.load(open("gate.json"))["bridge"]).lower())')
+          if [ "$publish" = "true" ]; then
+            # Drafts of earlier failed runs (app tags only) are removed before a new publish.
+            python3 -I data/release_notes.py draft-tags releases.json | while read -r tag; do
+              echo "Removing leftover draft $tag"
+              gh release delete "$tag" --yes --cleanup-tag
+            done
           fi
           echo "Last published beta: ${last:-none}. Publish: $publish ($reason)"
           echo "### Daily beta: $publish" >> "$GITHUB_STEP_SUMMARY"
           echo "$reason" >> "$GITHUB_STEP_SUMMARY"
           echo "build=$publish" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "bridge=$bridge" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: steps.decide.outputs.build == 'true'
@@ -176,6 +195,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH: ${{ steps.decide.outputs.publish }}
+          BRIDGE: ${{ steps.decide.outputs.bridge }}
         run: |
           rm -f "$RUNNER_TEMP/release.jks"
           # Same number as the app: commits on main + 100 (see androidApp/build.gradle.kts, #46).
@@ -192,13 +212,16 @@ jobs:
           # Checksums to verify a download (#390): sha256sum -c SHA256SUMS.txt
           (cd out && sha256sum RidePlan-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           python3 scripts/report_apk_size.py out/*.apk
-          python3 - "$VERSION" <<'PY'
+          python3 - "$VERSION" "${BRIDGE:-false}" <<'PY'
           import hashlib
           import json
           import pathlib
           import sys
 
           version = sys.argv[1]
+          # The bridge build (see "Publish the beta Release") is also the Release marked "latest", which
+          # copies from before the channels read: they only take a "stable" manifest.
+          channel = "stable" if sys.argv[2] == "true" else "beta"
           repo = "NanuNic9379/RidePlan"
           assets = []
           for path in sorted(pathlib.Path("out").glob("*.apk")):
@@ -218,7 +241,8 @@ jobs:
                   "tag_name": f"v{version}",
                   "version_code": int(version.rsplit(".", 1)[1]),
                   # Channels on (UpdateChannels.ENABLED): a beta says so, like its --prerelease flag (#891).
-                  "channel": "beta",
+                  # The app reads any v0.M.N tag as a beta whatever this field says.
+                  "channel": channel,
                   "assets": assets,
               }),
               encoding="utf-8",
@@ -246,7 +270,10 @@ jobs:
           data["notes"] = head["banner"]  # short text shown in the update banner
           manifest.write_text(json.dumps(data), encoding="utf-8")
           lines = [head["title"], ""]
-          if head["rider"]:
+          if head.get("riders"):
+              # One item per PR, so promote.yml can build the Stable notes from every beta (#891).
+              lines += ["- " + r for r in head["riders"]] + [""]
+          elif head["rider"]:
               lines += [head["rider"], ""]
           lines += [
               "**Which APK to download**",
@@ -316,17 +343,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.files.outputs.version }}
-        # Retried like the attestation: a partial Release from a failed attempt is removed first.
+          BRIDGE: ${{ steps.decide.outputs.bridge }}
+        # Retried like the attestation. A published Release is never replaced: if v$VERSION already
+        # exists the run stops, and the retry only removes what a failed attempt of this run left behind.
         run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null 2>&1; then
+            echo "::error::Release or tag v$VERSION already exists: nothing new to publish"
+            exit 1
+          fi
+          # Bridge (#891): installs from before the channels follow only the Release marked "latest".
+          # Until a pre-release beta exists, the first daily beta is that one, so those installs update
+          # into a build that has the channels. From then on betas are pre-releases.
+          if [ "$BRIDGE" = "true" ]; then
+            flag=--latest
+            echo "Bridge build: published as latest, not as a pre-release."
+          else
+            flag=--prerelease
+          fi
           for wait in 0 300 600; do
             sleep "$wait"
             if gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
               --target "$GITHUB_SHA" \
               --title "RidePlan $VERSION (beta)" \
               --notes-file notes.md \
-              --prerelease; then
+              "$flag"; then
               exit 0
             fi
+            # v$VERSION did not exist before this run: whatever is there now is a partial attempt.
             gh release delete "v$VERSION" --yes --cleanup-tag || true
           done
           exit 1

@@ -65,18 +65,33 @@ Frequent releases, but not one per merge.
 **The daily beta train** is a scheduled run of `release.yml` (and `workflow_dispatch`, for a hotfix).
 It publishes only if something rider-visible landed since the last published beta:
 
-- a **What's New entry** with a code above the last published beta's version code
-  (`WhatsNewHighlights.kt`, the one table described there), or
+- a new **What's New entry**: `WhatsNewHighlights.kt` (the one table described there) gained a
+  `WhatsNewRelease` since the last published beta's tag (the gate compares the file at that tag with
+  the file now), or
 - a merged PR labelled **`release:fix`**: put it on a fix riders will notice, which gets no What's New entry.
 
 Otherwise the run ends cleanly: no build, no Release. A manual run can set `force` to publish anyway
-(hotfix). Betas are only ever published from `main`. The notes of a beta list the "For the rider"
+(hotfix), but never when there is no commit since the last beta: a published beta is never published
+again or replaced. Betas are only ever published from `main`. Only published Releases count as "the
+last beta"; leftover drafts of a failed run are removed at the start of the next publish. The notes of a beta list the "For the rider"
 lines of every PR merged since the last one.
 
 **Version code.** `versionCode` = commits on `main` + 100, computed from the checked-out commit. A
 daily beta is built from the head of `main` at run time, so its tag `v0.M.N` and the code inside the
 APK always agree; days with no beta just leave gaps in the numbers. What's New entries keep their
 official codes: a rider who skips several betas sees all the entries since the last version in one sheet.
+
+**Runs do not cancel each other.** A push builds in its own concurrency group, so it never takes the
+place of a pending daily or manual run; publishing runs and `promote.yml` share one group and queue.
+
+**The bridge build (one time).** Installs from before the channels (`UpdateChannels.ENABLED` false)
+follow only the Release marked **latest**. So the **first** daily beta after the channels shipped is
+also published as `--latest` (not a pre-release), with a `stable` manifest, which those installs
+accept; it is a build with the channels on. The workflow detects it by there being no published
+pre-release `v0.M.N` yet. From the next beta on, betas are pre-releases with a `beta` manifest. The
+app reads any `v0.M.N` tag as a beta whatever its manifest says, so the bridge build and the older
+"latest" betas never pin a new install to Stable. The bridge stays "latest" until the first Stable
+is promoted. It cannot be promoted itself (it is not a pre-release).
 
 **Stable after N days.** A beta can become Stable when it has been out **N = 7 days** and no P1 bug
 is open (any open issue labelled `P1` and `bug`). N lives in one place, `STABLE_AFTER_DAYS` in
@@ -88,6 +103,17 @@ gh release list --limit 200 --json tagName,isPrerelease,publishedAt > releases.j
 gh issue list --state open --label P1 --label bug --json number,title > bugs.json
 python data/release_notes.py stable-check releases.json bugs.json "$(date -u +%Y-%m-%dT%H:%M:%SZ)"   # newest eligible beta
 ```
+
+**A Stable carries every point of the betas it covers.**
+
+- *In the app:* What's New opens with every `WhatsNewRelease` whose code is above the last version
+  the rider saw and not above the installed version code, newest first, in one sheet
+  (`WhatsNewCatalog.releasesSince`). A Stable is a copied beta, so its version code is that beta's
+  code: a rider going from Stable A to Stable B sees every entry in (A, B] and none from later betas.
+  `WhatsNewCatalogTest` covers a multi-beta jump.
+- *On GitHub:* `promote.yml` writes the Stable's notes as the union of the "For the rider" notes of
+  every beta after the previous Stable, up to the promoted one, newest beta first, each note once
+  (`promote-notes` in `data/release_notes.py`). A daily beta lists one note per merged PR so this works.
 
 Pruning keeps the newest 30 pre-releases, about a month of daily betas: promote well inside that window.
 
@@ -118,8 +144,13 @@ version code stay exactly what was tested.
 
 1. Pick a beta that has been out 7 days with no open P1 bug (see above) and ride it (see
    [field-test.md](field-test.md)).
-2. Actions > **Promote** > Run workflow: `beta_tag` = `v0.2.340`, `version` = `1.0.0`
-   (`gh workflow run promote.yml -f beta_tag=v0.2.340 -f version=1.0.0`).
+2. Actions > **Promote** > Run workflow: `beta_tag` = the beta's tag, `version` = the Stable number
+   (`gh workflow run promote.yml -f beta_tag=v0.2.340 -f version=1.0.0`; the tag here is only an
+   example). `promote.yml` accepts only `X.Y.Z` with **X at least 1**: `v0.M.N` tags are the betas
+   (the app, the pruning and the gate all read them as such), so a Stable can never be `0.3.x`.
+   The versions shown to riders follow the milestone scheme (0.2, 0.3, ... #872), while Stable
+   Release tags start at `v1.0.0`. Which Stable number the first promotion gets, before the
+   official v1.0, is an owner decision; there is no `0.x` Stable.
 3. The workflow stops if the beta is younger than 7 days or a P1 bug is open (unless `ignore_soak`),
    is missing, is not a pre-release, was promoted before, is not
    newer than the last Stable, or the version already exists. It checks `SHA256SUMS.txt`, the build
