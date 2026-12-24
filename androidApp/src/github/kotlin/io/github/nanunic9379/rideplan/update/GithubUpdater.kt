@@ -65,12 +65,9 @@ object GithubUpdater {
         val stable = stableText?.let { runCatching { UpdateManifest.evaluateStable(it, installed, abis) }.getOrNull() }
         stableText?.let { rememberStable(prefs, it) }
         // routing-* pre-releases come in batches and can fill a page: read on until an app beta shows up.
-        val pages = mutableListOf<String>()
-        for (page in 1..UpdateManifest.RELEASE_PAGES_MAX) {
-            val text = fetch("$RELEASES&page=$page", accept = "application/vnd.github+json", cap = RELEASES_PAGE_CAP)
-                ?: if (page == 1) throw IOException("GitHub releases list not found") else break
-            pages += text
-            if (UpdateManifest.hasBetaCandidate(text) || text.trim() == "[]") break
+        // A later page over the cap or failing ends the search instead of failing the check (#926).
+        val pages = UpdateManifest.readReleasePages { page ->
+            fetch("$RELEASES&page=$page", accept = "application/vnd.github+json", cap = RELEASES_PAGE_CAP)
         }
         val list = UpdateManifest.mergeReleasePages(pages)
         return UpdateManifest.evaluateBeta(list, installed, abis, stable)

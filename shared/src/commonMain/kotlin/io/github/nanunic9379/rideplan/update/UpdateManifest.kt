@@ -108,6 +108,26 @@ object UpdateManifest {
                 ((r["tag_name"] as? JsonPrimitive)?.contentOrNull?.let { UpdateRules.versionCodeFromTag(it) } != null)
         }
 
+    /**
+     * Reads the Releases pages with [fetchPage] (1-based; null = no such page) until one holds an app
+     * pre-release, is empty, or [RELEASE_PAGES_MAX] is reached. Page 1 failing (throwing, or null) is
+     * an error. A later page that fails or is too big (routing-* pages can be 14 MB, #926) just ends
+     * the search: the pages already read are used.
+     */
+    fun readReleasePages(fetchPage: (Int) -> String?): List<String> {
+        val pages = mutableListOf<String>()
+        for (page in 1..RELEASE_PAGES_MAX) {
+            val text = if (page == 1) {
+                fetchPage(1) ?: throw IllegalStateException("GitHub releases list not found")
+            } else {
+                try { fetchPage(page) } catch (e: Exception) { null } ?: break
+            }
+            pages += text
+            if (text.trim() == "[]" || hasBetaCandidate(text)) break
+        }
+        return pages
+    }
+
     /** The pages of the Releases API as one list. */
     fun mergeReleasePages(pages: List<String>): String =
         kotlinx.serialization.json.JsonArray(pages.flatMap { Json.parseToJsonElement(it).jsonArray }).toString()
