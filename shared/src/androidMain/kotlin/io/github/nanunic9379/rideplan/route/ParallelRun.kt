@@ -11,20 +11,20 @@ object ParallelRun {
     /**
      * Runs [task] for each of [items], [width] at a time, and returns when every worker has
      * stopped (nothing is left running that could still write files). The first failure stops
-     * the others and is rethrown. Returns how many items were never started, which is more than
+     * new items from starting (running ones finish) and is rethrown. Returns how many items were never started, which is more than
      * zero only after a failure or when [isActive] turned false.
      */
     fun <T> run(items: List<T>, width: Int, isActive: () -> Boolean, task: (T, () -> Boolean) -> Unit): Int {
         val failure = AtomicReference<Throwable?>(null)
         val queue = ConcurrentLinkedQueue(items)
-        val active = { failure.get() == null && isActive() }
         val pool = Executors.newFixedThreadPool(maxOf(1, minOf(width, items.size)))
         var interrupted = false
         try {
             repeat(maxOf(1, minOf(width, items.size))) {
                 pool.execute {
                     try {
-                        while (active()) task(queue.poll() ?: break, active)
+                        // A failure stops new items only: those already running finish and stay installed.
+                        while (failure.get() == null && isActive()) task(queue.poll() ?: break, isActive)
                     } catch (e: Throwable) {
                         failure.compareAndSet(null, e)
                     }

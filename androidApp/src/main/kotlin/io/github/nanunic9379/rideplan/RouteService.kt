@@ -482,8 +482,10 @@ class RouteService(context: Context) {
             }
             var got: ByteArray? = null
             while (true) {
-                // The waiters stay cancellable: a stopped download does not sit on someone else's fetch.
-                if (!active()) throw CancellationException()
+                // Waiters stay stoppable: a stopped download does not sit on someone else's fetch, and
+                // then goes without the list (it never throws: the pack is verified and must be recorded).
+                // The one that fetches runs the task itself and never checks.
+                if (first != null && !active()) return counted
                 try {
                     got = task.get(1, java.util.concurrent.TimeUnit.SECONDS)
                     break
