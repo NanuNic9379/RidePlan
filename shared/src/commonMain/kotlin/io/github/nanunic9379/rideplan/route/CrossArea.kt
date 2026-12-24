@@ -82,13 +82,15 @@ object CrossArea {
     fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
         // The same ride is split again by the download plan, the message, the list of areas to read:
         // a ride with no way across costs the most, so the last few answers are kept.
-        recent.firstOrNull { it.points == points && it.areas == areas }?.let { return it.legs }
+        val sign = areas.map { it.id to it.release }
+        recent.firstOrNull { it.points == points && it.sign == sign }?.let { return it.legs }
         val legs = compute(areas, points)
-        recent = (listOf(Split(areas, points, legs)) + recent).take(RECENT)
+        recent = (listOf(Split(sign, points, legs)) + recent).take(RECENT)
         return legs
     }
 
-    private class Split(val areas: List<RoutingArea>, val points: List<LatLon>, val legs: List<AreaLeg>?)
+    /** [sign]: the id and build of each area, so a list parsed again from the same index is the same key and no area outline is kept. */
+    private class Split(val sign: List<Pair<String, String>>, val points: List<LatLon>, val legs: List<AreaLeg>?)
 
     /** Replaced as a whole, never changed: callers on different threads at worst lose an entry. */
     private var recent: List<Split> = emptyList()
@@ -200,14 +202,14 @@ object CrossArea {
             return (listOfNotNull(line) + others).also { met[key] = it }
         }
 
-        // What cannot go on from an area, on one piece of it, with this many areas left: failed already.
-        val dead = HashSet<Triple<String, Int, Int>>()
+        // What cannot go on from an area, on one piece of it, with this many areas left and these areas already used: failed already.
+        val deadUsed = HashSet<Pair<Triple<String, Int, Int>, Set<String>>>()
 
         fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
             meets(cur, b, at).firstOrNull()?.let { return listOf(b to it) }
             if (left == 0 || searches > MAX_SEARCHES) return null
             val state = Triple(cur.id, cur.ringOf(at), left)
-            if (state in dead) return null
+            if ((state to used) in deadUsed) return null
             val here = distanceKm(at, to)
             val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used && boxesMeet(cur, it) }
                 .flatMap { c -> meets(cur, c, at).filter { distanceKm(it, to) < here }.map { c to it } }
@@ -216,7 +218,7 @@ object CrossArea {
                 val rest = go(c, j, used + c.id, left - 1) ?: continue
                 return listOf(c to j) + rest
             }
-            dead += state
+            deadUsed += state to used
             return null
         }
         // The fewest areas in between first: every one is a leg routed, and a junction on the way.
