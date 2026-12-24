@@ -3654,4 +3654,38 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Share</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">Share %1$d ride</item>
+        <item quantity="other">Share %1$d rides</item>
+    </plurals>
+    <string name="bundle_link_hint">Scan with RidePlan on the other phone, or send the link.</string>
+    <string name="bundle_share_link">Share link</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d ride · %2$s</item>
+        <item quantity="other">%1$d rides · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">These rides are too many for a QR. Works with no signal: the other rider opens the file and RidePlan does the rest.</string>
+    <string name="bundle_share_file">Share file</string>
+    <string name="bundle_privacy_note">Start and finish can reveal where you live or keep your bike. Your private zones are cut out of every ride.</string>
+    <string name="bundle_nothing_to_share">Every selected ride is inside your private zones, so there is nothing to share.</string>
+    <plurals name="bundle_received_from">
+        <item quantity="one">%1$d ride received from %2$s</item>
+        <item quantity="other">%1$d rides received from %2$s</item>
+    </plurals>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d ride received</item>
+        <item quantity="other">%1$d rides received</item>
+    </plurals>
+    <string name="bundle_already_saved">Already saved</string>
+    <plurals name="bundle_import">
+        <item quantity="one">Import %1$d ride</item>
+        <item quantity="other">Import %1$d rides</item>
+    </plurals>
+    <string name="bundle_not_now">Not now</string>
+    <string name="share_many_switch">Share several rides at once</string>
+    <string name="share_many_help">Adds Share to the rides you select in the list: RidePlan sends them as one link and QR when they fit, or as one file when they do not. Off: the button is hidden. Receiving rides sent this way always works.</string>
+    <string name="settings_syn_share_many">share, send, several rides, multiple rides, bulk, QR, link, file, rideplan file, select</string>
+    <string name="whats_new_894_share_many">Select several rides in Rides and tap Share: RidePlan sends them together as one link and QR, or as one file when there are too many. The other rider sees what arrived and picks which to keep. It has its own switch in Settings.</string>
 </resources>

@@ -960,6 +960,12 @@ class MainActivity : ComponentActivity() {
     private fun openText(text: String) {
         // An invite to a group without a ride (#835): the card asks whether to join; nothing is sent.
         io.github.nanunic9379.rideplan.ride.GroupLink.parse(text)?.let { rides.groupJoin = it; return }
+        // Several rides in one link (#850): the dialog lists them.
+        if (io.github.nanunic9379.rideplan.ride.RideBundle.isLink(text)) {
+            runCatching { io.github.nanunic9379.rideplan.ride.RideBundle.decodeLink(text) }
+                .onSuccess { rides.bundleIn = it }.onFailure { rides.error = it }
+            return
+        }
         val parsed = ExternalDestinations.parse(text)
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {
@@ -1485,6 +1491,7 @@ class MainActivity : ComponentActivity() {
                 type = when {
                     files.all { it.first.endsWith(".csv") } -> "text/csv"
                     files.all { it.first.endsWith(".json") } -> "application/json"
+                    files.all { it.first.endsWith(".${io.github.nanunic9379.rideplan.ride.RideBundle.FILE_EXTENSION}") } -> io.github.nanunic9379.rideplan.ride.RideBundle.FILE_MIME
                     else -> "application/gpx+xml"
                 }
                 clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
@@ -1646,7 +1653,18 @@ class MainActivity : ComponentActivity() {
     /** A file from another app: never a local file or one of this app's own providers (#security). */
     private fun loadFile(uri: Uri) {
         if (!RideIntake.mayRead(uri, packageName)) return showIncomingError(ImportError.FILE_UNREADABLE)
-        loadIncoming { RideIntake.fromUri(this, uri) }
+        // A .rideplan file holds several rides (#850) and opens a list; anything else is one ride.
+        session.viewModelScope.launch {
+            val bundle = withContext(Dispatchers.IO) {
+                runCatching { RideIntake.bundleOrNull(this@MainActivity, uri) }
+            }
+            val received = bundle.getOrNull()
+            when {
+                received != null -> { rides.error = null; rides.bundleIn = received }
+                bundle.isFailure -> rides.error = bundle.exceptionOrNull()
+                else -> loadIncoming { RideIntake.fromUri(this@MainActivity, uri) }
+            }
+        }
     }
 
     /** A ride from outside: a plan being drawn is never replaced by it, the same as for an incoming place. */

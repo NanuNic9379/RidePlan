@@ -391,6 +391,9 @@ class RideScreenState {
 
     /** An invite to a group without a ride was opened or scanned (#835): the card asks whether to join. */
     var groupJoin by mutableStateOf<GroupLink.Invite?>(null)
+
+    /** Several rides arrived in one link or file (#850): the dialog lists them and imports the ticked ones. */
+    var bundleIn by mutableStateOf<RideBundle.Received?>(null)
     /**
      * A new ride being planned on the map (#33). [ride] is then the draft's ride, routed after
      * every change, and is not saved until "Done".

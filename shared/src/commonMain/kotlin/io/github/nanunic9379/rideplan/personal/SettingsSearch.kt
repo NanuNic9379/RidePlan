@@ -60,6 +60,9 @@ import io.github.nanunic9379.rideplan.resources.pip_title
 import io.github.nanunic9379.rideplan.resources.place_details_online_help
 import io.github.nanunic9379.rideplan.resources.place_online_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_place_details
+import io.github.nanunic9379.rideplan.resources.share_many_help
+import io.github.nanunic9379.rideplan.resources.share_many_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_share_many
 import io.github.nanunic9379.rideplan.resources.external_links_help
 import io.github.nanunic9379.rideplan.resources.external_links_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
@@ -295,6 +298,10 @@ object SettingEntries {
         "external_links", SettingsSection.PLANNING, Res.string.external_links_switch, Res.string.external_links_help, Res.string.settings_syn_external_links,
         toggle = switchOf({ it.openExternalLinks }) { copy(openExternalLinks = it) },
     )
+    val ShareMany = SettingEntry(
+        "share_many", SettingsSection.PLANNING, Res.string.share_many_switch, Res.string.share_many_help, Res.string.settings_syn_share_many,
+        toggle = switchOf({ it.shareMany }) { copy(shareMany = it) },
+    )
     val Weather = SettingEntry(
         "weather", SettingsSection.PLANNING, Res.string.weather_switch, Res.string.weather_help, Res.string.settings_syn_weather,
         toggle = switchOf({ it.weatherForecast }) { copy(weatherForecast = it) },
@@ -431,7 +438,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

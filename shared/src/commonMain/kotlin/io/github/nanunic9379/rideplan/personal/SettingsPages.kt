@@ -889,6 +889,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.ShareMany,
+            checked = s.shareMany,
+            onChecked = { v -> store.editSettings { copy(shareMany = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.Weather,
             checked = s.weatherForecast,
             onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },

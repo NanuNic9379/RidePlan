@@ -143,6 +143,11 @@ import io.github.nanunic9379.rideplan.resources.snack_rides_deleted
 import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
+import io.github.nanunic9379.rideplan.resources.bundle_nothing_to_share
+import io.github.nanunic9379.rideplan.resources.rides_share_selected
+import io.github.nanunic9379.rideplan.ride.BundleShareDialog
+import io.github.nanunic9379.rideplan.ride.RideBundle
+import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
 import io.github.nanunic9379.rideplan.resources.sort_done
@@ -277,6 +282,8 @@ fun RidesTab(
     var actionsFor by remember { mutableStateOf<String?>(null) }
     var shareFor by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var bundlePlan by remember { mutableStateOf<RideBundle.Plan?>(null) }
+    val nothingToShare = stringResource(Res.string.bundle_nothing_to_share)
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
@@ -329,6 +336,9 @@ fun RidesTab(
             },
         )
     }
+    bundlePlan?.let { plan ->
+        BundleShareDialog(plan, sendLink = actions?.shareText, sendFile = actions?.shareFiles?.let { send -> { name, content -> send(listOf(name to content)) } }, onDismiss = { bundlePlan = null })
+    }
     // Here, not in the actions sheet: the QR of a shared link stays up after that sheet is gone.
     RideShareHost(store, rides, actions, platform, shareFor?.let { id -> data.rides.firstOrNull { it.id == id } }, onDismiss = { shareFor = null })
 
@@ -354,6 +364,22 @@ fun RidesTab(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
+                if (data.settings.shareMany && actions?.shareText != null && actions.shareFiles != null) {
+                    IconButton(
+                        onClick = {
+                            // The private zones and the trimmed ends apply to every ride, like a single share.
+                            val entries = data.rides.filter { it.id in selection }.mapNotNull { saved ->
+                                val preview = SharePreview.of(saved.toRide(), data.privateZones, trimEnds = true, hideZones = true)
+                                if (preview.empty) null else savedRideEntry(store, rides, saved, preview.ride)
+                            }
+                            val plan = RideBundle.plan(entries, data.profile.name.ifBlank { null })
+                            if (plan == null) snackbar?.let { scope.launch { it.showSnackbar(nothingToShare) } } else bundlePlan = plan
+                        },
+                        modifier = Modifier.size(Touch.Glove),
+                    ) {
+                        Icon(AppIcons.Share, contentDescription = stringResource(Res.string.rides_share_selected))
+                    }
+                }
                 IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(Touch.Glove)) {
                     Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.rides_delete_selected), tint = MaterialTheme.colorScheme.error)
                 }

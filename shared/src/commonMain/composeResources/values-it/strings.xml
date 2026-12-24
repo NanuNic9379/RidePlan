@@ -3653,4 +3653,38 @@
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>
     <string name="zone_share_note">In una zona privata la tua posizione esatta non viene mai inviata. L’area approssimativa (circa 5 km, senza velocità né direzione) permette agli amici di vedere più o meno dove sei; con Non inviare nulla sparisci dalla loro mappa finché non esci.</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Condividi</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">Condividi %1$d giro</item>
+        <item quantity="other">Condividi %1$d giri</item>
+    </plurals>
+    <string name="bundle_link_hint">Inquadralo con RidePlan sull’altro telefono, oppure invia il link.</string>
+    <string name="bundle_share_link">Condividi il link</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d giro · %2$s</item>
+        <item quantity="other">%1$d giri · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">Sono troppi giri per un QR. Funziona anche senza rete: l’altra persona apre il file e RidePlan fa il resto.</string>
+    <string name="bundle_share_file">Condividi il file</string>
+    <string name="bundle_privacy_note">Partenza e arrivo possono rivelare dove abiti o tieni la moto. Le tue zone private vengono tagliate da ogni giro.</string>
+    <string name="bundle_nothing_to_share">Ogni giro selezionato è dentro le tue zone private, quindi non c’è nulla da condividere.</string>
+    <plurals name="bundle_received_from">
+        <item quantity="one">%1$d giro ricevuto da %2$s</item>
+        <item quantity="other">%1$d giri ricevuti da %2$s</item>
+    </plurals>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d giro ricevuto</item>
+        <item quantity="other">%1$d giri ricevuti</item>
+    </plurals>
+    <string name="bundle_already_saved">Già salvato</string>
+    <plurals name="bundle_import">
+        <item quantity="one">Importa %1$d giro</item>
+        <item quantity="other">Importa %1$d giri</item>
+    </plurals>
+    <string name="bundle_not_now">Non ora</string>
+    <string name="share_many_switch">Condividi più giri insieme</string>
+    <string name="share_many_help">Aggiunge Condividi ai giri che selezioni nell’elenco: RidePlan li invia come un solo link con QR quando ci stanno, altrimenti come un solo file. Disattivato: il pulsante è nascosto. Ricevere giri inviati così funziona sempre.</string>
+    <string name="settings_syn_share_many">condividi, invia, più giri, molti giri, QR, link, file, file rideplan, seleziona</string>
+    <string name="whats_new_894_share_many">Seleziona più giri in Giri e tocca Condividi: RidePlan li invia insieme come un link con QR, o come un file se sono troppi. L’altra persona vede cosa è arrivato e sceglie quali tenere. Ha un interruttore tutto suo nelle Impostazioni.</string>
 </resources>
