@@ -15,6 +15,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.route.PackProgress
+import io.github.nanunic9379.rideplan.route.ParallelRun
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
@@ -155,6 +156,9 @@ class RouteService(context: Context) {
 
     /** Packs a download is installing right now: no cleanup touches them (#418). */
     private val installing = java.util.concurrent.ConcurrentHashMap.newKeySet<PackRef>()
+
+    /** Bytes of the packs being unpacked now, by all downloads: counted against the free space (#898). */
+    private val reservedBytes = java.util.concurrent.atomic.AtomicLong(0)
 
     private fun ledger(): AutoDataLedger = AutoDataLedger.decode(runCatching { ledgerFile.readText() }.getOrNull())
 
@@ -359,13 +363,11 @@ class RouteService(context: Context) {
             // Bytes of every pack so far, summed for the caller; the packs run at the same time.
             val tally = PackProgress(progress)
             // A block's fuel list serves all its cells (#653): fetched once per download, counted once.
-            val fuelFiles = HashMap<String, ByteArray?>()
-            fun fetch(pack: RoutingPack, active: () -> Boolean) {
+            val fuelFiles = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<ByteArray?>>()
+            fun fetchPack(pack: RoutingPack, active: () -> Boolean) {
                 // One staging directory per pack: concurrent downloads never share files.
                 val packStaging = File(staging, pack.id)
                 packStaging.deleteRecursively()
-                // Checked again before each unpack: other downloads may have used the space meanwhile.
-                if (!StorageFull.hasRoom(dir.usableSpace, pack.bytes)) throw RouteException(RouteError.NO_SPACE)
                 packStaging.mkdirs()
                 val digest = MessageDigest.getInstance("SHA-256")
                 get((pack.release?.let(::releaseUrl) ?: base) + pack.file).use { raw ->
@@ -404,11 +406,8 @@ class RouteService(context: Context) {
                 }
                 var fuelBytes = 0L
                 pack.fuel?.let { fuel ->
-                    // Small lists: one at a time, so that a shared list is fetched and counted once.
-                    synchronized(fuelFiles) {
-                        if (fuel.file !in fuelFiles) fuelBytes = fuel.bytes
-                        downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles)
-                    }
+                    // A shared list is fetched once, by the first pack that needs it, and counted once.
+                    fuelBytes = downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles, active = active)
                 }
                 synchronized(packLock) {
                     area.installed.appendText(pack.id + "\n")
@@ -418,32 +417,26 @@ class RouteService(context: Context) {
                 synchronized(tally) { tally.finish(pack.id, pack.bytes + fuelBytes) }
                 packStaging.deleteRecursively()
             }
+            // Space is checked again before each unpack: other downloads may have used it meanwhile,
+            // and so may the packs being unpacked at the same time, which are reserved here.
+            fun fetch(pack: RoutingPack, active: () -> Boolean) {
+                synchronized(reservedBytes) {
+                    if (!StorageFull.hasRoom(dir.usableSpace, reservedBytes.get() + pack.bytes)) throw RouteException(RouteError.NO_SPACE)
+                    reservedBytes.addAndGet(pack.bytes)
+                }
+                try {
+                    fetchPack(pack, active)
+                } finally {
+                    reservedBytes.addAndGet(-pack.bytes)
+                }
+            }
             val width = minOf(parallel, plan.packs.size)
             if (width <= 1) {
                 for (pack in plan.packs) fetch(pack, isActive)
             } else {
-                // The first failure stops the others; it is the one reported.
-                val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
-                val queue = java.util.concurrent.ConcurrentLinkedQueue(plan.packs)
-                val active = { failure.get() == null && isActive() }
-                val pool = java.util.concurrent.Executors.newFixedThreadPool(width)
-                try {
-                    repeat(width) {
-                        pool.execute {
-                            try {
-                                while (active()) fetch(queue.poll() ?: break, active)
-                            } catch (e: Throwable) {
-                                failure.compareAndSet(null, e)
-                            }
-                        }
-                    }
-                } finally {
-                    // Wait for every worker: nothing may still write into the staging directory afterwards.
-                    pool.shutdown()
-                    while (!pool.awaitTermination(1, java.util.concurrent.TimeUnit.SECONDS)) failure.compareAndSet(null, CancellationException())
-                }
-                failure.get()?.let { throw it }
-                if (!isActive()) throw CancellationException()
+                // The first failure stops the others and is the one reported; packs left unstarted mean a stop.
+                val left = ParallelRun.run(plan.packs, width, isActive, ::fetch)
+                if (left > 0) throw CancellationException()
             }
             downloadRoadNotes(area, base, plan.cells)
             plan.cells.places?.let { downloadPlaces(area, base, it) }
@@ -461,35 +454,54 @@ class RouteService(context: Context) {
      * list the ride still routes, and the ride sheet says the stations are unknown there.
      */
     private fun downloadFuel(
-        area: AreaFiles, base: String, pack: RoutingPack, fuel: FuelFile, fetched: MutableMap<String, ByteArray?>,
-        build: String? = null,
-    ) {
+        area: AreaFiles, base: String, pack: RoutingPack, fuel: FuelFile,
+        fetched: java.util.concurrent.ConcurrentMap<String, java.util.concurrent.FutureTask<ByteArray?>>,
+        build: String? = null, active: () -> Boolean = { true },
+    ): Long {
+        var counted = 0L
         val fuelDir = area.fuel
         // A list fetched on its own [build] has its own part file: a download of the area may write the same cell.
         val part = File(fuelDir, pack.id + (if (build == null) "" else "." + java.util.UUID.randomUUID()) + ".tsv.part")
         try {
             fuelDir.mkdirs()
-            // Several cells of a block read the same file: one download (null: it failed, not tried again).
-            val bytes = if (fuel.file in fetched) fetched[fuel.file] else {
+            // Several cells of a block read the same file: one download, made outside any lock by
+            // the first cell, the others wait for it (null: it failed, not tried again).
+            val mine = java.util.concurrent.FutureTask<ByteArray?> {
                 val got = try {
                     get(base + fuel.file).use { RouteStream.readCapped(it, MAX_FUEL_BYTES) }
                 } catch (e: IOException) {
                     null
                 }
-                val ok = got?.takeIf {
-                    RouteStream.sha256Hex(it) == fuel.sha256
+                got?.takeIf { RouteStream.sha256Hex(it) == fuel.sha256 }
+            }
+            val first = fetched.putIfAbsent(fuel.file, mine)
+            val task = first ?: mine
+            if (first == null) {
+                counted = fuel.bytes
+                mine.run()
+            }
+            var got: ByteArray? = null
+            while (true) {
+                // The waiters stay cancellable: a stopped download does not sit on someone else's fetch.
+                if (!active()) throw CancellationException()
+                try {
+                    got = task.get(1, java.util.concurrent.TimeUnit.SECONDS)
+                    break
+                } catch (e: java.util.concurrent.TimeoutException) {
+                    continue
+                } catch (e: java.util.concurrent.ExecutionException) {
+                    break
                 }
-                fetched[fuel.file] = ok
-                ok
-            } ?: return
+            }
+            val bytes = got ?: return counted
             val text = bytes.decodeToString()
             // A shared list holds the cells of its block: this cell's section, as a one-cell list.
-            val own = if (fuel.shared) FuelData.section(text, pack.id) ?: return else text
+            val own = if (fuel.shared) FuelData.section(text, pack.id) ?: return counted else text
             FuelData.parse(own)
             part.writeText(own)
             val target = File(fuelDir, pack.id + ".tsv")
             // The area moved to a new build meanwhile (its lists were wiped): this list is of the old cells.
-            if (build != null && area.cells()?.build != build) return
+            if (build != null && area.cells()?.build != build) return counted
             target.delete()
             part.renameTo(target)
         } catch (e: IOException) {
@@ -499,6 +511,7 @@ class RouteService(context: Context) {
         } finally {
             part.delete()
         }
+        return counted
     }
 
     /**
@@ -562,7 +575,7 @@ class RouteService(context: Context) {
     private fun fetchFuel(wanted: List<Pair<String, RoutingPack>>) {
         val releases = areas().associate { it.id to it.release }
         // Cells of one block share one file: one download for all of them.
-        val fetched = HashMap<String, ByteArray?>()
+        val fetched = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<ByteArray?>>()
         for ((areaId, pack) in wanted) {
             // A download of the area is writing this cell: it brings the list itself.
             if (PackRef(areaId, pack.id) in installing) continue
