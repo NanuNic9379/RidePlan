@@ -3657,7 +3657,7 @@
     <string name="settings_syn_member_details">membro, amico, segnaposto, tocco, dettagli, vai lì, percorso verso un amico, gruppo, scheda</string>
     <string name="whats_new_892_member_card">Tocca sulla mappa un membro del gruppo o un amico: una scheda mostra chi è, quanto è recente la sua posizione e quanto dista, con Vai lì per pianificare la strada e Apri il gruppo. Non viene inviato nulla a nessuno. Si disattiva in Impostazioni, Persone e privacy, Dettagli del membro al tocco.</string>
     <string name="whats_new_893_zone_area">Zone private: dentro una zona la condivisione live ora invia solo l’area approssimativa (circa 5 km, senza velocità né direzione) invece di niente, e resti sulla mappa degli amici. Puoi ancora scegliere di non inviare nulla, in Tu, Zone private.</string>
-    <string name="whats_new_897_shorter_variant">Sistemalo può ora proporre la variante più corta di un giro: se ti porta a destinazione prima del tramonto, vedi la nuova distanza, l’orario di arrivo e cosa risolve prima di confermare, e Annulla rimette il giro com’era. Si può disattivare nelle Impostazioni.</string>
+    <string name="whats_new_1302_shorter_variant">Sistemalo può ora proporre la variante più corta di un giro: se ti porta a destinazione prima del tramonto, vedi la nuova distanza, l’orario di arrivo e cosa risolve prima di confermare, e Annulla rimette il giro com’era. Si può disattivare nelle Impostazioni.</string>
     <string name="zone_share_title">In una zona privata</string>
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>

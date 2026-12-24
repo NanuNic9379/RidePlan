@@ -3676,7 +3676,7 @@
     <string name="settings_syn_member_details">miembro, amigo, marcador, tocar, detalles, ir allí, ruta al amigo, grupo, tarjeta</string>
     <string name="whats_new_892_member_card">Toca en el mapa a un miembro del grupo o a un amigo: una tarjeta muestra quién es, qué tan reciente es su posición y a qué distancia, con Ir allí para planificar el camino y Abrir grupo. No se envía nada a nadie. Se desactiva en Ajustes, Personas y privacidad, Detalles del miembro al tocar.</string>
     <string name="whats_new_893_zone_area">Zonas privadas: dentro de una, compartir en directo ahora envía solo el área aproximada (unos 5 km, sin velocidad ni dirección) en vez de nada, y sigues en el mapa de tus amigos. Aún puedes elegir no enviar nada, en Tú, Zonas privadas.</string>
-    <string name="whats_new_897_shorter_variant">Arreglarlo ahora puede ofrecer la variante más corta de una ruta: si llegas antes de la puesta de sol, ves la nueva distancia, la hora de llegada y qué resuelve antes de confirmar, y Deshacer deja la ruta como estaba. Se puede desactivar en Ajustes.</string>
+    <string name="whats_new_1302_shorter_variant">Arreglarlo ahora puede ofrecer la variante más corta de una ruta: si llegas antes de la puesta de sol, ves la nueva distancia, la hora de llegada y qué resuelve antes de confirmar, y Deshacer deja la ruta como estaba. Se puede desactivar en Ajustes.</string>
     <string name="zone_share_title">En una zona privada</string>
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>

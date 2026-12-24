@@ -3658,7 +3658,7 @@
     <string name="settings_syn_member_details">member, friend, marker, tap, details, go there, route to friend, group, card</string>
     <string name="whats_new_892_member_card">Tap a group member or a friend on the map: a card shows who they are, how fresh their position is and how far, with Go there to plan the way and Open group. Nothing is sent to anyone. Switch it off in Settings, People and privacy, Member details on tap.</string>
     <string name="whats_new_893_zone_area">Private zones: inside one, live sharing now sends only the approximate area (about 5 km, no speed or direction) instead of nothing, and you stay on your friends’ map. You can still choose to send nothing, in You, Private zones.</string>
-    <string name="whats_new_897_shorter_variant">Fix it can now offer the shorter variant of a ride: when it gets you there before sunset, you see the new distance, the arrival time and what it fixes before you confirm, and Undo puts the ride back. You can turn it off in Settings.</string>
+    <string name="whats_new_1302_shorter_variant">Fix it can now offer the shorter variant of a ride: when it gets you there before sunset, you see the new distance, the arrival time and what it fixes before you confirm, and Undo puts the ride back. You can turn it off in Settings.</string>
     <string name="zone_share_title">In a private zone</string>
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>

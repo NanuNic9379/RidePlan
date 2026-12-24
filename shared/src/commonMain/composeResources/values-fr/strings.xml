@@ -3676,7 +3676,7 @@
     <string name="settings_syn_member_details">membre, ami, repère, toucher, détails, y aller, itinéraire vers un ami, groupe, fiche</string>
     <string name="whats_new_892_member_card">Touchez sur la carte un membre du groupe ou un ami : une fiche montre qui c’est, la fraîcheur de sa position et sa distance, avec Y aller pour planifier le chemin et Ouvrir le groupe. Rien n’est envoyé à personne. À désactiver dans Réglages, Personnes et confidentialité, Détails du membre au toucher.</string>
     <string name="whats_new_893_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
-    <string name="whats_new_897_shorter_variant">Corriger peut maintenant proposer la variante plus courte d’une sortie : si elle vous fait arriver avant le coucher du soleil, vous voyez la nouvelle distance, l’heure d’arrivée et ce qu’elle règle avant de confirmer, et Annuler remet la sortie comme avant. Désactivable dans les Réglages.</string>
+    <string name="whats_new_1302_shorter_variant">Corriger peut maintenant proposer la variante plus courte d’une sortie : si elle vous fait arriver avant le coucher du soleil, vous voyez la nouvelle distance, l’heure d’arrivée et ce qu’elle règle avant de confirmer, et Annuler remet la sortie comme avant. Désactivable dans les Réglages.</string>
     <string name="zone_share_title">Dans une zone privée</string>
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>

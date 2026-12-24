@@ -3657,7 +3657,7 @@
     <string name="settings_syn_member_details">mitglied, freund, markierung, antippen, details, hinfahren, route zum freund, gruppe, karte</string>
     <string name="whats_new_892_member_card">Tippe auf der Karte ein Gruppenmitglied oder einen Freund an: Eine Karte zeigt, wer es ist, wie aktuell die Position ist und wie weit, mit Hinfahren zur Routenplanung und Gruppe öffnen. Es wird nichts an andere gesendet. Abschaltbar unter Einstellungen, Personen und Datenschutz, Mitglieds-Details beim Antippen.</string>
     <string name="whats_new_893_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
-    <string name="whats_new_897_shorter_variant">„Beheben“ kann jetzt die kürzere Variante einer Tour anbieten: Kommst du so vor Sonnenuntergang an, siehst du vor dem Bestätigen die neue Strecke, die Ankunftszeit und was sie löst, und „Rückgängig“ stellt die Tour wieder her. In den Einstellungen abschaltbar.</string>
+    <string name="whats_new_1302_shorter_variant">„Beheben“ kann jetzt die kürzere Variante einer Tour anbieten: Kommst du so vor Sonnenuntergang an, siehst du vor dem Bestätigen die neue Strecke, die Ankunftszeit und was sie löst, und „Rückgängig“ stellt die Tour wieder her. In den Einstellungen abschaltbar.</string>
     <string name="zone_share_title">In einer privaten Zone</string>
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>
