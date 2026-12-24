@@ -3557,6 +3557,7 @@
     <string name="ride_plan_stop_meta_day_free">Tag %1$d · %2$s</string>
     <string name="ride_plan_why_price_none">Preis: Für diesen Abschnitt gibt es keine Preise, also ist dies die letzte Tankstelle von %1$s bis %2$s vor dem Reservepunkt.</string>
     <string name="ride_plan_end_moved">Tagesende verschoben</string>
+    <string name="ride_plan_day_end_name">Tagesende %1$s</string>
     <string name="day_done_mark">Tag als erledigt markieren</string>
     <string name="whats_new_887_ride_plan_days">Ride plan, Tag für Tag: Tippe im Plan auf einen Tag, um zu sehen, warum er dort endet (Tageslicht, Kraftstoff, Kälte, dein eigenes Tempo), und verschiebe sein Ende auf einen nahen Halt oder eine Stadt. Jeder Tag zeigt Ankunft und Sonnenuntergang, und Städte benennen die Tagesenden. Bei „Tag N starten“ gelten Entfernung und Ankunft für den Tag; am Tagesende markierst du ihn als erledigt und fährst mit dem nächsten weiter. Die Tage folgen deiner Kraftstoffreserve und der Kälte der Vorhersage, und was du änderst, wird neu geplant.</string>
     <string name="update_beta_switch_title">Beta-Updates</string>
