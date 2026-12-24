@@ -514,7 +514,8 @@ class RouteService(context: Context) {
                         downloadFuel(files(areaId), releaseUrl(release), pack, pack.fuel!!, fetched)
                     }
                 }
-            }.forEach { runCatching { it.get() }.onFailure { e ->        } finally {
+            }.forEach { runCatching { it.get() } }
+        } finally {
             pool.shutdown()
         }
     }
