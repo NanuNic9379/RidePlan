@@ -85,8 +85,19 @@ class PlaceInputState {
         source = PlaceSource.SAVED
     }
 
+    /** Opening the coordinates keeps the current choice until something is typed. */
     fun openCoords() {
-        source = PlaceSource.COORDS
+        if (coords.isNotBlank()) source = PlaceSource.COORDS
+    }
+
+    /** Folding the coordinates away drops them as the choice. */
+    fun closeCoords() {
+        if (source == PlaceSource.COORDS) source = PlaceSource.NONE
+    }
+
+    /** The search text changed: a result no longer listed is no longer the choice. */
+    fun clearSearch() {
+        if (source == PlaceSource.SEARCH) source = PlaceSource.NONE
     }
 
     fun typeCoords(text: String) {
@@ -146,6 +157,7 @@ fun PlaceInput(
                 value = query,
                 onValueChange = {
                     query = it
+                    state.clearSearch()
                     results = emptyList()
                     searched = false
                     searchFailed = false
@@ -176,8 +188,15 @@ fun PlaceInput(
                     locating = true
                     locateFailed = false
                     scope.launch {
-                        state.here = locate()
-                        locating = false
+                        try {
+                            state.here = locate()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            state.here = null
+                        } finally {
+                            locating = false
+                        }
                         locateFailed = state.here == null
                     }
                 }
@@ -200,7 +219,7 @@ fun PlaceInput(
             }
         }
         var coordsOpen by remember { mutableStateOf(state.source == PlaceSource.COORDS) }
-        TextButton(onClick = { coordsOpen = !coordsOpen; if (coordsOpen) state.openCoords() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        TextButton(onClick = { coordsOpen = !coordsOpen; if (coordsOpen) state.openCoords() else state.closeCoords() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(Res.string.place_input_coords), Modifier.fillMaxWidth())
         }
         if (coordsOpen) {

@@ -66,4 +66,27 @@ class PlaceInputStateTest {
         s.typeCoords("")
         assertFalse(s.coordsInvalid)
     }
+
+    @Test
+    fun openingCoordinatesKeepsTheChoiceUntilTyped() {
+        val s = PlaceInputState()
+        s.pickSearch(result)
+        s.openCoords()
+        assertEquals(result.point, s.point)
+        s.typeCoords("45.4642, 9.1900")
+        s.closeCoords()
+        assertNull(s.point)
+    }
+
+    @Test
+    fun editingTheSearchDropsTheResult() {
+        val s = PlaceInputState()
+        s.pickSearch(result)
+        s.clearSearch()
+        assertNull(s.point)
+        s.pickHere()
+        s.here = centre
+        s.clearSearch()
+        assertEquals(centre, s.point)
+    }
 }
