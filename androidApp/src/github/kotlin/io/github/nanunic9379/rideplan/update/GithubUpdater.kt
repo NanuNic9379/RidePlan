@@ -68,6 +68,8 @@ object GithubUpdater {
         // A later page over the cap or failing ends the search instead of failing the check (#926).
         val pages = UpdateManifest.readReleasePages { page ->
             fetch("$RELEASES&page=$page", accept = "application/vnd.github+json", cap = RELEASES_PAGE_CAP)
+                // Page 1 missing stays an IOException, so the background check retries later.
+                ?: if (page == 1) throw IOException("GitHub releases list not found") else null
         }
         val list = UpdateManifest.mergeReleasePages(pages)
         return UpdateManifest.evaluateBeta(list, installed, abis, stable)
