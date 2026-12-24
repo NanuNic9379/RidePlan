@@ -610,6 +610,7 @@ class ImportActions(
 )
 
 private val RouteColor = Brand.Orange
+internal val OldRouteGrey = Color(0xFF9CA3AF)
 private val RouteCasing = Color(0xFF7A3300)
 private val StopFill = Color(0xFFFFFFFF)
 private val StopStroke = Brand.Ink
@@ -619,9 +620,14 @@ private val StopStroke = Brand.Ink
  * being calculated (or cannot be) the stops are shown alone, never joined by straight lines.
  */
 @Composable
-fun RideLayers(ride: Ride) {
+fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
     // The other route choices, drawn quietly under the chosen one (#300).
     // Built once per track, not on every recomposition: for a long ride the JSON is megabytes (#173).
+    // The road before an update, grey under everything else (#159).
+    val oldJson = remember(oldRoute) { if (oldRoute.size >= 2) lineJson(oldRoute) else EMPTY_FEATURES }
+    val old = rememberGeoJsonSource(GeoJsonData.JsonString(oldJson))
+    LineLayer(id = "ride-old-casing", source = old, color = const(Color.White), width = const(6.dp))
+    LineLayer(id = "ride-old", source = old, color = const(OldRouteGrey), width = const(4.dp))
     val othersJson = remember(ride.routeAlternatives) { alternativesJson(ride) }
     val others = rememberGeoJsonSource(GeoJsonData.JsonString(othersJson))
     LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
