@@ -1630,6 +1630,7 @@
     <string name="live_share_on">Ta position est partagée avec le groupe</string>
     <string name="live_share_offline">Partage : en attente de connexion</string>
     <string name="live_share_zone">Zone privée : ta position n’est pas envoyée</string>
+    <string name="live_share_zone_area">Zone privée : seule la zone est envoyée</string>
     <string name="live_share_stopped_arrived">Tu es arrivé : le partage de position est arrêté.</string>
     <string name="live_share_stopped_time">Partage de position arrêté après 8 heures.</string>
     <string name="live_share_dismiss">OK</string>
@@ -3627,6 +3628,7 @@
     <string name="share_live_prolong">Prolonger d’1 h</string>
     <string name="share_live_state_sending">Envoi de votre position</string>
     <string name="share_live_state_held">Retenue dans une zone privée</string>
+    <string name="share_live_state_area">Zone privée : seule la zone est envoyée</string>
     <string name="share_live_state_waiting">En attente de connexion</string>
     <string name="whats_new_890_live_pill">Tant que le partage de position en direct est actif, une petite pastille avec le temps restant s’affiche dans le coin du haut. Touchez-la pour voir qui reçoit votre position, la prolonger d’1 heure ou l’arrêter.</string>
     <string name="whats_new_889_groups">Groupes : créez un groupe et invitez vos amis avec un QR code ou un lien sans planifier de trajet, partagez votre position avec lui pendant la durée choisie et voyez ses membres sur la carte, une couleur par groupe. Un trajet peut utiliser un groupe, qui reste le vôtre ensuite. À activer dans Réglages, Personnes et confidentialité, Groupes.</string>
@@ -3665,4 +3667,9 @@
     <string name="member_details_setting_help">Touchez sur la carte un membre du groupe ou un compagnon de route pour voir qui c’est, la fraîcheur de sa position et sa distance, et pour planifier le chemin jusqu’à lui. L’ouvrir n’envoie rien à personne. Désactivé : les repères ne réagissent pas au toucher.</string>
     <string name="settings_syn_member_details">membre, ami, repère, toucher, détails, y aller, itinéraire vers un ami, groupe, fiche</string>
     <string name="whats_new_892_member_card">Touchez sur la carte un membre du groupe ou un ami : une fiche montre qui c’est, la fraîcheur de sa position et sa distance, avec Y aller pour planifier le chemin et Ouvrir le groupe. Rien n’est envoyé à personne. À désactiver dans Réglages, Personnes et confidentialité, Détails du membre au toucher.</string>
+    <string name="whats_new_893_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
+    <string name="zone_share_title">Dans une zone privée</string>
+    <string name="zone_share_area">Envoyer la zone approximative</string>
+    <string name="zone_share_nothing">Ne rien envoyer</string>
+    <string name="zone_share_note">Dans une zone privée, ta position exacte n’est jamais envoyée. La zone approximative (environ 5 km, sans vitesse ni direction) laisse tes amis voir à peu près où tu es ; avec Ne rien envoyer, tu disparais de leur carte jusqu’à ta sortie.</string>
 </resources>

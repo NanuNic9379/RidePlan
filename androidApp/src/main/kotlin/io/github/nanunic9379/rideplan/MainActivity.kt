@@ -665,6 +665,7 @@ class MainActivity : ComponentActivity() {
             relays = { nostrNow.data.relays },
             zones = { storeNow.data.privateZones },
             picture = { storeNow.data.profile.groupPicture },
+            inZone = { storeNow.data.settings.inPrivateZone },
         )
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,

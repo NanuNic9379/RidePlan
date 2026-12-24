@@ -27,6 +27,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.live.PrivateZoneShare
+import io.github.nanunic9379.rideplan.personal.ChoiceSettingRow
+import io.github.nanunic9379.rideplan.personal.editSettings
+import io.github.nanunic9379.rideplan.resources.zone_share_area
+import io.github.nanunic9379.rideplan.resources.zone_share_note
+import io.github.nanunic9379.rideplan.resources.zone_share_nothing
+import io.github.nanunic9379.rideplan.resources.zone_share_title
 import io.github.nanunic9379.rideplan.resources.zones_add
 import io.github.nanunic9379.rideplan.resources.zones_candidate
 import io.github.nanunic9379.rideplan.resources.zones_candidate_unnamed
@@ -78,6 +85,13 @@ fun PrivateZonesSection(store: ProfileStore) {
                 }
             }
         }
+        val share = store.data.settings.inPrivateZone
+        ChoiceSettingRow(
+            stringResource(Res.string.zone_share_title),
+            listOf(stringResource(Res.string.zone_share_area), stringResource(Res.string.zone_share_nothing)),
+            PrivateZoneShare.entries.indexOf(share).coerceAtLeast(0),
+            note = stringResource(Res.string.zone_share_note),
+        ) { i -> store.editSettings { copy(inPrivateZone = PrivateZoneShare.entries[i]) } }
         FilledTonalButton(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = Radius.Control) {
             Text(stringResource(Res.string.zones_add))
         }

@@ -45,11 +45,13 @@ class RoomShareHubTest {
     private var dayEndMs = 10 * HOUR
     private val group = RideGroup("ride-1", RideGroupKey.random().code, nickname = "Nico")
     private val home = PrivateZone("h", "Home", 45.0, 9.0, 500)
+    private var inZone = PrivateZoneShare.NOTHING
     private val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = dispatcher, wallClock = { 1_000_000L + now }, msToDayEnd = { dayEndMs }).apply {
         source = LiveShareSource(
             groupFor = { id -> group.takeIf { id == it.savedId } },
             relays = { listOf("wss://relay.test") },
             zones = { listOf(home) },
+            inZone = { inZone },
         )
     }
 
@@ -235,6 +237,22 @@ class RoomShareHubTest {
         assertFalse(hub.extendRoomSharing())
         assertTrue(hub.startSharing("ride-1"))
         assertFalse(hub.extendRoomSharing())
+    }
+
+    @Test
+    fun roomSharingSendsTheAreaInsideAPrivateZoneByDefault() {
+        inZone = PrivateZoneShare.AREA
+        hub.startRoomSharing("ride-1", null, HOUR, SharePrecision.EXACT)
+        settle()
+        hub.onFix(fix(45.0))
+        settle()
+        assertEquals(1, relays.events())
+        assertTrue(hub.status!!.areaOnly)
+        advance(SharePolicy.MAX_INTERVAL_MS)
+        hub.onFix(fix(45.1))
+        settle()
+        assertEquals(2, relays.events(), "the chosen precision applies again outside")
+        assertFalse(hub.status!!.areaOnly)
     }
 
     @Test

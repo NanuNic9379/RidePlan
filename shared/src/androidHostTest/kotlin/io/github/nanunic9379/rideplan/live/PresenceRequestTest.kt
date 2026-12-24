@@ -32,7 +32,7 @@ class PresenceRequestTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private inner class Phone(val zones: List<PrivateZone> = emptyList()) {
+    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         @Volatile var now = 0L
@@ -41,6 +41,7 @@ class PresenceRequestTest {
                 groupFor = { id -> groups.resolve(id) },
                 relays = { listOf("wss://one.example.org") },
                 zones = { zones },
+                inZone = { inZone },
             )
         }
         val fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 0.0, bearing = 0.0)
@@ -78,9 +79,24 @@ class PresenceRequestTest {
     }
 
     @Test
-    fun aMemberInAPrivateZoneDoesNotAnswer() = runBlocking {
+    fun aMemberInAPrivateZoneAnswersWithTheAreaOnly() = runBlocking {
         val home = PrivateZone("h", "Home", 41.3, 16.3, 500)
         val gory = Phone(zones = listOf(home))
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        val heard = nico.listen(nicoId)
+        val seen = withTimeout(5_000) { heard.receive() }.single()
+        val area = RoomSharePolicy.applyPrecision(LiveFix(lat = 41.3, lon = 16.3), SharePrecision.CITY)
+        assertEquals(area.lat, seen.lat, 1e-9)
+        assertEquals(area.lon, seen.lon, 1e-9)
+        assertNull(seen.speedKmh)
+    }
+
+    @Test
+    fun aMemberInAPrivateZoneWhoSendsNothingDoesNotAnswer() = runBlocking {
+        val home = PrivateZone("h", "Home", 41.3, 16.3, 500)
+        val gory = Phone(zones = listOf(home), inZone = PrivateZoneShare.NOTHING)
         val nico = Phone()
         val (goryId, nicoId) = join(gory, "Barletta", nico)
         shareOnce(gory, goryId)
@@ -139,7 +155,11 @@ class PresenceRequestTest {
     fun theScheduleWithholdsAPositionInAPrivateZoneAndAppliesTheSamePrecision() {
         val fix = Fix(LatLon(41.30004, 16.30004), 0, speedMps = 5.0, bearing = 90.0)
         val zone = PrivateZone("h", "Home", 41.3, 16.3, 500)
-        assertNull(ShareSchedule().now(fix, 1_000, listOf(zone)))
+        assertNull(ShareSchedule().now(fix, 1_000, listOf(zone), inZone = PrivateZoneShare.NOTHING))
+        val inZone = assertNotNull(ShareSchedule().now(fix, 1_000, listOf(zone)))
+        assertFalse(inZone.lat == 41.30004 && inZone.lon == 16.30004)
+        assertNull(inZone.speedKmh)
+        assertNull(inZone.headingDeg)
         val exact = assertNotNull(ShareSchedule(SharePrecision.EXACT).now(fix, 1_000, emptyList()))
         assertEquals(41.30004, exact.lat, 1e-9)
         val area = assertNotNull(ShareSchedule(SharePrecision.CITY).now(fix, 1_000, emptyList()))

@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.group_join
 import io.github.nanunic9379.rideplan.resources.live_share_offline
 import io.github.nanunic9379.rideplan.resources.live_share_zone
+import io.github.nanunic9379.rideplan.resources.live_share_zone_area
 import io.github.nanunic9379.rideplan.resources.room_share_manage_title
 import io.github.nanunic9379.rideplan.resources.group_leave
 import io.github.nanunic9379.rideplan.resources.group_link_make
@@ -363,6 +364,7 @@ fun GroupMembersCard(members: List<MemberRow>) {
                 m.you && m.sharing -> stringResource(
                     when (m.ownState) {
                         ShareLiveState.HELD_BACK -> Res.string.live_share_zone
+                        ShareLiveState.AREA_ONLY -> Res.string.live_share_zone_area
                         ShareLiveState.WAITING -> Res.string.live_share_offline
                         ShareLiveState.SENDING -> Res.string.room_share_manage_title
                     },
@@ -597,6 +599,6 @@ fun ownMemberRow(name: String, status: ShareStatus?, groupId: String): MemberRow
     val own = status?.takeIf { it.groupId == groupId }
     return MemberRow(
         name, you = true, sharing = own != null,
-        ownState = own?.let { LiveShareIndicator.state(it.inPrivateZone, it.offline) } ?: ShareLiveState.SENDING,
+        ownState = own?.let { LiveShareIndicator.state(it.inPrivateZone, it.offline, it.areaOnly) } ?: ShareLiveState.SENDING,
     )
 }

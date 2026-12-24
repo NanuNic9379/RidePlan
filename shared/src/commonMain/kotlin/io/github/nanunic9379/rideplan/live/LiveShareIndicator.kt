@@ -48,6 +48,7 @@ import io.github.nanunic9379.rideplan.resources.share_live_card_app
 import io.github.nanunic9379.rideplan.resources.share_live_card_with
 import io.github.nanunic9379.rideplan.resources.share_live_pill_desc
 import io.github.nanunic9379.rideplan.resources.share_live_prolong
+import io.github.nanunic9379.rideplan.resources.share_live_state_area
 import io.github.nanunic9379.rideplan.resources.share_live_state_held
 import io.github.nanunic9379.rideplan.resources.share_live_state_sending
 import io.github.nanunic9379.rideplan.resources.share_live_state_waiting
@@ -58,7 +59,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the live position is doing right now. The three states are told apart by the dot's shape, not by colour. */
-enum class ShareLiveState { SENDING, HELD_BACK, WAITING }
+enum class ShareLiveState { SENDING, HELD_BACK, WAITING, AREA_ONLY }
 
 /** The shape of the dot of each state: solid, a ring, a dashed ring. */
 enum class ShareDotShape { SOLID, RING, DASHED }
@@ -68,7 +69,8 @@ object LiveShareIndicator {
     const val ROW_DP = 40
 
     /** A private zone beats a missing connection: in a zone nothing is sent whatever the network does. */
-    fun state(inPrivateZone: Boolean, offline: Boolean): ShareLiveState = when {
+    fun state(inPrivateZone: Boolean, offline: Boolean, areaOnly: Boolean = false): ShareLiveState = when {
+        inPrivateZone && areaOnly -> ShareLiveState.AREA_ONLY
         inPrivateZone -> ShareLiveState.HELD_BACK
         offline -> ShareLiveState.WAITING
         else -> ShareLiveState.SENDING
@@ -76,7 +78,7 @@ object LiveShareIndicator {
 
     fun dot(state: ShareLiveState): ShareDotShape = when (state) {
         ShareLiveState.SENDING -> ShareDotShape.SOLID
-        ShareLiveState.HELD_BACK -> ShareDotShape.RING
+        ShareLiveState.HELD_BACK, ShareLiveState.AREA_ONLY -> ShareDotShape.RING
         ShareLiveState.WAITING -> ShareDotShape.DASHED
     }
 
@@ -137,6 +139,7 @@ private fun stateWords(state: ShareLiveState): String = stringResource(
     when (state) {
         ShareLiveState.SENDING -> Res.string.share_live_state_sending
         ShareLiveState.HELD_BACK -> Res.string.share_live_state_held
+        ShareLiveState.AREA_ONLY -> Res.string.share_live_state_area
         ShareLiveState.WAITING -> Res.string.share_live_state_waiting
     },
 )
@@ -201,7 +204,7 @@ fun LiveShareIndicatorHost(hub: LiveShareHub, modifier: Modifier = Modifier) {
     ticking()
     val status = hub.status?.takeIf { it.room } ?: return
     var open by remember { mutableStateOf(false) }
-    val state = LiveShareIndicator.state(status.inPrivateZone, status.offline)
+    val state = LiveShareIndicator.state(status.inPrivateZone, status.offline, status.areaOnly)
     val ms = hub.roomRemainingMs() ?: 0L
     val left = leftText(ms)
     val who = status.roomName.orEmpty()

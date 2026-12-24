@@ -1630,6 +1630,7 @@
     <string name="live_share_on">Your position is shared with the group</string>
     <string name="live_share_offline">Sharing: waiting for a connection</string>
     <string name="live_share_zone">Private zone: your position is not sent</string>
+    <string name="live_share_zone_area">Private zone · sending the area only</string>
     <string name="live_share_stopped_arrived">You arrived: position sharing stopped.</string>
     <string name="live_share_stopped_time">Position sharing stopped after 8 hours.</string>
     <string name="live_share_dismiss">OK</string>
@@ -3609,6 +3610,7 @@
     <string name="share_live_prolong">Prolong 1 h</string>
     <string name="share_live_state_sending">Sending your position</string>
     <string name="share_live_state_held">Held back in a private zone</string>
+    <string name="share_live_state_area">Private zone · sending the area only</string>
     <string name="share_live_state_waiting">Waiting for a connection</string>
     <string name="whats_new_890_live_pill">Live position sharing is in the top corner while it is on: a small pill with the time left. Tap it to see who gets your position, prolong it by 1 hour or stop.</string>
     <string name="whats_new_889_groups">Groups: create a group and invite friends by QR or link without planning a ride, share your position with it for a time you choose, and see its members on the map, one colour per group. A ride can borrow a group, and a group stays yours after it. Switch it on in Settings, People and privacy, Groups.</string>
@@ -3647,4 +3649,9 @@
     <string name="member_details_setting_help">Tap a group member or a ride friend on the map to see who they are, how fresh their position is and how far, and to plan a way there. Opening it sends nothing to anyone. Off: the markers do nothing when tapped.</string>
     <string name="settings_syn_member_details">member, friend, marker, tap, details, go there, route to friend, group, card</string>
     <string name="whats_new_892_member_card">Tap a group member or a friend on the map: a card shows who they are, how fresh their position is and how far, with Go there to plan the way and Open group. Nothing is sent to anyone. Switch it off in Settings, People and privacy, Member details on tap.</string>
+    <string name="whats_new_893_zone_area">Private zones: inside one, live sharing now sends only the approximate area (about 5 km, no speed or direction) instead of nothing, and you stay on your friends’ map. You can still choose to send nothing, in You, Private zones.</string>
+    <string name="zone_share_title">In a private zone</string>
+    <string name="zone_share_area">Send the approximate area</string>
+    <string name="zone_share_nothing">Send nothing</string>
+    <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
 </resources>

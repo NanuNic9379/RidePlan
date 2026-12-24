@@ -75,15 +75,28 @@ object SharePolicy {
 }
 
 /**
+ * What live sharing sends while the rider is inside a private zone (#866): the approximate area
+ * (the [SharePrecision.CITY] grid, nothing else) or nothing at all.
+ */
+@kotlinx.serialization.Serializable
+enum class PrivateZoneShare { AREA, NOTHING }
+
+/**
  * Decides, fix after fix, which position goes out (#199). The GPS gives a fix every second; this
- * lets one through every 15-60 s ([SharePolicy.intervalMs]) and never one inside a private zone.
+ * lets one through every 15-60 s ([SharePolicy.intervalMs]). Inside a private zone only the approximate
+ * area goes out ([PrivateZoneShare.AREA], #866): never anything finer than the [SharePrecision.CITY]
+ * grid, with no speed, heading or stop state, whatever the chosen precision; or nothing at all.
  */
 class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT) {
     private var lastSentMs: Long? = null
     private var lastHeading: Double? = null
 
-    /** The last fix was inside a private zone and was held back. */
+    /** The last fix was inside a private zone: its exact position was held back. */
     var inPrivateZone = false
+        private set
+
+    /** The last fix was inside a private zone and only the approximate area is being sent (#866). */
+    var areaOnly = false
         private set
 
     /** The position to send for [fix] at [nowMs] (monotonic), or null to send nothing now. */
@@ -94,12 +107,25 @@ class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT
         connected: Boolean,
         saver: Boolean = false,
         motion: RideMotion = MotionThresholds.of(fix.speedMps),
+        inZone: PrivateZoneShare = PrivateZoneShare.AREA,
     ): LiveFix? {
         if (!SharePolicy.allowed(fix.point, zones)) {
+            val entering = !inPrivateZone
             inPrivateZone = true
-            return null
+            if (inZone != PrivateZoneShare.AREA) {
+                areaOnly = false
+                return null
+            }
+            areaOnly = true
+            // The area moves slowly: the city interval at most, but right away on entering a zone, so the
+            // others do not keep an exact position that is now stale.
+            val last = lastSentMs
+            if (!entering && last != null && nowMs - last < RoomSharePolicy.CITY_INTERVAL_MS) return null
+            lastSentMs = nowMs
+            return RoomSharePolicy.applyPrecision(LiveFix(lat = fix.point.lat, lon = fix.point.lon), SharePrecision.CITY)
         }
         inPrivateZone = false
+        areaOnly = false
         val speedKmh = fix.speedMps?.takeIf { it.isFinite() && it >= 0 }?.times(3.6)
         val heading = fix.bearing?.takeIf { it.isFinite() }
         val turn = if (heading != null && lastHeading != null) SharePolicy.turn(lastHeading!!, heading) else null
@@ -113,12 +139,22 @@ class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT
      * The position to send right now for [fix], whatever the interval (#861: someone asked who is
      * there), or null when the normal rules withhold it (private zone). Counts as a send.
      */
-    fun now(fix: Fix, nowMs: Long, zones: List<PrivateZone>, motion: RideMotion = MotionThresholds.of(fix.speedMps)): LiveFix? {
+    fun now(
+        fix: Fix,
+        nowMs: Long,
+        zones: List<PrivateZone>,
+        motion: RideMotion = MotionThresholds.of(fix.speedMps),
+        inZone: PrivateZoneShare = PrivateZoneShare.AREA,
+    ): LiveFix? {
         if (!SharePolicy.allowed(fix.point, zones)) {
             inPrivateZone = true
-            return null
+            areaOnly = inZone == PrivateZoneShare.AREA
+            if (!areaOnly) return null
+            lastSentMs = nowMs
+            return RoomSharePolicy.applyPrecision(LiveFix(lat = fix.point.lat, lon = fix.point.lon), SharePrecision.CITY)
         }
         inPrivateZone = false
+        areaOnly = false
         val speedKmh = fix.speedMps?.takeIf { it.isFinite() && it >= 0 }?.times(3.6)
         return build(fix, nowMs, speedKmh, fix.bearing?.takeIf { it.isFinite() }, motion)
     }
