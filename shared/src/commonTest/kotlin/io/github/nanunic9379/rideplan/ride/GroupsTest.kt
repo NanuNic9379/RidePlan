@@ -286,6 +286,16 @@ class GroupsTest {
     }
 
     @Test
+    fun theIntentLinkFormOfTheWebPageIsRead() {
+        // The page's intent:// URL (#388) reaches the app as rideplan://group?d=<payload>.
+        val key = RideGroupKey.random()
+        val payload = GroupLink.encode("Crew", key).substringAfter("#")
+        assertEquals(key, GroupLink.parse("rideplan://group?d=$payload")?.key)
+        assertEquals(key, GroupLink.parse("RidePlan://group/?d=$payload")?.key)
+        assertNull(GroupLink.parse("rideplan://group?d="))
+    }
+
+    @Test
     fun damagedOrForeignLinksAreNotInvites() {
         assertNull(GroupLink.parse("rideplan://group#"))
         assertNull(GroupLink.parse("rideplan://group#!!!"))
