@@ -17,11 +17,7 @@ import json
 import re
 import sys
 
-APP_TAG = re.compile(r"^v0\.([0-9]+)\.([0-9]+)$")
-# Up to minor 2 a tag ends in the version code ("v0.2.1234"); from minor 3 it ends in a patch number that
-# restarts at 0 with every minor, and the code is the "Build N" line of the Release notes (#872).
-LEGACY_TAG_MAX_MINOR = 2
-BUILD_LINE = re.compile(r"^Build ([0-9]+)\s*$", re.M)
+APP_TAG = re.compile(r"^v0\.[0-9]+\.([0-9]+)$")
 RIDER_HEADING = re.compile(r"^\s{0,3}#{1,6}\s*for the rider\s*:?\s*$", re.I)
 RIDER_INLINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?for the rider(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+?)\s*$", re.I)
 HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
@@ -84,9 +80,8 @@ def select_prune(tags, keep):
     """Tags of app Releases to delete: all but the newest [keep] that match ^v0.M.N$ (any minor)."""
     if keep < 1:
         raise ValueError("keep must be at least 1")
-    # Newest first: by minor, then by the number at the end of the tag (patch, or code before minor 3).
     app = sorted(
-        {((int(m.group(1)), int(m.group(2))), t) for t in tags if (m := APP_TAG.match(t.strip()))}, reverse=True
+        {(int(m.group(1)), t) for t in tags if (m := APP_TAG.match(t.strip()))}, reverse=True
     )
     return [t for _, t in app[keep:]]
 
@@ -94,14 +89,10 @@ def select_prune(tags, keep):
 STABLE_VERSION = re.compile(r"^[1-9][0-9]*\.[0-9]+\.[0-9]+$")
 
 
-def beta_code(tag, body=None):
-    """Version code of a beta Release: the "Build N" line of its notes, else the number of a legacy tag
-    "v0.M.N" (M up to 2), else None."""
-    m = BUILD_LINE.search((body or "").replace("\r\n", "\n"))
-    if m and int(m.group(1)) > 0:
-        return int(m.group(1))
+def beta_code(tag):
+    """Version code of a beta tag "v0.M.N", or None."""
     m = APP_TAG.match((tag or "").strip())
-    return int(m.group(2)) if m and int(m.group(1)) <= LEGACY_TAG_MAX_MINOR else None
+    return int(m.group(1)) if m else None
 
 
 def beta_headline(body, fallback=""):
@@ -116,7 +107,7 @@ def promote_notes(releases, prev_code, code, version):
     """Notes of Stable [version]: what the betas after the last Stable (prev_code, code] brought, newest first."""
     picked = []
     for r in releases:
-        n = beta_code(r.get("tag"), r.get("body"))
+        n = beta_code(r.get("tag"))
         if n is not None and prev_code < n <= code:
             picked.append((n, r))
     lines = ["RidePlan %s" % version, ""]
@@ -126,7 +117,7 @@ def promote_notes(releases, prev_code, code, version):
             lines.append("- " + beta_headline(r.get("body"), r.get("name") or r.get("tag") or ""))
         lines.append("")
     lines += [
-        "This Release is a tested beta, promoted without a rebuild: the files are the ones of build %d, byte for byte." % code,
+        "This Release is a tested beta, promoted without a rebuild: the files are the ones of `v0.1.%d`, byte for byte." % code,
         "Verify the download: compare the SHA-256 of the file with `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`).",
         "The signing certificate is listed in [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk).",
     ]

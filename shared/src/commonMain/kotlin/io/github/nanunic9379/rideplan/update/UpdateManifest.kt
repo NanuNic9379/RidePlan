@@ -107,8 +107,7 @@ object UpdateManifest {
             .filter { it["draft"].bool() != true && it["prerelease"].bool() == true }
             .mapNotNull { r ->
                 val tag = (r["tag_name"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
-                (UpdateRules.versionCodeFromBody((r["body"] as? JsonPrimitive)?.contentOrNull) ?: UpdateRules.versionCodeFromTag(tag))
-                    ?.let { Triple(r, tag, it) }
+                UpdateRules.versionCodeFromTag(tag)?.let { Triple(r, tag, it) }
             }
             .sortedByDescending { it.third }
             .take(BETA_RELEASES_READ)

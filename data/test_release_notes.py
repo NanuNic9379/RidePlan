@@ -73,18 +73,6 @@ class Prune(unittest.TestCase):
         self.assertEqual(rn.select_prune(tags, 1), ["v0.2.342", "v0.1.341", "v0.1.340"])
         self.assertEqual(rn.beta_code("v0.2.343"), 343)
 
-    def test_prune_orders_minor_3_after_minor_2_by_minor_then_number(self):
-        # v0.3.1 (build 1301) is newer than v0.2.1299 although 1 < 1299: the minor decides first (#872).
-        tags = ["v0.2.1298", "v0.2.1299", "v0.3.0", "v0.3.1"]
-        self.assertEqual(rn.select_prune(tags, 2), ["v0.2.1299", "v0.2.1298"])
-        self.assertEqual(rn.select_prune(tags, 3), ["v0.2.1298"])
-
-    def test_beta_code_reads_the_build_line_from_minor_3(self):
-        self.assertEqual(rn.beta_code("v0.2.343"), 343)
-        self.assertIsNone(rn.beta_code("v0.3.4"))
-        self.assertEqual(rn.beta_code("v0.3.4", "Title\n\n**Which APK**\n\nBuild 1350\n"), 1350)
-        self.assertIsNone(rn.beta_code("v0.3.4", "A build 12 note"))
-
     def test_nothing_to_prune(self):
         self.assertEqual(rn.select_prune(self.TAGS, 50), [])
 

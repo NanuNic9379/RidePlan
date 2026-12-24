@@ -139,17 +139,25 @@ class UpdateChannelsTest {
         assertEquals("Title only", (UpdateManifest.evaluateBeta(onlyHelp, 340, abis) as UpdateOutcome.Available).release.notes)
     }
 
+    // --- Version reset (#872): the update parser is unchanged, so installed apps (0.2.x) read the 0.3 shape too
+
     @Test
-    fun `beta reads the version code of a minor 3 release from its build line`() {
-        // v0.3.2 has patch 2 but build 1350: the build decides, so it is newer than the old v0.2.1300 and than build 1349.
-        val body = "Title\\n\\nRider line.\\n\\nBuild 1350"
-        val list = "[" + release("v0.3.2", body = body) + "," + release("v0.2.1300") + "]"
-        val outcome = UpdateManifest.evaluateBeta(list, 1300, abis) as UpdateOutcome.Available
-        assertEquals("v0.3.2", outcome.release.tag)
-        assertEquals(1350, outcome.release.versionCode)
-        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1350, abis))
-        // Without a build line the tag says nothing about the code: nothing is offered.
-        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta("[" + release("v0.3.2") + "]", 1, abis))
+    fun `a release with the reset patch in its name and the build in its tag is offered to every older app`() {
+        // v0.3.1296 is "RidePlan 0.3.0": the tag and version_code keep the build, the APK name carries the patch.
+        val tag = "v0.3.1296"
+        val apk = "RidePlan-0.3.0-arm64-v8a.apk"
+        val manifest = stableManifest(tag = tag, code = 1296, channel = "stable", apk = apk)
+        assertEquals(tag, (UpdateManifest.parse(manifest, 1295, abis))?.tag)
+        assertEquals(1296, (UpdateManifest.evaluateStable(manifest, 1295, abis) as UpdateOutcome.Available).release.versionCode)
+        // The old manifest without version_code still works: the tag ends in the build.
+        val noCode = stableManifest(tag = tag, code = null, channel = null, apk = apk)
+        assertEquals(1296, (UpdateManifest.evaluateStable(noCode, 1295, abis, channelsEnabled = false) as UpdateOutcome.Available).release.versionCode)
+        val list = "[" + release(tag, apk = apk) + "," + release("v0.2.1295") + "]"
+        val beta = UpdateManifest.evaluateBeta(list, 1295, abis) as UpdateOutcome.Available
+        assertEquals(1296, beta.release.versionCode)
+        assertEquals(apk, beta.release.apkName)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1296, abis))
+        assertTrue(UpdateRules.isBetaTag(tag) && UpdateRules.isNewer(tag, 1295))
     }
 
     // --- Edge cases

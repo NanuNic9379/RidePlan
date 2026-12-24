@@ -2,36 +2,21 @@ package io.github.nanunic9379.rideplan.update
 
 /**
  * Rules for updating from the GitHub Releases (#30), without platform code.
- * Beta tags: "v0.M.P" (M = the minor in gradle.properties). Up to minor 2, P = versionCode = number of
- * commits on main + 100 (#46). From minor 3 (#872) P is a patch number that restarts at 0 with every minor, so
- * the tag does not hold the version code: it comes from the manifest's "version_code" or the "Build N" line of
- * the Release notes ([versionCodeFromBody]). Stable tags
+ * Beta tags: "v0.M.N" (M = the minor in gradle.properties: 1, 2, ...), with N = versionCode = number of commits on main + 100 (#46). Stable tags
  * "vX.Y.Z" (X at least 1) are promoted betas (#183): their number is not in the tag but in the
  * manifest's "version_code". APK: "RidePlan-0.M.N-<abi>.apk" (a promoted APK keeps its name).
  */
 object UpdateRules {
-    private val betaTagPattern = Regex("""^v0\.(\d+)\.(\d+)$""")
+    private val betaTagPattern = Regex("""^v0\.\d+\.(\d+)$""")
     private val stableTagPattern = Regex("""^v[1-9]\d*\.\d+\.\d+$""")
-    private val buildLinePattern = Regex("""(?m)^Build (\d+)\s*$""")
     private val hexPattern = Regex("^[0-9a-fA-F]{64}$")
 
-    /** Last minor whose tag still ends in the version code ("v0.2.1234"); later tags end in a patch number (#872). */
-    const val LEGACY_TAG_MAX_MINOR = 2
-
     /**
-     * Version code of a legacy beta tag "v0.M.N" (M up to [LEGACY_TAG_MAX_MINOR]), or null for anything
-     * else. A stable tag such as "v1.0.0" and a tag from minor 3 on have no version code in their text:
-     * it comes from the manifest or the Release notes.
+     * Version number of a beta tag "v0.M.N", or null for anything else. A stable tag such as
+     * "v1.0.0" has no number in its text (it used to read as 0): it comes from the manifest.
      */
-    fun versionCodeFromTag(tag: String): Int? {
-        val m = betaTagPattern.matchEntire(tag.trim()) ?: return null
-        if ((m.groupValues[1].toIntOrNull() ?: return null) > LEGACY_TAG_MAX_MINOR) return null
-        return m.groupValues[2].toIntOrNull()
-    }
-
-    /** The "Build N" line a Release's notes end with (#872), or null. */
-    fun versionCodeFromBody(body: String?): Int? =
-        body?.let { buildLinePattern.find(it.replace("\r\n", "\n")) }?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
+    fun versionCodeFromTag(tag: String): Int? =
+        betaTagPattern.matchEntire(tag.trim())?.groupValues?.get(1)?.toIntOrNull()
 
     /** A beta tag, "v0.M.N". */
     fun isBetaTag(tag: String): Boolean = betaTagPattern.matches(tag.trim())
