@@ -111,4 +111,56 @@ class CrossAreaLongRidesTest {
             assertTrue(ms < 1000, "$to took $ms ms")
         }
     }
+
+    @Test
+    fun boiseToTorontoCrossesTheThinBandBetweenTheWestAndTheCentre() {
+        // ca-central and us-pnw overlap in a band about 15 km wide: a coarse grid over the boxes misses it.
+        val boise = LatLon(43.615, -116.202)
+        val toronto = LatLon(43.653, -79.383)
+        val ride = listOf(boise, toronto)
+        val legs = assertNotNull(CrossArea.split(areas, ride), "no way across")
+        assertEquals(0, legs.first().first)
+        assertEquals(1, legs.last().last)
+        for (leg in legs) assertTrue(leg.points(ride).all(byId.getValue(leg.area)::covers), "$leg leaves its area")
+    }
+
+    @Test
+    fun aLongRideWithManyStopsAnswersFastAndAgainFaster() {
+        // Bari - Paris - Madrid - Lisbon - Tromso is not a real ride; every pair of stops is a separate crossing.
+        val stops = listOf(bari, paris, madrid, lisbon, paris, tromso, bari, madrid)
+        val start = System.nanoTime()
+        val legs = assertNotNull(CrossArea.split(areas, stops), "no way across")
+        val first = (System.nanoTime() - start) / 1_000_000
+        assertEquals(0, legs.first().first)
+        assertEquals(stops.lastIndex, legs.last().last)
+        assertTrue(legs.map { it.area }.distinct().size >= 5)
+        assertTrue(first < 20_000, "took $first ms")
+        // The download plan, the message and the list of areas to read split it again with other lists.
+        val again = System.nanoTime()
+        CrossArea.split(areas.filter { it.id != "benelux" }, stops)
+        RoutingAreas.toRead(areas, stops, 4)
+        val second = (System.nanoTime() - again) / 1_000_000
+        assertTrue(second < 20_000, "took $second ms")
+        println("many-stops split: $first ms, then $second ms")
+    }
+
+    @Test
+    fun aRideCutByTheAntimeridianIsOnePiece() {
+        val ru = byId.getValue("ru-pacific-north")
+        // Two sides of lon 180 in Chukotka: both rings of the area are one piece.
+        val west = LatLon(66.0, 175.0)
+        val east = LatLon(66.0, -175.0)
+        assertTrue(ru.covers(west) && ru.covers(east), "Chukotka is in the area")
+        assertEquals(ru.ringOf(west), ru.ringOf(east))
+    }
+
+    @Test
+    fun anAreaMissingFromTheIndexIsGoneRound() {
+        // With no published build of france-south the way to Madrid goes round it, if there is one: asking again without it.
+        val ride = listOf(bari, madrid)
+        val way = RoutingAreas.toRead(areas, ride, 0).map { it.id }
+        assertTrue("france-south" in way, "$way")
+        val without = RoutingAreas.toRead(areas, ride, 0, setOf("france-south")).map { it.id }
+        assertTrue("france-south" !in without, "$without")
+    }
 }

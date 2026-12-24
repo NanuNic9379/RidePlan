@@ -242,27 +242,63 @@ class RouteService(context: Context) {
      * data on the phone that covers the stops: an empty list, so that data is used.
      */
     fun publishedAreas(points: List<LatLon>): List<PublishedArea>? {
-        val candidates = RoutingAreas.toRead(refreshAreas(), points, MAX_AREAS_TRIED)
-        if (candidates.isEmpty()) return emptyList()
-        val found = ArrayList<PublishedArea>()
-        try {
-            for (area in candidates) {
-                val cells = try {
-                    RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
-                } catch (e: NotFound) {
-                    continue
-                } catch (e: IllegalArgumentException) {
-                    continue // a format this version cannot read: as if the area were not there
-                }
-                if (ValhallaDataVersion.compatible(cells.valhalla, BuildConfig.VALHALLA_VERSION)) {
-                    found += PublishedArea(area, cells)
+        val areas = refreshAreas()
+        val found = LinkedHashMap<String, PublishedArea>()
+        val tried = HashSet<String>()
+        // Areas with no usable build: the way across is worked out again without them (another chain of areas may do).
+        val unavailable = HashSet<String>()
+        var first = true
+        for (round in 0 until MAX_READ_ROUNDS) {
+            val batch = RoutingAreas.toRead(areas, points, MAX_AREAS_TRIED, unavailable).filter { tried.add(it.id) }
+            if (batch.isEmpty()) {
+                if (first) return emptyList()
+                break
+            }
+            first = false
+            for ((area, read) in batch.zip(readCells(batch))) {
+                when (read) {
+                    is CellsRead.Found -> found[area.id] = PublishedArea(area, read.cells)
+                    is CellsRead.Missing -> unavailable += area.id
+                    is CellsRead.Failed -> {
+                        // An area in between is skipped (the way may go round it); one that holds a stop is needed.
+                        if (points.any(area::covers)) {
+                            if (localData(points, strict = false) != null) return emptyList()
+                            throw RouteException(RouteError.NETWORK, read.error.javaClass.simpleName)
+                        }
+                        unavailable += area.id
+                    }
                 }
             }
-        } catch (e: IOException) {
-            if (localData(points, strict = false) != null) return emptyList()
-            throw RouteException(RouteError.NETWORK, e.javaClass.simpleName)
+            if (unavailable.isEmpty()) break
         }
-        return found.ifEmpty { null }
+        return found.values.toList().ifEmpty { null }
+    }
+
+    private sealed interface CellsRead {
+        class Found(val cells: RoutingCells) : CellsRead
+        data object Missing : CellsRead
+        class Failed(val error: IOException) : CellsRead
+    }
+
+    /** The published cells of each area, [READ_PARALLEL] at a time, in the order of [areas]. */
+    private fun readCells(areas: List<RoutingArea>): List<CellsRead> {
+        fun read(area: RoutingArea): CellsRead = try {
+            val cells = RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
+            if (ValhallaDataVersion.compatible(cells.valhalla, BuildConfig.VALHALLA_VERSION)) CellsRead.Found(cells) else CellsRead.Missing
+        } catch (e: NotFound) {
+            CellsRead.Missing
+        } catch (e: IllegalArgumentException) {
+            CellsRead.Missing // a format this version cannot read: as if the area were not there
+        } catch (e: IOException) {
+            CellsRead.Failed(e)
+        }
+        if (areas.size == 1) return listOf(read(areas[0]))
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(READ_PARALLEL)
+        try {
+            return pool.invokeAll(areas.map { a -> java.util.concurrent.Callable { read(a) } }).map { it.get() }
+        } finally {
+            pool.shutdownNow()
+        }
     }
 
     /** What to download for the ride among the published areas, one or several (#14); null if they do not cover it. */
@@ -1149,6 +1185,11 @@ class RouteService(context: Context) {
         private const val WORLD_RETRY_MS = 600_000L
         /** Areas whose published list is read for one ride (each is one small request). */
         const val MAX_AREAS_TRIED = 4
+        /** Times the areas to read are worked out again after some had no usable build. */
+        const val MAX_READ_ROUNDS = 3
+
+        /** Published lists of areas read at the same time. */
+        const val READ_PARALLEL = 4
         /** A cell's fuel list is a few kB: anything this big is not one. */
         const val MAX_FUEL_BYTES = 4_000_000
         /** Cells whose parsed station lists stay in memory: a map view touches a handful (#403). */

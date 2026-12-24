@@ -84,8 +84,9 @@ object CrossArea {
         // a ride with no way across costs the most, so the last few answers are kept.
         val sign = areas.map { it.id to it.release }
         recent.firstOrNull { it.points == points && it.sign == sign }?.let { return it.legs }
-        val legs = compute(areas, points)
-        recent = (listOf(Split(sign, points, legs)) + recent).take(RECENT)
+        val (legs, gaveUp) = compute(areas, points)
+        // A search that ran out of work proved nothing: asking again may do better (never kept).
+        if (!gaveUp) recent = (listOf(Split(sign, points, legs)) + recent).take(RECENT)
         return legs
     }
 
@@ -96,10 +97,14 @@ object CrossArea {
     private var recent: List<Split> = emptyList()
     private const val RECENT = 8
 
-    private fun compute(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
-        if (points.isEmpty()) return null
+    /** The legs (null: no way) and whether the search gave up for want of work left, so that "no way" is not proven. */
+    private fun compute(areas: List<RoutingArea>, points: List<LatLon>): Pair<List<AreaLeg>?, Boolean> {
+        if (points.isEmpty()) return null to false
         val held = points.map { p -> areas.filter { it.covers(p) } }
-        if (held.any { it.isEmpty() }) return null
+        if (held.any { it.isEmpty() }) return null to false
+        // All the junction searches of this ride, whatever the pair of stops: a long ride with many stops must not search for ever.
+        val budget = Budget(MAX_SPLIT_SEARCHES)
+        var gaveUp = false
 
         /** The last stop of the run that [area] holds from [start] on. */
         fun end(area: RoutingArea, start: Int): Int {
@@ -127,7 +132,9 @@ object CrossArea {
                         val rest = from(e, null, listOf(b)) ?: continue
                         return listOf(AreaLeg(a.id, start, e, before = before)) + rest
                     }
-                    val way = through(areas, a, b, points[e], points[e + 1]) ?: continue
+                    val found = search(areas, a, b, points[e], points[e + 1], budget)
+                    if (found.gaveUp) gaveUp = true
+                    val way = found.steps ?: continue
                     val rest = from(e + 1, way.last().second, listOf(b)) ?: continue
                     // The areas in between hold no stop: a leg of their own with its two junctions.
                     val middle = way.dropLast(1).mapIndexed { k, (c, j) ->
@@ -138,7 +145,8 @@ object CrossArea {
             }
             return null
         }
-        return from(0, null, held[0])
+        val legs = from(0, null, held[0])
+        return legs to (legs == null && gaveUp)
     }
 
     /**
@@ -147,11 +155,17 @@ object CrossArea {
      */
     const val MAX_BETWEEN = 6
 
-    /** Cells per side of the grid searched for a junction in the overlap of two areas ([deepPlaces]). */
-    private const val GRID = 40
+    /** Spacing of the places tried for a junction in the overlap of two areas ([deepPlaces]): half of [DEEP_KM], so that a thin band is not missed. */
+    private const val PLACE_STEP_KM = DEEP_KM / 2
+
+    /** Most places tried in the overlap of one piece of an outline with one of the other: the step grows for a large overlap. */
+    private const val MAX_PLACES = 2500
 
     /** Junction searches one [through] may spend: a ride with no way across must not search for ever. */
     const val MAX_SEARCHES = 600
+
+    /** Junction searches all the [through] of one split may spend together, however many stops it has. */
+    const val MAX_SPLIT_SEARCHES = 1500
 
     /** A junction off the line may add at most this much riding: the larger of [MIN_OVERLAP_DETOUR_KM] and this share of the straight line. */
     private const val OVERLAP_DETOUR_SHARE = 0.4
@@ -159,6 +173,12 @@ object CrossArea {
 
     /** A place deep inside two areas, and the piece of each outline it is on ([RoutingArea.ringOf]). */
     internal class Place(val at: LatLon, val ringA: Int, val ringB: Int)
+
+    /** Junction searches left: shared by every [through] of one split. */
+    internal class Budget(var left: Int)
+
+    /** The way found by [search]: [steps] null when there is none; [gaveUp]: the search ran out of work, so that proves nothing. */
+    internal class Way(val steps: List<Pair<RoutingArea, LatLon>>?, val gaveUp: Boolean)
 
     /**
      * How the ride goes from area [a] (which holds [from]) to area [b] (which holds [to]) when the
@@ -170,13 +190,25 @@ object CrossArea {
      * does not leave Sardinia for the Alps by road), and off the straight line only when that adds
      * little riding. Gives up after [MAX_SEARCHES] searches. Null if none.
      */
-    internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? {
+    internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? =
+        search(areas, a, b, from, to, Budget(MAX_SEARCHES)).steps
+
+    /** [through] with the work shared by a whole split ([budget]) and the answer "gave up" told from "no way". */
+    internal fun search(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget): Way {
         // No chain of areas touching each other leads from a to b: no search can find a way.
-        if (!connected(areas, a, b)) return null
-        // Found once per call: the places deep in both areas of a pair, the junction of each step.
-        val deep = HashMap<Pair<String, String>, List<Place>>()
+        if (!connected(areas, a, b)) return Way(null, false)
+        val graph = neighbours(areas)
+        val byId = areas.associateBy { it.id }
+        // Areas of the list touch the ones the graph says; one that is not in the list is judged by its outline.
+        fun touching(x: RoutingArea): List<RoutingArea> =
+            if (x.id in byId) graph.of[x.id].orEmpty().mapNotNull(byId::get) else areas.filter { it.id != x.id && overlap(x, it) }
+        fun adjacent(x: RoutingArea, y: RoutingArea) =
+            if (x.id in byId && y.id in byId) y.id in graph.of[x.id].orEmpty() else overlap(x, y)
+
+        // Found once per call: the junction of each step.
         val met = HashMap<Triple<String, String, LatLon>, List<LatLon>>()
         var searches = 0
+        var gaveUp = false
 
         /**
          * The junctions from [x] into [y] for a ride at [at]: the one on the line if there is one, then
@@ -186,14 +218,20 @@ object CrossArea {
         fun meets(x: RoutingArea, y: RoutingArea, at: LatLon): List<LatLon> {
             val key = Triple(x.id, y.id, at)
             met[key]?.let { return it }
-            if (!boxesMeet(x, y) || ++searches > MAX_SEARCHES) return emptyList()
+            if (!adjacent(x, y)) return emptyList()
+            if (searches >= MAX_SEARCHES || budget.left <= 0) {
+                gaveUp = true
+                return emptyList()
+            }
+            searches++
+            budget.left--
             val ringX = x.ringOf(at)
             val ringY = if (y.id == b.id) y.ringOf(to) else -2
             val here = distanceKm(at, to)
             val limit = maxOf(MIN_OVERLAP_DETOUR_KM, OVERLAP_DETOUR_SHARE * here)
             val line = junction(x, y, at, to)?.takeIf { x.ringOf(it) == ringX && (ringY == -2 || y.ringOf(it) == ringY) }
             val lineRing = line?.let(y::ringOf)
-            val others = deep.getOrPut(x.id to y.id) { deepPlaces(x, y) }
+            val others = deepOf(x, y)
                 .filter { it.ringA == ringX && (ringY == -2 || it.ringB == ringY) && it.ringB != lineRing }
                 .filter { distanceKm(at, it.at) + distanceKm(it.at, to) - here <= limit }
                 .groupBy { it.ringB }
@@ -202,28 +240,32 @@ object CrossArea {
             return (listOfNotNull(line) + others).also { met[key] = it }
         }
 
-        // What cannot go on from an area, on one piece of it, with this many areas left and these areas already used: failed already.
-        val deadUsed = HashSet<Pair<Triple<String, Int, Int>, Set<String>>>()
+        // What cannot go on from an area, on one piece of it, with this many areas left and these areas already used:
+        // the closest to the destination it failed from. Reaching it again no closer fails again; closer may not.
+        val dead = HashMap<Pair<Triple<String, Int, Int>, Set<String>>, Double>()
 
         fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
             meets(cur, b, at).firstOrNull()?.let { return listOf(b to it) }
-            if (left == 0 || searches > MAX_SEARCHES) return null
-            val state = Triple(cur.id, cur.ringOf(at), left)
-            if ((state to used) in deadUsed) return null
+            if (left == 0 || gaveUp) return null
+            val state = Triple(cur.id, cur.ringOf(at), left) to used
             val here = distanceKm(at, to)
-            val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used && boxesMeet(cur, it) }
+            dead[state]?.let { if (here >= it) return null }
+            val next = touching(cur).filter { it.id != b.id && it.id !in used }
                 .flatMap { c -> meets(cur, c, at).filter { distanceKm(it, to) < here }.map { c to it } }
                 .sortedBy { (_, j) -> distanceKm(j, to) }
             for ((c, j) in next) {
                 val rest = go(c, j, used + c.id, left - 1) ?: continue
                 return listOf(c to j) + rest
             }
-            deadUsed += state to used
+            if (!gaveUp) dead[state] = minOf(here, dead[state] ?: Double.MAX_VALUE)
             return null
         }
         // The fewest areas in between first: every one is a leg routed, and a junction on the way.
-        for (between in 0..MAX_BETWEEN) go(a, from, setOf(a.id), between)?.let { return it }
-        return null
+        for (between in 0..MAX_BETWEEN) {
+            go(a, from, setOf(a.id), between)?.let { return Way(it, false) }
+            if (gaveUp) break
+        }
+        return Way(null, gaveUp)
     }
 
     /** [sign]: the id and build of each area, as for [Split]: no outline is kept. */
@@ -232,16 +274,10 @@ object CrossArea {
     /** Replaced as a whole, never changed (like [recent]): the neighbours of the last list of areas asked about. */
     private var neighbours: Neighbours? = null
 
-    /**
-     * Whether [b] can be reached from [a] through at most [MAX_BETWEEN] areas in between, each one
-     * overlapping the next ([overlap]): a ride cannot cross from Italy to Malta when no area of the
-     * list is in between, and Bari - New York is too many areas away. Never too strict: a junction
-     * needs a place inside both outlines, so where this says no, [through] would search all its
-     * junctions in vain. The neighbours are worked out once per list of areas.
-     */
-    internal fun connected(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea): Boolean {
+    /** Which areas of the list share ground with which, worked out once per list of areas. */
+    private fun neighbours(areas: List<RoutingArea>): Neighbours {
         val sign = areas.map { it.id to it.release }
-        val n = neighbours?.takeIf { it.sign == sign } ?: run {
+        return neighbours?.takeIf { it.sign == sign } ?: run {
             val of = HashMap<String, MutableList<String>>()
             for (i in areas.indices) for (k in i + 1 until areas.size) {
                 if (overlap(areas[i], areas[k])) {
@@ -251,6 +287,33 @@ object CrossArea {
             }
             Neighbours(sign, of).also { neighbours = it }
         }
+    }
+
+    /** The places deep in both areas, kept between calls: a ride is split more than once, and the same pairs come up again. */
+    private class DeepCache(val of: Map<List<String>, List<Place>>)
+
+    /** Replaced as a whole, never changed: callers on different threads at worst lose an entry. */
+    private var deepCache = DeepCache(emptyMap())
+    private const val DEEP_CACHED = 400
+
+    private fun deepOf(x: RoutingArea, y: RoutingArea): List<Place> {
+        val key = listOf(x.id, x.release, y.id, y.release)
+        deepCache.of[key]?.let { return it }
+        val places = deepPlaces(x, y)
+        val old = deepCache.of
+        deepCache = DeepCache((if (old.size >= DEEP_CACHED) emptyMap() else old) + (key to places))
+        return places
+    }
+
+    /**
+     * Whether [b] can be reached from [a] through at most [MAX_BETWEEN] areas in between, each one
+     * overlapping the next ([overlap]): a ride cannot cross from Italy to Malta when no area of the
+     * list is in between, and Bari - New York is too many areas away. Never too strict: a junction
+     * needs a place inside both outlines, so where this says no, [through] would search all its
+     * junctions in vain. The neighbours are worked out once per list of areas.
+     */
+    internal fun connected(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea): Boolean {
+        val n = neighbours(areas)
         // An area not in the list is not ruled out: through works on what it is given.
         if (areas.none { it.id == a.id } || areas.none { it.id == b.id }) return true
         var layer = listOf(a.id)
@@ -306,23 +369,43 @@ object CrossArea {
         a.bbox[0] <= b.bbox[2] && b.bbox[0] <= a.bbox[2] && a.bbox[1] <= b.bbox[3] && b.bbox[1] <= a.bbox[3]
 
     /**
-     * Places at least [DEEP_KM] inside both [a] and [b], on a grid over where their boxes meet:
-     * the ride between two stops far apart may pass from one area to the next nowhere near the
-     * straight line between them (Bari - Madrid: the line is at sea, Italy meets France in the Alps).
+     * Places at least [DEEP_KM] inside both [a] and [b], on a grid over where the boxes of their
+     * pieces meet (not the box of the whole area: Alaska and Hawaii have one as wide as the world),
+     * spaced [PLACE_STEP_KM] or more: the ride between two stops far apart may pass from one area
+     * to the next nowhere near the straight line between them (Bari - Madrid: the line is at sea,
+     * Italy meets France in the Alps). Where the two overlap only in a thin band, with no place
+     * that deep, the places at least [MIN_DEPTH_KM] inside both.
      */
     internal fun deepPlaces(a: RoutingArea, b: RoutingArea): List<Place> {
         if (!boxesMeet(a, b)) return emptyList()
-        val west = maxOf(a.bbox[0], b.bbox[0])
-        val east = minOf(a.bbox[2], b.bbox[2])
-        val south = maxOf(a.bbox[1], b.bbox[1])
-        val north = minOf(a.bbox[3], b.bbox[3])
-        val out = ArrayList<Place>()
-        for (i in 0 until GRID) for (k in 0 until GRID) {
-            val p = LatLon(south + (north - south) * (i + 0.5) / GRID, west + (east - west) * (k + 0.5) / GRID)
-            if (a.covers(p) && b.covers(p) && depth(a, b, p) >= DEEP_KM) out += Place(p, a.ringOf(p), b.ringOf(p))
+        val deep = LinkedHashMap<LatLon, Place>()
+        val shallow = LinkedHashMap<LatLon, Place>()
+        for (x in pieceBoxes(a)) for (y in pieceBoxes(b)) {
+            val west = maxOf(x[0], y[0])
+            val east = minOf(x[2], y[2])
+            val south = maxOf(x[1], y[1])
+            val north = minOf(x[3], y[3])
+            if (west > east || south > north) continue
+            val wKm = (east - west) * KM_PER_DEG_LON * cos((south + north) / 2 * PI / 180)
+            val hKm = (north - south) * KM_PER_DEG_LAT
+            var step = PLACE_STEP_KM
+            val wanted = (wKm / step).coerceAtLeast(1.0) * (hKm / step).coerceAtLeast(1.0)
+            if (wanted > MAX_PLACES) step *= kotlin.math.sqrt(wanted / MAX_PLACES)
+            val cols = ceil(wKm / step).toInt().coerceAtLeast(1)
+            val rows = ceil(hKm / step).toInt().coerceAtLeast(1)
+            for (i in 0 until rows) for (k in 0 until cols) {
+                val p = LatLon(south + (north - south) * (i + 0.5) / rows, west + (east - west) * (k + 0.5) / cols)
+                if (p in deep || p in shallow) continue
+                val d = depth(a, b, p)
+                if (d >= MIN_DEPTH_KM) (if (d >= DEEP_KM) deep else shallow)[p] = Place(p, a.ringOf(p), b.ringOf(p))
+            }
         }
-        return out
+        return (if (deep.isNotEmpty()) deep else shallow).values.toList()
     }
+
+    /** The boxes of the pieces of the outline (west, south, east, north); the box of the area if it has none. */
+    private fun pieceBoxes(a: RoutingArea): List<DoubleArray> =
+        if (a.hasOutline) a.outline.map { doubleArrayOf(it.minLon, it.minLat, it.maxLon, it.maxLat) } else listOf(a.bbox.toDoubleArray())
 
     /**
      * Where the ride passes from area [a] (which holds [from]) into area [b] (which holds [to]):
