@@ -47,7 +47,14 @@ class RoutingArea internal constructor(
 
     val hasOutline: Boolean get() = outline.isNotEmpty()
 
-    fun inBox(p: LatLon): Boolean = p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3]
+    /**
+     * The point is in the box. An area in pieces on both sides of the antimeridian (Alaska and
+     * Hawaii) has a box as wide as the world: with an outline, the box of one of its pieces counts.
+     */
+    fun inBox(p: LatLon): Boolean {
+        if (!(p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3])) return false
+        return outline.isEmpty() || outline.any { p.lat >= it.minLat && p.lat <= it.maxLat && p.lon >= it.minLon && p.lon <= it.maxLon }
+    }
 
     /**
      * The point is where this area's data is complete: inside the outline (even-odd rule), or

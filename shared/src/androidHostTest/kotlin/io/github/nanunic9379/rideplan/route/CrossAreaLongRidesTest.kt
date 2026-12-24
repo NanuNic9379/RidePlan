@@ -76,4 +76,17 @@ class CrossAreaLongRidesTest {
         assertTrue(listOf("it", "france-south", "iberia").all { id -> toRead.any { it.id == id } }, "$toRead")
         assertNotNull(CrossArea.split(toRead, ride))
     }
+
+    @Test
+    fun anAreaOnBothSidesOfTheAntimeridianIsNotNearEverywhere() {
+        val ak = byId.getValue("us-alaska-hawaii")
+        assertTrue(ak.bbox[2] - ak.bbox[0] > 300, "the box of the area spans the world")
+        assertTrue(!ak.inBox(bari) && !ak.inBox(lisbon) && !ak.inBox(madrid))
+        assertTrue("us-alaska-hawaii" !in RoutingAreas.candidates(areas, listOf(bari, lisbon)).map { it.id })
+        // Its own places still find it: Anchorage, Honolulu.
+        for (p in listOf(LatLon(61.22, -149.9), LatLon(21.31, -157.86))) {
+            assertTrue(ak.covers(p), "$p")
+            assertEquals("us-alaska-hawaii", RoutingAreas.candidates(areas, listOf(p)).first().id)
+        }
+    }
 }
