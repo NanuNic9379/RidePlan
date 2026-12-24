@@ -226,7 +226,8 @@ object CrossArea {
         return null
     }
 
-    private class Neighbours(val areas: List<RoutingArea>, val of: Map<String, List<String>>)
+    /** [sign]: the id and build of each area, as for [Split]: no outline is kept. */
+    private class Neighbours(val sign: List<Pair<String, String>>, val of: Map<String, List<String>>)
 
     /** Replaced as a whole, never changed (like [recent]): the neighbours of the last list of areas asked about. */
     private var neighbours: Neighbours? = null
@@ -239,7 +240,8 @@ object CrossArea {
      * junctions in vain. The neighbours are worked out once per list of areas.
      */
     internal fun connected(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea): Boolean {
-        val n = neighbours?.takeIf { it.areas === areas || it.areas == areas } ?: run {
+        val sign = areas.map { it.id to it.release }
+        val n = neighbours?.takeIf { it.sign == sign } ?: run {
             val of = HashMap<String, MutableList<String>>()
             for (i in areas.indices) for (k in i + 1 until areas.size) {
                 if (overlap(areas[i], areas[k])) {
@@ -247,7 +249,7 @@ object CrossArea {
                     of.getOrPut(areas[k].id) { ArrayList() } += areas[i].id
                 }
             }
-            Neighbours(areas, of).also { neighbours = it }
+            Neighbours(sign, of).also { neighbours = it }
         }
         // An area not in the list is not ruled out: through works on what it is given.
         if (areas.none { it.id == a.id } || areas.none { it.id == b.id }) return true
