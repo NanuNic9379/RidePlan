@@ -385,6 +385,8 @@ data class AppSettings(
     val offlineMapNotice: Boolean = true,
     /** The location button explains and opens the phone's location settings when location is off (#846); one switch of the map layers. */
     val askToTurnOnLocation: Boolean = true,
+    /** Say so, once, when a photo layer is switched on with nothing to show (#844); one switch of the map layers. */
+    val photoLayerHint: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
     val offroadOnMap: Boolean = false,
     /**

@@ -1940,6 +1940,12 @@
     <string name="layers_title">Kartenebenen</string>
     <string name="layers_fuel">Tankstellen und Ladesäulen</string>
     <string name="layers_offline_notice">Hinweis ohne Empfang</string>
+    <string name="layers_photo_hint">Hinweis bei leerer Fotoebene</string>
+    <string name="photo_layer_empty_photo">Noch keine Fotopunkte gespeichert. Tippe auf Verwalten, um einen hinzuzufügen.</string>
+    <string name="photo_layer_empty_photographer">Noch keine Fotografenpunkte gespeichert. Tippe auf Verwalten, um einen hinzuzufügen.</string>
+    <string name="photo_layer_off_photo">Alle deine Fotopunkte sind ausgeschaltet.</string>
+    <string name="photo_layer_off_photographer">Alle deine Fotografenpunkte sind ausgeschaltet.</string>
+    <string name="photo_layer_manage">Verwalten</string>
     <string name="explore_offline_notice">Kein Empfang: Die Karte zeigt nur Gebiete, die bereits angesehen oder für eine Fahrt geladen wurden.</string>
     <string name="layers_viewpoints">Aussichtspunkte</string>
     <string name="layers_ztl">Verkehrsbeschränkte Zonen (ZTL)</string>
