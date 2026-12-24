@@ -156,4 +156,32 @@ class BackupBikeMergeTest {
         assertEquals(100, bikes[0].odometerKm)
         assertEquals(200, bikes[1].odometerKm)
     }
+
+    @Test
+    fun anIdMatchIsNeverTakenByAnEarlierNameMatch() {
+        // "r" name-matches "l" first in the old order; the second backup bike carries "l"'s own id.
+        val local = data(listOf(Bike("l", "SH", odometerKm = 10)))
+        val backup = data(listOf(Bike("r", "SH", odometerKm = 100), Bike("l", "SH", odometerKm = 300)))
+        val bikes = local.merge(backup).first.bikes
+        assertEquals(listOf("l", "r"), bikes.map { it.id })
+        assertEquals(300, bikes[0].odometerKm)
+        assertEquals(100, bikes[1].odometerKm)
+        assertEquals(2, bikes.map { it.name.lowercase() }.toSet().size)
+    }
+
+    @Test
+    fun aKeptSameNameBikeGetsANumberedName() {
+        val local = Bike("l", "Runner", engine = Engine.OVER_150)
+        val bikes = mergeOne(local, Bike("r", "Runner", engine = Engine.ELECTRIC))
+        assertEquals(listOf("Runner", "Runner (2)"), bikes.map { it.name })
+        val three = data(listOf(Bike("l", "SH"))).merge(data(listOf(Bike("r1", "SH"), Bike("r2", "SH"), Bike("r3", "sh")))).first.bikes
+        assertEquals(listOf("SH", "SH (2)", "sh (3)"), three.map { it.name })
+    }
+
+    @Test
+    fun theBackupDefaultSurvivesWhenItWasMergedAndTheLocalHasNone() {
+        val local = data(listOf(Bike("local", "Tracer 7")), defaultId = null)
+        val backup = data(listOf(Bike("remote", "Tracer 7")), defaultId = "remote")
+        assertEquals("local", local.merge(backup).first.defaultBikeId)
+    }
 }

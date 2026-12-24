@@ -840,8 +840,9 @@ data class ProfileData(
      * saved last wins and the outings add up without duplicates.
      * The backup's name is used only if it is still empty here.
      * Private zones (#6) add up too: a zone is never lost by restoring.
-     * Bikes add up as well; a bike with the same name is not doubled but merged into the local
-     * one (#905), and the rides of the backup are pointed at the local bike.
+     * Bikes add up as well; a bike with the same id or name is not doubled but merged into the local
+     * one (#905), and the rides of the backup are pointed at the local bike. A same-name bike that
+     * cannot be merged (another engine or drive) is kept with a numbered name, so names stay unique.
      * Also returns how many new rides arrived.
      */
     fun merge(backup: ProfileData): Pair<ProfileData, Int> {
@@ -875,7 +876,6 @@ data class ProfileData(
             createdAt = minOf(profile.createdAt, other.profile.createdAt),
         )
         val all = bikeMerge.bikes
-        val newIds = bikeMerge.addedIds
         val result = copy(
             profile = p,
             rides = merged.values.sortedByDescending { it.savedAt },
@@ -886,7 +886,7 @@ data class ProfileData(
             circuits = (circuits + other.circuits).distinctBy { it.id },
             bikes = all,
             defaultBikeId = defaultBikeId?.takeIf { id -> all.any { it.id == id } }
-                ?: other.defaultBikeId?.takeIf { id -> id in newIds },
+                ?: other.defaultBikeId?.takeIf { id -> all.any { it.id == id } },
         )
         return result.withBikeInProfile() to added
     }
@@ -940,14 +940,15 @@ data class ProfileData(
 
 /**
  * The garage after a restore (#905): [bikes], [idMap] (backup id to local id, only for bikes that were
- * merged into a local one) and [addedIds] (the backup bikes that arrived as new bikes).
+ * merged into a local one).
  */
-private class BikeMerge(val bikes: List<Bike>, val idMap: Map<String, String>, val addedIds: Set<String>)
+private class BikeMerge(val bikes: List<Bike>, val idMap: Map<String, String>)
 
 /**
  * Adds the bikes of a backup to the local garage. A backup bike with the same id or the same name
  * (ignoring case) as a local one is merged into it, so its log, odometer and rules are not lost.
- * When the two cannot be merged cleanly (another engine or drive), both bikes are kept.
+ * Id matches come before name matches. When the two cannot be merged cleanly (another engine or drive),
+ * both bikes are kept and the backup one gets a numbered name ("Name (2)"), so bike names stay unique.
  */
 private fun mergeBikes(local: List<Bike>, backup: List<Bike>): BikeMerge {
     val result = local.toMutableList()
@@ -956,20 +957,41 @@ private fun mergeBikes(local: List<Bike>, backup: List<Bike>): BikeMerge {
     // Local bikes that already took a backup bike: a second backup bike with the same name is another bike.
     val matched = mutableSetOf<String>()
     fun key(b: Bike) = b.name.trim().lowercase()
+    // Same id first, so a bike that is also in the backup under its own id is never taken by a name match.
+    val claimed = backup.map { it.id }.toSet()
+    val byName = mutableListOf<Bike>()
     for (b in backup) {
-        val i = result.indexOfFirst { it.id == b.id }.takeIf { it >= 0 }
-            ?: result.indexOfFirst { it.id !in added && it.id !in matched && key(it) == key(b) && it.canMergeWith(b) }.takeIf { it >= 0 }
-        if (i == null) {
-            // Same name but not mergeable: kept as its own bike. A bike seen twice in the backup is not doubled.
-            if (result.none { it.id == b.id }) { result.add(b); added.add(b.id) }
+        val i = result.indexOfFirst { it.id == b.id }
+        if (i < 0) { byName.add(b); continue }
+        matched.add(b.id)
+        result[i] = result[i].mergedWith(b)
+    }
+    for (b in byName) {
+        if (result.any { it.id == b.id }) continue // seen twice in the backup: not doubled
+        val i = result.indexOfFirst {
+            it.id !in added && it.id !in matched && it.id !in claimed && key(it) == key(b) && it.canMergeWith(b)
+        }
+        if (i < 0) {
+            // Kept as its own bike; a name already in the garage gets a number, so names stay unique.
+            result.add(b.copy(name = uniqueBikeName(b.name, result)))
+            added.add(b.id)
             continue
         }
         val target = result[i]
         matched.add(target.id)
-        if (target.id != b.id) idMap[b.id] = target.id
+        idMap[b.id] = target.id
         result[i] = target.mergedWith(b)
     }
-    return BikeMerge(result, idMap, added)
+    return BikeMerge(result, idMap)
+}
+
+/** [name], or "name (2)", "name (3)"… when a bike of [garage] already has it (ignoring case). */
+private fun uniqueBikeName(name: String, garage: List<Bike>): String {
+    val taken = garage.map { it.name.trim().lowercase() }.toSet()
+    if (name.trim().lowercase() !in taken) return name
+    var n = 2
+    while ("${name.trim()} ($n)".lowercase() in taken) n++
+    return "${name.trim()} ($n)"
 }
 
 /** Whether [other] is the same bike as this one: no conflict in engine class, moped, final drive or cooling. */
