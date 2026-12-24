@@ -1,0 +1,1955 @@
+{
+ "format": 1,
+ "areas": [
+  {
+   "id": "it",
+   "name": "Italy",
+   "release": "routing-it-51267468425-1",
+   "bbox": [
+    6.59,
+    35.25,
+    18.82,
+    47.13
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "scwAo{Kg@S{@wB?kCg@Sf@gE{@{@?oAoAoAg@sDRg@g@g@g@f@oA?oAcBcBbBSbBcBvBoFf@?nAkCzEsDz@kCS{@g@g@kCRcB{@wBg@?{@oA?wBbBoA?_Dg@S?cB{@g@?_Df@{@wBgE?{@{@{@?cBf@g@SwBz@{@R_Df@g@SoAg@?oAoASsDcBScBoA?oA{@cBg@?wBjCoAScBkC?wBwBkCwB{@ScBg@SScGbBoAnF?nAz@z@{@?oAjCwB?g@z@Sf@wBg@g@?oAf@g@?oAz@wBjCSz@z@f@kC{@g@?g@cBS{@cB{@?{@{@{@kCg@S?g@gE_D{@ScBRg@z@wB?g@{@oASg@_D?cBf@{@g@{@?oAf@g@bBSjCRnAcBf@?f@oASsD{@Sg@{@RkCoAgE?_DnAwBvBSR{@{@RoAg@SnAoAnAwGSS{@wB{@{@oFRSg@{@f@oAjCcB?oFSvBg@f@kCf@wBg@g@{@g@RoAg@?g@oAS{@{@RoF{@sDbB_D?{@bBoARgJsDwBSRoAg@g@wBg@?g@{@?_Dg@oA?gEf@oAoAoA?wBf@g@g@oA?kCf@g@?wBf@g@g@S?wBcBgESgE{@wBS_D?wBnAwBnA?f@z@z@Rf@vBbBoAR_DjCcBz@?R{@f@g@z@?z@cBR_Df@{@?wGf@{@SwBnA_DRsNnAoFg@_If@oASkCf@g@z@cLvBg@fEbB?rDz@f@nA~C?z@z@Rz@nAR{Ez@oA?kCz@oAz@SbBf@rDvG?gEf@{@~C?vBbBz@??cBnAwBf@_DfE_D?{@z@{@z@?~CzE?jCg@z@Rz@cBrDrDvQrDrDf@nARjHjCjHnZnA~RrNvB?jHcBnAoA~CwGz@g@RkCjCgJf@SrD_IbGgJf@sIbB{EvBwBf@cB~CkCzE{@nKoFzEoAz@{@bG{@nA{@z@?~CoAnA?Rg@vBg@jHcGjHgOjCcB?g@f@Sf@gEnFcLgEwV?_DoAoAoAoF?_InAgEfEgEvBg@jCR?_DvBsIjC{EvBwBz^{EvBwGvB{OnAkCf@{EvBoF?{@bBkCz@_D~CsDvBgEbB{JnAwBnAgJjCcGfY_]nK{EnASjHRbQbGrDjCbBjCnUbcAvGcBrDSjCf@nFjCbe@bj@f@nAjWbVjCrDnAzERrD?bQcBfJjH~Cb[{EjCoArD?vBf@~RzJrD~CjCbGf@~C?zE_DjW_DfOsSjf@_DvLcQnd@kCzToArDoFfJcGzEoFbQkCfEkCnAgEz@gEg@kCcBwBsDkC{^{E_I{@kCSoZg@gE?jCwBjHoAnAsDbB{E?_DoA_DsDcBcG?wGbBoFbBwBzEwBjC?vBf@fE~CbBrDRgEnF_NbBcV{@gJoAjCcBbBsDnA_D?wBg@_DwBkCcGSwG{@sD?cGf@wBg@oK{EkCoAcBcB_D{@{E?cGz@gEbBkC~CwBvGSrDbBfEfEnAf@SoFcLwBgEsDoA_DkHwBwBz@gJRkCnA{@vBwBbB{EnAkCbBcBRsDnK?nAcBvG_NjW{Oni@kHnPcGfm@oArIkCfJcBjCkCbB_Df@oZnKwGvGkCzJ_SfYcGbe@wBvG?rb@cBnPkCjHwBbBgEz@{Eg@_InAwGS_IvGoPrDwQwBgE_DoFwLwBz@g@vGkMnZ{@zJcBrDoAnF?zEfEjCrInK~CvBnFzJz@zEz@bB~C~R?jHg@f@kCf@gEjC_Df@g@f@wB?cBkCoASg@kCwBg@g@oA{@nARbGz@vBSfEg@f@S~CcBjC?bBg@RSnARnA{@vBoARSz@oAf@oAvB{ESg@z@wBf@oAg@oAkCkCScBkC_Df@?zEwBnFwBz@oASg@jCg@R_DnA",
+     "kmyAktRR??S",
+     "g{xA{mY?RR??S",
+     "{jyAgvR?SSf@R?",
+     "{qxAcrPg@S{@vBnAg@",
+     "_zdAkjWS{@RsDcBz@{E?kC{@sDgEoAwGRcGvBoFrDkCjCg@jC?vBf@jCbBjCbGRjCvBg@fE?jCz@vBbBnAvBz@rD?bGg@rDoA~C?fE{@bGgEfEkCz@wB?kCg@_DwBkC_I?cG",
+     "wofAc|Ug@z@_DbBwBf@kC?gEoAwBwBcBsDg@gJnAkHbB_D~C_DnAg@rDg@zEf@fE~CbB~Cz@fESjHoAzE",
+     "{eoAkmN_D{@wGcGkCsI?_IbB{EnAgO{@{@wBsSf@cG{EgJg@cLvGkHbBg@fEsDvBg@vBkCnF_DrDSjCz@nA?jHkCvBSjCRvBz@fc@fEjk@rD~Cz@vBbB~CfEnA~CjCj\\nFrIz@nFR~a@oAfEkC~CwQbLkCz@cGSkM_IcLoAsDzEwBz@gJ?oP_DoKnKgEz@{J?kMoA"
+    ]
+   }
+  },
+  {
+   "id": "alps",
+   "name": "Alps",
+   "release": "routing-alps-50913684874-1",
+   "bbox": [
+    4.842,
+    42.699,
+    16.762,
+    48.401
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ihyAoy\\`HvcA~OvXxDjFuCtMuJ[sDp@oClFZ`QdCzTxB|CpAbBvErD~C`KdAbIlAbV`@fDtFt@fIzKt@xQi@dFo@~P}@tR{@|Jq@fEcF~Gg@rEe@vCUvD]`F[fHgBlMyA~DL`IzHdNxD`MvG`RdGdRdPpEnStElGhA|CiDl@aJ^kGD{AGmBIcFdAmHlAmJdIqOv^fSlMzl@nl@laAJvj@_RzdAi}@wGcQpBeZ~AmMgFkXw]sQwMol@mEkAm_@oE}VcO}XuBcT}QgMgHk}@qBmEmIwCkJ}y@wOo~@\\ueBgHct@tBug@qEyf@e@gF{GuZqDqXNi\\RuLhDcNpAgAza@aBxBiArGkFpIrM|w@fv@hArArFdI`@vC"
+    ]
+   }
+  },
+  {
+   "id": "balkans",
+   "name": "Balkans and Greece",
+   "release": "routing-balkans-50953320670-1",
+   "bbox": [
+    12.577,
+    34.6,
+    29.642,
+    46.87
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "azqAkwW}BJyBSyB{@qBYwB_AmBqAcB}AoAwB}@oC_BsBaBiEuAaAsAiBcA}Bo@qCY{C?cAw@iDsAkKUaD@eDVeDn@_DrCcKbLfTLFNKhfBwfGfcAuz@rgBvcBlh@dq@AvjAm@`@EXHJh@HhS_EIzE_@lCs@bCcAxBuAhBaBtAqDnByBd@{BFwBWsW}FwBw@_CuB_o@dMlLc\\A[OEa\\pGquA|xBB^zNxLmCjE}AnBiBxAqB~@yB^wBBuBYkBy@_BsAeTeVgAdDIbAm@fDgAzC}AdCmBlBeAj@]dC}@|CsAjCcBtBqBxAcDfBmBv@qBZqB@mBYgBu@kFaD",
+     "{}tAyjY|Jid@fRqUFUGOS?uxA|sAEVFNzJjEtLwNnHdFaYfXeBpAmBx@qB^oB?a^oBqB[iB{@}AwAoAqBsAuCoBgCcAiCMm@mBhAuBl@wBLy@IkBnAiIxBcCD}B_@uBgAgBqBaAu@gA{AZkCz@sC?gBc@cDXkGj@gFTk@FgCJSFkBRq@UcAEqChA}DOyAXcCrAaAFSQcAD{AGwAViA]oEn@m@HuAOw@zA{AFYGOe@OeA@e@iD}AyAS}DkA]wByAGWJ_A[OSu@BKl@QF]m@_@s@_AAcBQy@FmCZeBSyBEgFXcAp@a@FYM]Cs@a@}@_AKc@uAL_A[o@SIN}Ea@iASsAVoBl@sALsAh@aABYKM{@Oy@rA}@\\uBSa@J@[Qi@?aAq@aACYXkAk@oDFeBl@}AVKh@PNl@b@JNGFUf@HhAoBf@SLmAh@HDl@h@VhA}BzAcBD[l@a@f@A^Qr@wBb@gCdBoA`AeGf@u@\\UTDrAc@rAuBHs@PUvB{Ib@c@jAYFQAc@PQVB~@wAh@HLe@JVRAl@cE~A{@BUMaATaG`AsBxBiANuC\\g@Co@Vu@Cc@dAgAe@_BHk@QaCz@oDm@sATsAQq@z@gDDcCa@u@Lc@j@_@BmAKOa@@KQAm@k@WHk@QmAy@{AaB{@s@}@c@GAkAnAuDOe@e@BKQ@Qc@yCBuDKMk@IYgC_AHaAcA@o@jAeEgBqG?eBeByB]yAMEk@T}@kBR{Bi@cABy@tBuFk@sAs@{C@sCv@cBEQq@w@~@qAYqAx@yCPc@fCwBbDwBDWIkAZy@lB_AMoB|@YT{@dA}ArCsAD_DIOm@OHe@lJh@dBgA|AtBTAHaCXu@XS\\VNEZkBhCoC^sC~@aA@W{@iC`AQzA_Bf@qIdAwC|@{Ab@?tAzAfBp@^pDPNrAuBbB_GhAY^fCJ~FxAEzA}@VcIRy@n@c@vBYJOPgIx@uK`GmD|@oBSmBaD_BaC_B}AgBAkBaA{AI}@xD_GRcAKaBfBmC^Ol@xB{@nBM`AJ|@d@h@xAJRp@OrBJLd@LxAqApAGjAk@z@cAVc@N{C\\}@f@@d@Zn@KTk@HwBtDeINeDn@uAb@@dAdAT~Cb@xAdFpAz@c@^qA|@aIO}CqAcGG_IV}CxAwEYoDHeCvAeDZoFxBoK_@_JcAyBw@}Db@aFpBkFs@wCNiCEq@Ue@My@?sAtAgE]sC`@eDtBgEJqAy@yDEwCuAyE_@oEiAaAcAgC_D_DgBgEuBcBa@eAE{BmB_JUqI?mDg@cCIyBwBuHEwFH}Db@wBMgCjBi@`@aC|A}AQmCPyG}@eAVk@jCkAHOQeGmAoCb@k@zGgB|C_Nx@sLGil@llBl_@?`i@R~Bo@~AVzAL@n@UNDD^}@hEjAlFz@n@@HyA~Aa@fCkAdB_Bv@M|@cA|AYnBHTvAv@aA|FN~ANLZIbC|BFzD`@n@YxAn@zAYnF~ApCN?f@i@t@FvAlAFdIzBtAt@H|@}@b@oARgB^i@Ee@d@?z@oAXqA@g@bFOjAO`Aa@~@MlAP`@z@AT]l@@fAnB|Bz@zB?fAFN~@t@~@N`B[vAD|C_Ah@R|AI~AzBB\\X|@~Az@pDzD\\|A~BjGbOgBrKl\\PLtF{A|JiVh\\mBDQi@{[h@q@pFk@hL_MnOnBrDhYFNN@|LcFhBrCbInEbFoBtQax@jGaBfAvJvA|@~GoGfNaFpD`A|E\\|AfAN?fCgDAwHpB{EfDzDdDdGNCtFkFDSe@oNsEuG@gGpLiB?UkDwLn@iFnb@gy@CYeK}LPuB@aCp@@b@s@TOx}AfeFoAhdDihCxaDcgA~l@utBv|@cJ_MsXnQeKF}i@wHiR}BMDcRhy@sMiKOCKPnAx~BYlFmArGyAfBcBhAyXtDeNnx@uUzSBVfK|R",
+     "mrrA{pf@LOCWe@CENDT"
+    ]
+   }
+  },
+  {
+   "id": "tr",
+   "name": "Turkey",
+   "release": "routing-tr-50902469244-1",
+   "bbox": [
+    25.11,
+    35.726,
+    44.847,
+    43.066
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "qejA_jq@yB~@}B^}B?wB_@oB}@mGiE{AuA_AyA?bE]`Du@zCkAlC_BxBoB`ByBbAks@nUsBb@sBFoBSkBm@}AiAqA_BqH}LiLeB{Bo@oBsA{AsBcAkCk@uBmE_GmF?aDSeBWwBaAaBoAaBiCgCrCsBnAwBp@{BRwEe@cDmAuDuCoAqB{@cCSsAiDyDgAgBy@yBe@gCSqCSiHa@e@eAyBs@iC]yCy@oNGuCJwC^sCp@kCbA_CnByDe@iFMuDLwD`@qEa@qNiDq^jTfENGFUi~@w|JhyAiuKjEyNl@wHzA_FCSmCoFl@_FS_FlCoRKQiFgDy@kAQqCTwGpDmC|JyQxD}Al@sKvCu@vJwKxKeC|AP~GvDdBbENJJGdA{BtFWjBuBpDq@^xBtAEt@eFpB_IKuH_@eILmCrBwGxBgDtB{AnC}EbGaGfAHuGxLAVpCrDrOdBd@fA~@xEA|LRTnMyHbSsEfXYHMfAsJ`[nOjGmVzRj@rH}LbJnBbJd\\aArD{ExBqH}BO@kBnKDXlErDb@nDkHr`AFPlJvKpA~LwClA{BAsA|FFNvCpDpBfHbDlYWzN\\fB{AfZ|GtWfE~KfFzTnBhRz@|QqAnHFnIKnIcEjGkAlAsBfIMjJ~CzJC~@jAfDzA`GJnFtEtJo@|QYlBFRx@^w@|BkDtAmCnQLPdTjFtJcG~A]|@nCt@jMrIFrK~LLj@}FhNqD`mAtQ~rBsEj}DqMvFeADITtNve@gWlc@rFbQl@lCRvCC|C]xCw@rCkAbCsB`CFnAIvCeAzN_@pCs@hCgA|ByAlBeBtAqB~@}IvCcCf@sC@e@j@uBxA_Cz@cCZeCG{Gy@sBpAuCv@gDbDsBdA{Bf@sEDaGbXaA~C{AjCmBrB}BtAgIhD{Bn@_CN}BOeGeA",
+     "aheA_cx@?[uBeCY@ERJXyb@xt@AXrBnGLBJIHi@",
+     "epmAwyp@NFt@SJ]yCaFSCI^"
+    ]
+   }
+  },
+  {
+   "id": "switzerland",
+   "name": "Switzerland",
+   "release": "routing-switzerland-51011350932-1",
+   "bbox": [
+    5.978,
+    45.501,
+    10.954,
+    47.794
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kjzAciTXDxB}@`CWtDX`Ch@xCrAlBfB|AbCt@|A`AdDpAL|Bz@rB~A|CzDzAnDz@zDd@hFJnDIpDc@hDy@xCs@fBPbFKvEHLrDSlCf@|G`EfBhBtAbC`AvCr@lEPvC?xCi@lJk@bDaAtCuA~BcBfBqBfAaAR]n@yBvBjBrBzAnCXbAp@x@tAlC~@`Df@pDJxDA~Be@bKf@nB^tD@xA`@|Ab@rDHrIUbFeDn@cBjFwA~@_EXwDyMOKy@B]p@KUO?w@jAwAbAc@x@j@jACPi@c@k@Lm@YMDM~AOZFn@MVa@Di@g@o@Lm@_@mAqAu@JGZs@vA}@r@Oe@]]}AQQTXpWlBjIjBxA\\w@HCLTL@d@W\\g@DUSc@DS^Vd@tA?b@x@~AZ@f@xAAt@Q\\BrAZXITCbAHViAu@MFUl@OGKs@_@s@DYO]Cm@LU?U]m@g@D_@ZY_@_@Aq@c@Sa@e@[a@XCX{@dBKj@k@_@i@V]k@y@_@_@e@EYa@SODs@jAeC_FsAgBo@mC_@k@Ia@WIQcAe@o@e@Me@n@qAu@oAGgAx@iAeBDYa@gCQe@Aw@Wq@o@e@QaAQ]WM[^YOK[?e@UQSJc@sBw@_BSMOPUq@_@Qs@yAG[UY_A?YPOeBO]e@KEw@_@c@MAMT[DWlAVzAH|AGh@BV[QMg@]IIk@o@GC]WUO{@_@CMTc@FMu@VgBEsAMYVy@Cg@jA^LEVaAGu@Z]DS[iAIqALu@EgBkAqBQDKp@GEZeAGg@_@o@_@CEU_@SMNAj@m@iBUK?_@MQJQ?g@c@s@DY\\YHpAVJp@_AH_AUaAWiCc@q@[KF]Iq@Du@~@UHSDiAYWLwBWqAHi@Om@a@QAm@SOYwAYY^c@S}@H}@d@If@eAFsBQa@PaAc@eCW@Ev@I@U]Iw@YSFo@RYTLLIDy@g@u@k@L?][_@Q@k@~@Nx@Iv@l@n@J~AYJAf@[|@UU]Vg@yAs@Ee@q@Ec@B[Uu@H[G_@QKQT?eAPHPKP@Z_@AWYe@c@AH_@ZAZUIeAHMFX^XXKJ]`@LNOFw@Z_A?Ws@]SLQl@Mi@Zm@NaAFP^JN_@h@OPm@MkB{@_DJ_C^{AC_@Te@QuD|BsJnByEzABVg@j@a@Cc@NSFw@ZVv@Oh@i@PNJhA\\f@hAh@^x@b@RXb@\\QZo@h@VPg@PQRPr@LTcARKLa@XK`@N\\[Vl@l@BXcAQe@Aq@HODa@PWBm@HQAiAr@gBS_ARD\\e@t@f@bAYl@uBCkAVYD{@f@s@`@KBcAb@]BWMc@C{A]s@CiAk@QYLq@]LuAKs@QI_@NKe@aAa@?g@O[d@w@h@EJ_AXu@b@Bz@f@dASLsDy@uEbB_E|AcB"
+    ]
+   }
+  },
+  {
+   "id": "iberia",
+   "name": "Spain and Portugal",
+   "release": "routing-iberia-51014837418-1",
+   "bbox": [
+    -31.588,
+    29.709,
+    5.085,
+    44.139
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "uheAvwQFN`sJruIjQrh@dAbJ?d]gn@ppBkhOz`YkvA?}dBwcj@SOinChP|YuyNzRjFXp@^KRJZc@Be@T]TFn@e@Iq@SYBYI[Lc@?_@`@JbAk@B}A]c@i@?Ec@@m@T]AY^iBIc@`@o@ZCrAPRXdBZhApBh@G|@u@f@sDCS{@_@kA@_@YCw@\\\\b@NXEp@oBQ{@`AoDCm@Pk@L@HKLiCpAoCAq@QYN[FcDYq@CcArAs@d@RLCf@iAIe@`BkCt@W@o@r@]CWUWEa@c@GUU\\q@VcAO{@Jo@a@_Ae@_@Bc@QYJw@\\i@@[VSp@mB?UOSdCqBP_Af@UVwBEYYUCaBY]@_BOUY_Ad@yCrAoAW_Ak@SYs@|@iCQwAPoAUc@LmBOYViCIWi@KyAdAa@e@YVe@c@aAJUWKy@p@cCEu@Tk@?e@bAmCSsAb@oBAwBdAcBtAgAc@iCNu@ImCFk@vBiBjAc@d@c@?i@Yo@YEUJSOHO?g@Q}@Le@RMVo@GmARk@Io@Rw@A[TNXETiAAYFl@V^rA\\`@C`@oADyBr@mBTYKaBl@FJa@dAQ`AiAC}Bo@uB}@a@U_AYkDRsBX{@j@mDdBiBRyBISc@WEUd@_EQYgA\\KW_@E_@wACm@Ve@?QO_@gA}ABg@SWN_Bk@o@Ro@Gk@Hk@Ke@d@Yn@y@Hk@Us@DmBeBeRtFir@|gDyo@deE~qK~b@|[jFdTx]bn@`@`@DT]Zi@KQa@aAeAwFPIRR|AsJxHmDttBw@|MmEjDUz@sBn@IPp@pMiD`jBox@tAORFRj{@v|@",
+     "w|qA{yBw@_@BK|@[@Z"
+    ]
+   }
+  },
+  {
+   "id": "france-north",
+   "name": "France north",
+   "release": "routing-france-north-51014837418-2",
+   "bbox": [
+    -5.833,
+    45.84,
+    8.217,
+    51.27
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "wy{AyuNlDbB|B~BbBrAdBzBxEnJ`AlDh@xDLzDlHpIdB`DdAz@dBfCfBfDpCj@rBhAfBhBxAbC`EpIvEtCx@XnBvA`BpBrAlC~@t@fAzA`BfClA|C`AhDh@dENjFAzHQzBLlEAdDYjDq@`DeAlCvB`ClA~Bz@pCh@|C\\hE?~D]zDg@dCfAhF\\bE?dEa@jFHxGQtDm@jDeCpHuAjC{AbBgBhAuBl@{BLiDCqAtBGnAk@nDDv@EtDSrC]jBxA~AlAtBjA~CbAlDp@bF`A`BdArCn@bDXjDAfEXbFCbD_@xDr@tDRrDJzFx@fEPbDCfDc@lEAvE]bDkApFoAxCeB|BuBzA}@^iB`EgB|CsBtB_DfBiDl@AxGUtDm@jDeAzCqBhDFnCGtClC_A`Ga@`@_@pB}@tB]xBBtBb@lB`A~CrCvAbCr@xBhA`C~@bEp@lGF`DIfFKv@@r@~AvEv@jDZzD?`E]|DqAdJaAlEcRjM`@qVKUSD_Tvy@mg@hJQT?THL`C\\hGbcDweBla@eh@_}Dr^ot@@]eG{JUI{O`DoJ|LsSrAeCee@fUoi@zDqt@EyDOOQN?dBu@tD}NoDyTokARk@E]}PsIEi@OKOXDjEkYdIu\\{~@nCoHlGgDbCc@T{@nAi@r@p@vDk@f@aEzDoDCsAf@wBwAsA}@{BEeBYkBDy@rCuBHmALUd@GNd@NDbCkAlCSdAiEiA}DP{@h@d@RMKqCFeApAkB`FQn@u@?c@gAoA?uDj@_C{@yE`BwCjAsEX[vArBtC`@NS@{ArBu@lAdDN@bA{@H~@NDJK@{@Lc@VY?cAKWK_Cn@uFyBiNMQuBGo@c@qAyB{@sBX{AR[xAj@\\bAbAC|B|@nCcD|A~@|Bm@FS?qE`@[b@eDjAcAVcAd@U?cEbAmBr@]r@wC|AsAjBQJM?So@aDJcB_AyAL_B_@iCd@sBnA_AF{CLm@p@ERa@HyBWg@?iASw@i@W[cAGcCT}@\\k@x@eCAWKM@a@U{@nAoENUJVP?j@w@@c@RANWPJNd@N@Rg@\\AlAuCZF^m@bAOFUGe@JGZ^N@\\YRg@CyA\\yBM_@]AS_@cAd@E{Cb@g@Gi@^aB\\JbAe@b@BNKJ_@Mk@e@c@_@BCMv@aAE}ALs@KkALuBk@{@CgAu@IOiBV]?{ARMb@R\\UDWl@[j@_En@a@GwBHeCU_Ar@iCU{@OmAPSH]ZYBq@V{Ad@o@RgBNa@DeD\\~@hCvBzBZ|C|Gt@XdBpBd@~AfCpBjBMXHl@n@fEjA~BKb@h@|B|@hDpDh@Nh@h@j@W~Bd@fAsAn@UjCtAjB`@fCbAbBg@r@~@fAAdA}Az@w@`@@Ta@Bc@e@{@D[\\YHlAPP\\WZk@FeAUu@YkCa@q@[KF]KsAZc@TD\\YFmAGSQGLuBOy@",
+     "ap{AlbDJHLGDQCSYAEN"
+    ]
+   }
+  },
+  {
+   "id": "france-south",
+   "name": "France south",
+   "release": "routing-france-south-51014837418-1",
+   "bbox": [
+    -2.274,
+    40.995,
+    10.179,
+    47.166
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "w{oAylRzA`BdP`UnAxB~@jCh@tCRzC?|CWvCeH~e@q@rCeAdCyAlB_C|AJcz@KWWLaGra@a}@bR_Ykl@_O_Is@mLxBaBDSGQOC_V~HSsGLcDd@yCz@kClAwB~A}AlWkRnBcAxBa@|BAro@hEsMnUcOgBaDbAG^NNp{@fFjLdPPFJMAWqBmDi@{KMMuBEGsM|AyE",
+     "cqsAfiCgEd@yC?aInAyADt@aZMWa|BmQfAcQO]QNeBrJyd@j[d@}ZjAkL]_BmBeBBw@IYo@s@QgADsAUW?Y~@`@NILc@@oASc@JeAMS]GDg@RMl@uBAs@USMc@Li@C_AMSWGYw@QEDe@Mo@u@k@UNGj@g@pAD`@VJWHWIS_@o@E[DINa@A[d@MAIaAQOs@FMVSHOOk@Ne@KYVKf@m@Ki@|@QY]D]ZQh@[AMd@UPWAq@e@WAQTCf@c@zAgAbAIT[Q]@a@VG^Yf@CZa@LBm@[a@OuAQ[Vc@Ae@GOTi@Mg@@c@OQLuBMg@gA{Ay@Fa@mB?g@Z]G_AHi@MY_@IGaAJk@[cBCoAPoAWo@Ji@b@p@RANYIa@X[BYWu@aA]P{AEW]KSVSG}@q@We@PYC]^WFWX@RQ@q@OWh@c@Ju@O_@XU`@h@P@PSAa@Pi@_@aA@Qh@SBc@K]d@ARJd@Kx@Lx@MZe@KeAS[TaAJmAW]]eBBq@E[Fm@EgASQYBSp@[FC_APARY?g@PUFs@|@UlACpAaBB[PO@YT?Pc@jAKJYRI\\a@DWXWRy@NSXCXSXZz@En@d@XWd@MNWBWRKRq@@c@LY?g@d@APQ@kCx@yARLb@WPL^OVgATKDSrAn@P]Ie@XSDs@Ui@H{Ak@c@Iu@l@q@Tm@XIF]Qm@a@WGa@_@]Ic@s@o@DKf@GNW[_A?_@WW^Dd@w@CYs@eAd@g@Ho@g@}@k@Ue@LGo@@Kp@_AEsBMSCi@P_@O}AP_@TuCLOFa@Ea@QUEy@@eAG[HcDKMs@Mc@[DQE[YOUDk@cACyAK[Jg@WkARWC]KMPe@}@sCUKcAPQh@OFKOq@WWLI\\Ga@Ne@CY[M_@NAi@Wk@g@e@I[_@SAWZMTm@Cs@W[Ak@Jk@a@U_@w@QGQu@UIGYDi@W[Lo@Cm@FSf@Ip@q@Zy@NmA`AgAZeACu@]c@a@iA@a@n@a@JgASy@g@]@_A^GHc@r@FZg@C_A}@{@CON]Oe@WGc@PC{@Q_@S?a@\\DQAc@RBXWb@EHY^KJ[TCTm@n@YPW^JJKD[`AK^PVONe@Ac@LKRw@O_ATID[\\BT[Ju@Yk@FaARGBc@Vg@`@EJLR@NNRAVPv@YhAHLGB`Ad@TBn@Lb@XPZUf@EVRb@HTIRu@@{At@_@HS@wAc@_AOiAd@_AF}AMYSAEQZk@Qk@JGTPRGHiAMWSG?c@S[E_@F[KY_@@c@o@{@?uA_@AqAR]?[ZWF[GiAg@]`@UL]By@O[W@MWQGJi@M[d@e@Jb@PLRCLSJu@NURFTGPT^CROJYFe@Io@}@o@qBe@YYs@Ow@e@{@?yAgAmAIe@g@u@Em@a@F[Gq@De@TQ`@}AWqADc@]s@Bi@KSFg@~@[Zi@\\}A@{@TILL\\EPWBg@\\u@TJx@]Je@TUIe@^UCy@hA\\b@k@Gy@Jo@Oq@i@q@Es@_Ak@Ie@LK@_@Zi@Dm@j@?n@[K}ALwBAu@KSCe@_@a@Cc@o@SAk@gBsAm@wAw@w@IWw@g@i@V]k@w@_@_@c@G[a@SMBs@lAeC_FsAgBo@kC_@m@Ia@WGQgAg@o@c@K[wBQcD@eDVaDxAiLn@cDdAqCxAyBfB}ArB}@xBWvBFnC_AxBIj@HbAk@jFuFfBuApBw@vBUxBJvBj@pBlA|@`AhBWvBuCjBkBxBeA`C_@dCD`Cn@vAj@tADfCp@|BvAlB|B|@tA|BoAfDg@`EsAtBSvBFrBh@nBdA`B`B`@qA]yAi@aHEoDRiDh@_D`AoCrAyBbB}ApBaAzB]tAq@tB_@xB@vB^dDbBvBaBtBs@zBO|BNzE|@vC~X?tDFPngAtdAwv@frCuHgBODERHRdx@ti@ROJaCtOaLRNrArBbAfCl@tCV|C@bDU~CkA`JHxCMlD`AbB~@lCf@zCNbDCzBPbEMjDSdCa@nCe@dBl@jERlDFbDQdDi@zCqBpFuA`Cm@n@qAfGmAjCq@z@Ax@e@lD}@`DiB~CQjCg@pC_@fAZp@t@lC`@vCH|C?zLLn@X~C@dDUbD_@lBThBDbDM`DYrCq@`EqAnDw@zAb@tDBzC]|Ei@bDaAvCwAbCiBfC]~@IpBs@~Du@jC[jC@jDUlDi@fEm@~CcArCwA~BeBfBmA`AmCtAeAdDuAdCeEhEqBxA"
+    ]
+   }
+  },
+  {
+   "id": "benelux",
+   "name": "Belgium, Netherlands and Luxembourg",
+   "release": "routing-benelux-51014837418-1",
+   "bbox": [
+    1.96,
+    49.13,
+    7.755,
+    54.007
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "mnbBsaCuA\\}FdFiIiUpAkD?_@UIoC~BiOme@S?Sf@uiBwwAek@kgAdNwp@oFyR_CyHdGuKrB}F~@kDdA{CtB}CLiAz@qDnA{C~A{BlBwAvBq@rJwA~BJxAf@dC[`CLnEfBdDxBbAdA`FXpB\\tAn@jB_A~Aa@~AInDVdCCrCp@jBdA`B`BvAzB|@~B`Dd@lCvAjBpBvBvCpBlEbBrGd@~DPjE`Di@nAFpCKdCN~Bx@d@^`D?`Dn@lBhAx@|@`CO~@LtBmDhCqBvDeAhDaCxBw@~BM`@WjCk@lCFxCv@tBvAfBxBXj@r@qCfAcCvAmBfBwApBw@vBUtBLr@Rt@AzB^~BjApCxCx@d@bCJtBl@jBnA`BjBrAdC`AxCl@hDX|DA`FMtAXrCPpEExFQzDg@nD{@vCZ`NOvDg@nD{@bDoAjCkC|Co@bBaBjCgBpEU|Cg@lD{@|CmAhCcBvBKrDQbBCzEKlD_@fDs@zCuBbGwAzBeB~AoB`AsB^gABI~Ae@jD{@~CmB`E{AtBwAjASbBaA|DgBhFoA|BkBtBUfDs@hEkArFeAzCiBtCUz@sA|CeB`C}DlD}Bx@"
+    ]
+   }
+  },
+  {
+   "id": "uk-ireland",
+   "name": "United Kingdom and Ireland",
+   "release": "routing-uk-ireland-51014837418-2",
+   "bbox": [
+    -15.035,
+    49.01,
+    4.22,
+    61.127
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "giaBmgBI\\QBo@r@HrIkXxHK^`i@`lAlTtaCRLxm@{NcYtiJg~@jdEgjMrjGsoEodYvAesBxfB~GnaF_k@lqFydD`y@|mBPJLOC[mQyf@pCoHjGgDbCe@V{@nAi@r@p@xDo@b@{DzDoDCsAf@kBG[qAeA{@yBEcBYkBD{@rCwBHkALWf@GNb@LFdCkAjCSdAgEiA}DP}@h@f@RMKqCFeArAmB`FQl@q@Ag@eAoA?sDj@_C{@yE`BwCjAuEXYvApBvC`@LQ@}AtBu@nAfDL?dAw@NlCMHKl@?bAUf@?b@s@][HOV@ZVv@Hx@Ph@e@d@En@OXHr@M`@GzA_@fA\\rB\\ZBVNZ[^Qr@C`A`@r@Fd@XZE`BU~@B\\Ir@F`@^b@E^Fp@[XAvA\\dAB\\W~@@d@WLSn@WdDVlAMbA^bADj@iAh@KXd@jBRXPp@qA{@o@@OR?l@Yj@@|@b@JVVIn@B^W`@Bv@I`@WOQDQ~@FX\\Ra@\\DtA`@fAp@\\Uj@AXeAYSg@UIEy@e@aBS?QNKh@c@h@?~@IN?ZTx@PLi@h@E\\J\\XBFR[dA\\j@BXKf@TxAPVYl@HfAq@f@SO[VA^Yp@?`@[lAMN?ZEDc@m@SDS^Bl@`@f@Mn@a@\\SfAYr@E|A"
+    ]
+   }
+  },
+  {
+   "id": "germany-nw",
+   "name": "Germany north-west",
+   "release": "routing-germany-nw-51184744877-1",
+   "bbox": [
+    5.883,
+    50.006,
+    12.337,
+    55.135
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kkiBg~VnBoAxBi@zB@xBj@tBpAhBtBzAtCfAnD|J`b@dA^p@d@`Ai@~DYfDf@|Bz@jB}Af@cBdB_Db@kDlBwJjAgD~AgClBeBzBy@~BQ~BZzBdArIxIrA`CbAvCfAzDzA~H~A[z@u@zB}@~BSzBVt@YbCQ`CZvCz@zC|AnGhG~AdClA~Cf@xBl@]rBi@vBCvB\\dHjDbBbBvA|BfArCv@dD`@pDLvDAdCjA|DvAvDr@nD^lEbAdE^n@jAnDfAtFVtDBxDOvDy@|Ho@~CqBnFhEpBjBtA`BtBnAnCx@zCdB~@bBbBnElI~@tCxCbCdBzBpAvCz@nDd@~DJdEOfEo@tHu@nDa@dAD^xAnCfAhDj@~D^fE\\~AfAxA~Av@bB`BvAzBdArCp@dDt@fF\\~DBfEMxBd@tE@rFObDa@~CaA~D_BOw@q@w@\\GGEiAMO}@ROROIEg@c@c@a@oCm@Gq@g@CYJSDm@MgAK]MEo@NWfA_@b@q@m@W@e@We@HI|@_A@_@nAF\\I|AJj@m@p@WIMb@U@Og@c@o@Ce@_@M]e@]@GRDr@Kh@A|@a@EUb@uBbBQvCYG]f@]Mc@bA]{@}@HIi@Jo@IUq@[k@Vw@Ya@vAEt@a@Hm@[QHB|BOb@PfAe@?WXEVQH_@DC]O[n@e@@cAYYo@Qi@eACe@mAsBm@eDS?Sf@Ok@OIWd@?Rj@lCiAPEUKG_@P{@wAqBcBEg@OEk@cAu@VYQO^eC_@a@Rm@@_@\\Ul@w@f@[p@YRWr@uAo@OBc@dDy@FQQWNa@zA?z@a@cAKGOJQCKVSA[n@Q@GKFk@Iu@MQC]Oe@OQTy@JqCMKg@BQf@]NITG_@Jk@V?`@gA@iBKYFYb@Y@}AZWP}AMSo@CUZRm@Ec@Pw@SaAMK[eA?[eAoFf@aA@[m@aBg@m@e@IQaA_ANIj@aAjBWfAAn@e@IIkAQ_@eAYAgDSq@y@Wa@s@KyAuA}@?_AWyAYIaAdAU?yByAo@?u@b@Mj@o@l@gAb@IN@j@z@v@]bDOVA`Dk@zBaAMo@\\@e@Y[By@MUOFi@jAo@IUTYo@OoAHaAG]?aCVi@@y@Oq@VyBYm@eIWwAc@yD_E}B}@iBRmBCWd@YB_Aq@Ea@MKUVkA?uDl@EZTrFYlC{@xC_Cj@m@QWZa@dBEhAw@dFqArBqAdDe@tHoHzCaG{SyTot@q@Iyu@}b@fDuXfGyEN{Bd@wAWuFHyH~AgNjAm@DmEG[e@_@Ca@To@KsAOy@qAuDDs@f@^PKz@yGj@uPxIocAxJo`@vB{BCYoBmG^eBA[wGaO"
+    ]
+   }
+  },
+  {
+   "id": "germany-east",
+   "name": "Germany east",
+   "release": "routing-germany-east-51156824437-1",
+   "bbox": [
+    9.878,
+    50.177,
+    15.553,
+    54.974
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "_~hBo}[pBUpBL~LvBzDyAjBKn@FbBu@~CUbD}AxAK`ImCnDIjCn@nBtAbG|AlCtATY`C{GvAsBhCkCrBkA|Ba@nGDdAZdCkBhBy@nBYjBFlAu@vBe@zB?xBd@tBlArCn@dBiAhBa@`A_CxAqBjD}ClBu@vBQf@c@hBu@lBUrCIzBJxBp@h@\\~FzA`IzDsBpDyCJKHc@nAPrAs@l@BXb@l@o@xEP\\~@g@nEr@AvIJVbAVCxCWPWvCSv@gAi@u@q@M^\\fCe@Hc@k@{@So@dAAp@O@IPChBSX\\pBaAzDHTnBnAJU?uALETRf@]\\_DpAZ^tF`C|JDhEb@l@LhBfA@h@lBFlHQx@VvADxBZn@\\Q^BVj@h@CJt@v@z@[|Ai@RGXhAjCd@BJz@WX@`A~An@jAz@EtCVbDHLdBTz@fCyAdFBR\\\\Uf@V`B~@hAW~@l@`Ib@l@h@@Dr@Pd@XJTjAf@CRr@x@l@ZAPh@tB?E`Ac@Xy@Ak@fAi@@OrA{Ah@EVLnA]jBFz@q@|BcAGU`Ay@x@?Z~@nDe@r@CTPr@h@pGCnBRtAUJSfAi@dAaAz@gBKOZHhDJNb@@Lp@B~@FPr@Cf@_@pCS|C`@JZc@nA^p@?T}@pAe@u@QAs@lBVnCE`AoAbCFnAMd@XhDz@pB`ABvAcFn@GRj@SbADlBJLv@FClAa@vCeEh@s@bEkAtAAxB_EfCw@lDSAKLUbD]z@BVfAnB?LgBOqANk@sAmA~@CVVdDPH^]Xh@W~B_ABmBeBqB?{Ay@eB{CMFyApDWCKmDOEm@^aAo@HqDNwAEW_Ak@i@vBmAFwAn@q@}DMMW@KLoAfH{A~@W~Bq@|@wBXEk@]a@YwA_@KWkAAeDSi@Bc@KQu@KK[Ru@e@uB_CaD}@KE}Bd@gBZUDUQsB[w@Bw@ESmAEm@gBOKs@z@yAd@gAr@q@pAqC@aAwBo@MKJQt@eAUi@pAq@f@M}@@s@a@w@W?W_CBkDQuC?cDm@WW~@WAcA}De@_@SFU|@cAMMmAQOyBtBOe@SAq@pAQBIuBq@g@KLWtAeC~Ci@@a@QSaAQGyAtAmABiElEa@FIVDt@eC~@}@ScAHOkAFuGgBgBIaB?aBVGFUU{Bn@uHwBoH_Ci@k@iCMMQPWzBu@hBn@zEuA|Bu@Hg@pAJpA[Ji@e@OBWrBy@rBuBdCuAj@c@nCbAlDm@nCw@z@[z@B|D[]wBYaA_FcAeCoBc@CgDgBg@i@e@cARu@pA?fBc@dAq@z@Gh@{AWaAf@]Ac@e@Iy@]e@k@aBuAgAwIyKyKc_@kEeN^cBA[kJ}SeP_h@iEoRlLgq@gB_c@"
+    ]
+   }
+  },
+  {
+   "id": "germany-south",
+   "name": "Germany south",
+   "release": "routing-germany-south-51156824437-1",
+   "bbox": [
+    5.878,
+    46.959,
+    13.83,
+    51.648
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "g`~AiiMkBo@cCsAUx@MjLJ|CKxDa@tDe@jB_@|H]|Du@pDmA~C_BfC{GpFoC|CcBjEiBlC{BhBeC~@mCVDyBLk@n@ETa@H}BWe@?iASw@g@U]eAGcCT}@\\i@v@cCA_@eAMqAV[e@YK]f@OYWEGc@e@m@gAi@S?ILg@m@Qs@a@q@YNs@AQ_@y@NQU_@`@a@pATn@KlA_ApABdAa@\\[dBg@t@OEWNu@FGP@f@Gb@UP_@AQl@SMQPOCOX[A[`@QQQHSAMOa@?u@q@y@\\GGGiAKO}@ROROIEg@c@c@_@mCo@Iq@i@CWJQDm@WeBOGi@JQh@e@KE_@Zw@NQb@EHYu@kCa@eCPY`@@LKDmAe@Qp@k@FSm@aDEw@UISd@[Xy@S_@bAe@e@W`@WiA^Sb@}A?Wc@{As@?{@Z?m@Mg@q@HC[Jk@Oa@A_@kAgBTQLy@EUc@]J_A[UIe@c@e@NCFQAmBe@iDaAw@s@NWS?i@N[?m@MWy@gENs@Gi@OQYHIGGuBMSWF_@a@a@VUiAYe@@i@Ye@O?OVeASQf@UaAUUXkAfA^NGPiBr@u@FmBPQ~AVPMtAiC~@SDUI{@D_@\\s@Mq@aBy@y@v@g@PqDqG?Qd@c@EwBw@cAm@qACo@eBMgBoCs@l@q@a@Wh@i@cAVoEa@{AKKm@AsAqBmEfACRT~C\\x@APo@v@}AcBkA}BKe@FgAc@mBBiAVs@_@iA?eBwAWKLAf@u@L_@d@{@_FT]BsAHOxABNOE}AJOBUq@aAD}@{@a@y@gDaASoAcBo@n@Mi@GoBi@e@GkAj@IJQ?y@Ua@Xe@QoBZMhAcBb@bAHr@n@Z@f@JPLAzAiBTXlAYNLLfBn@n@TUFZLFj@i@@c@n@mDj@yBIc@q@GwAhAm@gD_@SSyDj@g@XEBq@_@g@[{A]GWkAAeDSg@@k@_AWKYRw@c@qB}BaDjAw@fAmBxBqGzAaCjB_BrB}@zBWzBLvBr@bBKvBTrBx@lDhCnAjBh@kBrA}C^e@WkECqEqAoDgBcGq@gFS}EDoDVaEt@_Fv@oCfA{BGmKPgDb@_Dt@qCdA_C~AgC~A_Ej@_A|BoC|ByA\\`E`@j@h@@Dr@Pd@XJPfAj@?Rp@x@n@ZANh@vB?E`Ac@Xy@Ak@fAi@?OtAuAb@ILJ~ACXFPN@JSV?XYr@jAh@e@Fg@AWpAeBf@WlAf@z@g@PaA\\e@PRPELmBb@[A_@p@sA?_@LMFm@PBJMGy@RQFc@r@`@NCb@wA@g@d@ERZdBx@E\\LTbBNr@bCv@OLi@t@m@`@_CVIr@Dj@WNy@h@GTWd@?bA}@Dw@FC`A?RLt@q@j@KT}Ap@_Bp@ERc@ZCNcAGqATy@IWUABw@VcBx@gAB]lAEDq@XQF]d@SJg@`@Av@uBpAWZw@PaAI}A`@kAb@c@x@_BfC]nA{DI]y@UB]P[Gu@d@i@Ak@TBr@c@~@kAH{AEUjAu@Nc@fA_Ab@BPo@~@d@\\f@NIFc@RMPVjBSj@LTXd@@l@t@K`@FXLBNMZJHXPJg@lB]TIp@[|@Pl@}@nBJf@XD\\x@KZ@VXZd@]RJ`@WfB|@n@YlBp@jBnDn@nBA`DXtAJpBl@dC|A~BJfDjAt@NVNz@j@^?j@b@^pAWnBuDfBe@T{AXEBa@nDaCfBvAfAf@|@v@N?HOJwCW_AXu@r@u@tAi@h@h@l@DVn@h@Qx@n@`@_@h@Dl@jA[b@?TLV[dAkBtDUtAu@Jo@YKWM?s@fBa@Ga@z@NfGfAfAB~AJb@q@dAwAx@NdB?l@Q`AFnBVd@k@Vi@SMZ|AdDlBeAj@I@RMDENNlAM`FQd@f@lHf@ZMtBApBL|BUj@ARHPN?Ll@n@b@v@DLPR~BChBOT?XtAbBNGHg@ZKAvCRRPj@f@^NX@z@i@a@SHK|ANZP|Aj@`ADlDKzAQBOWMCsAhBWAKv@Dx@INK?[_AKIu@|@b@bCJlAm@t@E|A_@ZCtBSh@DXz@t@?`Ce@fBLPx@HtAq@`BM|@rA^@F`AnC|B?f@bAxCKr@Hp@YGC]k@g@]Rg@Ku@m@OBMbCHRR@BXMx@R\\cAVMPWq@QGs@f@a@fA_@LEVLt@eA~@Y?KNDxA]pAFTRHWfAOKw@DYp@A`ADPp@p@`A`@LhFOnAHVvADXg@j@a@Cc@NSFw@ZVv@Of@i@RNJjA\\f@hAf@`@x@`@RR^nB~@InCg@vDaAfDeCnGIxA^jE?nE~@dDpAlLRjE@xDUpEn@dIPrHO`DTtAPzFSvEi@zDaCpH{AlCaHxGuBnAcCv@qD^uBQo@Ss@?yHyAqARmDDoBUqA[gDwAgCqBeCs@k@_@aEiAiAQiAi@",
+     "}vzA{iS`@tCu@]?g@O["
+    ]
+   }
+  },
+  {
+   "id": "czechia-slovakia",
+   "name": "Czechia and Slovakia",
+   "release": "routing-czechia-slovakia-51156824437-1",
+   "bbox": [
+    11.593,
+    47.411,
+    22.891,
+    51.381
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ccaBqsUiHMRi@KqCKWB_@c@iAEs@`@q@Lq@_AyD[EU~@q@kB}AXMTAfAc@RSYGkAq@CyAkC^N\\q@NCn@X\\a@CcBi@QAKRk@@We@c@MFGZOs@o@INy@ESWOHU@}AWUY}@_Au@MRIrAEQ_@wCe@_HmAgF]yDAy@c@cBWqBkAiCo@eCgAaCy@{CWiBaAoCy@wDgAkKAs@mAiEo@eE{Aq@wBwAeB}BqA_DsAkFa@mDKwDHyDViCEgCN_Ed@yDt@{Cm@{DU}DRsPb@aEd@kCv@oDlA{C`CcEzAyAnAu@?qDPiEj@aEbAmDh@gAAqENaGXmEt@_ElAiD`BmC|DyEEyAJqD\\kDz@uFdA{JdA{Db@eA[kECiEVeEz@}F`A}ChBiDhBwBxBsAxAa@ReAxBwGVwAf@wAXmD@}@h@iGt@oDjAyC~A{BjB}AzEoB`@sAvAeCs@sCc@kDMoDF_Gb@cE|@sDvAwClAyBxAiBtAeAp@}CTo@o@kCc@uD[wDQyDJqFG}@GsIH_DZcD[mBc@cEAqAi@gEKuDFsDh@aGWkHL{Dd@sDdAoD@w@d@uDfAwDp@eDjA{C~A{BzB}B`@eBl@aF|@{CVuBz@UtINnCuDl@sBjAZjBa@TlA{ArCPdEiBfDFjApCf@d@pBhCnBfATf@jAdCGxEhAnA|Df@Zd@~AtA~@vHj@Rk@Q_@OiAV}Af@Ln@MZwBxCq@jAmA@]W_@Am@Po@ScAx@uAlBbCpAjC|@|Cz@nGThEC|@n@zC\\jDFlDc@~H{@xF_AfDuAlCyBvCd@nEBzFOnDm@zDOfBxFfFvArBfAfCt@vCr@rEnAdCdAhDXjB~@pD`@dDVlGKvDWnBdAnDf@nDNxDCtA\\hBP`CvAl@hBtA~ApBlAjCz@zCf@`Ev@vCn@nDVzDAbEHbEn@pHCfEa@`IVjOC~CUzCq@vEu@~CeA`CKp@cAhDsBhDcAdCwApBg@fFi@vCqA~DsAfCcBlBoBnAsBl@aCtB{ClAa@Zm@|@wBdBkEpAuBPe@Eq@nTc@~EgAjE_BvE]vGk@bD{@nCvA~AlAxB~ArELp@lBzA`BnBpAjCz@~Cb@nDLvGOjEr@pDXhDDnDOnDe@fD_@xA[~Fg@lD}@`DyBhEuBpCmAfAqBjFeB`Ce@`@[p@a@~Bs@hC{AhEsArCaBxB_At@m@tBuAtCgBxBuBfBQ|Bm@dD_AxCoAdCmB|ByArCqBzBiE|BwAnAkBdA{BpCsBhBwBrA}Bn@_CF_BWqD|EoBhBmCjAyBzByBjA"
+    ]
+   }
+  },
+  {
+   "id": "austria-hungary",
+   "name": "Austria and Hungary",
+   "release": "routing-austria-hungary-51156824437-1",
+   "bbox": [
+    9.062,
+    45.416,
+    22.892,
+    49.014
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kc{AwwPmC~@yBJwBSiCmAeCd@cBJ_CEeBc@Rw@C_@Vg@SsDzBqJ~AwDBU{@oB@c@s@s@GWNwAWeACu@cBuBSi@Bm@Zw@LgCu@kAIc@NSCk@r@]De@e@UBg@a@k@}@D[XqA@g@tAW_@Ac@Yw@OAe@f@k@uAs@gDc@eGCyCLyCXiCXoGd@wD@sD`@eEx@wDn@{Ai@yAg@uCsAiDu@_D_@oDGwDBcDc@sEgA{BwA{Dy@uCc@cDMmDBgC_@J{CAuDw@sBqAcBuBmAmCkAyAoAoC_AqEsAwD{AyImCe@wBkAiBqBwAsCaBqEs@cDQiBwBgBj@cB?[aA_@T{@Gq@b@e@?o@RBr@c@bAqAFwAEUjAs@Le@fA}@ZDJGRu@?o@`CyGx@_BVB^pAVGZoA`AqBKq@`@oG\\aBRIDQCUg@k@CeAMIQFCmAkAm@[LCYhAwDe@aBvAuC@[MMoE{@iAiC_B[E]DqAl@cD[{@c@AWn@aBe@uFI{A[FoBj@{D`Ae@HSM_D}@q@XcDv@}DjB{E?sAxAeGEYc@e@A}B`ByEh@?HIhBsGBmNF{BGSyBkBH}AWy@v@sCBoAfCeFKkGrIqAh@NfC`DfBJXNBXTLnBuCXRlAu@P_Ah@JjBu@b@?d@eAV}ArAcAz@Lt@Gl@mB\\k@[qACqAv@sD|AkCvBmBf@iC|A{A?oAfBqDn@sIYoE?eFZ_D?oCOaIa@qBAgFReBc@kD_@q@m@QMiBJ_BKWQDaBbDk@HuC@aAuBk@?YMI[F}@U]DuDi@aA`@qAY{@@aBToDu@wCEsDg@iEMQu@E[_@k@Fm@e@{AgEN{@hAs@AkASWBk@f@gAd@TNIBUWiBRgA~@o@D_@gA}AWiB{@uC}AeAo@cEXcBEY}AwB{AaAwBs@wA_Bw@sAuACMcALmAo@sCSyBSwFt@o@IcB`AqAK{BZmCEqCc@oCb@yBIOcA_@IyDIQWECYv@yBj@Wl@o@?eCnBi@f@g@rAWXmAr@a@b@yEK_@m@CNo@Uq@i@eGHaBNs@e@{Ag@q@OkAV}Ah@Ln@MXuBvCq@hAiADa@Wa@Am@Po@SaA\\u@lA_BdBu@lAI^aDe@iASiA@_Cl@QnAeBh@AlAfAL@l@gBRCxErF`BvDb@bCC~Bo@rDJTfBj@YnD@T|B|CdErChC~FrCb@lA?fAh@lGzHhBM`DpCnC|FPAj@}@`BXzD`DvGlCdCjCz@vASpCJXbBPzCdBzAkBxBx@~@`DzBlAfApCn@z@w@xFrBdJbCfDXdAq@vA}@dDFTnAhAWzHt@nAP@rCiCbDwBDUImAZw@lB_AMoB~@[R{@dA}Af@Y@pDYtD?tBb@zBVdD@fDQbD{@rEGlB\\tCJhDK|ClDrIdAtDf@bEBvCdA~Cl@jDR~Dd@`Bh@tEfD|H~@vCh@fDPlDElDu@bMDhAUjHLlB@dDU`Dg@vC}AxEe@nCu@|CsArCo@`Gi@tCy@fCkAvBsFjGwAz@uArAs@nCuCdGeAzAuAtAgA|CwB~Cu@xBkAnC}AtBm@f@Fv@BrDUnDu@bEpA|Dr@vDVfECtGo@zE@|CT|@hBtCpBrGzAbBnAbC|@xCd@fDTlEGjD]fDs@zC]x@E|HS|Dm@rDo@lB]~B?fCKfCu@rHc@pGHpJSpDk@xDW|@]bNa@zCYtAYfGq@vFkA|Fw@xCoBdF}AxBy@fBeB|B_BjAPfFQxDSpAf@dGbD`D`B`ChA`Dn@tDRbEBxGOhFq@xHk@xDo@tBw@`Hb@jDTtDA|D]xDw@nDaEhNkAxCgBnCQlAu@rCaBzD_B|BkB`BwB`AaC`@cAh@"
+    ]
+   }
+  },
+  {
+   "id": "poland",
+   "name": "Poland",
+   "release": "routing-poland-51156824437-1",
+   "bbox": [
+    14.008,
+    48.997,
+    24.145,
+    55.218
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "my~Autk@lB_@TlA{AvCP`EkBlDN`E]xCsAdBQlGs@^_BlJkBFaCdCInBmAnCx@rBcBpBKpBw@nA~@nJwAvHhBtDy@rBNlBHPLAn@_Af@NLnBlBjBRjBm@jBm@RGjCoCvCRbEz@|AgAtEn@tCQ`BHR`Bl@CxDxA`DjFhBeBnHBRhAlBCvCs@~@_CqAeFXG`@f@jBg@xCaABa@lBaFrB_AvB?\\bAjC`Ah@b@`FpEnB^|KQTmEXi@jFo@MuFzAERBdBaBfFsEnBu@[}Aj@BlC}@jCb@jEwC`FARTrAUdAaBpAGPH\\dAVI|AjAvF_@dAiA|BwC`BMdCkBxBe@YoAcHM@}@v@gBBML@\\hBlDOfFh@rBw@dBT`A_Bf@YdDiBzBaAjLw@bCATf@n@N@f@kAbC_AhAqC|BSXt@W^CX|@dGfErFFt@wAvEmDfAuD`FO|A{A|@ETNfCyBzC_ASmBkEFoAEUqCeCQD}BlDKhE`Aj@Jr@{@rCATbBdBP|@]`Aw@WoA\\EVP`FsC|AX`FiChOn@tBoB`@kBlD_DNi@rAPvAi@XITBTb@n@o@tEFZLBx@g@pEr@AlIu@JiBeCsGgDyJyBiDjCmEXcCzLgAb@_B}AiBPuBbD_Ch@_AnBs@A{CyEkD[mBcAeBdCoB_@s@VqAi@}AbGuEtAyA]gBoCsA`@uAc@iEtJmCjDuD|L_B}@gDPyDqKgCaAmA\\eASmB{BcB`A_JjBqBzAaCMwBtA{EIcDvBgAFYf@w@eAcB[co@nM}[k_Ijn@g_@jGwoBeAkiASiHqAyAGsAr@wFp@Oh@}Ad@PNOEmDhBwDNyDp@eBtCmEtDwArAFjAfAx@w@hDQl@u@nCF|@aAvL{C|OsHd@mAbAYrAeB~CfAjByA`Ci@jAv@`Lk@vAdB~BfGh@rI`CtHlKpLv@f@jBMLUd@kH|@uBAmCtAu@r@}DjAiAlDiAxCxBl@S|Al@~As@l@Xx@zCNJfAc@zD^vBaAnBmDfCiAtB`@bBpAHMRmAxCqB~BkFdB@v@{AhBc@tDkCnBwGXKdA|AChE~@|@NIj@eBlAINyAhDu@bDLlFtB|@hAv@bPhBhArM~WjOpR~@XhF~HnH|GRAl@sA`G_BrINpCuDl@sB"
+    ]
+   }
+  },
+  {
+   "id": "nordics",
+   "name": "Denmark, Sweden and Finland",
+   "release": "routing-nordics-51156824437-1",
+   "bbox": [
+    7.553,
+    54.202,
+    32.319,
+    70.416
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "iliBoeQUhEk@rEw@~Dk@hBSxADfDC`EyAlQq@`EcArDuA~CqAnB[|Fm@`GqPqJQHGb@uGm@mNvSipAUm]i@oLq|@gb@w{BhUqUxYeXHa@I[eDpBai@rd@cf@dRsDa@IV@^tCtGhA|[kAXsBAqNcBoBm@gByAyA_CiAcDu@aEwBkPqAaByAqDaAyEaBwLW}CeGpBqB\\oBIcD{A{AqAuAyB}AJsB]kBiAyCmEqBiFaA_E{@aFa@{FA}AQ_@_@UwFx@kBWeB_A{@_AkFlFqBxA{PzI_Cr@}BAyBw@mBiB_B{CiAcEmAwJsAlD}HjPwBjDcCtBgCz@gCAq\\uFqNjK_CfA}BNyBe@uDcBmC~@gC^cCa@{BcBiF|EgC~AiC\\cCc@yBeBwEwFeBp@aC@{B{@oBsBwVg`@gA{B}@uCkDmNw@gEe@}E}A{VyAdCuBlBwBx@yBBsBq@kBgBg^_g@iG{B{ByCiFFwIw@iBi@{C}AaOfDcCH_Cy@uB}BcBwDsAoFy@wGuB_WsBIsBeAkB}Bo\\ul@mBkFkFxHoBvBuB~@uBFsBq@mDwBiBgB}AyCqAgEaAmFQeBaL}IwBkCgBmEwLwa@qAiG}@wHa@sICyFiGo@_C{@wBcCkBeEwA_GaAoH_CwVi@}IOqJLsJj@cJ`D{]{@}AyCnGsBnBwBr@wBKuBmAmBiCaBcEsAuF_A_Hm@}HUoIKcKs@_BaBqF}EoToAoHw@wI[qJCyJXoJtAuWh@cHz@eGjAaFxAuDjY}i@Fu@a@kAqA}GeAmH{@}He@sIK_JJyIb@eIz@gHdBuK}AsGwEn@uBq@_F}Cg@@sCyAiBDsBu@g@g@yABuB{@sByBkBuD{Qqf@gBiGsA_I}@gJe@}JIcKDeR}BkNu@}I_@mJk@kWG{IJoI`@{Ht@yGfAoFvA{DbBaCnCqA~BcL`@{@pEy`@fA{G|A_FlBuCtLcLpBeAvBAvB~@vB~BrCfEpC`GhBjFvC}@|Bd@|BhBbBpCb@G~Br@vHnErD~DjCxEnEuBbCkVhAmHbBkFnW{i@xAyB`BiAhBWjBX~HrCdC`B`CfDvJ|QlNhYzMoQzO}M|FcJ~B}BrMaHjG_B`H_ArB@tBt@rBhBjBxCbB`ExAzF^w@xBqBjDgAt@FhCq@xBVxBnAbByDnDmEzBs@^BvBoBvBk@|BPpC`BtAaGnA}D`BmCnBuArCw@fB}A~Be@dCXhDhAhB`AdBfBzH~JrBeFlAaKz@iDlJiYhBuD~KgOtFyFrBoA~BQbCf@`CbBfFhFxFxDbMpLjD|ElGfM|AxD`DnJxYpf@rOr[pHbPpDpGjCpG`ElNbC~BnBfCdBnDtAnE`AfFVhCzKpWl@n@fEjBzKlIjBjB`BlCzAzD|BkMt@}C`AgCzJkR~@aCjC_DjBgAtB[pCJlBr@hBtA`DbDtBpCfBzDzA~F~FtCzI`JzR{A`CFpAb@Zc@lBuAnAYh@o@t@_@fBwCfBwA`Cu@tDDfCp@bCdBrCdDxAvCjAnDl@pCnBdDbDtAnBlB|B|DsD~MqDIMJNvHeB|@i@xAClC[lDUb@O|AOPYtB@l@UAc@p@@v@b@vAp@TJ^@hAh@n@Cf@TxEp@fAXBG^Fv@Q~AgBhADlCMhCa@dBk@p@y@`@iA~Aq@c@OD]jBc@Vc@vBDl@Id@iCy@OJ?vIa@|BuBdD@b@^r@Cb@eApD[Da@bEg@bAOSODg@zD_B~BGXFXJHjAWrAACp@{@dA_Bn@G`@RjFbBxBrA`Jv@~Gf@fMNTnAFLt@MlChVtdAeSra@zFl}@gpAnq@qa@}qCwYqhETkBuCsHOGKP?\\hAhHlInxAdb@hvG_HnWA\\HRJB`GoEvsDty@lj@~{ErEbg@JHNOpJ}\\|f@vIKxhBkAdc@zB~d@jHhSrG`F^|UoHp]e@vENRPQrIe]rFcFzEpSiElS|B`Ob@nEF~ESbFm@|EeAlEwLr_@GdDQnBVfAb@`EJnE",
+     "k{xBqyb@LHdiAeQzc@}_@Hi@M[_zCqz@OHAv@",
+     "kokB_~[vJ`NXGAi@sK_RMJCX",
+     "wrjBavXQWQZg@nNL\\~@_AHW",
+     "q{lBwsVC[OGc@dAiJ|AOf@NVxJ[LU",
+     "cbjBqaRPPP[XkIK[QJw@hC",
+     "qzoBclOwLmo@zBbFxThyAK`C",
+     "khqB{oRz@_Dt@bB"
+    ]
+   }
+  },
+  {
+   "id": "norway",
+   "name": "Norway",
+   "release": "routing-norway-51156824437-1",
+   "bbox": [
+    -11.335,
+    57.562,
+    35.462,
+    81.043
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "q_rBskUsEDaFvEI^jA~JzBjAhAbBhDnYlGnBriA|iC{E`rEguYrz^k|Qkzg@a@mpq@lzRt{B`m@vuBjI`]jJnPdBaC|@Cr@iBj@Vl@g@v@AjAPl@l@d@nEQpOaBbEuBfJi@vDPfCTVHiA|CcB~@Vl@nB`BPdB`FFx@c@pDfAdHz@lApAdFInIx@lFjAVt@cAfBn@lAzAv@DxDhJuBnIuAhBcFy@wI_WyC_FwHxHoBhAyFvl@{@jCaAEmA~IuDvI_DbA?l@r@nKS~Ff@bD`A|@FdDdA|GNR`@[LLjAbMo@fCBxDq@dAX|F]|@Ef@t@vLpD|DdA~Fp@TnBzEb@dGvArDR?VuAvAi@fAlAl@xCf@a@~@j@j@QrAfBrAcAx@p@PdAdAjA`AAfAlAfAIZXhBuAdCV`@i@j@BXq@ZBp@bBbDfCVn@FzBc@bCZjD|D`O~AdA|@Mb@b@~B?^jA\\jHvAn@CXsCxCyAzI{AjUq@tDeAPJvCyAtDSdFj@rFdCxArAjBZ`MvBdOsBtF@hNoBtOl@hHqEhAuDdHkAb@{R`a@mA~U|DfQr@R`C_Ch@cBzBxAwCbSDj@nBvHXtZJn@PAjEcL~F}@vGhGpCdHz@vDNSlBmNPE~F~P{H|x@RtUoC|KCn@vA`PL\\vFn@`LcBzLdN}BrL_DpWFd@dCfElGlZtOnJjBvBrBhD^tNzC~BhMeRjI\\jGvTbRvXlFdNzK_EzFhZf@f^Lh@lRoElG|DdI~@~KO|BxFbGlBhMjRxQzTLO~BaKbA{L`@w@jPuAnIpIyC~n@jAbQhDfNlNrTlBxAjChGN?n@}@hDwAfL`OrOwMpEvGnHwBlGzCrTcNv`@|H~HmPCoHlLuQbEhAxBtAjBdDdDv@T|BGbI`AbLJVhFgEpAEfFwBrDeFxAQ~A{BlAs@zE@jDpE~FqApFzBrErGlAxEfApBF~EYzCnBxFNCjA}B~Da@TlBtA`Al@hG`Ax@xEyBvDu@xAiAhEYlAzAhD`@j@YdChCvCj@~AfA`@fCM\\?Z`@l@"
+    ]
+   }
+  },
+  {
+   "id": "iceland",
+   "name": "Iceland and Faroe Islands",
+   "release": "routing-iceland-51156824437-1",
+   "bbox": [
+    -25.68,
+    60.876,
+    -5.536,
+    67.492
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "w{uB~kJsA~dDqzBxIpHybE",
+     "gybC~ji@?maQx`HG?tzXi|CC"
+    ]
+   }
+  },
+  {
+   "id": "baltics",
+   "name": "Estonia, Latvia and Lithuania",
+   "release": "routing-baltics-51156824437-1",
+   "bbox": [
+    18.865,
+    53.576,
+    28.833,
+    60.199
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ucjBgdd@{B?kD]gBg@@eJjV}NJQ?YyDaDaETgD_@iCwA}CuDkAsDa@{DCoPi@sK_KaNUV_e@}@MFC`@jGrv@cgBsf@aNglAKUykAtn@qa@}qCwYshEToBmJaVoAoJvQqcAx@kDhAsCzJmR~@aCtBoCrCiB|C_@lBLhBn@fBrA`DbDlBfC~AnDjAlEN~@nG|C`JdJzRyA|BDnA`@bCoBpA]tAgAjBwCpB_BdCw@vBCdEv@~B`BdDfElAvCtBwFxAsCdBoBrBeAxBYnBCvDj@lEfBVs@bBeCpB{AzBm@zCKVq@hBkCxB}A~Do@hBgApC_@zA?pDqAnC?lCz@rEbCrB|AfB`CvA`DhD|JhEbIdExBfBnBxAlCjAfDx@zDb@hENnEElEQdENpCxBqAvB_@lD@pBl@jBlAbBnBfArBh@\\jBvB|AvCbB~FhArH^`FvBfDjAdDh@dCb@|@jAbEdBK`CD~Br@hBrAnC{BtBq@bHQrB\\pB~@fB`B|A`CjAxCz@lDjBpQFzDKzD]rDw@|ERt@nBtCjBnE~@zCdA|Ej@pIp@dCh@dDVlDV~JMzDa@rDWlARzFXvBNdFIxFk@pFGpBc@`Ea@lCcAnE}ApDyCtEgBvAmBv@aDb@y@jFk@vBLtCXlSRp`@XrUKnEI`AA|Du@hRUdL?dFiAxSeBfh@[jEq@~DeAnDmBbEgHnLiB~BsBxA{Br@{BHyB_@qBiAeBqB"
+    ]
+   }
+  },
+  {
+   "id": "russia-northwest",
+   "name": "Russia north-west",
+   "release": "routing-russia-northwest-51156824437-1",
+   "bbox": [
+    26.414,
+    55.225,
+    72.581,
+    82.535
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "_dgC_uw@m@sCsE{@cBcAyAaCgA{Dw@oFc@{GO}HBaH_OaZyvA}NdAwaAKo@yeCoc@MxAfDjjAsgMwjDAo~AzyAba@LYHqAK_BinBuxAehAia{@hbJizIztJjjUfnAmnFtNsJpGrBnB`Cv@fIzFlNtA}@~ADPgC{@{Cb@{F|BsIAeNt@sCrAa@tBcCzAA`B{DXsClBiAdARjC`Cx@`D|K`L~BKjAmAdEb@`Ak@v@eAD]c@qFRwKkAiHt@kJh@aBtAm@~CbBrA{FvBsAzCvAnAtC?rBPl@|EsAnBz@bC~Cl@xLtAt@vAjDBvBbDrI@vC|AfEnC`@xAxE~C{@tBr@rC|NrAtQLTzAZl@v@BjHdB`Cf@|BXjO~DhJl@fJjBvFb@nFx@dBjCpAfBgAtBrAJtAs@zDBv@lC|EpChBhAnCvCcAxAbC`BAt@x@|@jSvHzd@jEjIx@hF|JhN|Cc@~DfDb@dB?|ED^lCbA|@fDzAlBKhFDb@pD|CVdFeDrJuBxA]vIvAjGxBfAv@rARjDbAbB?~BF`@|BpB|@pBd@Fv@yCpBm@z@\\l@~EvBxBnEqDnDBhD~BbDsDb@kGlDw@bG`EtC~HxStEdHjEjBHr@p@fCq@hDpBhBWtCvDxDgLvBq@jHrBx@KbE_Cb@}FlA_AxKv@|BvDjHtEtJ_DbAf@jDbGhC}CbDfBj@eAhGkBxGd@lEzH`Ba@f@~C^hEdAvGd@bGJfGK~{Ab@~FJhGErB`E~ChBrC|AxDjAvEv@lF`@xFHzFCpAfAnD`ArFh@dGNlGCjAhAxDr@p@bBpCvArDfAnEr@`F\\lFFpFMjFwBfa@h@zAdA|El@pFV|FA|Fc@hOuAfSq@xFpDa@|Aq@tBOvB\\hIpCxBnApB|BbBfDpAhEz@bFd@tFHnGtHbMlAjCnCxJx@lEf@|ENfFCdFi@~Gn@tB|@pF`@dGZjKf@dAzA~Fh@pAjCSfBXdI~BvBdAlBrB`BxClAxDz@rEt@xFf@|FFfGSdGaAvMo@rFiAzEaBvDsBjCqDrBOhCw@`FmAfE_BfDoB|BcB`As@`Jy@fEiArDwAtCeBrBmBlAsBd@oZdCoBAeDa@yBo@aAw@cB`A{B`@}CDa@zDrCF`C`AvBxB`@v@h@{@nB_BvBu@vBG`Ij@Xm@xBcC`CmAfCSlFL`BRvDbAtBbAjBlB~AvCjAvDx@pE`@dFHnFAfFPpAdBp@fB|A|AbClAbD|@|Dl@`Gx@j@bBzBtA`DbA|Dl@tEVdF?jFShKPpEEdFQzCFvAv@`Dn@vEThFAnFq@pYTxCHtFSxFk@nFm@zCk@`FIlBr@nIN~EEbFe@rGA~BMdBbAjGXlF@vFu@|Kq@hFrD|Mv@dE`@xEHfFCpAf@dBdDh@lBn@dBvArCbDtAtB~DpL`AdEr@nEZbF@nFIlGfA`IR~D?hEU~OYfGu@~FqAjFwBxGcBbEsB|C}ApAWr@^b@nAjC|@fDh@~DTpEA`ITzEn@`GJvEI~EQ~BtA~C`AnEr@hAhBhEbA~Cn@xDZlEDzEO~Ee@|Ew@tEkAbEeDpJvBrDrAzDv@`FBr@x@~D`@tEFdFIbD`A`Eb@lDPzDFrD?dFGnArA~AhAbCjCtHlApFd@nD^zE|@hBfA~C`A~Dd@|EJrFO~Fm@|FeBjLfCj@bBpAh@z@zAAtBn@dBzAvAfCnDrJvDb@nDlCdBbClAnDfArITrEA`F_@|Fh@z@dAdDpAxFrAzBbAlDl@rFb@hBZrD`BrDdA`Dj@~D|AxC|@zDd@pFdBvGRu@lBeEnDoFzBkB~B_AzBQ`CDvATnBGvBLvCOhCt@xCnB|CuAnCQ|BLjBZ`BbArAdBbAdCtAzH\\tDHfEKnEMvAl@z@dA`Dh@~Bl@tDRhFThCDzESbFk@bFcAzEwAhEqBbF}BlEh@bC\\hE@fB|@fCx@lD`@hEF|EQhFm@jFcA`FyArEsDhJsBbEm@lKq@xEeAnE]`ACpB]hFu@fFkAzE_BfEaGlMi@sAoBoBs@iEsBwBs@wF_@i@u@HiEaCkDlBkB]iQrOeE^Kj@p@vJq@p@{GkCiHTgCkEmDcAuF~RmDGQNE`@PrGaEtB}PmNo@cFIMoJzC{F`FiJoA{XxI{KmVgPaK}CeNKI{IrR_Bpw@eT~^oMa\\mG}e@mE{HyBGuJwKoT{f@U_H_IeIeHuX{LoOyCgMqf@qx@gNg^yXuVyI|NgFxBaJfYeCfRuQl_@wCiAyBcOyMqOgFvCuHvXuHbCsCQoB_DgDfAOl@MxOeHhG_E\\uDoA}CaKWh@StHmBhBoB]{BsE}FYkBaB_FlB{CsVMOaT`JsHjMaPbMkNtUgJnDmEaCq_@os@}CeAeGrQsOdTyFvh@gWjMuO_RWr@e@lLaDxCeHa\\KCcApAeFy@yIcWuCyEyHxHmBhAM`@"
+    ]
+   }
+  },
+  {
+   "id": "russia-central",
+   "name": "Russia centre",
+   "release": "routing-russia-central-51156824437-1",
+   "bbox": [
+    30.165,
+    49.189,
+    48.284,
+    59.956
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "avjBidz@}CrB_Ch@}BC}Ca@eBe@mBwAi@NyBBuBc@kEiBcAq@Z}DXy@zA[@aCh@mAbC_EhCqAJ]CUoAeCFw@EYcAc@{FwFd@qTK_@wIfCwEeGoLb@MVgApKmDvAsBjKqHeAKZIbGmG|HuADaBeGcImH~BmXuCoLmFkGVoJwDkOcCqBr@uD?]sMoYXyXwJ{DsDeMwEU}AkFkHxGcDiCcBoFn@eGiCuI?{IfGw^OUcF@sAsEv@mR_BqFqEAsAaD_BwSjAqLcDqMo@iWqIuIq@sEwC?oAeEo@qLbAkEbNyMxDoLKc@kFgBDqJaFqIh@{YIUuBsBVmEmAuAtBoIAa@eDqCgAbB{Cy@[uJbCgUc@aGdCwJzCaDd@aHnJ{ITiNeBwMP_QuC}IeBoAkCvAaB{AiDx@iCaEVeFuGyU@yOG]mC{AaDnJaI{Hf@cJxDYlAkCA]yB{JPiG~GqHFWy@mM_DaFfB_I_CeKnDsC?_@mB_JpBkKo@aLtDcJb@ag@K[aCcBg@aQjAmd@M[qG}BeA}RI[yNqBf@_h@Ic@aBOsCvKwKeBPiRTyFl@gFfAgEzA_DlBoBxB_AvEBbAkB|A_BlC_AXqAtAaDdByBpBiAd@Gv@aAfBgAjJkDrB]vBJtBx@pB`BhBdC|AfDjA`EjAzGj@z@xArDbA~DfChCdB~CvA`E`AvE\\zCpAdAdB~B`ArB|HrB~BdAtBrBjBzCxAzDdAvEn@fFTnFLhKvAxDhAbFt@xEh@xER~EC~EYvE[rB~D|D~AtCpArD|@fETrBnD~FnApD|@fE`Fx[f@vEP|EEvEdIgDlBe@nB?pBb@jBfAnDfE~AjClAhDz@xDfEx@|@iAfBiAlBg@nBA`CPvBb@tBlAhBpB|ApCtAhE~@d@tBtBdBzCpAzDr@rDtC|CpAbCl@`BzA[`CF~Bt@XqB~@iDpAoC~AqBjBmArBg@lIm@p@iAbBeBpB_AnAQxB{ApBe@tB?rBb@vD`C|BQtAPvEmBvBa@xBFxBl@pBtAhBvBvArCv@hCjChBxE|Er@bAxBkBpBaCtHaGhIaRnAwBpGwInBmBlJkGpB}@xBWxBNxBv@nBxAvBtClBjApBRxBx@pB`BbB~Bn@zApDvBlACrBZnB|@fB|A`AtAbDbAhEiFhB_BpB{@`BQrCaCvBs@|BI|BZxBbAnBfB`BfCvBfEfAlCv@|Cd@fDPjEz@nB|@lDh@zDNbEN~V`A`BjAhDdAm@tBc@xB@vBb@jAn@hCk@`CB|Bj@vBpAtD`DzAGrBTpBv@hBvA|ApBlAhCfC|GzDzA|BvBzEjGdBtCjArDp@fEr@hHzBhFv@hD^vDF|DOxDi@rG~@|Cj@lDTtDAvDOpBJrACjE]bEy@vDeChIgApCqBpCg@tGe@~BLzCGzD]rDs@hDgAtCsEjJxBfM^xDF`EQ`Ei@vDaAfDuApCeBtB_BvAi@bCgAvCwA~BgEnF{AvAJxDfChG|@xCh@fDTrDAvDUrDm@lDwAlE@`DWbEo@xDgAhD[l@R|@\\dEBlEOfHUvDk@pD_A`DqAlC_BtBkNnNuB|A}Bx@_CPoFGsBSaAn@e@nAD`EUnEo@dEy@rCGlI]tDs@lDwAjFcAzCuAdCaBlBkBpAqBp@sBNoCY}@b@yB`@e@A}@jAiBrAmBv@_Cj@aCV_CSyB{@}@y@oCnACtAYrDi@hE|AfFt@hD^zDFbECvG`@n@dAlCfFjQx@xD\\hE?tEStJU`Em@xD_AlDgBtDqA`EwAlCeBpBgMpLoBtAuBt@yCHkAv@wBn@yBHeCa@kEdB{AHqClEaBvBmBxAsBx@sBTcDBwBOqBu@eB}AaBqC{C}AiBuAyAyBiAwCs@oDk@_J_AnAwB`B_Cx@}Dv@aCLiA|EsAfEiBhDwBbCcCvA}EhBgBlDqB`C{BvAcCn@uBjGiB|CwBxBaClAcC^aCQqK_CwB_A"
+    ]
+   }
+  },
+  {
+   "id": "russia-south",
+   "name": "Russia south and Volga",
+   "release": "routing-russia-south-51028139310-1",
+   "bbox": [
+    32.164,
+    40.819,
+    61.718,
+    61.708
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "edqAaf_BxBe@zBCzBZtBz@jBxA|ApB|F~JjLvJ|A`BjAtBz@fC~B~IjJvGrBnB|AnCbAdDlAbG`@rCJvCIvC[lCJzDSjDm@`DeArCsAfCwBlIkA~CeBdCyBbB{C`BkAjDoAnB{AxA{C|AW\\@z@Q~Ci@xC_AjCqAxB_B~AeBzFu@~L[vCs@nCcA`Ce@n@qA|DwDzHqAtBaB~AmBdAuEhBoAZMl@gAnCwArBd@`CRlDEnD_@jD{@|CiA`Ct@|At@`D~C~RXbD@hDUfDo@~CaEzNkAxC_BbCqBdB_CbAi@HkArJe@jCu@bCeArBoEdH?rE]hDs@`D_B~Ez@rJLfCCjCeA|YUrCg@nCy@dCqDrIoBvTe@xCw@pCwA|DD`B_@dItGbEjB`BxAbC\\dAsP|MEPGjGq`@`i@qT~^_Gj_@iLfTcDfYgErIuK~GyBtIa@fLu@@OTFXvA^jDfOlAb[gArMjMvZ^vZjJnJjIhRbBj_@_HjZmIlK}IfAgIwGkEQMF}JdWd@vMiFpSaMpDmLqG}Mm\\eJem@oFwCuCDu@}BxIck@vEcG?W{AoCPsCtDiJrDw@lAkEk@oQfOsQASgFoMl@gLeB}SN_CfDeO?Y}a@iT_c@{XgFwK{@m]yCeGkGlBmLP{DwCqGPsD}C{DeX{Dq@}CsFrAgs@GWuD{AwDt@cIsHeCvDmB?}AwBeCpBmCEITWbGuAvAmHuA_G}DiDvEgEb@iBqOyK}MUBoFhHgEYsCsGk@e@X_FnAcEPiIESsAaA_@iA_Ao@HyFGQ{@o@C{F}DqDOaAyBBaDwA}BmEWoEg@[Mc@e@[[qA{@E_@VgA~C{AkBRy@E[q@Ba@cAcFcEyBl@{CnC}B}BWkAOIq@\\CfCoElEkAjCo@hEcCkL@{@eBEo@ScAsAI{@Jq@Y]m@kCk@}DCyA}@iAsAQ}C{BcAgCAy@`@k@x@iEXqDAwFk@kFZm@?eFS_B_CeBg@}@Ow@RsAIiCGQMA_KxEkEvLwIz@}IsJwRyCoBaFgG{AI_EGQiI]yEeHoLvNqJ|VeKrHwAvHgFRsBjGaPx@yDoC{DmMKKuDhFuLpEuCwRwN}FqGrLcL_BMFE\\h@vSoDbFMlH_DdB{OaJmDmGyJFcT}[_AmGmEOgAsC}GR_GxGqHyNyEjCiHsDkDcTmNpGuW{QuCgJ~I_TsEs]aIeLGuGIWiFeEeJbAcD_EOkUzBwPzDyEH[G[gF{Hk@k[iGwDqHCcBwHsI{EwA{RuHcH?qEG[yGoCReMIa@SBqKrTqGTiAlHoSyCMLoCpKiRsCGT@\\jChIuBtUeIdJeDeBHm[G_@eEf@}JsLqH@kUuLdAgl@nGuFhBmYvQwHhCx@vHaOvChArGpOrUgAJY|B{`@dHWnFq[`I?r@uGGYwBwCmI~AwJ}BeA_FyEeB\\cMiD_Jy@wYqHsKu@oGjFgR@c@aUw]XsRIc@mCb@aA|IsCl@oBhTgV{GhAaZKU}F{Dn@}SC_@sGeFhBq^vHyA~@qL?_FEYcGaF|Ea`AMa@mFmCS}GI[kGoDlAsYKYiGwFtA_XCa@aMoEA_JuDaFp@ieCgIm`@rBgEjGkBvGd@tE|HpOwE|BgE|SlBhJzJja@vNjDdRfGfDDrEJ^tFtB~KgNlGa`@pHbBnDuCjE`F|DcQbQeCtLxPXjNbHvMrFZbE_KvI~@bIbSgElGStJF\\|ExI|In@~JqHnGjCRfKdDdBvBvJ?tSFXLHrHiIxOxClP{GB[eB}QpAe`@{BeIvEyUIa@kEoEJoQpEcBdOjFbBgDpES|AiQtCoA|GnL\\pN|Ed@zDjKe@|IF^xDv@zDyCxEtF_AnRuH`HGZN\\hKjE~A`IuDdEgDiDmF~@{BaBM@mBp\\zCrLxFbEjFyDlF|BpF{VzO}UDSwH_VvDyNgJqYd@}KqPgVbCqXtQpGpDpGxNsChGnDU`XzI~GdElMLLld@v@tLiEbKzLpJWdHmB`IuPOc@_JqCbBiOeB}RpE{UxJQrGnLPHzCoCz@aK~@zBV?pE_UdDCvAbCTBfAi\\zD_@zAuBzBy\\|I}LrBf@z@|DLNtXbGrH~f@[t^yH`IEZl@bFpFHdHbKxA|RmChD}BFMJyBf`@}EvFG|EoBf@]rBsIDk@zJqCpCD\\bD|F}A~TPNtIn@?|KfBfCgCbK_HvGHlWDTLHzBi@jAfCwCvKNXfC`@nC~EKpI|GnAdCnDhH~TkF|MNbFiInSuCBKHcFhVHXP?nBeDlE^|JgBxE~Fd@tD}FlIqKuBaF`O{GpDaBrDsCfUwDbD_Eb@eD|RbBfPsAnIhAtMaPpLGXzC|L]hK|BjC|DWtBlK_B`BEP\\nRwCzBeEwASNIdVLP`D~@f@`CoAlGD\\`GnAdClHhDbBtDxUjGdNLvR`B`A|FuB`CdAzChRhJzQ?rFHV~NyB|O_JbHpJlF`RiCpMgMzGoHlIyK`RAZx@hDtEbH`M]fIvJbCbNLPbZzDzEsIbGyC~GdDrE~KvYlLhImb@jHc@pCcDnFbFnDgDjCOLIfAkFAYkFwBtCmNCsVlCgJrOuMlAeEdi@s\\fE~EQnQHVPAdMyb@pJuSPeKbJ{KfWzq@~IlErDxGbAvJeBvWxHbMnDrX~YdPHt@LLLEDQHgRlB}F~KoErKhDHOvAiMpEmFbE{@xEz@vOzOxGvA~IaAhJhAzFkGzXiOvX_V|IiL?]wJiShCsD"
+    ]
+   }
+  },
+  {
+   "id": "romania",
+   "name": "Romania and Moldova",
+   "release": "routing-romania-51028139310-1",
+   "bbox": [
+    19.787,
+    43.296,
+    30.261,
+    48.485
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "s`xAgsf@eAr@iExJqA~B_BhBkBpA}H|DqBr@uBTsBIoBg@eBgA{AaBkAyBqB_Fy@qCe@_DOuDQcAUsDsAwCq@sC]aDYmGkFiB{BoAkBuBqAsCeDwAmBqAy@cAmAo@wBc@sBiAeBiBmEoGaG_C}B}AwBs@sBgA{AiAqA}AiC{FeFkEcBoBqAkC{@cDe@cEg@_Bk@kDQaDkAkCiA_A~@kAdBw@~@?NM\\_De@gASiA@_Cl@OnAgBf@?tAhALIZeA[eA_BW@mHgC{@cAcB`@aFdBqAnCgIEYqAgB`AkOhC_BHSQq@KuBWUMi@B_AXaB\\cAj@a@BkBGQD}@SkF{AcFCmGd@kB`E}Cv@oFxDcCFWw@_LsGiGa@oCuD{u@_B{@cAkBcE}B[sAGyBUq@UuDk@oA[iAOIQN[g@eCmAdAuBt@s@JiAGWoBSGP?r@Sr@yAtAK}AEsD`@k@ZFJGd@qC{@sDSGi@r@M_BjBsA_@uCf@wDKUaAS}@e@Iu@JUr@IJQGsCIQ{@YqAmFf@XNCl@qCa@_EV_Ar@_AXcB`AU^e@|@uB@uDLm@b@_@`BXb@g@@U[mA_@QLs@`A@^m@BSeA_EJQ?_@Wc@XUb@Ch@V\\dAZ\\h@DP]@eA[q@w@[As@H_@f@EZ`@XC`BgB?SIOsC_Au@yBfBaHQaARyDtDNn@iBxAc@FM?UY_AdA{DGQmAcAOy@AsArDi@X{Cx@fBfAt@x@o@?WWo@F]vAn@dAvAjAs@|AGvB`BZvBNN`BaABWOq@bDIHMAU{@uATgCdCiCn@MdBBLQUiDMMwAOKkCfEi@FhANPvEy@JdBPPfAEJMMiD|A]zCz@tAgGxBm@_@qGnAcCf@i@p@n@pAk@|@NfAKlAr@nBo@dAt@L?bGuMjApCg@|@CPxAbIaApDuBl@KXpAxELDtAQJzBMj@aCdDgCnAITHVvBpAkB|@GNBTzAnA`AOZ~Ad@x@Mh@qF_@MFL`KpA^L~CPTpGcCfBzAL@`CwEbEzELClA_BpAh@~@jKNHfGKZfDNJ|@W^jEbAZJfCFPtGu@LrALNfCm@RzCg@?KHeAnFdAjBvAlAN?h@wBbBYtCqBzDiUIW_EwCIo@b@w@Bw@`AqB@SIQsAk@uEoPRkAi@wADoEdAkFp@kB|AuBlFqAz@yNdJcRrmA`uAP?FQAoPlPhDr@tC^~CHdDIxYu@xOs@hFgDbNcAvC_BdCCbAa@zCu@nCYl@IlG_@tCq@lCcA|B{@hAG|BnA|Fb@rCT~FzAhQv@hA|@tBl@d@`BpBxC|E`BzD`CvIjBrKZtCHxCIlIs@jFs@tCeAtJXzA\\pD?vDYpDw@lDn@rF\\~I?fEa@bEkBlJGpA_AhHBh@QrEYpCa@lCY~@l@tCj@`IB`EY~Du@hFi@lCmBjGgApBuA~A{C`CiBr@oBX_D?}@SiBrCw@n@uAnCsBxBKtGi@nDaA`DwAlCaCjDWrF_@nDw@fDmAtCaBxBMhAu@|CkAjC{AvBiB|A}BxA{BbAeC^cCGeC_@mATo@hCkAhDcBnCiC`DKj@iA~C}AfCoBlB{BhAaCd@_FN"
+    ]
+   }
+  },
+  {
+   "id": "ukraine-belarus",
+   "name": "Ukraine and Belarus",
+   "release": "routing-ukraine-belarus-51028139310-1",
+   "bbox": [
+    21.655,
+    44.018,
+    40.724,
+    56.165
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "k`}Aowi@uAzCgB`CuBbB{B~@uD\\oJm@}A[kDkByAqAqBeDaF{A{EiCgCoBqAwAsCwA_BiBw@aB{FxC}B\\{BGuBm@kBsAgIkI{EyGgAy@sAeBc@cAuLcNgAiBkCuFmB_D}@oC_D{DqAuBwBaHyCnA}BPoC[eCjAkAx@wFtHmBbBwD~AoC`@iBGgBnAkExAyB`@yCDeB^yB?sBe@iBiA_@a@_@jCcArDuA|CcBbCqBbBwB`AeCr@aCT}BUwBaAiBqA_I{HaCwCyBwDuBoFu@sCiAaGwC@_Af@yBl@}BFcCxAoNzGiLvD{BjAmDd@_Dx@aCL}AC_C_@uBkAgBuBsA}C{@yDQeBBm@p@cBrCkErDwArAFjAfApAiAl@yEKuCb@sCcA{BVgAWeAUGRaAv@i@F[cAeGWaDrAwEn@cGEUuBkC{A}EK}BrAXLQFq@gAeB}@iDQA[f@}B`BE{@[c@WDq@sGx@mAHaCm@_BqAmBoBiBa@_BEeGWa@i@iD~@}AvAs@`CtBRGh@oG{@aBHuCKIg@JWIm@p@Sm@OE}A|Ck@?_@nHc@Z}DwDq@b@Y{@uBuAqAwCyEl@oC[}AVk@c@y@u@uAoCy@GuByNS_Ea@I_@g@k@SoBPgAmDG}@L{Da@eCLsCQaCmAu@kBeCw@oDcAC]lAIlDBbGg@fG_@w@o@}CeBVw@]sAv@WMaB{Ds@KcDBi@YT_Gc@sDgD_CaAcDk@cF@g@tBoGk@yCh@qCNcGE_BaCaAyAZcAs@cBcEmBoBs@iEsBwBo@oFu@eA@[rEsJGa@sAcAKcITcGp@\\jEyBJWeCuTVaD`CsPdAq@xC~CzCdALO`B}HC_@{BkDm@}FJoCkBcBUs@NmB_@w@@W`AsFEWoAkARyEdAwBh@yGZ}@vAUFYCiBh@qAbC_ErC}AAe@oAcCTmCtCq@tA@xEn@hDrDvCcEjF{D|C\\pC|Cr@rCbFfEN?hHeZ`AWzFvELSx@aGdGiDxCNLGxE_TrBoNnGb@fGhDREn@qFc@oC_@iGbDsS`AqAb@N|CdCNAnBuDrAeGrAiE|@OnDv@rArHnEhIlD|Il@rGMvH{@|E_EdGb@jH_@~EJ^zEnAlDrDr@wBxFgJzDkCjIdALMbA{DlD`CnCy@bC\\lCyDvCcCtCa@HeCPwAbCcI?_@{FgNaG_@yAq@CsAVwG~BeJa@{EA_HmEkIHaBn@aFa@mCXyG[gRzBqDnEyF|BeChFXdKcSxDa@XdAbAbPLVNEfH{JzFtAfAsCrDjER@V}@e@kFj@_PfCwAFUoB}OBiGPw@vImBB_@}@cEVwBl@}@TDxCpC~@uBVQfF{@`@oB`EIp@HrBzCLDlE{Cx@}DjEsABaGyBoB]kAa@kNd@wCdCsCr@uAlAs@@Y}@gFrA_HpBgAHWwAuCgCqIWmCYyLuC{Ii@mH~C`@xBgIbFJPM\\@fDeGhBsHtBsA\\qAvAcBoB}IOCsA|@cBJO_FFk@~CqAHOAwB|@eLGUaAcA@If@c@fDk@z@iITUfBWHMg@qEcCiHhGeEGqJr@qGxBa@|B{BXaCjAwGCWeAkBi@eJO_@g@_@X_FpAcENkIGSqAaA_@gA_Aq@?SrBSxBNdAZpBaAfEiAbCYfCRfC~@zBfBnC|D~D}@`CF`Cn@zBvAnBvBhCtDjIwE`C}@bCe@fCDhEvAzBvAlBvBh@D|B|@vAfAlEjAdC|AvBfCvAvB~A~ChAtDl@dEPhEB`OIxESrDQ`AFbBx@x@tAzBfAnCt@|Cd@bEL\\~EHrBXxAn@fB_AtBa@xB@xBb@tBbAjBbB|A|B~FpKdAbCv@pCd@xCP~Cf@fSf@t@vlApk@~B`B~NcC~BM~BTpCjA{CpBwBnI_@dJNTd@Its@|oDgz@h_FDXrNlP{HvOKrC[hDq@`DgApCyAzByApAv@zAx@lCd@xCFfAl@dC|@rHJvDQvDq@pHg@bDaA`Ds@jEo@lC_A`CmApByAzAqHhGiBhAoBl@sBNqBKoBi@eBgAiB_BuBgCcAiBqA_DkEoCwAgBwBeFyD}AcB_BuAyB_@aA}CAm@OeEdAcC@_Cg@wBmAgBoBsCsFcD_Nm@uDYwCmCl@k@AcAr@iBl@}B\\i@f@w@vCyAzCoBzBkAbA_DdB_EpAsB`@uB?sB_@mAk@y@vB_AzAFhEQrDi@lDiB`Gk@pCoA`DkAtBw@xDaApCoA~ByAdBaAxBRfBr@~Bf@fDPnDErDUfCtAfDn@dDXxDdAfD|@rENzAhAnAd@RbBvAvArBbAjCn@zCv@jGNbEC`Bz@jIRdDGrG\\pGzAbBnAlBhBhEv@vCt@~DRnED|HI`Ec@~D_ApDsA~CwDvG`@bHCvCSxC}@bHHnDQdEm@lEOj@TbCBtDStDk@nDo@vCNpAdArE^`DJlDInD_@lDu@dDgAvCmAfCkBxCq@`DqAhDcBpCaA~@w@fC}AxCwBnCqApA"
+    ]
+   }
+  },
+  {
+   "id": "caucasus",
+   "name": "Georgia, Armenia and Azerbaijan",
+   "release": "routing-caucasus-51028139310-1",
+   "bbox": [
+    39.895,
+    38.395,
+    51.343,
+    43.581
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "malAgyuA{C`B_ClEyA|AwBtACjDTnEBhD[xGwA`Ga@`Dw@lCiBfEiBbCwArAmCtAkBh@mBNsAE{C|AmB^i@BcBt@cCh@eCDaC_@{BcAkBeByAqBUr@wAjCmBpBi@Xm@nCcAfCuArBeA`ASf@_BxBqB~Au@ZOTn@zCVdDCvGu@jGu@|EK|ADnAj@tAt@xCZdD@jDWhDq@`De@lA{@dGo@dBYxAyDnN}@bCkArByA`BkSlQtGge@CWQC_p@rk@aq@bi@sHkFuAMy@w@m@Iu@a@q@_Au@BQM@w@SmA@oAU{@?WZoAI_@T_@Bs@P}@D}@Ic@Rs@A_@h@o@NuAC{@Ww@]]Ek@So@Ri@ZKPyAj@qA`@cBDyBr@KVu@d@KNm@SiB~@kAVkBESWKF_@Ei@^c@FgBh@q@Cs@ZMRa@Eu@KWC[g@u@De@P_@b@Bn@]Ng@?i@f@q@Vs@Hu@^]Bc@XU^mAAe@Sg@Zi@@i@k@u@d@gA@]TSLa@Um@?o@y@c@E[`@a@FaA`@_@Q{Bp@k@DUm@_B@cAWgAHg@W}@Bq@\\_@@iAQ[CiAk@e@@w@Uw@D_@RMXF\\_@\\iBj@eAH}A|@oCCS[[_@CAa@KQAw@KSAo@d@eAQ_BHSZO@a@Nw@THXM@cAPcAj@oANZTJvAm@z@aB@m@v@aAP{@lAcCPyCR]XkDD_Cf@{C|@yAl@MDg@^i@IaAVGR_@f@oC\\o@b@AdC`BhBD^i@QcA@iAj@_CPYBqCaAkAeAqI}AsBu@gB[[P{@Ey@N_@Gc@MSb@{DYOy@\\UQCg@Q]\\sABqBMw@n@eBXWfC]bAuAM{@o@?}@WkCeBGcBFs@dBiCAu@]m@F}BhAeATo@d@g@`A_BlAiAbAMT]YuB[e@^}CS{@EwATg@`@CXe@Ci@Ng@Ia@@a@^aDhAKl@PzAdAfBc@^DTRHZNtBnA|AbA@LItBmFf@m@\\MH{CEUPk@?_@LWlBk@HMMcBLc@CaCVYb@aCI}CNm@zBgAVcASi@Pm@I{@VKP]bAyF`CcAHM?Q_AaCa@kEpO_UnUu^PsKgPcOY{E_EsKgBs@gEsFoDkBmSeb@nkB}gCv}Brh@iAroBO|C|AdC\\|CiLrSgMrQgCB}AuBoAoMIOOA_G`DoDbEkBF{AoCuAsGAe@c@[cAt@gQpTpAxDCnAdBbFjEtKrBjIfD`D|AxDfAlD`BjCdAJdAnAp@nBHdE`D`Ez@Rr@pBzD`EfAxBi@XBlAWhAXr@g@dAW|A^p@DjAr@fAPx@PJF`@TVCr@JRaBzRyBdI?pA]\\GpBw@rEcE`BwFnNmAAoClBu@@Ox@mBvDuKtHqGrL@XlCjD"
+    ]
+   }
+  },
+  {
+   "id": "cyprus",
+   "name": "Cyprus",
+   "release": "routing-cyprus-51028139310-1",
+   "bbox": [
+    31.964,
+    34.244,
+    34.949,
+    35.993
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "g`dAwl}@_Rcy@iT_rB~RmLzq@j_@h[fj@bIpkB"
+    ]
+   }
+  },
+  {
+   "id": "malta",
+   "name": "Malta",
+   "release": "routing-malta-50953320670-1",
+   "bbox": [
+    14.011,
+    35.531,
+    14.845,
+    36.323
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "oyeAujZuBqCpA_RrQq[|N^jKlScMt]"
+    ]
+   }
+  },
+  {
+   "id": "ca-west",
+   "name": "Canada west: British Columbia, Alberta, Yukon",
+   "release": "routing-ca-west-51341185786-1",
+   "bbox": [
+    -142.32,
+    46.426,
+    -109.356,
+    70.476
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "w`tBnmrG}AbOuD|LmFnH_GlB}jRz\\uEmBcDkJ}AwPGqTjA{W~Ro@j]wiGpDmAoUqTjCiOdBiFdFiHvBu@tmCa[Ji}AtAkQ|CkNdByD`F_F`[sLdMq@RwO|Ck`@`D_NzEsH`_@eJtc@bFfT{v@vf@mfAp_@yWdFPnBpAfDgHfF}DzBObHvBjMeTnRsa@`l@}yAdYgVw@cOoCitAPeNfBqLlD}HhBeBtp@_b@FujYl@cMv@{DfDgG|EsA|gR~G~eAVfGrAdFvEnD~H~AvJJ~DOjgW~Ar@tDbEpG_ArFdB~SlOjDbHnAjJUxJkOroAld@hmAkQrLjtAvkD{uKfjUzAdi@e\\f{@oExHwBjByFbBeFgAoDgF{AcJeq@icMgSgdCwAs~AsRyVs\\fCa]`wA_DjIwb@vd@ykA``A_Zvl@o[xm@kDxE~Tnf@jRf{@ZzEOvMmBhMwDrJwfAxjB"
+    ]
+   }
+  },
+  {
+   "id": "ca-north",
+   "name": "Canada north: Northwest Territories, Nunavut",
+   "release": "routing-ca-north-51290096679-2",
+   "bbox": [
+    -136.666,
+    51.139,
+    -53.299,
+    84.943
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "avmBzcoDuKps@lH|n@xBhVlAdUJdFs@~LyEnPcE`FgFnAiFqAqL{HcdAxe@WrAB~NdBlR?zLuAzK_DbIaRbZeFnEom@hCKjf[iSt@Ih~YoC~Iwj@`s@dAfaCsRjKeXtEoAzSkOfc@iQzYVrZeEjQi`Abm@{BhL}KeNsx@x{Aj@nT}[zr@sXpIgUmb@}Ph\\mCrz@s_An[s@x~ByHhCgWk@eEvLonB~KmyVsso@z`CsiBL_EgwH{OkWwpCW{c`B|sBogDv~@tmIjOllB`^xiBj^~{CtFb~@by@dfCp}@rzC`xAr{Fl{@afBfcCagSdrLqzJtbI_|GveB|}SxGf\\kBvQ~JxIjNrOdKbQpHmGv_@`Z|K`Or@lRrSlM`Ozz@sQfl@uMfFuGbp@iJd@sB~Q}UtLiKoF{XEsJhGeNjFiVy[fIhe@aLrJuAt]eGjs@mj@fmA_d@xu@fTxq@eJ`|@jE~OC|IcEmKePjlBbOxh@pZ{CbHiOdHqSz]zUfMlVl@}UaBwUhSqFxDzRlM_LfGeB^_M`OzClEhKrErOfLqFxPp[vHtKvD|KzVkV`Jie@bPsT~MyN|f@qU|_@FdBv@nCeAjFK`UfIvTbZvOrYvDnLbArAxLb_@nLng@pHna@zS}DxM_]hPWfDbEzJsG~MdAfZiLxWeMdMj@nHbCnUbUdGoFxFkAjSxCIjDsNtFmH~QpYtYkJhg@s[bOkTnm@}RdKs\\le@aHnCom@iEq[vN_n@aIeJfdAiB~dB{HrVeIrQmWxeBqHlReP~T_Ypt@m@`HtOlZ"
+    ]
+   }
+  },
+  {
+   "id": "ca-central",
+   "name": "Canada centre: Saskatchewan, Manitoba, Ontario",
+   "release": "routing-ca-central-51290096679-1",
+   "bbox": [
+    -110.485,
+    41.344,
+    -74.026,
+    59.996
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ca~AbyxDCdy[q@`K{@zDsDhIgF|EuBx@M{]wmTEI}m`@twCkeHfc@vi@w_@cw@jaCssJvgC~AxLdJj_BigCg@s]buFIt@jAfDlApBcA`GgGfAh@`GIvCuDrBe@pE_Et@_CfG_DtBcDbDw@lDmEpCaH~Bw@|A}b@nDuYSs@pAoFzGqPbBN|DiD|@uEhBuEo@iDiDXAaCl@_C^]lFD\\mCbASh@r@tAuAxBUv@_B~@{IxAuCWcGqA_@Ie@GwE|AqFlCsCx@_DaBoFeAm@iCiQyBiHGsHm@oE{@yAPqQhCiNhOrDbFqHdBvD|BtC~AbIf@Z\\kg@lGjKfCzGdDnMv@|O|CzJ~BdFrIxMhChBlE`GpCnFrBvGlCbEdC|F~X|RxEpFrAzC~@jDp@bJUvlBzBG|LsGhGDfGlAzBrApEzFlA~Cv\\njA`JdfAh`@xgAj@vISlTiApGiLf\\oA~AcE|BiO`DkOmAuC}@iF_DoFiI}BmK_H}H{JoAua@kOadC`wA_D`A_@hEyBlGgKhKuFbCaAvM_CrFiOvS}GvDcoAd`E|Mbl@z@rJcAdU]Rx@tF?~Ic@fDeDlKCv]MrDiApGxB`JdAdZ}@nI{@tCwHrPnAdMIlDqAfI}CbGqFhEaDxJcDlDnD~Rd@hLKrLaBdJyCjGsBzXyAlJsErL",
+     "}r|A~{mDJq@oDwAJ~@"
+    ]
+   }
+  },
+  {
+   "id": "ca-east",
+   "name": "Canada east: Quebec and the Atlantic provinces",
+   "release": "routing-ca-east-51290096679-1",
+   "bbox": [
+    -80.086,
+    42.117,
+    -44.192,
+    62.617
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "miyAjsyCiL|M}LlIkGfHyJnHsF|BuE@sIpFcCh@_CAiI{CslFtBvAeCk@m[uEp@kWyj@gYcKaOvKiu@`RqhAzf@oP{fAc~AgsB{cCbsBseCcXm_BsAgQwk@nDmmFhtAcmGpdDq|BmtBgzCpA}M}@oDeFya@h{Eiz[hsNkyHdgAnq@bbA~m@zlClnQ{dClj@_QvNyShBtClm@kEf|BbaDel@|gAv~@juAfgJqt@zeCaWjBsu@_]^jL|Oxe@_CjEkFtDcSpBgGg@{E}D_HqKiBnF_HbIwJvFaHNmBvGuAfCeBnBiFfC_NRaG_A{y@\\q@n@HxCnEt[_@lJiBzHrV`WjPpCpBvA~BnDvGnAzFi@zFxAhNjKlD|GlGV~DbC`BdBvBjF|EzEbApC|@vICpQ`DpAhDtEzAdHLdDCv}At@piAi@~b@cBhImArCmEdFsBhAyBh@mFKkBw@cDmD`BfNvAnG`CvFvA`J?~Ds@xHgCdJ\\dIq@pIqEvSwApD}CjFcEjDsFxRcBnDqK~Ka@fAeCjVPhGQ`EkAhGeB~SqCvI"
+    ]
+   }
+  },
+  {
+   "id": "greenland",
+   "name": "Greenland",
+   "release": "routing-greenland-51290096679-1",
+   "bbox": [
+    -75.342,
+    58.681,
+    -9.562,
+    84.434
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kuyBnkbAxaG`tDoAvr`@_{Yh{QsjE|bQawAhnBgfAey@i^ey@oWfKqVurBqQakBkk@}jBia@quD_eA{qHwgCgso@Ww|q@zgTlC"
+    ]
+   }
+  },
+  {
+   "id": "us-pnw",
+   "name": "US Pacific North-West: Washington, Oregon, Idaho, Montana",
+   "release": "routing-us-pnw-51290096679-1",
+   "bbox": [
+    -126.722,
+    41.973,
+    -104.048,
+    48.998
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "o_qAfrjF_@jlBdAxxF}jG}GI}aAilCp`Bw@oiBlAsDl@uRhKsl@hBiRcBaSsHyCmNhDyCyN{BJkI~QHqrd@fxFYAbuLlzDE\\jpD[py@A~gC"
+    ]
+   }
+  },
+  {
+   "id": "us-california",
+   "name": "US California and Nevada",
+   "release": "routing-us-california-51290096679-1",
+   "bbox": [
+    -126.317,
+    32.169,
+    -113.614,
+    42.333
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "i~pAxuuFiHs@_EcDaC}Fo@sHs@y~El@gcFSgsFZot@tAyGdAuBvA_BpEuBlISxbJpAxCTpCbAjJvE`CtB~A`CjBhGj@dLjHMzFaBlLgAxFZ~DjAlDwDlMqF|EqHdEaDtEeA|EGvB^zEhCbF~GbClFjAp@|HMdNjBjBx@jE|DfDkEpDaClFiAjIDtFpA|G`E~AfBlAxBxAtFvAlO~Lf|D?~w@gR_r@c@FHnmNgoQ|ESX"
+    ]
+   }
+  },
+  {
+   "id": "us-southwest",
+   "name": "US South-West: Arizona, New Mexico, Utah, Colorado, Wyoming",
+   "release": "routing-us-southwest-51290096679-1",
+   "bbox": [
+    -114.812,
+    31.336,
+    -101.629,
+    45.327
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{_qAdq~EyCMsEsBaDuEwA}GWmfDqgDv@gFaAgBmAeDgFw@sCo@gIC_PR}FY}`BVsqDKqcCSkIjAoIdD_GjBuAtFeAtEj@b`Fj@H_iB`@qCzB{F|DcDbFw@rzFZBltAx]BPhAxeCI|pCr@Cn|E~@^nBCp@r@rCyAv@iCFdgB~ZHFxqD{gAthFkFQUaAoEmCZgD{@wDqACeByBgCKeF`B]bBAvEgBhAsD_AwBV_@]sArBcBaAcBt@WeD_D_BqBgCiA\\m@c@iARUc@Y`@eAiAsE`AmESg@`@cD}DcCGc@_@}CsJkCiCSaA}AP{AlAc@fBgDxESjB_CY}BdBe@MiEzAuBfDeC~@iA~AeHBuAeAeArAm@aC}BSoIdAoGpCkDUeGlAaDKc@V{DWgDvAuCMcA~@cBwJFiIF{@`EyDWeHoBk@eD_CmiJe@",
+     "o~rAvejEQ^\\PH_@"
+    ]
+   }
+  },
+  {
+   "id": "us-plains",
+   "name": "US Plains: Dakotas, Nebraska, Kansas, Missouri, Iowa, Minnesota",
+   "release": "routing-us-plains-51290096679-2",
+   "bbox": [
+    -104.534,
+    35.678,
+    -88.695,
+    49.396
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "y{vApbkEkE_@{qFxAe@mgQ_WY~A{X`c@cEvHsu@bDc@M_NyB[qBiPhCgk@|RuHCg@{E_Dz@mUrOa[uJid@fHeIYof@jEqb@~RpHt}@~rCqAvB?nAbA`AHtAv@Yz@v@DfD|b@JV|@xAn@EbDvAz@ChCr@f@rBtHxGlDrAtCxG^ZkFr@sAvDwCpAFlFvE|DLpCs@hB|BhAoAdBLr@e@jF^dDnArEeJ|@UXcBbAaA\\{KjCqA~AiDhA{HhAeDx@kAfGeBnCwHhEuGx@{GzBmCjD}CtCoA~Dr@dIiBrBXtA_AzAZjByElB}AlFfFfCHbIeAt@yAbGeAhCoFzAoN|DmB~BT~DkJlBmBjCF`A}@nCgJvA}A~@JnCy@zJtAdC~F`E`AlBAd@|BvAfBIlCVlBjBfCLvJ`AdDC`EZr@fG|AzCe@rA_AN_BxB{AlI\\pEbGjH|@x@pBXpFp@lBxAxAn@DjAoAhB`@zAOpBpDtJzAxIuApB{AzAt@zDgDpBJbGwJlBy@TkBpDyBxAeEbH_LpH_B~A~@lIsDj@{AKwAmAaB{Au@Mo@tAaGHuBlCmGnAT~CtD~B}@xADdDtCjDr@jEbDvEG~GeH~@mDfEmGHeCt@|A`Bu@XoBcAmBjEoIbBOFyAbAeAf@aCbBB~AqAJtA`BEfH}DfARZlBhB|@hA{@Dy@rBEzDyCbBFb@w@S}BcA?[q@hCcCtAa@GqBYIcAxAyAEkF_FgA{BGqBxAsG`AmBhB_ApFi@lF|@lFMpHpBnJfFpDdFlAhEpLtCjFhDlJfLvBnHXbo@o@fHiCrF_BvAeFbB}BB{BWoF}BQpyF{ApGiDrEiBdAmFz@wJ@F`uLK~CeBjHyDfFsBlAyEz@IeXcyFXQ|{BgxFB",
+     "yggAnywDXCCg@_@F"
+    ]
+   }
+  },
+  {
+   "id": "us-great-lakes",
+   "name": "US Great Lakes: Wisconsin, Michigan, Illinois, Indiana, Ohio",
+   "release": "routing-us-great-lakes-51290096679-1",
+   "bbox": [
+    -93.341,
+    36.655,
+    -80.415,
+    48.34
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{wvAfauDeIz@sEcA}HYeDfD}BbAgGf@{Gk@gEaBoKgJcEeHgDaK_]KqBq@_E_E}F}OaAyGCeFag@}qAm@eKjBwTkZyP|CkZfE`BVa@qEsCl@uG{Suy@|yAc{EbNyEdJ_LXoCmAkAYwB\\}EqAoAQgBr@eDhNx@pK{JuCyGFaNb[{TfSwk@d]gDloAqRph@tVlIZnHdBhMzQjCdOzC|AnEItDt@`JsDvEuNnBiJ{AeTe[cx@gG}t@faDBNqEtBRnIfDfElEfCpGjDlDnE|G~FbVbITvEjCdDdF`DtLdCb@`F~CbBhCbFtDzCvG~BnSSrKcC`I{DzDeBjF|@jL]|H_ArDj@lFYhH{BvJmCdEuAlNk@jC{BjEfDjHv@lKlDrL~GhHpAfCpDfCdEdIpFbB~DhDtFbMf@nCJnHyApH~DjG|A`Fd@jHu@rItBrFv@hHu@~IkCrG`BpHDbEfG`AtDtBhD`FxAbIvDLzGtChBpAbDjFp@lCb@jJw@jImAlDlDjEz@~BfAzHKdIy@pH}@~CiCxFmD`EiQtImH|@qE{@gDv@}ApBy@nF_BjEaB|BuCtB}FlKkI`JyEtBiHt@kESsHaDsDtKmGhGwIzCeHf@eHnMgQlTkLhGoG|@iDnAuIt@gGKcFcAyEsBaEFyBe@oHeGiB{CyAuEgFyCmDtCiGnAaDQwKcD_FaEeB{DmAoGaA{O{AmFqDwAuBuBmE`G{EtCyEzHwDhCoA`FaElJsF~EsKbEkJrAoKIgDzAoEl@{LrA_EC_CrH_JnQmBhC}DhCcAxFeExHaBpJkDdHgDpDeDrGcC|BwFhB",
+     "aqpAv}iD@{Sgm@~BJrP",
+     "}j{A~tnDiWoOWLbR`m@",
+     "uezAfurDeAoCY?`ArD"
+    ]
+   }
+  },
+  {
+   "id": "us-south-central",
+   "name": "US South Central: Texas, Louisiana, Arkansas, Oklahoma",
+   "release": "routing-us-south-central-51290096679-1",
+   "bbox": [
+    -107.013,
+    25.381,
+    -88.678,
+    37.322
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "qe}@d_pEcLB_F}AiD_EqBiHM}kEoeGKiGkAyYCyEmByA}A_CsFk@cHNe|@vR?RWC}mMr\\C`@YFuuGfDs@\\kB|DWdIfItAlCbEjC?if@hAc@pA{Bl@IXr@zB~@XrC|AjA\\dBa@fAx@fB~ACh@aEh@IhBpEzA}Ar@HyAbC^rB|Ce@hCj@tBbChD@hA{@~@jAxAaBf@r@a@rATv@`EpASrDpBRfAmBlA?`AvBr@IW`AnBfGbCa@\\v@d@Fz@e@rA~A\\pClC{ApB~AhC_@tA`DvBJEpChAv@TdCfD~@T{Ah@G`@vBjAv@j@u@|A^\\pBbBd@Nl@hEjD|As@z@qB\\r@OvAvBDjAw@^~AS~@kAnARtBvDiDdEtBjA{BjAOUqBjAb@lB|BhB?bAa@ZcAw@k@Di@v@Lx@fAtCARfAYhBj@n@f@GbByCh@XNv@nAJFuCnBw@l@AnAlAb@pAzDh@t@wEdBdApAeBKw@t@OtBpCnBmDjAPbAcAd@t@xAPbAcEjC~B|EhApAx@p@zAxBEl@n@R|Bf@h@xAElBfD`Ag@\\PC^yA\\\\nB`Dj@T[xA|AlGTt@bAp@|CxCMlC{A@lAsBl@C^x@z@r@O@i@dA?z@kA~@J\\bAIfD`@h@zB_CzCdAvBaCl@Tz@xAHutBt@Mp@x@p@QpA~@jBNnBvAvEVd@g@`BG`Bw@bEsEtACfCcB`D@rCuBOoA`@_@x@oF_@qLfEeXduBsEX`kHzwC_[DhhB{Ed`AtY{lDL|nBgNzcCG~K`DbFl@jCHxJsAzFoBzE_EfGe@~CZlKgAhKcBpFiE~Is@dIwElJmArF]zE}BrFuGjFaI~CeH|A_MvI{DlBsJp@{D`C_Cd@oFIcJdMmDrCuH`EwOjQaKnEmDr@oLjGsBZaKbGuEh@oEpDsHnKgEnKaHjGd@vm@vRbG`E`CtRjSfBlGCjHqCbTyOx_@cHdScFjFsApDmDrFqFjGmWxLyEn@qGBqGzE_HfB{BtCgGfQwK`NoCjBwChFmHpIeBrFkEnH}KrH{GbMeBfB_FxC"
+    ]
+   }
+  },
+  {
+   "id": "us-southeast",
+   "name": "US South-East: Florida, Georgia, Carolina, Alabama, Tennessee, Mississippi",
+   "release": "routing-us-southeast-51290096679-1",
+   "bbox": [
+    -92.023,
+    24.209,
+    -78.53,
+    36.671
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "wv{@vtrDiGt@oFMqN}F}FUoEsBeDqEsGkCoCgE{HYaFwBoI`BmLf@{DtAiCRkFo@yEVkEcAeFvBaCR{NMiGiAkFsEwEIyBq@aF}EgFo@mCuA{AsAgCmF_BsAgBcDuEIqIuBqGsDiB}AsCsFuE_EwFVuHsAwJaJiCYeEiBqCmDGs]wD_Ao@wBsAo@_D`FWQ_@{HwAzCq@As@{DgCl@_CI@sBfAKgAkBOmFR_mAs@k@wHz@TmK`AWa@mmAb@{@c@sBbAwr@Mc]f@wTj@ggAa@k@HmkBi@e@FyNfCzAdCIzCdA|Ac@AtAe@jAlB~EjJzFZdDsAd@WjCx@pA\\jEbAzBvCdBdBtDUpAsB[oAlB`CzGlCr@m@|BNbAp@\\~AWdDzBXr@]|Cr@dDtE|GzAdH~AdB?rOlA|BNrBrA|@V|AdBlBdFTv@t@h@rALjDy@nA~ApCzM`ANik@[e_@eD}Rb@KCw@_AcCm@QEiBgBgITu@yAyAp@WYqEbBgkAbAYVd@dAJh@a@oBaFdIaHpFL^}dAlz@seAn[e@nsAl~ADnk@frA|_@HdBteFuuBfzCr`@rRfdByo@fkLuwHiw@z@bx@uDUe@vRjSSqBvs@qBdGwAjBwItGcCjAgHzAoEtDwDjBmF~AyCLI`{AcBtGwDtEmFxB",
+     "_}}@h}dDRPNWUS",
+     "sv|@zceD@c@e@HD\\",
+     "ww~@dfeDX??][A",
+     "ayeAx~nDsBOeCy@~CS"
+    ]
+   }
+  },
+  {
+   "id": "us-mid-atlantic",
+   "name": "US Mid-Atlantic: Virginia, Maryland, Kentucky, North Carolina",
+   "release": "routing-us-mid-atlantic-51290096679-1",
+   "bbox": [
+    -89.703,
+    33.143,
+    -73.761,
+    40.632
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ateAr|jDYpaBW~AeAfBWQa@{HuAzCq@As@}DgCn@{A[yCpA_Ak@r@gDvDl@RW{@iBqGaBKwA|BkCO{AkB]iAmAyAdA{@?}@}Cy@nBgADa@_BeFu@iBxCyAEkF_FiA_CGqBxAqGvAsCx@uF~@yA\\aBWmBeDcA{FtDsEwA_AmAj@gCiBgD}@aLwAGcB|BmDn@aBwA}@wBmBy@z@eCwAoBwCfAeAkAfA{A\\sBs@aFbCNT_BUaA}@q@aAN}@`AwA{@hAk@~@sBiAeE~DcKHaBjB_AHq@ScAeAu@sCYm@sAa@gDwAiBWuApEgDg@cBHw@nA\\v@e@g@eBsBWUcD}EV[mBeCIK{CkCg@hAoCdEYhBgEGeChBmCaASq@eEcD{@{BJ{CgCqA]MgAh@kAc@uA{AsBmE}@oAsFw@c@cAwBkAKqFpAaAa@[kHtAqBV{AsDwJB_Bg@kBRyCaBPiByAe@n@]jCoB}AmD`CeBqE{@y@pCgGs@sCHqAu@{AzBo@d@aDfA{AjBe@~AyApBEfAi@|@eFL_Ca@iDf@eCTy@pAq@ZuAzAm@j@sF}As@m@mEz@wBh@uEpAu@VkAu@iAR{A_@qC}@]eAmC{@i@@{A{@_Df@c@tAJjEcAl@eAt@gFbCaD`CaANoBeA{FM}CuB}@yCUc@w@NeAYcB}ED_DjAwAoCwBG_DgBa@oA}@[H_At@]?mAnBmArAt@h@cAm@eBcBq@n@}Bg@Uq@n@aB[_C~AFgAa@s@sDD}@s@YeAwAQFaFkDk@kB{DhCuCwAqECgB{AmAe@qBaCiBoCaEy@_BOgBiC_@a@_AwBjAw@qAeBGe@aAcB`@FeBsANe@o@iCWiAPg@w@kBG}CwAeAuAkBa@{BPUj@Wc@wCa@mEjC{@_ABsBk@qA|w@c@DmfHgC}BmAgDQ}DnAyFx@bBzAb@vD`Dt@Kj@wAxC^lAt@fIeKfLoKrPeHb@VzS_ANu@fYdJHur@zzAp{ABq~BrsAtgAb_CnqDmk@hn@RVh[e@`@d@yRlTwp@bz@k@h`AiBzG_EpEmDlAy@vCmC~DaAhv@z@zKvCjJn@hJdB`KZtE\\l_@Odo@wAlGiArB_ElDeFnAuQ{@qBYkEaCwEiHeAoDiFcFuEaIqC}J}@_PeFsKyBcI_FcEqDqJGpd@XfFYju@w@`d@Jd`@_Anm@^vEa@`G\\~_AvDtEv@bC"
+    ]
+   }
+  },
+  {
+   "id": "us-northeast",
+   "name": "US North-East: New England, New York, New Jersey, Pennsylvania",
+   "release": "routing-us-northeast-51290096679-1",
+   "bbox": [
+    -80.949,
+    38.444,
+    -66.885,
+    47.453
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "wajAplqCYpEwB`HeEpGw\\zScLnMiEbBAzlCyBdExBl@B|cCMfDgBzH}DtFuBrAaGbAe|C`@eC_[gJsa@CwJyBMiOeq@kCgBiAHm@t@s@bDuC[i@bCsB{@cFXiKrH_Ke`@cAsuB_Y_TgEaGmH{Q@sBgDaGkBYyTe^cHoS_A_H@iBb@y@UaD^q_@s@{bAVg{@Oid@wBYuBcCgDs@o@z@IaBq@g@eA{CzAiBVqDoB}AwAeDNmBtE_EmHsBg@`@{@s@fBsGIa@wASsCzEoDeC{CmFiC}HyBb@kEuHeCBKfBkEIcD}B}@`BmHkDcDuHiPwBon@}n@x@wI~FZnBe@xBsHmEmRW{DT{DiCe@CsFbAsDzFiKfE_Ez@gC~dASv@w@hBzArAqAdGz@LkClDcIIiG|DSnAfC~DgCbE|BlHqG}BcCz@eGbNaJpB\\hCkE~a@|BxrAn{DXSNmiAz`Aa@hx@|i@oGjhBwRMQXhD~ChNn]zA_@b`@ptBy@vO\\@rBkGv~Alj@vEra@}@bDlTw@",
+     "}vrAjwhCF_ISUi@zIRV",
+     "etoArskCpEhk@`M|u@i@cKsQsuA",
+     "s`oApynCX^ZmAYE"
+    ]
+   }
+  },
+  {
+   "id": "us-alaska-hawaii",
+   "name": "Alaska and Hawaii",
+   "release": "routing-us-alaska-hawaii-51290096679-1",
+   "bbox": [
+    -179.957,
+    15.93,
+    179.96,
+    72.971
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "yrhB{snIyEoyNr~DCu@d}N",
+     "mv~B|aiIwhJp@onBktu@xuWk@^cD_B}qBzMzDzJ{\\lEmAbc@wbA|PkD\\oBqO{o@{WeTaLqy@tXgf@zMgMzl@ogAlmBaiBde@erBlQtRj]kNje@xi@nItaAh@raAuBf~@|bAsGz`FnpyAq`SS",
+     "oh^nz|HseQj{_@a_EoBad@m~fArpXn~J"
+    ]
+   }
+  },
+  {
+   "id": "mexico",
+   "name": "Mexico",
+   "release": "routing-mexico-51290096679-1",
+   "bbox": [
+    -132.473,
+    9.466,
+    -85.502,
+    32.95
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{y~@pi~Er_AeoEG_wC_KOcFoBmDmE}AkGIcmBvAyLbBcFDfZhDNj@t@vCwAf@wBxBsB_@mAx@cCdO}IxAkD|@oFdKoLdFuJpH}GdO}[bDwDrKcDdJwGzP_@|GiExFcBpG}IU{@vAcE|HoItBgOfD{Dp@wGjFuHGaChC_JmDmBoFuEo@oC{SwF_L}FiA{I`@sEeFcClA}GlBgEo@qEj@eBe@uEtAyGqAiGjA}GtDeAvA}ElBa@hBd@R{C|BgF~CaBbFgKdAcAtDyAv@yB|JwA^}@|DaCxG}@n@qBpGiFdFRdLoIv@gDdDkCpC{@TuBjLuDIs@bFiESs@fAaBKkAhCaDnCZ@_A^_@bA`@`AOhC\\~@z@RmAbBkB|C[dGf@dMmL~MiC|DqC~CIQsBd@i@?eD`AwAI_D~FyGi@sAfA_J|@u@r@{CxAaA@aAn@Bd@gBLwU`AeKpEsFzAk@G_B`ByDOY_CC{AeDu@kUvgAuaNxgEmzDlsE{j@hPnuAtS~@fDxXDnF[pBsRba@oAnIqCnDsDzAjFlCbHnFdGdGnBfFTnHtBnE^xBPl_BdMBhFx@xMiPvHyC~B{FvCsDrHoChGBtFbBpGDzFdB`D|B~ClFx@pGCxbAb[lOdDoBtBi@|FCnMvDbGUxEj@dFfBdEtCr\\h\\cI|Pz|GxrGkVzzFex_@tc|@wtJ_f\\|CkYmJesCo@i@ZgD}@{DoA?aBwBiCMoAl@rCwClB_A"
+    ]
+   }
+  },
+  {
+   "id": "central-america",
+   "name": "Central America and the Caribbean",
+   "release": "routing-central-america-51290096679-1",
+   "bbox": [
+    -92.723,
+    4.947,
+    -63.974,
+    27.965
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ara@tkdCqXwC~^pJrd@pmE}V|`EgeBiDasA}|A]DuVhz@^FnBqEnIaLzToHjIzB~K~IpE`UfF`e@zRzqDoElMko@na@eVl`@uGz^}[jj@vD`iD{Rx`C{d@pRcr@am@eRkg@wIsc@iDkYsDoi@{Awj@mC{_@_@DiFtVsn@_eAyE}`@ijDi^yi@ka@xIcw@hzFovJjpBlh@fyAfV}XkeBe_@y]`SmeBxsAw{@xgAuEzMxCsZik@pC}dCh[yEK_@_KCAyO~CaAa@kCrAu@ToFtDVzh@qi@bRniA{^LlPhI",
+     "}kd@~nrCnmDA?rnEomDA",
+     "ygXttoDDXlJ`DyoArfCqFYgM{S_JiKyAGeBeA{HjAq@GeAiAiELg@]CcA_CiAwJ`Hmq@y\\EqnA{I?{Bi@mFlBkBzGeL~CoGvIBvAyCbH_RhUmAPGe[}a@?GiqByFSw@c@cAsD\\}@z@_@B{AfA{@t@iB{Ai@oAmBgBm@}@yAyF}@mJyGwDcAy@kAd@yLrBSEcLrNOFsETWoAuAPi@_@{{@nqAhERQgTkZwk@}cEh{BiiBlnAhZoF~QJVneFl`@|@xVZLtjA}y@gtAut@~iBkuGrs@zO|FbDhBoBb`@uOtBtJ`Fv@nKpHtBlDuIdGAXtIq@fBbCLrBxLnCjHpEMjCpYpoI}lAq]WTjxDd`F?jlAe_Ko}@S{ZWOmnBjaBft@toA",
+     "sg^j~jDyYoa@WA|Rhn@"
+    ]
+   }
+  },
+  {
+   "id": "br-south",
+   "name": "Brazil south and centre-west",
+   "release": "routing-br-south-51264017524-1",
+   "bbox": [
+    -61.983,
+    -34.853,
+    -44.261,
+    -7.005
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "jtP|{wBwDy@qFzAyBFoFw@iB}@kDqD}AcFs@gtDcMaEqD]wMbD_GMeFoByGyEaF?iFoAcLuJmBiFIaG|AmGvB_ElNuJx[iIxJeHlFqBdGEfGn@bCc@hAwCnDiDhCaI`OwMhAiEdA_BhCqB`[amKbAyFdAkBdEeDvBo@~FUdPjDdHxDnKpApPfHnSZnD`@zOxDfFoApH\\fEwAzBSxLn@sAgFEcCbAaGfAoBzCuCfF{BbGQvFxAbBDxGgPgFsC{AiBaGkKq@_GbA{Gi@aG~@{FxCoEfNwL~@{D_AeEDcGh@}B`CyDiDcD}@oBs@wFtA_MxC_FoC}IkHmMc@oB[yH{DuD{A_FCsF`@wBdCqF`Av@~OF\\{G`BUTv@bAXhBjGdCpAvKg@LWiCwJpA{AjHvIrEXpB}BdDvCtNXfKwAvBmHxJgHtDjDbSNhIrDI|LoFtBwC`GxAvArP{@dA`GmCrIl@fD|Gh@pFqDnLrEjCoDnO{AdEdUdCpGfDbAvFO|MvFzHaKlUyFlYjWdCyAZcH`DwBtD@tHjDlMiChJrQlEbBlIxSsHnRlAnBcBrOzArM_CvEzDlGTnEtLlLiFtGnFnOgAdMdCtCh@rL`N`JrHlA`E`KlEtDfEpArDq@JhEjDUxFtEpVi@rH~AjCpD\\hJpAbBhPzKjFnB~Ie@vB|EpHdGxJl@rIhD|@bFnEsAxBxAbBvDpCr@zW|P~Rbb@~@n@RWmA_EhA_Hu@uLxAqJ?oKmD}CGe@hAsHbCyDKcEnCcOkAqBZqB?uF~FsVzHuHoBcC`@qSv@cEE_CcA}Fz@sB}@Id@g@nAFnA_Cl@Vr@Qf@oChAeCKy@nEqDzLcDxAjA`I?dCoBfFTxA`AlBqC|J_Gx@gBb@Y|B^`A}AbBa@lA_DfHbBbJ`AoAyOpAkZtCkDtCrBxBKvGhAnCqAsEeE@iAtAeCkBuDhJmEpCc@[mE|B@lBpA``CylFzpMxtKyr@feC\\TxCwF`LjO}DpMaJhNoE~NmD|D{E`B{e@IoF{@kBeAuHyIgHzMqFbDyIxB_JpP{Tj[gRhi@wCdDqE|CvAdEXnCb@xNWlCsB|FaEpDsBp@{Kj@{S`S_IzKrCdEv@pC|@fPGtE{AtMy@zBeC|CsGiLwDcA{BzAyX}XuAkHkUqR{NkJoSaRcL{OaCDwOcNoS_\\}GwM}A_J_EGqE{DRqDgDyF_BmJOcHqDyCuBc@qGsQqK_J_M`D_R{BeGaD}GhE_B]m@NEp@qClDsUxH|DtZaEdFdXZcChFcIlKaFhBeMbAmcAsQgGl@~BrGnAfJr@tLyAbNuCrI{AlBmFjCqX|F_EXwMOaDfAqR|CwCRyEi@oEhCy@jL_BzH~BxIl@xGeAri@sKnk@mB|EsD|CkBp@kFZm`AmDit@dNkGm@_F{CoDjByFb@uFeAuh@wT{ESmb@eI}WzIu@tHoBlEi^bY}F`Aw^NaAnvA{@bG{CpEiBhAwFdAyj@xA{TlPgB`AkF|@uFa@wEaC{CiE_AsE}@Dy\\nJmMKaChGoAzAmE`CqFb@oF{@oKoHqBeBmE}IoPkDwDeCmEsEyHWgGqAqBqAyCwD}JtBaDtDsFvB}SRwG_AuA`FeC~C_At_AcB`FqDfDoBr@qFb@aP}BgLQsLbE{Er@cF]yImBuFjAwBFyF_AsKpCyFb@uF_A",
+     "`fk@htfBYACZ^F"
+    ]
+   }
+  },
+  {
+   "id": "br-southeast",
+   "name": "Brazil south-east: Sao Paulo, Rio, Minas Gerais",
+   "release": "routing-br-southeast-51195006164-1",
+   "bbox": [
+    -53.461,
+    -25.81,
+    -28.204,
+    -13.91
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "fxk@nhfBpAxFTxG]fCeCdFuDlCmErA{DTwF}@yJwG_Vcd@{SqNiDGeF}AeEgDaCcDiHUsBg@iEmCoHmHeGg@{IyC_KmJuB}@iD{C{CuEsAwFiRl@gT_FqBaAqR}MeGyHmEgBuBsBeKcG}A}AaCiFwEkRe@oH^aImDyHc@uBCeJ{AmCaHoUQgF`AuGMkIl@cIi@iFDaCnDcNcImMqFd@gCtB_NzDeG^aGsA}QmOiTlJwFdAaCEud@cMsD_DaAcBoBwH_FFwKaC_QpA}BSeFoBmDcEsFoM}MaKyB{E[{BLyFfB_F~GcKOiKvA}FjB_C_c@w|@gGoWn@qWzBgN|C}FhDkDzE}AjEEyBqLJiFrCoQjVsf@AiWh@mF|BkEv\\i_@UiFh@kPpHaa@lAiDjL}SjEkEhNiDjFLdHjAfGnCxQbP~Hd@vFtA`EtDhBbGfBNdRwQ|B}@dHs@~My_@hMkwAbQrIXI|aBmgRrnDhq@h_CzaF`]po\\`@JdQe`@\\zk@oBtGgJ|NuHpGCvHm@hCaEvGkDxCeBn@cHVM|Bl@fICjFkBjIqChFgBtAyFrAsJViEw@qC|AcCb@oNzJuFdByGYaF~@}K@{Cd@uClHmAxAg@fYv@nFYzGwAtFmAdBeD|BcA`HiC`I^hIq@xKmBxLlC`HT~FW|BoBnFChH^lH"
+    ]
+   }
+  },
+  {
+   "id": "br-northeast",
+   "name": "Brazil north-east",
+   "release": "routing-br-northeast-51264017524-1",
+   "bbox": [
+    -49.09,
+    -18.585,
+    -28.43,
+    2.664
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "p`J|v}AbA~L{@vFwBzEuAzAgBhAoFjA{FYuBo@eEcDgo@g{@oBqEYqDaFcBmEyDoHkB}A}@eHmJiKeAwEoA{BcB}GuBuEwFkIgDsMMgGkAgGoEiByB}MkBkBo@aBeAaC}C_GjAoGFyFiBiEmDwEm@iFFwFo@qBu@kCuByz@{TgBoAsCsEyEy_@|TzIXSwoDso[`TcbBxQud@|vE}Qfo`@~zQgMvaBuUfa@yBbBeDwCeB|@{AFi@fByCnBi@zBkBvBsFnCkB`Ey@a@kBFwAuA_MHuIyCc@mGr@mAUoAsBc@WtBo@n@wB}@sGu@oAsBLcBqGaDA_BcRiJwDnCi@bDmCjCW|CgExNC~FmDzKg@dFgAbC`B~Ah@`DpAxB{@bD@tEmNzA}V|YPfBjBrCVhIwFxTgAZsDjGNjAsK~Q_DpMd@nH`B|EpBbAv@hCoBjBy@hGq@f@{@tFu@z@eGMuJkCaBbSaA|C?pEzF`QpCfDhBvExCbAlEtJzB|AZpGtClCtFvI~HxOJzDlAtBzA`HrBzAGj@aCrAk@Ks@wBkAM{DgCuBK{CfB~BpAI|LmFrBo@hAyMyAoEVqBbDcGnFuFxA{EMqRv@cCUoDkA}ACsDpBqFfA}GOgDTqFw@_Ka@qDT{G[cI~CmFj@uNRiEy@}GHoCnCmEhBuCtB{JvBsFWyEmAiEiD_B{CkFaB_EgD{NmF}BxEeIdGuBdAoGfA{EvEqErBmJh@wIrG_F`B{A|DmA|AiEbCmFj@wFMuEsAuHwDsIi@mHyC{ApDgFfFeErBwMlLsCxAkHvImGtBsF|EqEvAgFDeGw@cFsCyC{EyMmAiI{BqI{@aF~@wF\\{EIgFtAgDH}AhIqCzDi@dJiAtDfDfE"
+    ]
+   }
+  },
+  {
+   "id": "br-north",
+   "name": "Brazil north: Amazon",
+   "release": "routing-br-north-51264017524-1",
+   "bbox": [
+    -74.013,
+    -13.724,
+    -42.892,
+    5.514
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "bpYfdvByArs@uSxTkI~a@{PfXaK~ZQhk@ia@tj@kRxNwJdBoVrAmHkDoI~Ac@hAgRjCgGgAeXmBiMrB`GrH|Bp}@nT|Zv[rj@{@hSzPvJfIfS`@hJwDvAqAg@UJGbNuCjc@zAdHiAlL~InToEhUm{Ag@vYna@`BpFF~v@k]zKuEns@sWaNgg@pa@et@b\\qKuBuAmG}^qAeT{b@cWjCwx@eVqh@o{@oHq|@}GsHeCwHtAkTjIcRmFaBg~DsZwb@lKgTvY}p@FkMuu@uIdD{A~b@im@CoBu~A{PuGlIwQkVgb@d^cO`e@eCwA}K`X_b@wNee@|G_OgPyOqUev@}[eMwLec@eIjh@yPcAsWbMsYwA}b@rd@eLEhQ{hBsBoUiIaSNuc@uRya@~@sP{YmVcS~CqCia@bO}Rr^tChIuVz[{IpY~Pjr@fJrXeO|TDv]a[|HgWaVa[cFmn@kOwK}ByOdJscAYGiRzKeUsNtEsScIek@|Ycj@{L__@|Jkn@{PuSch@aNcw@ii@mZ_@_{@ik@tJguMxF}c@fsKzfErRIdKbE`UnArJdHjMBdJrLxGuB|NnEp\\bTxPbCrMdNb]nQbCfLl[vb@hE_OEsMdFsCvDgOpEyD|m@eFtl@tHvK|HxBuJxIS|`@cZuGsXfEgHfFkAdPzCzIhQfTrCxHvEfFyH|KiDbGcLrEw@bGzCpD{ElSiG\\cRdCcDD{GeDgBvAeDjGCpKhGvJtTl`@pQtC~EjIqDfH}XzCv@X|IfGfA\\_GvBu@lHnK~Ja@lJqEtAyDnFxEbPF\\{G~AUtExPErWfPn_@l@pIqEfHzHUtFhEwGjIw@tTeEdA`FnVwN~AeLhLxEvEcDlLpWnIcZb{@_LnA|LrFq@pHiOvFkLmCug@nD{E}AcKdCsW{FeXc@im@gS_[vqKqHlDmCjMaN`GoLtZgU`DwJw@cq@zXbL|@|LnIbLoDfZvFrL}C~E`Fh@t}DpWbAtBbDlRcGp^lErQqFr^fBZ_~@`D}DdBgXnNoDlW`Kng@qSvPjPrOt@pJbJrV|FpN~T"
+    ]
+   }
+  },
+  {
+   "id": "sa-north",
+   "name": "Colombia, Venezuela, Ecuador and the Guianas",
+   "release": "routing-sa-north-51195006164-1",
+   "bbox": [
+    -93.555,
+    -5.34,
+    -53.342,
+    16.41
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "fkGvv|CoJzAyG_@}DwAwFeEzWpxFoEj{@mThGgr@|xMadJhMrpAexZ[BqtCtqF}P{]uC}z@_jD{dFcAa@ULvAxa@oLcQkCwA}DaFmHqAmDqAsG}@qGwC{A{AwBeFUaCb@aGqAs@_JpCgHnD{El@{E_@_U_Fwg@sM~EkRko@oPWLoHti@_Mz@ak@lbG{K`y@muDkq@svB{nC~Ey_Av`HqwEawAyxDr^iw@aDyAuCoESyGhH_[vKaAIoObEcW`Wqh@bF{FbEyUAkb@}^SiiDceCe_AoxBfBie@fhFzbAt\\mdBl@mg@zm@yWvKpCfG?L|B``@vKdBwK^qUjLce@x~@moAsYmt@tsBcaC{ZkIbv@gdE|hAjh@pB\\hDYlMhJzCrExHvExGjAlAnAjHOdAqAnF_@dD|@vCQnBgAzEUvCRbBmCrEp@nA}A`GsCb@wAhA@`@kCrCuAxARpAaB[eArAs@|An@hFNfGjCtHtFdCiArER|@c@`HdAdJvFxFbBvClBLjBp@\\pHyMsBqGbFrDtEdFtBxE~@tKa@nF{AfFgC`Ds@nCkApBpDlN`@zN~JE~Ft@tEtC`GdL^lBAbF}AxN_AjD|DhXw@fG_D~Id@nC|HdGvB`Eh@~E@hJbF`D`CvE`@vFkAjIpGdCtAtArBrEVzG`BlEjAhHPrB[dFmBjEmEdDoAtKiBpFeSvQwEvH}M|GeG`@oIY_CvCcFxBi[bGaGP}QoAoDq@_KkD{Hz@iFe@oEyBgG_I}FxCmFp@{@hGmA`E_DtDyEhBaFXhBvB|AdEtDzAxD`EhEfO`@dE`KzOh@rB^nIvEzIb@`CClEhAbDRdGkAzFxBjD|Hd@lEzBpAxAjBxEP~EfCfF^bFu@~EoFpJsEfFf@jFQ`CeBrF_@pE\\z@~DB`GbBnEKvSiKrEkA^{Eg@_F^_Fl@gBpDgFpEeDdG}@dIGtE^dBj@rHbDhEfDrBjFRhCtC|DpCtLnD\\tElBbKnLbDlAxDzDzArFCdEdGzORbFpNvMfBpFdHbEvB~DjBnGj@xFy@rFaAlBmFdFrBhGRrB`@~M]rFyBrE}VhZ~@bHG`C}ArF{DvDyLrDgFf@sHmAqHz@}BdDH`@|EvCjCzD|@`FGnCpAdBrAvEPp}@rCoEhBmApOiHlC[xFPfFaAtB?~E`ApGnEtB|D`@jBlApMmAzJl@|CAzCt@nBzPIbKoRjDiCbBk@~KcCfE@fIeFnCk@fLcAfNDvvDhb@bFzA~AjAfChEd@rBLbFw@hGcDxEoNlL^rF_AjF_HfPiEfDyFfAcGc@cs@k^mAhBSpFk@|B_DpE{BpAzCpK|@hQ_AlFgDpH~B`FXzEtCzD`AhFYjFn@jGMjCaBvFd@zDu@tGt@bGEvBoAbF_EhEyBzFsDzCeHzCqHp@}DGaFrKkDbEkFlBaCNoEW_Bx@yAlGwIjKeCjJuBdEsAnAkEhBqShEkCnCeBzFxH?bGyAxBKlFn@jBx@lDfDz@jBn@zErThEtElBfDjEh`@jZ~]pf@bYhkAdFpCxAdB~Gp@bEvBlCrDfA~ClDp@lOdF~RlBbPdEfBnAxF|HxEv@dBz@tKtLdArC`@jFiCnTsCfF_HrGaFxC}FtAQrHq@tBqClDYfArB`DtBhIChFyAxEcDbF_EdCcFt@",
+     "{mJnqnBEb@bEr@dEc@OU",
+     "mpT`n~CiIoEnSqt@"
+    ]
+   }
+  },
+  {
+   "id": "sa-andes",
+   "name": "Peru and Bolivia",
+   "release": "routing-sa-andes-51195006164-1",
+   "bbox": [
+    -86.012,
+    -22.916,
+    -57.451,
+    0.051
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "~{CbcgCpVk@~B`@~HzD",
+     "xcFrmgCxYaLpHeA~EDtE~@pDdCfC`DhCbILrEs@|KgDlHaBfKnDdCdClEtDzZvGfa@t[`m@lVnEbW~KxSkEjFLnBf@dBz@`DhDdRn\\|QHpEjA|AbAlC_Brg@sRvb@o[nFeArGd@lCqVvA}EfA}A~DmCdSqHAiUkD}HmXs^mBkEaAwO~@oFxCeEdBiAjFmAtnAlDeD{m@TyBpAqD~Bgc@VuBzAaEoTuT}AeEcAcRwByBgL}Pe[{l@aFu^sGgm@A}EnCsKnCoDzAaAjIcEtEoAzZCpEd@pGtCdKk@fDsBpBg@lNc@~d@eKbSo[zAkAjDqA_BwYdMgn@jBoE`PeOTuCrIwb@tDyElOyKAol@vAeFtPy\\xKtPlEcJpJgDxOxBbVsIt\\mAL`TxUwSxp@aCzAckBuBoBGqEtq@xF~QcOvCqOxFkGnOwCZhAhWmORjEpg@dLXqApEw@j@\\FvCvk@pSxLgPnDfB`GxQ}VhAi]fv@h@rt@pGhf@zJhcAzXnJl^xVj\\k@~hAhXr@t@{DzFmBj@kFJCjs@tAd@wAzABhKnYjKf\\jJe@hAwGFUpB}ClA{DQkIhHgEi@mDpDFxCwEvPBrd@\\|AAjFiPdZ`OnClUv]`W~VlDxXgBrT_v@tIo~@bSS`Gg^jLmUfB}H_OgKtHyS{NaUvYoF~CwRfDgKZaKbAqC`C{EaDgD|KoAl@oKnAwFpFmDLdH|Kf@xDp]q@zHhVCvL`zBvvE_f@v~Jcs_@~zJ~XgdJhAsC~Bn@j@o@|Du@zO}Aj@a@`GdHUhHzIb@^_HtLxGjBaDmKaKjAaFxCcDX_ASm@x@mBhCsBmBkHpD}HbYaMxA}MqT_JcBcI}N{@gSeD}g@aM{Tu[kw@arBmc@s\\cy@kNa^rUcHy]pIo\\|UyXtYaHxPqe@j\\wHnDsSx[y@xEqJb@qg@gQm\\`LcWaGe]d\\ut@|MYfv@~a@`HqZhTeI"
+    ]
+   }
+  },
+  {
+   "id": "sa-argentina",
+   "name": "Argentina",
+   "release": "routing-sa-argentina-51264017524-1",
+   "bbox": [
+    -73.6,
+    -55.672,
+    -53.285,
+    -21.41
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "pvk@vzbCwEVyFmAuScKkH{J_JgF}AmBmFyOeIaB{EuBcDcEeCkGa@oGdAeG|JqVrFgFLef@vHu]~DeFwMaHsAgBeB}Fa@kjAn@gGz@wBtEyErWlGlHoEPm@]w@nF}Mp]qQhWe]vKwWbKwEhOwh@]sNpSob@nOqTlN}g@nGoGyBkE~HgVfCiDnImC`CwB\\oApAsAtBl@bBQ\\z@pAT[jBpBLO|AjCNpBfBhMjCnGzM|_@jBnHdJ`BFfKfKrKjCVMoAeo@zFaJzCqi@_@}@g@md@mF_NxAkCb@yFlCcDr@mC_K_ImAvAmBIHkBaCWPcE_Em@uAcBE_Dq@gB~@gBg@iCoBZ{@WmB{B{@sF_EUu@oCVsBuB}@aBl@yAe@}CmDiQq@aAs@_Fz@eDyB}C{@oC`ByDn@aDkCwER_A`@iJcBFeByDuP[wFt@yFv@qBvDgF~A{EdDcEbIyDpNsA|K{FdFaBnFKvCVjDdAzLx@zHoBdIP`FlArC|B`IrD~CnEpI`S|EpFpBfHf@hG`EfNlFnDrFnH|BhHf@lD|GxGxBxEdJpBpDtCfKjUpX|RlDvE|@lDpPbIzUl[rCr@m@fElJtH`@`Ku@|H{ARg@hBzE?~KxLdJsAdLAbHxCzHjAlGnDt@W|ChEjEaFpO|CvSvFpDuClAClIfBbLCzSkChD`FV~En@bCdd@fCtKWpDeD|HaEdTuWfnAonCluYhcPbdK}lD}`@h_IiFdJ_Ej[DpIsAj]dAbg@gkCzAmPmHiTt}AmA|}BkCz@oB_CcQj\\{SgGyIdEqJiHoLbDInW~IfZ{JHwDpIeYhJ{MhAsk@aFdBmOcUwONoHiG{LgRlAGeI}G_B{@aDmG|@kKtKsME{GwJ}HA}GmRsL}DqMPmJ_PwVfDeFfIeJsSgDdAqAvEsMzCkE}B_NaWkNlLwDv[sJdAoBaf@hC}JeH]wCcD_EfLKb[mSnAqFuK}IfDsHqHkEpNcFpCeFiAq@}EaFeCiDzKgLtM}LL_GuF_Gg@a@hE}LlBaAe@o@yE\\kPQ[mTfBuIxEy`@mAqSjFiFoE_MwAkAqEoF`FkGJkJ_LaCbCwMr@eEuCdAsEiNoGaYn@qGiL_BwQiGiC}FtGuUjBaMfHeJ|@qKkDgKtDeJ{D{G~DgBgCaDx@eWsHG{EoD_CNeGiMyIf@}H_Y]mUzCmAxDaE|@aFuKoQcEqEt@iTiPgGQeB_K}Y`DqYyF`@bK{RlFw@cDcFkBmHnJmNBoBrDyWvH_Cy@aAmFoEtL{NxEu^gDoDgJ}h@sHAyLkIoGmCrIiUeC}VlDw{@}Si\\_^oo@gUsAaDRwH}IoOsYfQwaAS{PsCgD}EuNxI{LcCwMuOqS}z@i_AoSqIrI"
+    ]
+   }
+  },
+  {
+   "id": "sa-chile",
+   "name": "Chile, Uruguay and Paraguay",
+   "release": "routing-sa-chile-51264017524-1",
+   "bbox": [
+    -113.203,
+    -58.439,
+    -52.789,
+    -17.141
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "pop@ztpBBbJm@lCcAbCyFnHsLrb@wAlDq^jn@DvIg@hGcOzn@iD`FkJxFyIrSyWv]gEnDmYbOeM|S_ExC{EjAqJj@}hAmVc\\GwEk@a^yTo_@eN_DqEaVqqBDi`ALiChBeGd`@ct@lMlEnLePnDhBvDlKhJ}AnDkDxIOpEkFlNwB|WlAnJvDrH_ClUbDNuR~FqOnAi^_AcKeGuFo@eGbKiL`@{TpW_ObMhAjSaGnR^dY_GPiS{HqVjL}VvVoC|d@bJhLCnPlIvFF|A{E}C}GgBaJlEzBzi@\\hD^r_@rLxL|RfDhApCvClAxEr@bIjAbA~Gv@dBv@rIpKhB~EJrGwChPdG|GtBnE\\bGg@hE~@~Dx@lN_AdHwDpI_B|Z}HdXLvi@sAjG}CfFcBzAcFvB}O|CuESuDkB_VoT_a@sF{DiDuFoJgNkDsEuE",
+     "`a_AzhqBiX`CuEUqD{@kEn@yFi@cDx@aFX}EcAyAkA}BaEsGhAmF]aFoDeFwB_Fg@uGp@mEeA_BuAmGtAmGDeB[kD{BmFaIoGu@oDiDuAmEc@sGRuCdBcHkDiCgAmBm@cCYwG|DrFzIvBlHvPp@cAdBCb@qHiAcNwAAqEmCQ}NtFuJvEwEdDeBI{@fAi@Dy@|WyZtM`@kL{T_@sBjB_AvVo^?sApHgN|@sDFcDfCaDlC_BrBI`PcU}@eCb@kBlA]|A_FxCmE`XiPrAWvBsBOcA~A{C_@eAj@Wb@iB~EiGlJlI~GpM~NjBxTn@VmDrA[NuBvUkc@tcCziDcG`M`OdHeyAloCuEpFaGdCeNbC_I`JeCxAaFjAyChBm]vGk`@qFgHqG",
+     "j_rAvsjCnRbGlI}OrEcEnFsAjJp@lEaFxFoBhI]pKfEdEf@p@sKp@gDdDeHjBqBpFiCnPCtP`Id^tBbi@xQrh@Z~Cb@r]xLzfAzVn_@~RrMjYrUJxWlRzMmDcB}QIcKxAaKjDaIlByBjb@gSvd@zCfA_BbAglBtS{iBt@qEnDqJlF{FbG{AlFrArR|NlkBk@p@{j@fAsMnZybBnDuIhBeCdFgDdBWqBjc@vhA_Dt|BvhBitF|dRklv@xreAwsIqklAcjBedCGXr~@rnBmwBstCuBmFs@uXw@oGeAk@gJdCeFBqEqAaD}CwDuGoIaU}@}Fj@kGjCkFbB{A`VwJfH}HhIaF~Eq@zE`@fk@gLtPySjEeDvBs@xFWrFd@fBl@tEjDdFo@tBHxLzApG|CtBOjCwE`B}AhF}BzFSdDr@zJoGzNgFvFq@fJBzIiEtPuE`W{BlFcCHiVbBgGpAsBnQuM`FiArBCbeAjRpErBnCfEvTfp@`b@tCzmBcEvFj@fExCfIjLbDbQzI|Era@bPzOdPrErGbk@|E`EdCrC|Ebl@yHdGD~EbCnIhIxD`Hn`@rEvDdCxCnF`Jq@xDiGpB{A`IgCpB]~EJ|E~BrSgHrGHnLsEnF{@fDsErBwAvJqCdE_@fv@p@hBL~D~AtKvMde@fQ`g@yDjZnKnCfBd^j`@zSx@|wAiPlOnEzDrC|BlFhDbPtM[hWtFpEjClEe@pBR|HnDrHe@`FV~DbCvDfElGdCpN{DlU`Bp^aHlDSlRbApEvC"
+    ]
+   }
+  },
+  {
+   "id": "af-morocco",
+   "name": "Morocco, Western Sahara, Mauritania, Canary Islands",
+   "release": "routing-af-morocco-51414995982-1",
+   "bbox": [
+    -18.911,
+    14.726,
+    -1.005,
+    36.376
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{{eAl{KCyn@j@kJwCeOc@wItLqoDvQlRtAs]t\\WhQ^pFkJEsBdBKhAoClA_@tBuGdFrDlE}CjA_CbEfDtCyCdL}BnM|BfOsEhEg@vKnBjp@ef@`LfLdKaCn@pBIvX{Ata@rAdj@TPhQoDtHpu@fg@gH`RvDtEjLjArX~aAnqAqChv@`EnUgA~Tjz@v|AblAExdAguBrhA}uB~@liBpzOclAds@tJ?leFzBdLZpN`AfHx@xOoC|KWlNn@hFi@vCrCN~NdJuFjEeIhKe@bBsKdKrGfPtO|CpJOnHb@pAnCnBrBtB`FkApEYlFqBlB?`A{B`DgDPoAnA]fBqA|A[xDaCdEoA?SxB{AxAoFhBaBCyCh@X|Da@lAiBY_ATuAtDXhAmPlEw@i@a@~@qAl@{CRcAnDPbAo@l@HpImBhBvAtEsBz@mBzDeQvPoFnHd@~Da@dZwAT?`BdAVX`BbBrBp@jFm@rCpAzDqBtBtC`CxAtIiAhF`@xA\\rJoArLvE`BdHpA|A|@b@fBxEZ~@hAWj@AfNosGjb@dDdt@cfFwbA_}D_kDOZhp@drCgyA~hCc~Aai@t`@}gDoyAytB`b@igA|iBpcAV]g_IyuFssDwrDGc_@"
+    ]
+   }
+  },
+  {
+   "id": "af-algeria",
+   "name": "Algeria",
+   "release": "routing-af-algeria-51414995982-1",
+   "bbox": [
+    -9.065,
+    18.616,
+    12.377,
+    37.764
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "qr{@pdGmFPsPqAsWoHcBsAmCiFgEg_@kMkBcEoCkAgBy@uBu@iGkAi_AxAsQaEtEcMdIgDvAyRnEi]lCoDCuR}BgGtAkFhCsFNwC~AeGd@wJnOgErCoBf@_t@zAt@{WwWd@q_By{PEe`Bf]oFg]r@?oS`u@sKfCAhC`@tDhBvBfBbDhGdAj@pEA`_@tEpHsBxNeArDqCnBi@fFA`FdBhHtErNNnNxErEnF~HhP~FdBnBpApDpFfKeAdGkDnCm@lJyP`bAq~@j_@qHzwAkUvFAfG`CzZcNj]aGlVgAnYtBlTsEzDWnkAhBxDd@hM|DnErE`DbJlg@i]fFs@vTCdHeEFmXl@cG`P{Z[yF\\mFj@{B|CiE|v@w[fFM`FnAdBdAbD`Ede@r~@hhA|}B`w@|zAndA|pApRrWnApEnQrzAjJn}@BfFiAxEoKfUqEbD{Bj@cGBmXiDcJne@gP~b@eZnh@cDtDwEhBeFh@oJDwjF`kJmoCzmF}DvEuFvBaCP{yAn@yEi@yD_C}d@_z@wPqj@w@mFmDmnAkt@wtAuIuX"
+    ]
+   }
+  },
+  {
+   "id": "af-libya",
+   "name": "Libya and Tunisia",
+   "release": "routing-af-libya-51414995982-1",
+   "bbox": [
+    7.525,
+    19.465,
+    25.394,
+    37.766
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "sy|@ccp@lItE|ElI|CF`_@_KluAnBzhM]rdCgKkAnfAb_@`BicAhkC_rDnhJlr@nmB{_@jn@uVx{A}e@jYwWnjAqGtIq~Afq@odA}Uw{AiFgs@tLcZ~MkFh@gCmIcrBf^kYhj@yRdB}U~\\ae@vQsOLcT_TcI_RmKyFyHjA_OcJuG~EeEG_FwAqDRwCpAqAxAqDQaCd@mJsBsEF_NeEc@tAe@|H]hAu@ZqFuN{A}AyB[u@BO~@_AeJq@gBeACUlAwBm@_MrBwe@~ACo_AfPelBzb@mJhLd@fqAyNvc@mR|NhC|`@xWTS@uMdf@bIaLkpRnzAk_FrWyF"
+    ]
+   }
+  },
+  {
+   "id": "af-egypt",
+   "name": "Egypt",
+   "release": "routing-af-egypt-51414995982-1",
+   "bbox": [
+    24.263,
+    21.667,
+    37.15,
+    32.516
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "gq}@wxaA`d@aVbYaI`LsExNcDtCyA|c@eMb\\iE~El@aBvUjp@fLrb@jMrp@yGtnEe`CluBw\\DpsVRPvR{@M|Gc@`CoCdFsExCyFv@k}LlEo|@~OcsA}I}DqB{J{M_NyHoCoEk@{Bo@}KzRgFgl@mwNbx@cd@Gc@"
+    ]
+   }
+  },
+  {
+   "id": "af-sudan",
+   "name": "Sudan and South Sudan",
+   "release": "routing-af-sudan-51414995982-1",
+   "bbox": [
+    21.46,
+    3.472,
+    39.615,
+    22.574
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "cmPscl@gG`@_CY_e@uLym@`d@sQrJ}ZzCgInIuEnC_\\hEcJKsF~A_AdBGvG]rByBnEeQzMmFjA{B?iFeAsQaIsDsCsEcGwOtFgCPgGs@oYmR_MlA}Ee@}DuBgPqN}i@uOaDmC_J}LqB}EmBae@kyFb@k_Cy`AqDoCuBkEi@mFSc}J_DwC}EgIk@wBSaGV_CnBcFnHwGPofIvRkDcRki@hEeCxaDikAfxAg^lAbLTNpP}KjHrp@nVxNjEvEvDfNnAzJnHdMbFrCzDvDhBnFBtGjOvA~GWxGj@fr@lS`PbH~l@kCf_@~BnK|Cx_AvQlEhDbD~EfAbGZzKx\\rP~GbFhZvKnX?fG|@zKpHvChDxCdJlBrKvCQxKnArVpJjJj@ft@wAnBBvEdArDjC|FzGzIhS~@pFg@lKlBsMzAoEbo@ep@`]ob@bEmBlB[|j@sEvKw`@p@gBxCkD`B}@|E_Avn@wChFRpDrAKpJ}IrGBx{Axu@xv@k@lTjApn@hMfLsElQm@hWoDx`@`KjFARaDAa@vAwCz@tAjBCzBr@vAe@|BsJf@mFdSeHjDeRfToIOaFvP`OjGlC~HqGnKF~PjLpQ{GxUyK~PoRhP_FlC{HnS|CjFcLlCkJt@yE|LeDrEwClNiCnFcF~C_PbFwb@jSiIjW_PzRgExCwBj@kFZeUbN_Gta@mBnFwA`BcFbCgHXc@lUwBtFwDfDsFvBiE`A_FB"
+    ]
+   }
+  },
+  {
+   "id": "af-horn",
+   "name": "Eritrea, Ethiopia, Djibouti and Somalia",
+   "release": "routing-af-horn-51414995982-1",
+   "bbox": [
+    32.977,
+    -1.807,
+    52.438,
+    18.318
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "y`[oifA{p@rDqDcFkJ{Bi@y@mATe{@iOoe@aCkTuc@kM_q@yN}EwFeGoQij@bzCkqBlmBivA`^uIpUmYjXeMVPxBq@jE[pDeQhQcKt^rVXEaD{g@tG}D_s@azLxpBgfAddUnzHhfAhaJ{GfIwCVmn@xa@ccFFoSkSin@qa@}B_A^zBkAxEr@hB_@jBr@lFFlPt@xA}TvWhWhu@bL|FbJdJ`EdBcDhRBbBkB`Ed@vCa@rA\\fA{D~Ua@r@hAtE?hQ_q@|lA{@xt@aSlNwb@}@Sf_@o[jSw_@jBoi@rj@gO|L{QlIiNrp@iFhCma@kMmBwUjEqKiLmUmx@pBk]_IkD}CaEm@k@c@uQhCqN{HeGwGbJqLkHgG}TNoQcIgInB_H_CiEwFql@k\\eDeZaJ_@q@i@gCCkTqDa\\qM_G`AuQqE"
+    ]
+   }
+  },
+  {
+   "id": "af-east",
+   "name": "Kenya, Uganda, Tanzania, Rwanda, Burundi",
+   "release": "routing-af-east-51414995982-1",
+   "bbox": [
+    28.55,
+    -12.088,
+    42.222,
+    4.947
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "taDswv@cNFsEoAgEaDyF}GcGPmJoA}GeEiEcBmGeEuB_B}CiFyRMmGuAgEE}NuB{SuA_DVuGSiF}A{EkD}GqA}CmBgMWuEw@gGmDmA{AeBoEsDi@aFsCqEkI_B{Gm_@s[sHrN{AhAgFdBuC\\sLWeKcDsGxBsFF}PwDsC\\{Ge@wK}EmBaAwCuCyGiO_AuGFuIbAcEnBmEmDiEu@oBg@wFP{BlBaFbG{GwDcIeAiU{@oEwDiJYwFfAmFxDqFJeD}VgVoVcX_CeEm@gFUc`Bd@_FjA}CrAiBpCgB@ue@JaClDmN|@}BfE}E|]ym@zBeF`BoBN{EaAuDWsCJuCbBgLnCmEUeLxA{FO}Cd@mFaBcBuL{EoDqEuIiS{CiMoIeVw@iGNgCvB{GbD_FpIsIy@cZTgLrAsGvC_EdBeApBo@tF[xBVjGzBrq@vb@jOjO`tEMbi@q]|SgRtCpUxM_LjhD`vBVaBhwIsa@}AiSnQq@xBTvEtBzC~Djl@dwAbQd{@YzFuCrN|FdElAbB|HbYf@rEgCv\\zD~Gh@~BBfb@iAnEmLbPdDfLl@bGcAvt@e@rBiChEkEbC_cBpRcEbOyCrFF|NiAvFcBjCRvCs@dG_ArByC~CiAvEcE|IUvGi@vBiHfSIvJe@zBsCrEoCdB]bDyEfKuH~HJjRwAjFmAbBy\\rSo`ApZg^na@cb@~P{FPo]yB{t@nOcFM_RaGaZjIuj@HqEQsG`GqFnCiFxD"
+    ]
+   }
+  },
+  {
+   "id": "af-west-gulf",
+   "name": "Nigeria, Benin, Togo, Ghana, Ivory Coast",
+   "release": "routing-af-west-gulf-51414995982-1",
+   "bbox": [
+    -8.621,
+    2.685,
+    15.002,
+    14.215
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "c`TzsIdAkCtEmUtB}E~DcD|QsIvEqNyEcL_Fk[QyDn@_]wN|CsDZcICwXeH{DsDcBqF`@sfA}@iGA{Jd@yRB}X{DcIoB{Gk@}FfJwu@GqGmMeLaJiOkCmG_AeF@wBvA{IBaKmDoEmI}CaNjAwFy@mEwC_C}EqI_^[sBFkFzAwEfA{A`NuNyIQqFoByJcLgCaEkHiEkCa@oT@iF{AqDqD}@oBm@gE{HkJsAgEeE_YQaCFcCv@iDKkEuBgDk@}BkBuNj@eGjKy_@UkEVuDxDgLtBkD~OoPxHwEgAmDQcCZaGiJgRwAeGr@gTRoBxBuG`IeMXiCfCuGtEaGnBsI`@a\\oFqEsHwIiB_DiFiOe@{OyB{Hm@cFe@ep@dBaNlBiFjBoMhEqHZeE_D_CiAcBcBoFkF_FaCyD{C_RgDaD_CiEq@gFVuVrA}E`DiDrf@e[zE_Bd]qEdCoI~B_DzBuAzCqE~FsC`G_@zEv@rFAzEx@rGw@bFA`LzCrD|CtLvUvChE|@zDPlGvFvDfB^fK`FhFd@xJnCxJjA`CbA~E|EjEDrT|EnFfElD~IjLz@zFpB~Hr@bH~BzJtJhCnIhEtFzDHpElAxDFrBb@fPvI`EEpFhA`HvEbIJbCZvGjDzAjBvBbGjGz@~IzDjH~GfDnH~@pFWxFV|Do@nG{AtEeDdDcC`A_D`FiFtD`@dD\\rPSxDrCpDhHrBdBhAvCbEtAxFxE|CvBhEtCzBvLpOpDs@dGFxJbDzKp@lGxB`JpFfG~AtNnInHdAfIpCyKjNDZff@zRsS_`@dw@x[kZrFKVlt@nZa~Af~GixB~LnHtaArDxTpvB}CjPpbImfAac@YNzk@xkGcLrAk_@nAuGk@wb@_JmJxCwKfUwOxAiAfQwB`MuIrLsQePsUoAsCbCiRdEoCeCI}JgF{D}Ft@uLqFyGbMkLB}EqDbDs]gTzQaSqCyUlNoYt@eGaCuXg]h@mInNiXuHaFsRyQgCoY`EkAzLo@jJ~@RSqAgLwEmEsBeD{@sF?_Eh@{AeFqBcCd@kGQ",
+     "klTm_@WNPRRO"
+    ]
+   }
+  },
+  {
+   "id": "af-sahel",
+   "name": "Niger and Burkina Faso",
+   "release": "routing-af-sahel-51414995982-1",
+   "bbox": [
+    -5.518,
+    9.396,
+    16.046,
+    23.88
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "_pm@}~UoBgHDoGjUefBlByD~Yi^gQkf@WmGVaCvBaFvAwAjEeB|HlSdz@iMd]]~hAep@jvEv_@ztBneBdQ`CnJjFrDdM~l@yHChQbDvCfAFzC|BQdFdAnKbDjBnGnH?bCfHrCLnAhCTiA|RuPxj@Vvp@lCtK~EtYhVdV{@xi@_FbTeCfA{BtEXlD}GpIgD~GeBbPzLbW`@|Ay@|FF~AjE`En@bDEfE}GrFiKfG}NhOsCtGr@dGyMrf@xAnH~CtCf@tCXpQqAfBhDpWvKxMx@`D|PVrI|@zMzH`NxPpNBnGt@xHkAfBpBzCK~@oAbBUtBfCYvAeGhD}AbEBnCy^n[EvArF|EdBzP|MsBrDhCnE~@tEtBpD|FxI~Iz@bWqBrDGvEzBpAbAbBbB[dJpN|DUm@tAL~@aAp@A`AhDHDtRlBfH{AK}@z@_Idn@bBFZlBnA~@yA`Ad@fA`CRVtAzAnBQbApCl@Rl@_BjB_Bf@@jH~@|@Bd@gA|AOlIb@XMtOg@~AGlInB^yAxjAtARzAk@vHvCpAnAfAu@jC`AdIsCfAsD`AlBbDJjAmCb@Sh@FbAfApFMdF_B`G]`DzB`BCd@{@`KmCrDvBOfAsRrOSn@cFlCEpF]tAmBrB]|JZrAe@~BB`EbAjAhAvGfAdAHlBl@b@bB~KfHrBq@`B|@j@Yp@iBr@ZpCiCpEXb@Ip@x@pAqDfF[J]g@eCjAw@~C^l@_@z@{BS}@|@qCHu@lCa@EQf@uIhCE`Ai@b@FpH^`@cAlCoEvCqGuBcCd@kGQmDsBiGhD{DM_CuHsCEaAeCkHWgBmAwDU_CjAc@dBiBg@cDIiAvDgAtASg@X{@mAkEmDgE_AyCiDeZqBi@[yB{Br@yCoEoBKa@qBgB|@{J{@eB`CwC@@{Ay@qD~@{AEsAc@m@}C]sG?gA`B{FrCi@A{DeDmAgCkFaEk@cBuEmCd@i@zAYRiA`AtBv@Cj@}FQaAfCwBx@}BtCqDH}@j@ORyEuA]qCZc@wKmOnAu@q@yDGq@n@SIv@sHlAwDYmG_Cj@eE?eAm@_L_BaCyHiD{CiDyFlBaJrDyJcAaE_Qu@{Och@eBwNwPgUEyPnC{AcCkHlEwQIqEe@qBBql@oQgUyCyeBsBcCkR{q@wk@qRiiDmDmP{`BmxAeeBgeDcyG"
+    ]
+   }
+  },
+  {
+   "id": "af-west-atlantic",
+   "name": "Mali, Senegal, Gambia, Guinea, Guinea-Bissau, Sierra Leone, Liberia, Cape Verde",
+   "release": "routing-af-west-atlantic-51414995982-1",
+   "bbox": [
+    -26.313,
+    -0.666,
+    4.665,
+    25.412
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "i`_@px_@B}CmAcAkImBsIwGqBkE}@oGOyJpAiFT_J}CgKY}B`@kHaCkDm@uB_AqKD_ChAyF^yM_@wJfAcJ~@}BtEuGnQcSNsBfAkDIkD|@iFxHiLtEiClR_H|GwKvReKxEsKzEgF}YeDsFiBsDeEiJqRsAwFPgGn@{BhPuUiCiDkA{F|Bkk@eA{NiD_D}GgK_AkB_AuF`@{Fp@sB`D{DrCyA?_dEsOmByGnH}A|@sE~@ewOz|@mFUyEuBcDcEwAuFKykAhSs_@@qEtqFazJfVeDtIsVtOqJJwYtKeLHgM`Poc@p[wBfPxEvD_FgFi|@sBuSr@CdtDrBxr@zYvDbFfChGhJlF`E|DbAtBx@dGnBpaClKhM`C|E`CrUoBbhAoA|JtLbQvQle@bAlG`FhAbBbA~CvDr@lBxApFh@dFi@bFmC`K`BtC~QlAvEtB`D|DhCnKbGd@xEdCtA`B`AlBp@nDdDfDz@jBv@rFiAdNsEvKrIUvBVvGzAdGvExJj@bGxAbRpPzBbDnD|Ix@jMhLwBnGb@hWfN~FE`UtC~K|DjDfDbBvE@fHjKzMnA~EEhFaCzPwBzDmCnBfB~FDjElEtClAzAz@dBx@dF[hFgFdVsBrErFzIjGJtBaGfEeDxFgAjENvFoEtBu@~F]~BXhEhBrH{DfVcBpF|@hEvC|BxE^zDrENzBh@nB`AjDzDjP~DvGlEtFs@zJA~CTxOtCPkGlH_QfDsCtG{AnBkBbE{KnDgD`FwAhd@kEhFl@fMxGxDv@b^D|I[xB`SbRq@vxG}Lu{Ff_NiuCyqCcbD|}BdIjUcqBjsB}HaPsuBjUjD~Ls}Ad|BocDbj@xDq_E",
+     "uk`@txh@lnDzx@hP~wFuwFqV"
+    ]
+   }
+  },
+  {
+   "id": "af-central-north",
+   "name": "Chad, Cameroon, Central African Republic",
+   "release": "routing-af-central-north-51414995982-1",
+   "bbox": [
+    8.339,
+    1.333,
+    27.466,
+    23.853
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "i_CgvQy@xGsBdEsAnAiElBsw@`Gm`@bb@eH~ImJkP_QhScKo@uO}Ig[_Okc@oAk{@sx@aMiT{G}\\je@sj@m[iSyg@oWeo@yMqJiKyKqTua@sCoF_IwCwKwRi@{J{@gBuI{SoEaHc@u@k@oBS}GoDeI_CEmB_C}@wB_Ca@@yBkBcEqA~@gFjAqB@_AsBqByBcF_CwCsE_K{FQaChDmCyBqOUaFwAyC~EyDrBm@dBWlL}AzAi@]iAXaCq@c`@tFcg@t\\GdPtBfByn@|KeCEwFcB{rAsx@mcA_`A{rJl^oF[sE{BuCiEo_@qbAcAsFR}Ft`B}uEzuCazG`XbANZ~jFFzr@|oAjIJ~CbOjYeGbCj@fSb[hL_FlPiDfKpOlIbIbLj@bCqCMiMuCyBtFaNpGnBjJiAtFeBfFJKiH~ZhBpKyTtF}AxDJjBv@pBHlGzANo@j`@sY|b@uWt~@jDdCcg@jVRnJ}a@~UoZ|cAaiAzRzArR{N|Rgc@bj@{KfC^kInTrHbMQhXuM`bAvNvCbEfOhAfT_GzP~Zz_AwGpR}EjJtBP~BbB}@vBxElB~Gf@lOzH|C`E^tJoFlc@aB~Ze@`CoFvKZ|WgD|EeLpDuK|PsCpI_GrII|QlIrM|JnJxVfQZ|Gf@z@|@XfDuBtF{AzFEhOvBpMwAn@a@~KEbFhA]f^sF`g@jF``@r[hCle@pVjEdD`OaBnFNpBh@fB|@`DpD~CrLKxF{@zD_AhByClCoKlx@gFzPf@tGKvBgAtDk@~{@}ApM}ArpAoAbHxCnDrAzGhA`rAs@rGwBnGeB`D",
+     "weEslQIa@}Hj@sDjE"
+    ]
+   }
+  },
+  {
+   "id": "af-congo",
+   "name": "Democratic Republic of the Congo",
+   "release": "routing-af-congo-51414995982-1",
+   "bbox": [
+    11.571,
+    -13.816,
+    31.323,
+    5.713
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "tpIsvViTp@gFeA}DuCwa@ig@yBsE_@qFRwBj@qBpEgHyI_GiCyEg@{FPcJoGcXWiF|@aFjCyDxNwH{DcE_C_AcD}CaEyKkCu@mEoDkDmIcBiIwVcKmYDgM{A{H~AqBFyOOqFw@iEoCeGsG_q@}`@eLiRoOuTgUl@aFY{]sNw\\`EyEDoEcAm^wOyd@EkEc@m}@s`@qz@zBsHu@}F{DaDgFc`@kYsLwTaDaOZgR~CaKdUab@rEoElHuDCqHlAoL`@yBjBkDvA}b@zEgXgI}DcNmKmJkMsAwFEqGhFmSoXy{@JwG`B}Iv@iC~CgEsBiKoFaBqHwHmEyODoF|FgROkPnHcZoDoV?oK~JaZtd@sp@yEsHgB{FFmGdDeSeG_EgCeEe@oBGmF`AgLbAiExJsMjMeGrJsJ|EqDtGkOxEqDv@iDdAiBtFgEbDgE`DkBmAvN~JbFHZ`@i@s@m@AwAdEJdKnEfJpBj@uAxAoA~C{@dCD|CrB|F~Ab@n@zCGdB`@lAUW{@T_BhDkBD}AoBq@Ow@Jq@hB}B`BU^kBUaCtBGxDmFvx@|q@pBtI^vDvGTzEhDdBfHfKdBrFu@zFlE~LtBx@jC~B`AjEy@fd@fDfE`ArIIT|AtC[dLl@|@y@|BVdAYrCZvEnGJpDzCxAzC`Dh_@~BjFxDe@zAJl@lDdBErBjBlAbCi@lA|@`A_AvEe@lA{DhAgAnB`Ab@uAhBuAtAUvEeGhBw@fPbAx]{Dnd@aLx\\nDbp@uPxa@hDfr@{m@`hAw]P`CVHrO{MdAtE~KrfB~Hl@`G`BdQpQzWeEtx@eA|DTzj@`KhZmVeGa`@IcGzAuFnAgBbBwAlFiBh~Ae@|EvA|AjAdChEp@nFsBtUvBzb@_ApF_AhBuDjDoZ`JwAbEsAdBmVrN_AdI}EfJSdKg@|BwCvEsMxLzCrDt@zBXnGiFx{@}En`@yA|EeDlDaRlH`G~Ub@rFsCxSiBbFwDjDoBt@sFf@iHKtQvjBCrF{A~EiDlDiBz@uc@fGsEYcTmEat@d[aGhAex@qGq\\rIcUcASlx@wAzEaDjDuEbBuDTv@zPln@nIlFhBlD`Et@tB^`G_Cnn@pK|_A?lFsAzE_DjDc~@xl@uiApQjC`{DjGro@CpFmBxG`AtHBrFwA~E_KnKyE`BmFFaFoAuD{CaOeS}@}A"
+    ]
+   }
+  },
+  {
+   "id": "af-central-west",
+   "name": "Angola, Gabon, Congo, Equatorial Guinea, Sao Tome and Principe",
+   "release": "routing-af-central-west-51414995982-1",
+   "bbox": [
+    5.18,
+    -18.056,
+    24.093,
+    4.136
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "||a@iuf@L|I~@bDwBdOjAjBsArEVfH_B`e@yDnH{HfJmJpHG|cG`AxA|@rKuRp\\wDzBeAvDFjUxLfXv@pHi@pM{CpGnFhQNzr@g|UbXeZ_kAWKuw@lm@pmBlz@qcJroCpEpHbGrAB|GrnAnmBgWv\\iu@_jAYNHtbAcwDucBfSedA{l@gJ{n@hLc`@mr@tTiUnzAqi@dCUvCkGf@_hA_AyBv@kB@qDoF_@[q@c@_Pd@qL|@w~@_A{RvCsE`AMgCqnA`QigA`IkQoWp@mCuG}b@yOoRRgXcJsIws@tHom@uD{QbL{H~KEfFjAbCzCdTdH|^nNvi@jCbLxEnKxA`GvCve@eIpb@xPvSU|GjDxU~Sb@tIjMrM`e@fVlIbJ~CvGl]u@hi@Lpg@tPpDnXvAhApIxAx@zBCpD~@|BTzB`Cj@vb@|[yBpTu_@z@|JlVqBbI~OtBxIbTkP|SAZ~@j@l@xDtErFzEnD?pDnCr@rCdH|AiCfd@@BdN~@dDfFhEdC_Af@aJ~DyF_EuTyBkC{A_KLyA~@u@{AkEXaVoAwXTeJbAeC_@gA^qX[iOK{jA_@eSx@_EbGaBbHiE`NZvi@uNnPyG~CqCzJkFzC[fGsFnP_G}@kQNqKsBoAwB_FdA{Gs@kHeCa@H{NbDw@Gc_@uQoBwFJYqEyEm@}Pv@kI}CMol@aDqAJgSzUtC?glArIiCda@nEhImFvP}Czz@nGlLoBvLkKjCeGzMiAxLkExFfA`J?~Dc@jE|F~LkAtD}BwAoFuFqBe@mDbCqe@wH}PfDmV{EkES}BhO[|OyB|NhEzI_AlStApDwCbFq@pB^`DxCtSpDtB_D`BwApBu@ExqAp@vk@tdEK`{@gr@jFcK~PuVtDiA|Xt|BwD|O|@jK|A~Fa@dFoAxJ"
+    ]
+   }
+  },
+  {
+   "id": "af-southafrica",
+   "name": "South Africa, Lesotho, Eswatini",
+   "release": "routing-af-southafrica-51414995982-1",
+   "bbox": [
+    15.635,
+    -47.576,
+    39.232,
+    -21.804
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "dlv@{q^}PgPiOmLsCyFyB_Tt@yG`AyBdDqFfEqD|AkD~A}ArLwEzGi@bAgBFoIZuB~E}IcC__@r@sMaCuEw@}DsEuC_DyEs@_C{@iJysEU}BMmFkByDeE_A{Bw@oGl@mGjSk_@fUcLfDwEhBmAtFiAdHS`FeDzBk@~SuCvF?hFfBzIzFfAyFcAcMH}CsDuEs@yB{@wHmKqHyMuU}A_A{Go@iFcCuNsDqOuLmAaBgBeFy@uODqUtAwE`JcQhE}FNoKj@kCfEwHnCcMBwAkC_IY}BPaGv@_EBgAk@uAsN{CgQaGmHNaFaAcB_AaDyDu@oBmEc]eJqF_GoKc\\uEcEcCcJaJaJsOeBoGyBgAiDwDyAeF_CoEmLiIkHsH{IcO}@qF[uLkBiFqIyD{AwA{BcFgEak@B{E~@eIlGyWu@_a@rDe`@^uBzBqEtDwCpv@eRdE_@fIBnE}CjLuCtFsFfFsA`Im@`IaDzKu@lNJ`ZwAvVfB~Hi@bG`A`DcC|EiArHe@jLn@vImBZeX?_rBvPpMn@dRb@CC_zHrmg@D?djl@krb@@Ed@h_@jTs_@XoBGyEqA"
+    ]
+   }
+  },
+  {
+   "id": "af-southwest",
+   "name": "Namibia, Botswana, Zimbabwe",
+   "release": "routing-af-southwest-51414995982-1",
+   "bbox": [
+    9.799,
+    -30.186,
+    33.075,
+    -15.596
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "`_`@w|UsDuLu@oGz@iGxBkGDiEaMkWaByRrBqVvAmFlAcBbHwE~JsO[uqGfAqE|@}ApS}XzBcj@e@qf@`IoYeD_P[mFv@gF|CoJ_SyfBdKcO~CiAsH{p@\\]FaCm@{B|Aod@xO_PrB}NaBgJlE_JvBWl@eDe@wEwA[_BqGx@}@xCaS?{NoAaL{TqO{JmNqCoBuD]qPoKkEsNgHgK}GaWYgDeCsCcEy@oCb@mK_AcCBiFyBqIqQiDqK{CgXNqTbAaKs@oCf@_@zTIRks@hHqIrAiOdHcKnCs@~@wXhHuUzDk@h@_OpAKxH`CrAxBrMiGpIeClOCfb@nBnF[hB}AdZlG|@lAYpC|AdElDi@|@t@`Ba@PiFvCeA~UfAbDc@zDcEhD_@bCqDrMdBlAnD`CVP|A|HBrO`Kd@fFdBzBtPs@pLxGvKyDAhCrt@vr@hNhPsD|G^hDaBvInB|e@oBzBNtEyCfFmDtMWbF|AvFZbIm@hHdAbCF|EtDjCdCC~CdBMvBlAfA`@rDbBrDJvCp@bB_@~AxAvJnAfA~@zBdDfAzBhEnCFzBbE`DN|DhH`DpAd@|Gh@r@zCTlAfAJ~CfA|@OvD|Ar@bA|DbA@jD`GdAId@XXnA`BvBdFh@p@OjHvAbDxAfDa@xC~@nA`C^rCxBhB~@dCrCxCfExAlBzBGv@dD~Up@`B\\vEp@NvDqA~@Lj@l@|R~FtAz@~IlAbIzCfBpChDbJMdLkAfDhDzGZhEe@pC`@rAcDdMh@fBEpAqAzALz@wD~Id@dBCfB}@z@d@x@WrA_Bz@}@|B}@T[fAkAf@CtA_A`CsCnDI~A_AN{@pAr@jAu@tBJpB]h@EjC~FrNfM~Gl@c@lC|@xQnC`GzGbC|@]fDdY~WvArFMpF\\pArDO~@VzBrD?fIkAzFp@hEEfDt@dDk@dBIlCgAnAWvCfCdGFxA`A|@mB\\g@x@sAl@i@SwCb@{Da@aDv@qC[kBuCiBq@mCmCkD}@wIFeHz@kAzAgEh@gAtAcBn@mA[gCbAmAMkDnAUbA{Br@Qf@cAKkDtCeAYc@dAuBd@s@x@q@?wBlDiBfAuAtGoD`EpbFj@tC`JbAlOpIlC`A`FW~BR~AzBj@rCmB|@FxB`JiBdGAxp@{AbH_ExF@xOuBxMmNbDqDsAgDbAqBlGmJfE|@xJrUlGhBhB|BdMbdBraAoiX|~IBkfAiSE"
+    ]
+   }
+  },
+  {
+   "id": "af-southeast",
+   "name": "Zambia, Malawi, Mozambique, Madagascar and the Indian Ocean islands",
+   "release": "routing-af-southeast-51414995982-1",
+   "bbox": [
+    21.667,
+    -26.929,
+    64.659,
+    -3.182
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "tmWqam@mFkAoBkAoF`Ae`@`A_Ho@{IqCwLrAeLRxAwK{EkEg@mGhM_SvRMqHoY{Cu_@tWp@jMga@zEwb@rBqYcVyG_AiJfFu@hCXv@MnB_FrE_GjHkAhGuEbBi@V_Ec@sCa@e@m@Bb@sEtCeAlEoUtD}F~EyDpDzArH_CBYgCwCdJeJnNsEjIsNmKoWr@mEbLkFDYaoA@AZhPdPn@lAuAhIy@bP_JjDgClDaElDeCdARdA}EnLqBjBoMjBi]uDgOqCqF}BsKi@{HPcBUoDrBwYkCo`@`Qia@g^yIaDyC_CuCib@dAeCoAw@UiA}D{l@s@yTfTaRF{P|DmInAqArCF~EyEeAiFxBwGdKgRS_J~@wBhEaBMwA|@_CRoEjAUnAiGdAsB}@wAtFgHXaCg@eF`BeCxC}AR_DaAkAOcA`A_Fy@i@D}AvFgIkDu@aCP}@c@iAkClOqP~LqIvD_BxAZhDqAnE_@lEn@hCaA|Cb@lA_BzHuBbJRlBnA`B`@^g@zBC|DoFhCwAhABtCmG~IsASy^wHqTb@qFrFoN`GeF{Fe^~B_n@}QsOqBsEZgSvFuHXaCcGcIwEyNiAuWsHuMwCyNsF{MiJkLgGaL_DeCgFwJyOoqBbdN~z@luPtxLtEbvA{AzLg@hm@_Tr@_HdBsSNeHjGiZmBogAPsr@dYm`A~MsDzG^hD{@pEeFwCm|@c{@cGCog@oIcFuDkJyLkFaA_GsBmCpBwBp@mSxDwGHiDy@oGtB_QhAqF[qBq@cEaD{AmCkDk@uEsCuOtA_N_Ae`@UsI~DiGhAsC`DyB`AsB`IJlNgBnJsBrEyGnFaBbPqBbEyBlBhAtG?|BUvB{AxDG`Wm@jF}BdEyAhAuExAsEHg@fBN~Ei@|E|@lEjAxMzChH|EfGfK\\bJ~AxErCrD|D~BdE|Ld_@zG|OxOxHfGfEfClCjHxKjDfClGxC|IrItBbFxEtTZjHqG|Wt@xCfAhK_@~FoCxIaCbCRfFUtGwAbIqHfPqEjEw@dFb@xGKxB_BjG?bHnHtp@w@fGsDpKyAlCwVfZej@bj@wDvBuHbAgF`DwBf@alEAcCKwFiB_EcEiB}FModB",
+     "xrSkrgBetAkcI|uRmpJfq@nVldAj[d_AlqL",
+     "bk^w`tAcxGikISVv|@jdE{`PiRkf@qnRf~I{aBr|CppNr~Ea_BliSr|DzmA`pFioF`xB",
+     "fpUw_xAfjAvbAlLbhByhClB"
+    ]
+   }
+  },
+  {
+   "id": "ru-urals",
+   "name": "Russia: Urals",
+   "release": "routing-ru-urals-51367367302-1",
+   "bbox": [
+    56.482,
+    51.51,
+    86.074,
+    74.998
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{zkBg}nBmCbKkEhHuWxP}EtAcJmAaNdF{E`@eEoBqMaOyBsJU{KwY_FsDwBuJqScAkIaEZqEaCmR{a@qGnFoJd@aCdIyB~DoP~U_ChCkGrBcZgKgR}_@gf@aTe\\vK_FmA_F{DkQ`DyJwEsJz@yMyGgLxIeHOuHfIoCz@o`A_XuDvB}EMcGjD{K\\_HqGkGa@cEoBkPc]aCeJwCe`@UsGPiO_a@oo@sJas@kb@ih@mXu~AaHgC_E{DcK_[sClIuB|CsKtKaYjC_HuF{B`WiApG_EpLcFhF_XKaFsH{EgOyt@xkBcFnEwGrArh@y~Bm_@t_AsEdAuwGgkLloAudNff@mD``@ws@dKhApEuDnGybAzJ{d@pEAfCzK~HbBdD~k@~ExC|PmlAn[_PtPcBtCrFsAn`@j]`eAzXeo@tAqs@jEwMkBo`@_JmKpFyO`Ga@rBu\\dSmFtDyNlGiCrG|JhNHdMzPhJnB^|Z|P}]vTxCxRip@lKsLnGn@nDfKbNsYdGKvC~HnIsJJcXdFcSpKwKjQ_DvFxJpFc@s@a\\bIiP{BkV`GyS|^{IpPzApIf\\bObLvJsXrMhGdIkBtt@reAdOeI|PapAtJIzBnMlHnDdYtxAn@xPyJn]LzSd^t|@kFxRE~l@yHbV~HrqAgJnMrC~jAmE|o@~PxBrDpN`HkB~l@nMtBh]rHpPtGjI`O~@jj@ndAjHjYc@b`AvHdU_@bf@gE`LtB|l@yDjEiPc@aEbNFn@|`@fWvSgO~JvIJk@wDgY|\\{f@pLeDdIxIpA~WxI~I`d@rFlClIjHaFjI~N|DlAP]G}PvJeKjCxBlF~JzFpW^fKs@bKeCrOaEzLOvFvAvIVvI~AxEt@vFnFrEzC~Gr@pDd@zPzA`FlBvLJtTrCfOvHv`Ar@fUnJvJ~BrHb@vDPlM{@bNNxHUvEt@zK~D|HnA`JEhKkAjIv@vKlCpGr@~Dj@bNbE~GdCpIb@`LSvEsA|IVvF`Fy@vA_JlAwD~A_DdFwE~E_CxEy@rK~BrDfEjFjRXxLo@nHh@bKi@`JpSoFjFbA|DxEhMjYjF@tB~@|DpF|@fDp@jKOpE{D~g@{@xDkDxHuIrIt@jGBfEaAtKyKj^mA~CcEzFaFfC}JrBsUz@eEk@qKyEwWjDkDC{RkD`@jEGzKcBrKoAtDy\\`y@qBjC{F~CsZ`FmReJgEsF",
+     "wwkBcgpBvC_PsBuL"
+    ]
+   }
+  },
+  {
+   "id": "ru-siberia-west",
+   "name": "Russia: West Siberia (Omsk, Novosibirsk, Tomsk, Altai)",
+   "release": "routing-ru-siberia-west-51426531715-1",
+   "bbox": [
+    69.678,
+    48.706,
+    93.253,
+    81.872
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "azjB_lgC_SbAsFqDqKdCyJW{EaE_CmHmE\\oDwA{Dx@gFaA{DcFkB{GcCe@aDrM}EdH}ClHmEbFaFxAqFPkCSuE{DgFjCoPfBil@o`@mEiHeC{Nm@uK^oL`B{OdCmJpG{OxAyCjEkEZcIv@_G~BeIDsGsFuQm@wFDq}@wJwYoCwEgGeEmK_WwG~@yE{A_BgBcEkJuEcDaBmCmC_LyFuMsAaM_OtAcEiBuJRqIkDqE}EuGuEqDk@kEeE}EsJuB_MUiOfA{f@n@cJV{WsAmRl@cOq@cTz@cM|EaSHiMaFw_@QgM`D{c@`DeKBkWcRwm@_CyNm@{_@ZuMhBwKfDgLkF_XiEzVmDrH{FdHqErCeWnE}FwCiO_QgDsGgEgDiN{RaDcHcCvAyBhJaJrLyOn@yF_F}DiLmHwD}BiDaHeUgEjEiAvPgExPEvNa@fGuCdPcE~KgGzEgEx@}Lg@aHcEeCvEcAtPeArF_HtPqG`E_GfIyJdE{EqAqDrFaGfEgQ@gSfo@sDpHgJxCwHyCaHpG_IbOgLhEgPqLiE{MiBmRcEkHuDbAyEYaGjDwAnDk@nGfAlQKjScBrQgCvKm@r`@uA~TuDfPuFnNmGfIeCfQ}AxFcFfIgDhAqDnFcNfBoFaGoCiJuM{Q_DiM}@mIwC}I{AiL{EmNgB~LaFbUoAlOoAhHoErLkGfJiCdCwIHoEiCeCcFiFeBiIfc@qEpJqL|KwH`AkC}A{Zdk@wm@fFwPdHlLckAO_BuzNx}LEamk@fl|@tlB~BNxFzCfGxGtJfSjB`JPvG|BzF~@~EvDzHdDpA~E|FnQpk@~BzNlAxN?fEs@fHnJbPfCrHz@~INnJvDxPZrJaAxI{DhN}C`EiCfJaJtJjBtKm@lYqBvJ]fH}@`EBzNYlDsBlHwHhJmFzAyHdJyEpAeAxR}BpIcLfMqLpBoJ|KuBbIfCdIf@tGbFtOv@~Ka@|H~@rMKhDgBrMz@hRMrKuBfJyAnCgEfDk@tHw@bDpBfJhE~F`DpHdAzJ_@hK_CvIkEpFspAd~@yhA~dAso@txAZ|BjDxC|A|CnJzWfBzINxGpCvFhItHlCbH|@nJUdKyEbVbErIx@zD\\lEQpLyBrKkLzSkFjFoCx@HpEu@zKkEnP{CbH^pUU`I\\pMgAlKwCtIsGrJgMrJqMh@uBw@yD_F_LpHiDbA}ArJuAzD{EzG"
+    ]
+   }
+  },
+  {
+   "id": "ru-siberia-centre",
+   "name": "Russia: Central Siberia (Krasnoyarsk, Khakassia, Tuva)",
+   "release": "routing-ru-siberia-centre-51426531715-1",
+   "bbox": [
+    88.769,
+    49.381,
+    104.232,
+    81.873
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "icaBwlrDtDbFnB~HfA~d@gApJ{CvHuEnEsFfAsm|@nkBCme]xuz@nkBdFhCxDbGvBtI^xJ{Cf_@@zJa@vDiBbGeAzHoI`[F|V_@pIgCbPsAjDaDzDaAlO~GfUxG~AjBnApDtFnAtEr@PvEgEvBk@`ELxEaKhEkDdFi@hMl@dGtBpTdQzHfNzBvGz@hLtBnEfDjN|@jINlLUxDo@nDuEjLb@bJGlN]xDmDxKBlH|AvIp@lJm@nJiArEk@fTkBrIW`PkBzHqA`CsGvGaDvGkEdDgF|@UlOq@|G`AfSWdFuAhLaCtGgA`MbAzIRfK"
+    ]
+   }
+  },
+  {
+   "id": "ru-siberia-east",
+   "name": "Russia: East Siberia (Irkutsk)",
+   "release": "routing-ru-siberia-east-51426531715-1",
+   "bbox": [
+    99.635,
+    48.791,
+    147.643,
+    81.878
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{zaBqxeEcMdGyHJ{FvCkF\\_GzC}BL_mz@xqBKow|ArAXn~Knn_ADcBqg@a}EllAh_FfClPvAxc@tIf\\rB|R~GcHnND`IzJnFdYbF^|E|EzCvKjAlKhDyBdPeBbE|AlEiNxFqGbHmMbDmNbGoJtc@k@`EgUvFwMvH_E~JrB|LtN~Hb_@`AjHvBjc@fDtQlDfc@lIxAnEpFlC~MpA~WzEa@pHlH|F|BdJnQxBlQRfJBda@g@fLvCnJv@hHl@lWfEla@|LqOdGyC`h@Hpz@`H`DjBlIhLzBhKh@fLr[gIzEl@bBnBbKaLnE}@dGd@lDcLrBoDdHcGhGeAlR`QlCvLjDpCjDrLhBaGhCsOBcFjA{O{@mWFyP`B_QpDmN~KmRvHoCtE{FlOwCtP{ZnEcFjYuGzJqHbCWnD`AdF{GlOoJbTzAvKtOxFaG|B}@lBuLvAgF~E}InH{GhJy@tDp@zGtD~FpH~JvBtKxQlEvBdGvG~GSnMpGe@aMz@uSwAeSDgN}GkLcCqKeAkLAmF`AaNpCmLnFoLyHwEeBsC{Jyc@mDaGqC_AyGqHaGqOwA}HyDgDgHmMmBiL{Cqg@`@aOtGm`@~@aWv@_GlAeFbGqKpEwNtA_CtEcRtEgH|HsDC_OtAeMzCyMpFaJ~BuL`BgErFgGbNoGzERlBhAtHuCjKLhD}FhLmGjHh@fN}CjKzArFaMvB_CdGkBlF`A|KyJjEm@jHiF|FyA`CZ|B{IbByCfE}D~DoIrD{Eb@gOx@sEzCqIvD{FjKoF`AgLlCsIjKyM~EaDjQ]rGcBpBDhGbDnHdAbC]bBkCdEwCvI{B~LtChEnF`CtFxEyClN}AjFwDnFaB~E`@rExBjDnFhBdIpJ|y@Z~OzCzErDmH|BmBlFyAlCMvD|@zO_DrOlEtJvH|O~_@rErAfKxIbKpDdJvKzIjCfEbFnCuAjFUpKzAhHtEbDzDrIbQnAvHzArUrMxVjBxIfDpEhB~HRrD_@rJcKzv@oJnY}DpHlDlQp@vHy@tXcGj[}CpG{ExGq@bLbTzs@tLpJlIrWb@bIC|NhGz^HfN|AbHVhDQ|HvGb\\h@rS{@xIfAbFNzKaDpl@sEzRj@nd@eAfJqCbIuFtKeFlGaF`OaFvGgDdB{@`P_CvJcGzNkFvF`@pOWrEsB~PeCtHg@fMnB|HRhLdAfEhAxTbFxJpBrIJnEm@vKp@dDVdJW~DmBxKJnFq@nJw@tDmCbHmAzIcEdQqDvJsBtCgHzF_GdM"
+    ]
+   }
+  },
+  {
+   "id": "ru-transbaikal",
+   "name": "Russia: Buryatia, Zabaikalsky and west Yakutia",
+   "release": "routing-ru-transbaikal-51426531715-1",
+   "bbox": [
+    105.448,
+    52.735,
+    126.34,
+    76.508
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "cktC}nrFs@ia@JwObBw[xDwQlFwDz_l@rq@vFlAvKjLzCbJxAvOUvJi@hD_DtIoAxOgExIaAtHuFrMThK]zEtBtYVxXe@pKv@jOSbEgBvIqDrFuHdDkCEsBe_@uR`HgP~PiGkD_K`AuEmOeIpB`AvGeElE_RkQgZUbAfb@g]`HdGhcAyV~D}EaQeMv^cJxHaKkCyD|GyOb@qL~JxAdGcDxE}N|EePgFqWzBaIrSeHgDmXtIeKoCaL~YlJbT{D`K~@~\\eHpJyJ}CgDdIkLbBqM|VwHvr@jAdYhOzMdEdYlG\\nNrYbHt]fRhItF|JxBd_@`MdRuCtGwSk@UrHmHvB|IpLdClS}A`y@tKfJrCjOBl\\uD|KoLjJmC|L}K?oJwLoc@sNc\\sT_BqJkScNQj@j@tK}Kt^_NuBaIjL{LfA{JwPmJkCgBrYyJ~MmSkP}X~FkLjPaCd|@cH\\{BaHyG}A{@oVsOpKbEn\\eR~qArCb^sF~ZcOdC{VsPqVym@oJpRuR{BsJjUi\\cEoVzj@wDkDc@iW{FmG_Iyj@yvAwCu_@hk@}H?mIqUfBqUiHybAaJoR~Cm~@uGkDaGnEkHy@yAeMuF{CoBwZoLuDi[}pCwJb]ej@~AoKfXmDb`@uHp@oMpTcJjAeJ{DU|QmJx@uFtO_EuBmDye@oNeCsLqx@gJnhA{AlEwFOgTeuB_Mac@m@}f@{t@iaH"
+    ]
+   }
+  },
+  {
+   "id": "ru-amur",
+   "name": "Russia: Amur, Primorsky and central Yakutia",
+   "release": "routing-ru-amur-51426531715-1",
+   "bbox": [
+    123.692,
+    39.983,
+    139.473,
+    77.88
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kdfBodsF_AzK}C`J}EjF{FrA{cl@xo@aF_L{C_XytAqyXw@ib@BuPlAa_@zCwVdBqFdFkDnj`Ah`AfbGnaIwcBxlB@b@dO~N_b@lf@{IdQ_E`DoPbHwGnFaF`BwBBcFqA}D_EmIoOiE}UoAeAqFyAkCtAoFd@_Z}A{D}@qXxF{GvGiC~@cIN_GsAoEaFiGoMkAeHo@cKyBu@_EoDwCiIkDcFoByHWmD\\_Jp@_DpD_I|D{WsKeEwDoE{A}D{HgBgBiAyFoHwE_@uBaAyDqEiELiCi@iKyH}McAsEuAoBaByEBcH{A_E_D{GyIcBsCsAyEqGpDpGpUr@zWhFpJdCrAlDlE`DhHnAnIFnDq@tJvC~RFvDi@hIp@`G@~DWzDuAxFx@bMs@tMe@rDsCrHyEdEkJhEoHnJ{EnDwFd@yIiBaE|BiCtCgDtAaBlFyIbRsAzB}G`GuBxH^|Fk@`K{@nDqCnFc@|EiCvIv@tKqB``@yB|HmElJuM~OyExBcN`CuE?qBtCuFxCuDNmGhBkF{@qErDaFhIqFfFwIxAiEvCcKjBqD~CwGz@_L|JyFbAgEbE{Bv@yEJsBvBiBdFgBfCoGpDeCnHcBfC}FnD"
+    ]
+   }
+  },
+  {
+   "id": "ru-okhotsk",
+   "name": "Russia: Khabarovsk, Sakhalin and east Yakutia",
+   "release": "routing-ru-okhotsk-51426531715-1",
+   "bbox": [
+    136.533,
+    40.957,
+    157.747,
+    79.78
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "y~sAgykGcCxAoFv@siaAj_AqEwJsCuV{uB_xb@cAgi@Toh@lBca@rAqKbB_HbF_ElhjAbrAagChfS_O|LoH~S}LdQeVqMo`@_Igx@j{DaOjoB"
+    ]
+   }
+  },
+  {
+   "id": "ru-pacific-north",
+   "name": "Russia: Kamchatka, Magadan and Chukotka",
+   "release": "routing-ru-pacific-north-51426531715-1",
+   "bbox": [
+    -179.931,
+    37.356,
+    179.959,
+    81.982
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ksyCwhfH{aC{~_@sk@exUbdvAuK?ndNuuF`fa@",
+     "_x~BdthIjuAbpEzkBjfNikRs@vmAizR"
+    ]
+   }
+  },
+  {
+   "id": "cn-north",
+   "name": "China north and north-east",
+   "release": "routing-cn-north-51426531715-1",
+   "bbox": [
+    97.158,
+    31.39,
+    134.788,
+    53.646
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "y{jAy~mElBjB\\nAlBSnEpBxAo@Xf@xAIhBp@lDEvDaA|Bn@|@jBfCTfGcCxFx@bDtAt@`GlCzAGfNlCnNxA`DPxDhAtEl@bXzA\\j@hE|@dBPfCoK`RcBrAwElIyCnPqNbAaCsIaOlF_Qk]eGmCiHoL_ICgHtHuEk@}@`L|Ez[nN~UuGp`@jFne@X@rJsMpAfDxLxMy@pEP~B_BpCoApFSjD_An@uAOm@rBaCnAaDVzB~J}AnHcAbAoHyAsLbA]hS}CpIiJbD}EpUaDdDA|Ug@XcAa@}HoXmOiQ_NAcBiCkE]wH`FeAhCpDr[L|T`JfEcFzJzHhGoD~ItGxP{EtB_MBkJ~T_ZxUgvA|XbMmqCmEcuAzIgz@lPkQvSqoAZqeAtLwCzA_X{s@yuC?_}BaR{x@sa@gd@}Uww@sc@ja@kf@}SmJwPrSygBof@uw@mC{eAqMu\\wd@{X{Cam@aLoEqK}|A|HyYeCo]aUvIoo@beAq@fi@nV~[wN|a@j@xa@tJ`TaO~XmRnC_IuPmNFgsAuz@tQgdAo`@qxA}MbJcOoIocAsr@gXag@wTlEqApc@qPp@_b@sw@iBq`@zBoCkCGuKu~B`Ue~@rGqeA`Sq^rIV`]m\\nLzAng@aYfJvCnW}VhIgCnO\\hByE|@oHjBJpHtCtOkHzHqQEaq@`H{SeBaXnf@il@}@qJz@cOv@GdKjFzHqKdLgEfK~CvRyNiA}yAmG}GyIgYwOsdAyAuSVwHdAwF|OdFrDvChRaKtF|DdFnF~GjUrMI|R~H|_@zG|Q~M~S~K`BlBlChLrKdC`Je@vFpKkOrz@_@|FpRnVnEjXbq@uQhg@nB~[|FpDfHvBpXbLn@jCxAhD}AQ`BqFfBN~CyHtJ_Bn@eHa@K`FyBnC[dFxBfDh[tFnAhAjCpIYfOdIlBnK`RR`Y]rXnMqAtDwBh@}BdEoBzH|EbBjDwAp\\oChW{BlHwNjJCb@zBnBlIxNhLjCnElIhD~C^xA`O`L~FdT`Rve@dMb`@bHbJ|Ae@hBLh[dMlk@~Aja@~lC{SjaAyq@jm@gQfDGd@|oAxeAUuWx@qdCvgAojCjaCtyDpHxfAk@xD{Dn@a@dB\\l@ZlDxAt@@zJ`@lBnDRrCvBj@?FdAlBE?x@tAr@n@s@A_Ab@Xp@bCg@^PlBq@b@PjCtA~@Q|@hBK\\dB|DQhD`ARj@UhDl@VJrBb@NQ`AwBQ}@`Be@iAmAEy@lDaBk@_Ab@Sz@R|Aq@`BPtBd@VIpCT`AhF?q@nE`BhAdA|BKzD}AxBkBp@SvBhB~CvCZd@`DuDbAcAYiDtAD`AUT_BYaC`EeAr@eAe@SjAi@a@}@rAw@pBZzDo@|BnAzNbB`AvDZRhA|@Ib@q@`Cl@t@vA@pAzAfAi@n@Ar@~CIbBtAdBsBn@BDgBlBwDvA_A]oFb@eCbA`AfCi@|A~@nFoCx@mA~CH]xCj@PhAjFzACQ|@p@^BlBlBjCf@hE{A|@y@hBiAp@_BAw@pBw@ZuAg@oAlA@fBq@v@j@t@sBvA@bB_@r@b@p@DfBn@ZRvAlFpArAm@FwA`Df@TrA`By@hBEhDgAl@nLhBn@IjAvBVP`AfFcBl@HNl@hD\\Rn@pBCj@`FjA|@DlAe@xEmBzA`ArBfAHRe@zA]^`AdB[`@s@^kEx@EHsDfAu@PmAvATf@c@Td@tDRv@iAt@`@pAWR_Er@s@_@wCf@IpAuCdCiAt@aBM{@f@q@{B}Cm@D\\gBk@i@h@k@}BqCvBM\\b@Tg@hJkApAR~Bs@vDGtAf@`AUzAh@jAUzCz@\\g@n@Fn@nD]pC^TMp@\\hC|DrHlBBh@xAnB`@hAdBfB[pAb@Ax@b@r@_@h@Pt@u@BO`A]TkEg@c@fAoAt@DdBdCRh@d@UpC|Ar@o@p@j@`ATdE]xAwAb@GpCyAxASbAn@rB_CV_C}@wC?h@xAy@t@`AVNzCu@vFqChBo@dCb@`B`Ab@`AzAI|Ah@|@qAbAmBIy@l@A^fAr@CnAwBRk@~@cAO_AnB_Ao@oBbBoAN}BsBoBlAmAG{@s@iEfBJ|CpAv@z@`Cn@?k@j@xBvE_B`Em@JiDlERjBjA^wAjFbBxAe@pCzA~HsA~KZfCv@x@o@zAzArC_ClERbC}C`ImB|AJ~B{EhLLl@u@ZtA`Cu@|@iBl@uBbDyD~A{@nD_BRd@bAsAJ{As@cCjAI`Dg@wAw@FqDvEl@zA[b@qAIkBfAuCoAsDr@c@s@sBBaI~JaG~DyBbGu@p@oB_EaDjBAhAkC?u@oAmA]kDpKcAV_BkBuCJWxBoErB}Cc@a@tDg@dAwBj@sIGcAb@sK{GqCZoFwAoA}BgAa@eAyAiFs@aEwBiCz@mFR_Bj@a@hAqD@wHvB{EKk@e@iD\\_D{@sA\\cA{@gD^s@fAcBp@c@`AoCq@Qr@q@PWy@uBK[pAe@Da@aAwB_@iB`Be@Us@iDqB{BmAQsE}EuCgAw@vBgCSi@g@WyDyDiAgCp@uA[{@rCw@?w@mAyA~C_FzBi@xBs@r@_AS}@p@w@?mCg@yAZeAQi@aBiDi@MaD{BeDcDmACiD_BBq@mAmA?oBx@eDcAgAyAoA?gByAiAPYe@{DbAyAaBSaCkAaBiBs@s@PgDkBeBQkAbCq@VOhAkBhAi@DeAqAsDoARxE|AzG|HhHrC|AOxDyCzA_@`EtBhC{BdEgCpA{@fDt@vAxC}AjDs@nEvNnCt@hAjK|FhA~D~BlA~Bs@|AfFlElAhChBs@n@|@k@fBrGzGxAtCpBZp@xApHxB`D_C|@uB`CEpEjF}BzA{@zBnCdArHOhA`@jB]j@jA|@`HkAfDzAjKOxBn@bGcArGgAGwD`B}AzGKhCqAlCNdBy@xDyAnB?bCYVqAk@iCbD}CtIn@|H_@dDsAvIu@dAyBvIsAvBsC}DkEkBwE]oFcBcMiN}ESy@~@KdCcIjC{B[oAVy@~Af@bDWnCxDpD]lCb@zHzFA\\t@q@tEfEjCfBAlEbF",
+     "{lrAwumF[h@ZA",
+     "iapAga~EO[UTNZ"
+    ]
+   }
+  },
+  {
+   "id": "cn-southeast",
+   "name": "China east and south",
+   "release": "routing-cn-southeast-51426531715-1",
+   "bbox": [
+    104.461,
+    14.306,
+    123.821,
+    35.867
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "mq`AmuwEpAyK`HeMvFyFnFkDdDgAzCuEzBmBlDcJdCuMnCsF}@mLbAyIcBgNDeG]wD`@cHhB_F}@{Bw@kGt@kLdDkH~GaFrBg@|Nc@d@sHlCeI?iG|@cHzCmFpEiCeB}HLeHsI_RS~Do@lCgA|BeDlDsCbM{CvEwE`CiG`Ao@rBmDzFsF|DoGh@eKi@wEiBiD_EqBsEu@aIoEw@cEuB}FkHuEZgC]gIcCuD_CeFwI}AqJGgFeFEaJmBcEqCyBwD}HiCiGgGsBwFsDeWAcH|BiJhD_HxC{DdIgEn@iHuCcHsAsNHyG|AkL{A{C{@yDu@s@qEgAmCoB}CuEuAgFk@}HmAqEkAsJVoG~@cEe[u|A_@mC@}GvA_GjCoDlMrRnmFirB?}l@zq@vNd@oXlbGttCdDqJjPpPoP`f@vYvx@`ZmEdWmHnx@pxAsDbIvBpLlG|FZG^kD||@fOlHfLgBhBaJbOJ\\xOmOtJdOrsAf@lsAryGTMxeAyvG~wEfBzRcfA`y@fz@nDjoImhAduBuVbOofC|}@kUn_@qy@pDam@yi@kFsLyE}TyWbHGd@aCGB~[oB~C{]~D~Ebh@cQpAqCrAN|CwDrEzAjRGjI{MfViD^gBpQcW`HiFGgGaBeKyJ}Ejx@uHpRiCxByBoByAd@_@eA_A?_CoE_BbABsB}BcCQeBoAC]]MeBx@cBTkBbAe@kDoFuBBaD}@{E\\gAeB{FlBaA`B_A?aAx@iAJeA~B\\vCbCX\\bFaAP@hCr@`Bc@j@_Df@b@vD`E\\m@jEeCpDBz@`AARx@_AdBsAv@}@Ec@qAkE`C_B_AeAzACjAwALg@~AB`An@bA@dBw@jE?xErFF_CzFmHbDeDPu@nAi@qAeCk@JyBlBkAr@}DeAgFcCeA{AsHgE]eBcDo@]aAqCfCuC_@wCl@_DzE}BFeEt@mE`CoBh@kAAu@cA{ANgCtAi@x@sBuAaAoD{F_Di@_EtAw@kDVuBwCmLq@g@eBkEgAM_@gB\\w@e@kATw@]qD}B_Ao@eDiIv@oBuA_@eBiBKUo@ZgB}AkBPaAhACvBoDhAKnB`@AeDf@i@`A^dBi@RiBdDFkByGsA[IcAh@L|CcBg@kBrEgAScCmB{EOoGc@_@iMyAImAv@wA]S[XuDkDdEiIbAiD}AYaC{AUoAg@b@}@K{AoA@mCxA[h@Vp@o@c@sCVk@QkAjA{Cu@yBgAz@gCVwBaAy@`CbBzBKjAk@CcAiC_Ag@s@eEGoDtCuAIiE_Ea@eGiCiB}B_Dh@UsBeHjCKjFmC|Ae@m@}CcA}@eB]Xk@g@k@Na@{@uFfBH|@mAdAUSLiBuBoDMqCoBd@oA]mA`AbAbAe@NiCsFeAdAaDVR`AUn@mBDi@nBTdGe@x@bD|CAdBwA[OZnCxHz@Lb@nCsAj@mAfB]q@Ho@gCyC_BN_B_Cq@qCsAHCaAk@}@iCIi@u@QaC~@oD_@]sABgB_CiA_DaCi@gC^u@`BEhAeAFk@`AwBK_FhAaC_A[dAmAEoCiAwA?_Cu@}@xAHp@eAp@s@Dm@i@mA|@oCEmFcBiAh@p@~ABxAW\\aBwCy@FyAiAoAdBcEDoJcC}@hC{@JmB|BBx@g@b@{Cg@_@~@qCEmAbBhCxD@xA_Dg@iAlCk@FcC]cA{@w@jA_A_@s@bCd@ZIxAiBxCeIpAEnBfC~Bx@Tb@g@X~@^By@~BsCbAG`A_Ae@e@oAAqDgC@}Ae@iCh@wDmB[`@mDc@kEbFCbAe@j@oAw@{BXc@aDZoDgB_CiAJQY?q@jASbBsA]cB`@aA_GsH}@oCTaChCb@lAcBuD{HjEcD_EuCCu@wEyI_AIm@kBqA{@mC{GXyE`D}A?kAwEsC{CIMj@mE\\aAaC{EToH|Aq@tCaC~BH|A_BXAdBgAbBXjAUlC{AoA_AdAyBH{@~FiBCyB{@iBjAmCqAkAhAwBGcA_A_Av@mDBWzAoChBeAe@wA`@}FeD{@aBiBRUiEn@kEa@mDbBuE}AmCm@C_AwCeFLa@z@gAU_DlH?vBw@pCj@f@TxAo@h@_Hs@y@dAy@lDHnCuAtHaDqCJaDcAS?o@f@WMoAl@eAa@aGnAcFG}@p@eAc@{F`BkCSqE_@cAXmBo@wBuB_BBaA`Ay@~BGO_BvBqBgBsASoC{@A]i@AiDmAo@M{Ag@JuCoAsDr@e@s@iB?"
+    ]
+   }
+  },
+  {
+   "id": "cn-xinjiang",
+   "name": "China: Xinjiang",
+   "release": "routing-cn-xinjiang-51426531715-1",
+   "bbox": [
+    73.432,
+    34.282,
+    96.417,
+    49.253
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "s}aAa`yCk@QaP~h@qp@bP{Bxm@mTvj@dAtTsQ~Oqa@bBaBlWwMfGsF|s@uR[}Csa@{MbKwROcYlNoJ`s@iv@jReGqUk`@kDmEc\\mXi\\zBwVwKoXvS_L{Bsc@_f@eZB}s@wU{Zgi@{vBmb@mB}XyNmFyPuLa@me@bTe_@\\}FdU}NlFu]{uBtJ{n@sU|RefBeq@jQqyByHia@yLcF_g@~HsM}CwNcNyE}m@sYuG{JcNu@cz@|VgDld@on@bKkYqAg^fK{LeBmNhNuTj}@ok@bm@z@zZxT`NcLnNi~C`f@slAhBei@lPIheAsw@fNuChBpBvGhOrS{DhPlCtEfMJ~Gt@`FpGdNrDdFaKzHfE`J|EhG|C~KbLzTpF`I|L`KbOxFxBzWTtJxBdOrGKnWdHtW`FxHhCjGzGvCrE|G{@pDcBhCpUfOjdAj@zO~ChDnAlFl@JdAfBPjQ~FuFHaQ`b@bAdA_E?wBrB{FlAy@rAoCpDyJ|KkFfE}CrJ}@z@dEc@lBdEvGT~H`EhF`JYlCqQxK?rLqDdBbA?|FvBtA?tEaFfPl@nFuA`KmDtJfEbElCh@P`LiHtVeGnZTfCdArBaHzLi@`FnA~[xC`XMpGcCL@tCrBlCX|D|BnAQfIlAlFy@~EdEdOm@lEnDpJ~E~@|FfCvEvHvBvQ~BnBLpCeBxBi@fB?tBy@lAi@zClKzj@bIpKpBpNuBbBThFjCbQ?tEqDb\\eC~DcCv@uFAs@xF~AbDMxAgBjE~BpJpStVRvBvBdEx@fKSbF_DxDg@lJf@`DPzNc@f@i@dDRzHuB`BAlE{@dFhFxChAWf@kAh@?bHfNn@tCfIbAbLtGxIhAnDn\\RlRpC`@`@vA"
+    ]
+   }
+  },
+  {
+   "id": "cn-tibet",
+   "name": "China: Tibet and Qinghai",
+   "release": "routing-cn-tibet-51426531715-1",
+   "bbox": [
+    78.306,
+    27.21,
+    103.058,
+    39.46
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{ibAmfxC_EmDqBqHmDeHyAcJIoPgAoJiKgBoE}DkGkBmDaE_BiDiIsBeBqAuAkBeGiOYsHpAaIJkDjAqFcAqFUkI\\mD~AwFOuGRyCpB_HMs@uCeCcEsK}DmCeEcIwAcGOgLp@_I?_IzAaNdCaG|AeBjFoC`@gCuA}k@mBeCaAqCqLog@gBwSd@yGtAwEaC{NkHoAkE_DgCuFsCqMsFu`@gAcSmBeEg@cDFaOhAgFoGwj@d@oHhCuMhCwGLgHtByHTeIzGcTeCmCeAaCiAiHZwHzA}ImREsFeAiEuDcGaOqOpYgEpEyFzAoNr@sA~D_BzBiErEqErCoIrA{FM}EaBoDcE_A{ByBgSaDaF{B{FkEmh@{Gyb@aKch@}AiNrHlHpCpE|HoA{AeH_B{SSgOvOwGu@i`@rBoDpHAsAm\\vWcJyCuYfA_ID_b@jMic@}D_DHkMcIuCgC`@cGsH_OoEyR}AQa@BcNtD{P|Pqd@wK}G\\oXsCeED{CzGaQ`BzAxHkRvGeCSoBvJ_L`EqPrDmHUc@cFpB_AlB_DdBiAcAImApE_NfE_CjCmWzDwD}@wAn@kAdGb@xCkJbFmJh@mCuBeDnBuJ|DaDvAaGoBeEKkBvGuDdUi\\rG_EjApGlE`AjFqIvCiCXdBbCtBlF}HfHw@j@aAjCKNqB`Ay@^}C~A_@f@{AhBxDxAz@j@vBdBaDVVz@_@~Al@rEUw@tItAzAHn@hAl@zLcFlAt@h@x@kCpMfGfCt@dAa@hExBj@p@y@hABtCmDhBDpAtBvCfBfBdH|D~BxA~B?xClPShB{CXaFpImFzMpQ|@nLYnBmD|EkG|^V~K|GVbNwIfGuKvDz@zAaKcBgCTiEfH_MtE?rSzCRhCeGrHxC|CkE`GnAjF|G[~@o@tMwB~Ez@jBjAJdBcAtBdCtGg@lIr@vDpCJw@~GcHbHjD|GqAvGmLt@oGnH`EnD~J~CqIl\\{M`VwIxH_c@zSsLxAXpQaGlK~DzHvKlApBtNpGoAtLoF`D{IlDlFpJdFzBu@~Cp@vBrFjLgA`DcEl@eCvA}A~@cCAgAdCgNvFiMlF}@pLmJ~KaAbK}GjHuKvDyCnBpCvBfA}@lHRXpE}AhJgH~A[nBThCoElCaBbFtA`K{AfOs@bMuCxGfBrH\\pD_BhTsBvBtGzBoA`CExCvCfB\\bA}AfBNn@bBQtE_IdAnBzDtJ@tCzBzGgAxImEzEjAxBbESvCdCpE@lBqJbAyBvDbFO|A~CvAEt@~IyPnTfMvR{HvZgJlPjHbKsHfFaOcI{J~ToRtCvN~o@}Ife@tOtS|ItQtQbn@`]v^lLvTeCbKlGjUaFlKPzD_AdAqBq@iH`MjCtCW~B~ErEj@rNeK~Ib@pDqEfa@eAdX`PxMlOhOzAcAxDdFnDpA~HeBz@fCyBtCkKjH_d@pBtLlg@hEjy@cQh]~GhIQn_@oSpM{Dve@mJxDcSrs@iVfGfCja@gVrRa^faAoMvEsEzTpWbUVbKaNbIuSho@uV~UaCpYcUdPbC|U}pA~YwM{X|RgN{HoMq^xGq\\lYo^rBgKcR"
+    ]
+   }
+  },
+  {
+   "id": "cn-southwest",
+   "name": "China: Sichuan, Yunnan, Guizhou, Chongqing, Gansu, Shaanxi, Ningxia",
+   "release": "routing-cn-southwest-51426531715-1",
+   "bbox": [
+    91.891,
+    21.054,
+    111.653,
+    43.129
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kqjAcrsDBnHa@vCs@nCcDtFwE`DgSlCuBQsE{BqN_Og_AqPmEsBwCsEo@eC_Duf@uDcBkU_SiTy]yDmNoEoGoGeXIyH`AiGsAgDuBmMkKvD_JvAqF{@gEyDgAaCoM}`@}D_z@AeD|@cI~@qCvDiFxjAah@~E{@pBHnF`CtU_]_CmRUsVuAeDiA_JbBwa@xB}GvAsBnPyPpF{AxFf@lGtD~ONlFfChCfDrDcHfFwCvCuTdDkGjF}CxHi@d@kFpA_EcDoFs@sCiJcl@ReI|C_UoHyOaI}f@P_IjBgNj@uCzCuFvEqCdWqG~Pn@rF~CjObPvKhRrG[jDp@bNgSaA}GqBs]kC{GqAgGkAwKkCTaMyB{Sw@qEyAcDUwPaKqGeCeMwNoAkCy@}Cm@eIcCcFo@aDYaSxAkHfCoF~DeDnBk@pECbEiEzDeB|EYjHn@jBr@|DfDvDbFfD~BhD\\[eGz@iIhEiNvG}HvFqXx@cClCmDJmBQ{@uFQwBw@iFiFgEkAuKkFyLgNuCoBcLsQaD{@kEiDqAsBsBeH{A{CiFgAoBmA_GcImBwHOeDh@aI`CuI@wBoCwE_E{LaAuLNyHhBoGlFkFxBs@`GBpFsDjFQtT|HzDlDlGfAbDzAnETjIzBzEnD`I`LfBy@xBgDfBsArF{BrBe@hIIvBNfK|DzHxAbOvLzWsCdT~A`PeEpP}ArFjAlg@`SdFqEtFoAjJ}D|EwEvFiArDZvA_@~CmDnDwBzCeFtF_DbGeA`PFxIdDjBxA|ExGfGzN`AtDd@bH]pDbFcApFf@pBx@`ExD~EnJ~AlGl@nGbQo@`EkChBmG`CkC|D_HvFiCzMsB~FGtCt@hH`@jErAjHzDdEvElBrGRxEg@dGfDpDhChGbDrClCrFv@xGmBrTl@rBpE\\bDmCnBq@jEoHjBsArFkBvAaCjEaEvI}BzEaGrGsB~FN|DrArCs@pDA`Dm@~G\\~BkBvFmAjCBrDz@jG]jDt@rCkChBs@~Em@vDBfFr@hFlCfIqFhHeBzESrEz@hBGzEn@tBl@zDtCxI}ChOg@rHpA|KzFnGpAdEhDjAnBnAbFvChB~C~EbBtFT|HzDzBtA|ArBbF`@pHOhCkA|DlCnD`BlD~E|TJ|CSfHk@dCwBnD{@jJsChFbFnLp@tInC`FrCfJlHxD|IzJ~AiCvFaEfFiB|BiBtFuArIb@xClAhIz@bEnAfBbAxEzElEdJd@jHtCdEnDnCaFfMeN`MlLd\\bHa@hHhHfGrVsD`FeAvF~OnELfBw@xAcEpEwEbIjInEmIpJhTbQyLta@nQrL_@h`@~GfDvc@cNlYIrGbIaDbc@q]pGfO~Za@dW}PhRsOrAiHbn@ux@gOuFza@yt@jM[`[nNh]kI~KwNiKqOnKqi@mKsPcVgQoERcLs[iM{\\cGkt@hDNrTwc@rJqCiALpDsJzLmBkAwGy@mEiDoD_IgAqFeGyAgILmFaBuDeEoDsKeEgC{BBgChAiFh@kFGgHqAwLpBiK\\cRnBgEbEsBx@cE\\uEfE_FjBoJHmGsA{ObLkF~@sG|BgKvHyDdSeI`QmDdEsGxC}KlBcIIwEoAaDwCoEaAc\\|I_G^{B]yEsCiIeOmFwDsF}H_C_G_@iHTwC`Huf@xB}GlEkEzB{@zFg@~MoJ~SuHhMsWsDcF}AmG?gHb@oCjCwF`LkNh@cH~B_GEuAqO]_I{B}BiB}FrB}D`FwOlLoF~BmGFaMeDmD}CqEcHuAkGGoCRoHjAwEd@aJh@gC~CqGiTV}F_AqEuDkCgGcDoEkJUkFqA_EwDeCsF_DcCoByD}D}AeFeGeEYwGzDuDpA_EvEsB~@_Iz@{DdEwB~@_G^gDs@sGjMiExEoAtGgEnKGzF}ExRkFbI{BpH_BtBwEjCs@lFnAnEVvCYrHuI~X_GjNgZfd@jApFObKdF~J`A`Im@lIcIvSuBjIfHy@rF`AjBlAbDdF`CxLzFh@tBz@|DlE`CfJhBpR\\pMsBjR_FhLj@dGElUk@jDoC|GX|ItA|HEnH_BbHkDfF}ElCiG~AZzHOrCgElR_D`FFnI}AxKoBjG{DvE",
+     "ohaA{bwEAi@a@PF\\"
+    ]
+   }
+  },
+  {
+   "id": "japan",
+   "name": "Japan",
+   "release": "routing-japan-51426531715-1",
+   "bbox": [
+    122.571,
+    20.092,
+    154.458,
+    45.806
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "obj@gotGzr@x`@zfAdqIsuEllYooCbAokPweKoTgc@oxCspJocOqmIhBuc@pX__Ddf@ayB`\\vBd[~WfFeDdIqV~GcDtPyTbid@acO|eAjlI"
+    ]
+   }
+  },
+  {
+   "id": "korea",
+   "name": "South and North Korea",
+   "release": "routing-korea-51367367302-1",
+   "bbox": [
+    123.291,
+    32.372,
+    132.327,
+    43.333
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "qgmAk{pFuQwNuUg_@yKsZgAcHwIaPoAcEu@eHqEkDkCoGuJwIuHwAoBiAyH_HaD}EkEmWEoIzA{H`DkGrA_CtHuGf@gI{H|BsD?_FoAyDuDyBeFwA}GAw]_AoOmHcEyGqIeDwHs@uHyPsEyEaDeDiEkC{JMkMxA{OvA{E|G}KrEaCdDg@hDoHbAfL~Kl@lCvAnGqD`B\\nd@y{@d`EdwD~s@i~Erw@qCxiCzeErhBreApd@d`Fo`J`Dh@fc@}k@t@tDpXwa@n@wEg@"
+    ]
+   }
+  },
+  {
+   "id": "taiwan",
+   "name": "Taiwan",
+   "release": "routing-taiwan-51426531715-1",
+   "bbox": [
+    117.759,
+    20.741,
+    122.921,
+    26.848
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "kcn@yeeFcExCgF`AwBCaFqA}L_LkBcFmC{PBsCx@eE_i@o`AuKzCa]fFeFc@iBu@_BgAqCgE}T{l@[gG|@_GlCsEtKwKaErLtFfNfn@wn@or@c}@tyF}j@pqBdkCq|CxuC{A_Bc`AtEDb@jx@~M",
+     "yql@{heFsBi@AAhBZ"
+    ]
+   }
+  },
+  {
+   "id": "in-north",
+   "name": "India north",
+   "release": "routing-in-north-51426531715-1",
+   "bbox": [
+    69.089,
+    23.056,
+    79.855,
+    36.043
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "eop@{dhC}A`GoDhEkgAnv@mBj@eFPo[kBqFwA_y@{z@}{@e|CmGuEaPkIoTgEyEuBaDkEoEoRoF[iG_B_EqBaI_KqOyM}B{CuMaAuDy@oGpC{BXwFc@gQiKkEmHaCnD{AjAkItC{CvEgQvPyJhLiFnByFCkG_CmH~C{Gx@_Fi@}FbCkGZmDzDyBbAgGf@qEi@_CeAcG{F{I_DsDqDaAsBkGe^KoH`@{HjA_IxA_Ez@_NByH`BiLjByDPkGwEmJeAqGI_FoCeKyEoLmKzGgF~AuFSeJeCuEwE}DaIm@{CKcIb@{CbJia@m@wf@FwCrAwGfDuE~EuBtF?dK|A`VwI`Okf@dAcChEaEzFgAvLA|E|A`BpAjHrK|JGzTgQf]_R`C{@zGEnOjCfEpCpCvEtHbTz@|Dj[iBvCyAtD_@`FyCxGqApFEfDbAmTxObA~HbEgCxCg@TtGmGhb@bDlYfPlEv@nAnCfBfEaD~F_Aj@LtBnFbAjF~As@vBf@vKjIfGfIrMbEvJ`AlIkAdPRrE_B~BKl@w@rF|@nDgDEcAfCPz@m@fAxAxCeCpDqGfHa@NsAfDCZzApCTxDaBxAAnDhGB`CrAtBzHyBzAbA^eAn@XtAs@`CeCdCSnB_JhANtEiCdC|Cn@nCXFd@wA`AMOyEx@sCZ@rGbSxAf@hBgCwCk@TcDgE}I`@mOcA{DGmFbAuApNjKYvCtBtEpC`DnJhVj@nE~BlBbKhVzEnEdA`@fAxBAjD|@l@JnApG~BdETtHaBjDyAVsAx@}@j@uJkFm^hOgCvCl@r@dE{@nEdBjFl@hLzCVbBoBnAk@b@Zn@|ETJjC{Ac@cEvB}CjFoA`Cl@bClCDnF~CH~IsDtCvABfEqChGbA~G_CdV~G~@~GrGlBlD~@xFtDjD{AlEWh@qBh@{A|CmBQgBaBRqHj@aD_B{@YeB{DfD{Bo@{@qA{DrC_BRkAS{AyAFwAaEwCuAlC_EtB`@~Hi@`Br@jDg@`Qe@x@wKoFuA`@Ba@pBaAaBw@gAv@qBo@LtHxCfCnDFvJ~EhBfB?nHlGxBlBoFdJzCb@eEz@y@`BT`FeBh@gAhGhCfGw@bHFbCxDpEpMvF~CVIvAgH~A{BZTrFvMz@nJcPtYcE|Bj@rE{A~DiIc@VbF}J|IwDEkGwA`AnJcBd@kIbHeFoCkFpDfFnDaDb]iKpNmBlG~AdMiBbRrBhOQbIvLk@~D|HaAdHsCvEqEjCqFl@kEm@iFtB_HvAgNpLuEjA"
+    ]
+   }
+  },
+  {
+   "id": "in-central-west",
+   "name": "India west and centre",
+   "release": "routing-in-central-west-51426531715-1",
+   "bbox": [
+    67.332,
+    14.082,
+    84.995,
+    31.805
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "umm@gobCsB?yEcAoDuCuf@okA]{FdCimAiGc\\\\oHiImD{AyA}BcF[cCr@mo@s@{MDaHrC{J`@eGj@yB|C{EpCyJkAiEs@kIn@sGlCgFfIwI~XiMfLqAbD_FbBcBlCuArB}F`EwH}EoDcFcKmHc@oBbDqEtCuFp@gD]yEtAuBHuBOsGqBaGUuNwCyEwB_DiEkA_GPiGaBkCkA{FTsOx@wFhCqEzAoArGgCF{I`@cC`CcFhE{CjNcF|DeKgEo@yDxA{FF{FqBcCQgEvHqEfDeFbCyOzCkGKuJcE}GuFkN_UcGuLcBkGqBcCqGpCyFXmFsA}BcB{GgAiE~B{ClCsBv@sGrA{K`AoGe@eGoDeCoDqCWeDp@aJvGoG`A}F|CwJr@}JvByMTmPvAkPcCsNeFcHqFcHmJwGaBuEwDcHX}O{BmQoLiA}AgBaFyG{]]gDh@kNqI{TmAsGP}GjB}FjWuWVuFj@aC~Mi_@xCaDrEyCfXuj@rJkFjFYtBXvEzB`DdEPhH}M~HIdA|AbAhFbGbB|CAxCtE~AfBnBLjD|@Tn@~@nCo@~@{@nAZpGjE^xBxGsCdEh@z@lA|@Yf@|@a@dBbAnAzDVp@hApCrAvDa@AgBhCmD@oArAg@`@}At@KhA{AIuBTu@dBmACaAyDZk@kARkArAwCtByALsBrAy@t@cEbBgCLiBbC_Cl@_GbAk@fA?rDiDxB_@AgAcAYBmAjBwBfAClDaILmBpFeKcC}CP_EfNqWuAsNdFm@f@e@nD^B_K|@s@d@}CGqHdC}Ch@D~@eAS{BkCoBy@l@eAGTsLtE_NqC_@wD_N?kAlC}ElIaElJeJdL_JxGiDbFa@fF|@fEtCvDvHtCVrDuJpFyH~EgDxGy@bCA`GrApE|D~DrGvAxGMbJ\\tKxFdEtAlB~CxG`CjIj@A~EgDjFwBlG{@dGr@vGlCtEj@rFyClB}C~EgDTyEl@wB~@kBxDaD~GcBlGKvF{AtDDpAcGhAqB|A}AdF{BfBe@zEKbGjA~DdBxJ|GjErFtDdAlGnD`DpEzAfG~BjDxFHhFdAjEpC|FbArCjBlFG|Bb@zErChEjGfF~BvDpEzAjGb@~J}AtHfJbHhEuAzKWt@{E~@qBtA_BvE}BxFWtNdAdFdCbDxEhDtJR`H|JPvGoAhIe@rGd@dKlFzBhB~EhGbElChB`ClIpEvC~DhA|DxEh@xGlB~G`DhClBjCxEr@~Fy@xJv@nDLlCk@vF}AxEiAxA}DbCmKbB_AbDsCnDaRvIk@lDkCzE_@dFw@xBmFhKgErDkG`CcOlBmCPgE_@OtGzAnGHdGuArFqAlBSbEm@~BcArB{DfDnFfBhChCfEbApBjA~AbBrB`FrESpFjAzDxB|CtElDz@tDnBvCxDjFdAhBfAhEvFlChMKzEjDtFxFlB`GvHzHlFnAfBxAlF|Fr@hHtE`CbEb@pBd@fPQ~I~ERtBh@lB~@fD|DtArFC~GXxDdDpGb@fCAbHvA`Cz@dE|CxBnBbDtFU`OhBbObEjF`D`PsBpQvAjBZnGnCvEnEhCpFdB|Jt]lkFsZzFgjPbvCsC|V"
+    ]
+   }
+  },
+  {
+   "id": "in-south",
+   "name": "India south",
+   "release": "routing-in-south-51426531715-1",
+   "bbox": [
+    70.22,
+    5.955,
+    95.504,
+    19.913
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{pb@oi~CoIaTg@_EoI_BkMsKcC}F_@qFv@mF`B}CqLkJyB{CaCm@_EsCwG{LwEcPGqFjAeFvI}LdBeBzC{A}D}BoA}AgBaFkDiFoBwGQsBReFdAsE~CiExIci@~C}KvJnX^@~yBayHn~DsfDvB{cAh]amAnJHp~LleAv@n@kq@teBezExgUoa@~{@pn@rKzXlg@pXoHvUfGftAddAW|eKotLpvB}UapFkCcEb@iAiBuAwKcBaBfBoCiBiJpBcG`@kAjH{BoAeE{Gg@wCaI_Fy@xCkADcAoBLgB{Dw@qAh@gAtHkCTiDSgCzCyAc@m@iFiDsC\\_DfCu@F[uAmByEqBaCcLmIw@gCek@wGTkMhByDyBzEa]QyFp@eEdAkAgBeA_@~AyChAmGG_BuDuFiECcDnCcD}DqAqE]OoH}Fm@[u@uCt@aC}@QoHqHqFyBa@[{@aBGh@gDnBeBrCx@\\mBnAmAsAmAgGa@yEgCe@yFeEQqAm@EgAuD{AkAeEaCrBG~@uCtCuCHgN{DqGkSk@yEoDp@iFJa@GiAkCeFNc@xAqBk@Cg@nEsHUeChBiQhEi@XkDzDsAx@uExBgDmDqBoBD]c@|EkMmAuBgBcL\\oBtDkFtDcB~Mz@bR_@r@v@t@[dFsHeAwJpD}LnE}FtUmTvRwIhByLkDm@kKsEkC]w@R"
+    ]
+   }
+  },
+  {
+   "id": "in-east",
+   "name": "India east and north-east",
+   "release": "routing-in-east-51426531715-1",
+   "bbox": [
+    81.377,
+    17.791,
+    97.691,
+    29.745
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "giu@iljDuBn@uFPgFyAuDwDqOge@{@wFVaGpJ_YbEyDtFsAtSfAnFlFzAcAxDdFnDpA~HeBz@fCcCnDvAnD|CpAvA}DtHEcAeB~A_EbGoIuAkGCoBb@YD_BbAo@U_ErDmL[aPwF{JR_CaBsBEwBbDuFxAqJk@kR{@gCnAcNiB}BjBwD}@}FDgEkE_GGsApAcLc@_@yDd@kCvBkBd@}Rr@m@tN{@|EeHnDuI_@y@t@mBs@mH`MjCvCIb@cEwCqAoB}AiGBiN|AsH_E_NOsG}C{@uEuDgLeYyGoEmD_EuUuu@aD_AcEqDiOe_@e@kGNeCdJ_]qJs[iDuWl@gH~GkMxJeJpi@}_@jEqPzGwJrCaC[v@dL|PdJcAdH|@tO|Z~[sOnBxA]~DaDbKsDnF^pc@xCvFjFzCxHfLjU|e@rDbA~BuAnReClSfHxN|JnAlIpMpEjDgI`G?pDt@xKbFjIdGlRzJrH|@rN`FoE|g@zu@hEpGhLfh@u@nClAbKdIjBpDaGbDpArGzAnDeI`Bsa@hAwMdHyk@~EhT~[fMsAxD~EtBlEmHzOg_@tJ{Ej@_LsD{JgHeP}c@iHiKcIwD{Kt@_AqBdCsG_ITyHpVbBdUU|LoBlL|AxXy@tJPdIb@rAgHzd@eD^gDaAyI{@}DdB_DPoB]gC}AQjBu@MaCxBeEn@w@pCAdClE{@x@xBrB@Ln@EZeARIjJqFrJcKxCoC`B}@pEzBj@n@iCfAq@b@}AzA?C`EyAfAAlAlBRBr@q@z@kAK_@t@bBjFcBKg@o@mBf@uAjBmANCr@b@RKn@iDxFmD^Ah@jH|Cz@y@u@k@r@uEhEiAOpCvAbAbA~BzB?tCpIpFAnE`DvF_@KoHt@OhCaErAaARuAvBDf@}An@?lAiBJ{BxAuDkB}BByApBu@|Ab@b@e@~@AlAwAMk@~@u@@sC|@@pE`B]jW]|BhHbAxJvF}ApFrLrJtBcFzNoQ?{FdA_GvA}BxDA~DbBnCcAtER`B|BNfDdBSxHr@lHeITwBvMdCF}CzAuJ`FjFxAAhLoDfH@~LoAvQeEpr@yFne@wIbsBj}FaLbb@{A|BiA?Ev@t@XRtBf@E`@eBb@?xAzBqAv@rAbDx@XTn@`C\\~FhFLzFr@`EkBtCOrGaExCLl@_@t@kJtF~D`EzBzD`F`AnEfKqApC`G`FtDqCnDhB`CcA`@b@j@bEKfAYv@qAPq@jDb@d@p@]tBp@~ApFxAFX`@iAtAiEQy@pBwBl@mAG{@dBrEhDbGKdEdCdA{AzE`A~BdDqCrI~Md\\`ApMaARgCo@kKsEwIi@eDiGgNoP[?q@zAcAAkFwMaGcBw@mBqJbC_RtA_DrAIlBuOi@m@bC}Bz@qBjEaAP{Dq@SiAwA}AnMgg@~At@fAk@qAwBKqB{HGEvEyBbLuDl@wU[oBlBkCwA_Ex@qHKf@cB|@]JyA_D{@eCiD}B_BgAT{Cw@a@kQm@_AtBcDVqDcOgGj@_FaHbBaE}@wJqEiDyEiEvAqCDuBs@cGcDaFaMcAsFqGX_C}@eKeNyHoFUNYbL{JtFuIi@iBfDoJOw@hIi@xAsCpAiA_@oE|@uA~G}HlDuClIyYaD_AmGiRdIyF^w@l@aJcAyAkBqIqSsDkGe@GcEeG_Ck@}BcB@{HqAkHnB_GcAaCwDtGkG~OoE~FoCxAwDYSkGeDYmDxNmCRiHaJZ}LQUsMtNqJrCMlAkARcCcAeGfH{Ag@@q@gCKwDaN?kAlC{EnBsAzB_SdF_CbF\\t@t@bA?tAcFe@cCXu@h@Or@kE~BoAR_Bl@l@VKC{A_@g@DuDlBXfBcAXkGsAiCk@sD_B}CYiBlC_ExERdBm@~@oEbAc@oC_Ee@aCdBgIf@UD}@m@s@?kDrCsHH_BfAe@^qB^G`AgFi@y@P{AgCmF]eDmBeAA[lGg@bBwCOuDfAOF}Al@{@_@s@{AU{@uDd@sCjAuADo@]cBoAy@r@yAYuA{Ag@z@qBy@W[{@tB}@r@uBp@INo@mB}BmBw@uDQoDsBgBCqBm@eF\\}@bAq@Mw@p@iA[m@|Aw@VErAyA\\{@z@u@e@uGm@oB}@}@j@oFPcScGgBbAn@nC"
+    ]
+   }
+  },
+  {
+   "id": "himalaya-bengal",
+   "name": "Nepal, Bhutan and Bangladesh",
+   "release": "routing-himalaya-bengal-51426531715-1",
+   "bbox": [
+    79.694,
+    18.595,
+    93.033,
+    30.79
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "cix@a`{CcIVaCg@uBgAcCkCoCNyFaAeHeG_BmDkD{ByClDiBjAkFjAoF]oEeCoAcBuC_Gs@uEAkGpA_G`HaN\\cB}CsBiCuEw@eGJuDw@mDEiGtD{RQgFVmCtBcG~D}D`LmGdDiMxKwMj@eDdIeXpDcEfH{E_AoCg@cGtAePbBmGrCuFfD_EvEmBdFKtB{@jCiDnA}FhAqBu@}CKmGfDiP|CmEdBkAvEiAm@}JbAwG|CcF|EiCa@uFLgCd@aC`CwEu@gECuCn@gNpBwFrB{BvC}KjBoCm@{OiCcGa@oGjD_XjAeExCsFhB_B|FgB`L`@fNjFjJ^yHuDgDqEiEcAsH{DuEuGiGgD}EcHuHqEaIwKkAcGqB{Di@kCE_HhBqJGiGdAeK|AyF~AyBa@{ItBmTcBkIb@cLbEyL`DqDxByEpAwAjEqB|J{@^eHtB}EvD{CzOoG`G?hElAtEkAxIHnD~@pElCvCxE|AfFTnC[bIbBrH|@~V@xCo@xEr@zFVjT_@dIkBjHvBxFhAzGd@hHbNiJ`G}B`FOvFxAjFcAzFJXs@tAuK]qMb@oKi@gEo@oP`BcNy@ka@PeDbCaLpIgSbGwEdFiBlIW|HfCjB|AxCtFhKdC~HdFdF~HTgGp@}BfAoBdEaD~a@eHhPGlCqApM}Ctc@kDbz@yC~B\\fFlC`D`FhCfIj[oLbFw@tBD`FnA`BfA`jAp_Akn@{LjcAzy@{d@|_BkyAnPIXzGnRqjA|MaKT}Kc@sHlBa^zCiDpAaHp@iBnBgH|CgHJaCdCuIzCeNHcFy@}EqBgF~JoDrK}DpD}LxGuFVyB[{ToIoDoDmCkIkGcC}A~@c@xDcC`GmA`BcEjCoEhA{Hd@cCU}DyAv@zFI~GfAjE@jGsEbS~@jII`HkCxI{DdJJjDw@|HjAdERpC_@rGwBfFiFlHj@xEkAhP}@hCoBjC{AjFwDhEy@dFcCpIuDjEoBbAaFr@Y`D{AlE|A|Cv@|F]`GyBpGtAbC`BhHXpGWhCsBvF}BfCeBdTsAxFgAjBoD|C_BfHmGtMd@lFq@pGgPd]UpCiBpFqDxDoFzBiB|IkD~GHpEiAnG_F`MuNpUcEpCmBf@qLR}N{E",
+     "{bm@czqD?QkAL",
+     "gjs@_vmDBq@UMWz@"
+    ]
+   }
+  },
+  {
+   "id": "pakistan-afghan",
+   "name": "Pakistan and Afghanistan",
+   "release": "routing-pakistan-afghan-51426531715-1",
+   "bbox": [
+    60.11,
+    23.386,
+    77.455,
+    38.816
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "gm{@q|vBoGgAyElk@wBpFsAbBoElCuLjBgHMgQx@iCOyEwA_o@`Osl@xD{ESmBq@kM`AoFSq\\eOkCmCuCaHw@g@aGoBeSm@yBm@sMmH{HiB{AqAgCaFwA_KC_IbBqHrAcCvE_EaAsKf@eHjBsHjEgGE}Dd@qEwCeFcDg@uGTmBc@mEmBmDoEyAwGC_KaEiOe@{HkBiIgCiEeDsKcDyEsFKmOcH}GrA{BCeF_BaBwAmCsFmHqY?mQuD{AaEgDiCiE_CgIWqCPkHfBoGhBmCxEaRq@wIXgKoAyIZwG~AeJbD_G_@_GNaDdCmQtBoFnC}D_EkOiDqGwBiK_A_In@qK_KwKqBcGcA{VmFk@sBcAeB}AqF{JyGkGwFkDoEaFuFsN{AcP?sInBqHfGaLd@kC~BgFpH_GnBk@hFS~CoFpF_DhOWhKzCfFS~DbAvFLtEtAoJeU}@cLkF_EaBeCoDuM{DqFyEwQc@mQfAgKn@q_@S}Pr@gFGkFXsCnFaO~GiGbGuBxCaTdKcYpCoErdAg`Av[gOk@bPwE~Mt^{OrT~\\lCxc@KzHbHtLmBvXyDpRgBdSiEbWpFnJm@`JhE@hF~BjDjHbA_@WiH`DmCxCo@jC~CxCt@^kHYuCb@eEhBaB~CD`BrCfAzFnDpErM_MlI^fBvGlAd@`KoQ`FwAtDaOSmDrTPAcSh@yCnGkMjCeCtB`@xEzEbAvDv@fIi@`DxDzD`ErLtEnBrB~Br@{@lD}Al@uA|F_BbFbFdKt@CoIhCWxClHte@`f@hJcC~FjJdGfWlUdGnTnKlKpG~Nh_@nw@f`@`M|aAuKv[t`Anp@VKbKml@~f@bKjMoH?aUr@eBjQExNiLvKoBhNuHdRkAhJvQjBleA{FhGbSrq@zb@|q@seAfoK|RpBqAnK_C`F}D`DeFnAwB@ak@mKiJmAyQk@aHcDyH{BiKgAkG_BcBs@cDaDmRk[{FwZsDbEeFlB{r@t@kGjI{BnNyCdKmGtKwOhOkaAxo@kFnByF@_FmByA{AqB_F"
+    ]
+   }
+  },
+  {
+   "id": "sri-lanka",
+   "name": "Sri Lanka and Maldives",
+   "release": "routing-sri-lanka-51426531715-1",
+   "bbox": [
+    71.709,
+    -1.351,
+    82.634,
+    10.062
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "ozP_ezCoPgA_GbFeVkPuGuXlCumApoGwpAs@fwE_nEgK",
+     "lsAunpC?zlDosP??{lD"
+    ]
+   }
+  },
+  {
+   "id": "sea-mainland",
+   "name": "Thailand, Vietnam, Cambodia, Laos, Myanmar",
+   "release": "routing-sea-mainland-51426531715-1",
+   "bbox": [
+    90.662,
+    5.281,
+    114.625,
+    28.89
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "a{j@ivsDeAmHBwBmSb@qTkB}EqBwA{AeBoEwEe@oB{@aFWiIt@aE~AoBTqK[qFoAwDwD}@wBm@oG|@eJlBgGNoJ`AkF}TiHwCiCsOaIwEhCqGp@eRwDsIeGgCoGaF_EoE?aCg@qD_C{FEqFjBaGEeQoHuHqKmFyNqIaPiN_SaEsPi@cK_BkDa@sCaDaAuJaJeGcK}OsBaEgCsAqBwCUyEuBuHuKiAoGRwIfAgGbD}FpCyCvBiF|AgBrTuQjEoAdHy@`@}Ep@{BpFmKvDsDbF{ArGAzEoAbCGlEj@xDoApBOvZYjQ`BzJJxGpA~F]nGr@~ElDtEzGt@fCjFhDhF`K|DnCnL|NzD]fFj@dEfCxAvBjGwBi@yEcAmm@vAmGpDqEnFuB`I{@zFr@|DlCvFuCvBc@zEBnDaACgEZ_C|CuMfFyG|FyBnBIfEmAvFH|InDpClD~JN^{BNsLfAoF`AgBpDeDtSyHxAiFsEuFqBiIaDiHU_Gh@cEkFx@oGk@cFmB{BoBeE{@{DgCcCiEqBkN^_GbAuCGqBsOkNqBaF[_GR_CfJ{XsFgFeAmBiA}FfAy[zB_GqBeDuBsLO}Fz@sEe@uA{FcB_EeE{Qcb@mAoGZyGt@_CjSiWfEao@|BcJ~EoKnAgBrEqCxFk@vFbA|O~GfGaAlBaJpDwElCqA~EmOo@gHVqJfB_FnBwBfF{MjCmDxAaA~SeKlClU|m@gZfhBvlA`oM}zLfj@`hD`yDuoARlRe`A|x@~qAlfLaqBv_CnTvSgj@tWRN`bDaUr_@j^XOLoY~PhPxC^bGlCpC~BzE~@bMbJdC~Dt@dFkApMsAvDdCpCfF`Kj@lFq@lFiChE_P`LeIlA_H}@}CrDuElBeClJ|CvE~AxH_@fFqC|GHzAjE~AzDdEpFbTiVyDpMzj@mnAlgAuz@dTa]lBwaAwVlBcFSUwgGbzBhNhmCeJf]ehA`lCy`JwhBuLbE}Fb@mE`DeCkAoEReAaBeCo@GmBaBcBvAmCzBi@YeGmc@Dm@WqGpA",
+     "urQkn~D^DfAwCoBiAQR",
+     "_pg@o{sE@zAoB~C}MvA"
+    ]
+   }
+  },
+  {
+   "id": "my-sumatra",
+   "name": "Malaysia, Singapore, Brunei and Sumatra",
+   "release": "routing-my-sumatra-51426531715-1",
+   "bbox": [
+    92.778,
+    -7.16,
+    119.655,
+    7.728
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "moFiheF?rH~@|EWlFuBnK{@fB{DfEb@vIMxHrBhq@pF|CtXu@fW`Fpi@`U~bAlh@tDdDfB|El@tVpJd_@b@~FyK~l@cAjYpIpCjDbDfJlVp@bD|AzSQxB}D|NfGvRxBnLRhF_D~NsIdPaY`ZmMfKiS`InFhGbk@l\\jXfDxu@cA`FlArDzClBpETtBfK~{Brb@ny@|\\~@r@aWb@kB`C{DxD_Cp_@wMxBsH`DgFdOuHdxBoe@rJnYaBf@fEvStShGdXj_@dI~@fKrHpNz}@rf@~gDwcWbyPonBm{DzjEabG]IuFbGoqBda@kk@cKgF_BrA{HuAkNlFsI]sA}BgAwKJgAmAd@}DjA[Ja@`CDbDcEMwCnC}IqBmCxASBwBbKwBe@sEx@qGlBY~AnBfAqBlGD~BfADrBxCb@xD[HiAzEwDoJuF_CuFoBqJpBsCtDm@QuCTq@m@aEy@]Iw@s@m@{@Eo@`@yBk@iC{By@}AeCoA{CVyJkGlIgxRgBmhDovAkbB_AiS~NeZp^of@`h@dBtPkToAy^fq@qq@rb@ld@lr@lCyJvg@xXcO",
+     "{fI{grEh}CstA@WkwC~\\}JhpAbjBdsCrvAz\\Bc@k~@iY"
+    ]
+   }
+  },
+  {
+   "id": "id-java",
+   "name": "Java, Bali and Nusa Tenggara",
+   "release": "routing-id-java-51426531715-1",
+   "bbox": [
+    103.827,
+    -11.597,
+    128.395,
+    -3.962
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "naLm{iEuFfBoFE}E}A_BkAkCeEePocAk@cS_A{@qI{Cyk@c`@_EcFqQed@dRsEa{@ufCfc@ykAn`@adFsJ_f@fY{{BjjC`HhTwZcGkfIet@CqL}zEbvAnDFmEYm@Zc@Tkn@jDin@zHcSjDuB`AF|yAar@fhBlbIsDbb@se@lsE{kBriGRThVuAidBttQ_pA|jA"
+    ]
+   }
+  },
+  {
+   "id": "id-east",
+   "name": "Kalimantan, Sulawesi, Maluku, Papua, East Timor",
+   "release": "routing-id-east-51426531715-1",
+   "bbox": [
+    104.97,
+    -9.679,
+    141.013,
+    5.935
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "xiQohsFw@p@y@DuAfB{DZe@{@EgHaHo@gBnCvAnAnArCa@lBwAJoA_@w@VaYMsG}U_GaDcC_EctAbA|Kj`Ep{@v@u@jkEtAvqCqZx[y~BiGq`@tnB|W`q@cl@l}Fe_@xj@j|@tjCq{@bMu}@`PwJ|FuEnQwLjBgRhJ{AzFgBt]gFrAmb@X{\\S}m@uiAoE{tB_l@iAmd@{F}n@oZwRwUkGwQyB_Xz@_@v`@hCpLmDvh@kq@aEwOcDsU|@{]}EgX{MoA_JuMi@k]dByL~C{@lJs_@_JwP_Age@_l@kJcHeMqY}C{MoKiBcIaLaGeRuBcRLcO_FuKeKo@gi@|@ek@nI{NTuFU_TtCeSpnCw|A~BshGyzDa|@]kGegAe{Abv@qg@rEuFjTuN|y@eMxq@iuBdmBJg|@{|@xW_~Cxa@usAzxDkbJdEwI`e@i^|gFTpc@e@jmCAhStAmSjcCuZdtAi{EjbCb~ChUbnBhjLo}@te@nDn@l]jh@zc@zeBiLjH",
+     "ldQoarFfChDd@IxDp@b@fCgCJwBhBxBbDaAfBmC~Aqa@zMiOiu@`h@fK"
+    ]
+   }
+  },
+  {
+   "id": "philippines",
+   "name": "Philippines",
+   "release": "routing-philippines-51426531715-1",
+   "bbox": [
+    112.175,
+    4.392,
+    127.064,
+    21.521
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "a`i@yneFDutPnq_@?~ClxLzURuBj|@kN@}b@kc@}l@~m@Aj^mPnUqc@Bcq@t{@AvlHuqA?"
+    ]
+   }
+  },
+  {
+   "id": "levant-iraq",
+   "name": "Israel, Palestine, Jordan, Lebanon, Syria, Iraq",
+   "release": "routing-levant-iraq-51426531715-1",
+   "bbox": [
+    34.012,
+    29.035,
+    49.53,
+    37.706
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "wheAancA}Q_PsAaBoBwFYmCNeHfBoGpC_G}FqBiDiEgPwAiNmGuDqEaBcHFaI|BgTf@sC`CkFPcDgCaIc@wH_EgMwBqKg@qGbBkRdDaMtDeGS{F`AcKqCe^iCsIeAeGqFkKqAeJ{D{Mk@oPhBwUFeIyCsX{DgFoB_HEwJlBmI_EkHaAoH@}Ct@qF_@mOdG__@yCqIWkCFqJ|@gHvC{IhA}AU{DjB@lHyL`JnB`@v@zDaHdIDdChCPyEv@aCpCkBnC?xBfArF}B`@eBg@}D~AqAnEg@bKcDzEOs@mBEcFxBqEjFyDe@_Po@iC^aBXaL|Be@dDpKZlHjTcF~GoCrC^|CvFsA`GrJnCzHzIlKgBe@|I`DxA`@|BdHyFxHI`JzGZoCvSmOYaGtVsPvBw@nElEdA{AhEfAOiIlA}N|\\me@iAkFb@yDdDeDnd@mX~VpIzWD`@}Sd_@PvAuFfA_A|Ck@SqCrG{Gh@E~AhAnB{BbCO`AgB~H}e@do@mX_Sju@kd@d[eAlNgFnP@vQrDfKfd@fRrRnQzAxH}EnhBmxBfgDwN~d@{b@v_AiLvjAlHlKf^jzBl}@o|@fIfTvSjIfGpm@`VrNnR|YyJ~hAeCoAih@pL}QxIo[zFsYbIcAv@}FzK{zByh@dG{IgwAwe@kBbByu@~F}KkGgEsD"
+    ]
+   }
+  },
+  {
+   "id": "arabia",
+   "name": "Arabian Peninsula",
+   "release": "routing-arabia-51426531715-1",
+   "bbox": [
+    34.445,
+    11.378,
+    60.935,
+    32.513
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "}fj@w`hAcH{QesIxjE_Sg@y_AyPeRwF?g@}GsDaHaAvGiv@_b@wb@gBoCyZat@co@tn@eFfBwBJcFs@yDwCuBcFwi@{lCa@mFzIwoAzA_Hlx@sjBpqB}}ChEaxAiu@yc@oDqD}@qBk@}BWkGfAy\\zCiOMeLjA_@WgCrG}Gh@C|AjApB}B`CObAiB~H{e@fo@oXk@vB\\Pru@ez@nkCgiCbW}qCwTk^i^a]gPiT{BcPjBqHzHkDloAoInr@qg@f~AymE`wE`nBrxCrlChcBj_EvmEghBvh@pnEohA|`@h@lL}}Azf@~hCxfIxDlp@qo@xtAiNdL}j@r^_nBveAyfApZCmLYMg`At|@cbD`vAVJvYiKhxAi^RlB"
+    ]
+   }
+  },
+  {
+   "id": "iran",
+   "name": "Iran",
+   "release": "routing-iran-51426531715-1",
+   "bbox": [
+    43.62,
+    24.052,
+    63.343,
+    40.105
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "{skAihtAkE~AaF@kEcBkD}CyBgFo@gJmEiAiBoAkHkLkBcGWqHV{CjBaHxGsJpC}GfBsBbIiErFaG|AaEtCoEpEgDbBmKXkIcAgFAiHyIqLcB{GmCqCyDoK{CqCqA_CoB{IeIwR}CuODmIjBwHvAaCtPwTfHgFpFwAzBBvBb@fDtBvKgAbFdArCkDzBg_@vQ_tAZF_At_Bb@B`d@chDOYiSCh]yeC\\}JuDmKeIqDmP{UaLo\\eB{U`@mVgEgHyAgIeAeYPqClA_FoAuG?{G|@_ItCmGrNwJd@wGfGwZrCqHEuH`@oCi@gFf@iI~DqQzBgE`@gGl@_C`AqBlDiDbIyD~CUv@}G`GiSvCsDxNyKBci@vAoGjAmBfEyCrH}BrE@`Fn@fOoCrSy@xC\\tHcAvERtDpAaIrT~KbE~B?x@fDhJwAlZdHjEdHf@lD|LmHrl@pA`BgCbEzCtJzLlDd@ty@gOtk@rAfFet@fCoCfBHhJ{B~DFbArApFc@`{@tw@h\\i\\fFQjCeCpCsAdHkB|FgCbAyAvVym@nHwWfPb@vN_CdQe@lNuCaBeO~AwDnEqBd]~Gh@fH_@xNdR`_@bC~Bp@rRzOfCrDwBlb@vMlmAtJouAnlFsI~l@s}@fJoGnE~T`o@bo@`m@_CtdBc}E|}FR^dKmEcN~g@eM|OaCvBkApCsThOo@hIqBv@sBhD{DlCmCbFcBxAeFlBgONw@dF_AzBsAjBoEzCmFx@s[DuQ}FeDzBmE|G_FbCcCXw@~FeAlCaJrPkHtIsDlIoBdTcC`GgExDoJrDuFp@cDa@sH~J{PzL{DxF_ErCeGjAcCKwKcEiInCmFBoBg@gEqCoDeAcE{EuFiByDmEaOiKsCjAwDf@wAlCoCnCYnF}AbGwC|FeB`BiFtBqHd@kBhAqAjCyDtDuJpF{Cd@aGvF_GlAmFKcEhCyBl@kFB{BzCmF~CaC^iEIeAfAu@jDuCvFoEjDkFdAoHk@mBa@yGgEgGzB_IGgH|A{DHaFzBkGToFtC"
+    ]
+   }
+  },
+  {
+   "id": "kazakhstan-west",
+   "name": "Kazakhstan west of 67 degrees east",
+   "release": "routing-kazakhstan-west-51426531715-1",
+   "bbox": [
+    45.949,
+    40.792,
+    67.552,
+    54.884
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "s~|AmlyAsCvI{EvF}BfAaGZwe@kT{BiBkErCeGZae@_HyDoD_DiLcLcB}EeCsMsVsB{HYyD?aEbA_KvFoPwFcAiEaFsDkJm@_EGwK}CkGgLoEuEoEmA}CsAaKTePyB_F_B_KwPiR{GuJyCcIu@wKLwErAwOnAyETeQp@cFwFcf@YqJR{DbB{IjAsCrHoHUwWbAgJtI{^rEqG~CwA|@mFzDiKW}SfAaJjCwGdBuKlJiTeDkBoEsHoH{UuAwHkAss@fB}LqAmF_@mEPeX}@mIEgEz@}J|GyU`BuDzBgCvJuHx@uRaCoBqD_H_BqJKgElBwYbCsHlCyC@}BeB{LiB]qCfQ_EjJo@xO{BjHuDjHmEzE{AbGgDbFeIlGiGb@gG_CaF}EyCwI}@sNoDqH|J_@|GxLzCoCGqJyHkOEmEuGeU{ISm@bHiEHqAxFoFBkGsPwCAcCqPGwKzAqLUaJfBgH_AkEcFH_BzOgBjGXfJ{B|Gw@~KkFfAkFmEsCnF]bMcC@EsGeBm@KqC_EsDiBfDO~GaBJyA_IJoDoBLmByHZiEhBc@PuC^c@y@sGhAoBsAiBBqD_A{HO}\\uFgc@mDmi@_Giq@q@aUnCiJqJmA{AyK_DeBt@wPaCmBs@mMrDeBoMamADkMjyYfGxBLjFtBfBdBbDfGrAxHa@j]sB`HyAlBeF~B_a@fG{AzTwB~F{DhDeFx@_ZIeVxFyV|OsGxOaDnE`BpG^fJ{C`hAvFls@d@f\\m@jJyCfH}l@rv@}DzCsCp@q`@fy@mHp]wIdXqJxTr[p|BbwEz@fFz@dEfDlArBbBxGtD~]SzGsAnK{AbGwClEyS~RyOtKkE~AoMdWnBrWlGh\\dS`]vBnGlC|Q?pDoAtIsDpGaCfCkA?_JqRmuAfzAggAfuAku@oQil@]Gd@lL`[iICwLfRmL~c@iFvGoJxGyFnByFc@mBgAaBiB_D}HiVnTChCjBfDrAvHC~I{ApIuG~SmAzCmErFaQlHwGh@"
+    ]
+   }
+  },
+  {
+   "id": "kazakhstan-east",
+   "name": "Kazakhstan east of 67 degrees east",
+   "release": "routing-kazakhstan-east-51426531715-1",
+   "bbox": [
+    66.453,
+    40.239,
+    87.834,
+    55.498
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "mtnAs|bCBd_@aAtI_DdHkBpB{FfCaCNmoY|FcIqu@HgUkEqF_@uFn@_NeMHsB{ZoG}GuBqIyAcp@rFmAfLo[cGsNK}VbLqLfLbArKsR`\\|CrBgWaGyCp@eOmFa@NyLzEcH`C`@lDqi@fFiFz@iKyF{Od@_KpLlDW~M`CF|@fCnJzFlCeM}EoHl@qHeCyDhCq]yEaCeG}RGqNmIoUkCzAsQgx@yE_k@hCqBhOfIzElOjm@gsAbtAsnAzaAyq@aFiZmGjBgEcAGoGyEuDpEa^|CyAxHjDJuRtLqEKqGsCqDzD_X{A_KjAeKsDeHwDWcD{VEmUhG_WfEkI~O}OxMiA`CmUzHcW|GnAfAmDpGcGvE}Ac@mE`@uLvD_`@}C{NyEkI_E{@R{L~JYrU}Mt@oQYg]tJlBlFrC`EhGhAbDhAnIvIdDdQ~QzCpIfF~Vf@jDZfKh@Zjd@wFzMb@xFhBzJxGfEtEnAjCdBbIb@pN`H~OnApJYrJu@dDcDpGP|m@uFrZ`WvHdd@~UzDTzBwCbCyAlQ}FbGd@jFtDhDdHhClS?pD{@xHb@rNeAbHoCjGrArFlGpa@\\hKfDsAdCM`IxAbOiAjEaCdJiBtTsLzXaCpInBpBvAhCxDnDl@tBjA`EhFbChIdGTrGg@~IhArExC~CrFpAlHt@jLFnD_AlI_DjG}EtCw@tOeAtGeC`FqEtFaDvHqA`BkAfOkAlGr@f[wCtR_@pLb@nMO~CcBdHvBtIL`Ed@|XeAbPrBtDt@nCf@zHsBbXIpJq@nDsEdPKpEyAbHaIfNb@~D`B|FXdEdJfBlDyB`Ce@bGb@rIfGpAvBdBbHHdImAhPqCtHSfHu@vGuFrOOlCcBfINnFS|D_CxJx@xIKhEzAxApUhK|ChE`DxIlGxG~AlGDjKpEtF`HnPt@bCjAnKrEtD~ClF~BbOtFjDvDrI~Af@xExDpJo@~Ez@`BdAxCpEnCfI\\bDKrJgAzKyAhG}JfQiCjHmEbF"
+    ]
+   }
+  },
+  {
+   "id": "mongolia",
+   "name": "Mongolia",
+   "release": "routing-mongolia-51426531715-1",
+   "bbox": [
+    87.215,
+    41.185,
+    120.484,
+    52.185
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "we`Bm|cFnoAvu@`PZqJixBzBu]hBkIxScd@h[ke@bC}BnTkL|RgD`GX`CdAdFrFbDtIvE~S`ApJ{Chw@ngA|hDrq@ztCN`J]fDiR|hAvDtCbh@qT|Lr@vFlBlEhFbjA|wBv@`Ed`AljIWnHmh@puDcC|HoSb_@pDzjBcH~aCuSnEsBhs@xH|PtDm@uCbEuuArsA_l@haDcKhrAyAdIcDrGeBhBcFdCyb@xIiF{@uVoMiYc@wt@dh@eIlr@i@`DcChHck@jhAaYhRmFb@cPqAYyd@cNyPuzAcmG~Po`A~@wo@h_@cWr@os@tIelBoIeq@mQqJePtPgUbKc\\qOyj@ks@zZilBbUkbB`NjCrg@o\\rIkh@zDwEeOiyB~A{]xAwLtAq@rAuKOeKu@{@zAwQnTsfAzi@qxBmOw_D]eSgRcXeF}NaTot@`Fcj@bM{PlDqZqIaZ"
+    ]
+   }
+  },
+  {
+   "id": "central-asia-south",
+   "name": "Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan",
+   "release": "routing-central-asia-south-51426531715-1",
+   "bbox": [
+    51.844,
+    35.133,
+    80.702,
+    45.609
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "morAco{CvAuG|J}MnBcBtOuFrBi@xFPrFtC`E`GpKn`@n]pvArS~XnCxFn@lCf@fHE~f@zQlJ|DdDjJzPzBbHxBd^RpWmAzGgAvBwD`DzB|JjNz`@r@fCj@lGhFy@bFd@dKjDrCfC~JiDzDe@`O}e@nDwFd]mObi@oNjBCtHjAhF~BbBbBvCdGvExPuBrX{BtBMfDuOWw@yKa@Ey@nVfCjCrEhWgArLiJYOVhAjZxCbD~@nGtBxDHlBvKtGrAnSnQ~]XrI_EvEeQ|FqHq@_CaA{DG}@`@yCuAsBp@}I{AgBTqBuBkCjO}@|@KtA_F_Ac@s@_EsAwHdEmApCuD~Oq@XMz@t@h@vDnKFtAxBWnFnFvABt@jCxHdIp@`DfCFbA{DdFuAvErCzBpC?lBsAxHMlZ|A|@lDbEtBh@tFiE`EvC~BjG{B`GqEvEaApCr@~@tC|RzD|JrDtFdDfMDnAqDjE}ClG}CD@j`@_JtLrBbq@oJ~ZrOlKlE~l@|u@lLlRvh@|E|l@vFiBtQxHnMdc@d@lRwWpv@oHbH}S|Dqb@cBa@nu@q]|YoAvPmHxHiJzA}It_@Z~^_Nj_@aCrZaRtHzB`LcCrb@zHbCt@~GQli@bFhSFzDjDdCfEnJnFnD|@}@tCN~B|Dr@pAa@`DxDfKpFfUwB|gCakG]cf@eiAsJgiAzCmJbWwg@pf@oYyAc^ecF@wd@oaD`v@{gCp`AwtAiEssDh\\ke@xYaKaDuPxe@p@pW|DfBga@rk@eLq@i{@nDcVjDc@zDt@zEpFnNu^{AeHaDpAgEh@oFEa@hBoA`@}@k@WuCd@_DyEyFkF{KqF}@aAsFiADa@y@_@wBd@cAm@kCHcAoEcC}@{DwBiCgY{l@kJw`@}B\\}OgG}C_JqC{Ds@FF_E}@g@cAy\\~BcY~MkcAa_@oIyJsYwAeOxGoUvGePrDuMxA_Kb@mKpAqLiHeFOeF|@yc@uBqRB{NtAw\\fAay@`Eqj@rFKpKy]pAgP`CcDS[kS{@"
+    ]
+   }
+  },
+  {
+   "id": "au-east",
+   "name": "Australia east: Queensland, New South Wales, Victoria, Tasmania",
+   "release": "routing-au-east-51316145402-1",
+   "bbox": [
+    137.648,
+    -56.853,
+    161.647,
+    -8.851
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "roiAapqGebGc@uGmAumH_@ghDSErfDI~BuAhF_DlDsEzAsvQe@_cGotAhLePyxDmx@cGmnAjBwa@yNIyBaGrJoUuAaRhJJkCa[{b@oq@Gy@lvQezFbcCw`Hn|B}b@fkIor@~N~b@VF~sEkrKbbKtnAgMp~Ob@?f@mTxdBrdENnIdT{mBds]a}W`eBldPoHfnJ{ca@lyENhxC}cArBBj@lk@nU"
+    ]
+   }
+  },
+  {
+   "id": "au-west",
+   "name": "Australia west: Western Australia",
+   "release": "routing-au-west-51345669215-1",
+   "bbox": [
+    109.941,
+    -41.155,
+    130.306,
+    -12.662
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "pvWcj{Fl@oF`CoEbEsCfF_AdxBrKz{_@wA`oF{]cJhXL^n}Iut@xFxwf@uhv@kUvB_wMpFgXcF{[~CiwRQQwRp@",
+     "va{@g~zFshHDqmRv@pn]g@"
+    ]
+   }
+  },
+  {
+   "id": "au-centre",
+   "name": "Australia centre: South Australia, Northern Territory",
+   "release": "routing-au-centre-51345669215-1",
+   "bbox": [
+    128.68,
+    -39.819,
+    140.996,
+    -9.981
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "|`\\y}zFuwFhSeWapCg`@}bItwEegGh_EhvC|nQCJozDxsNGf@jAp}F?|iB|u@uyGdgTg}EnJiuB?woFH"
+    ]
+   }
+  },
+  {
+   "id": "nz",
+   "name": "New Zealand",
+   "release": "routing-nz-51316145402-1",
+   "bbox": [
+    -179.956,
+    -56.744,
+    179.969,
+    -28.497
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "nymB{s{Hg_n@T?{za@f_n@^",
+     "f_xAfn~Iej`@G?m{Jlr]yN~d@~bD"
+    ]
+   }
+  },
+  {
+   "id": "melanesia",
+   "name": "Papua New Guinea, Solomon Islands, Vanuatu, New Caledonia, Fiji",
+   "release": "routing-melanesia-51316145402-1",
+   "bbox": [
+    -179.983,
+    -25.069,
+    179.988,
+    2.579
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "bxLauqGk[jIqFOsUiFwDuBmxEq@oTc@dUcRaYs@saAmVopBhc@wPP{L{O_KgQ_IkRwF}RcLam@kCsTqFoSoDuTkIeViFyVeBsN_AaOGy^~@uPlBaP~CaPpE{O`JmWlHaP~JmPfM{OiKgWcHqXuDiYeAaZb@qWzBeWfFkXvHcV|BoUhrAwv@t\\oWfPqPt_@oy@bIkbCr@ooAtLcIhDsViHgScFcTuCcToAcUCaUhAcUtCaUvEsSjKgYxNeWxS{VlTgRbWiO`XqKh[uHb[uDzYeH~[mDzA_YzDeXbIeZbJaUbMgT~OuRxQcPbTgNiEoQsCqQ}AkRc@eRRqRnAkRfCcRzDiQhFgPtGmO~HiNzJiNnPmRzLeLhO{KtPkJrCuZ`GsYlJiXrMqVjKsNb^oa@xQgOhSuLtVcKdXcHdYyDdYiApn@fCpK`Bn[dIpYbMxWlQhThTdQlWpMxYqEzKmRr_@iMtSuVf^uIt\\dp@}oAzoEonCet@wMorE}RkjCJidBmkAlSojCvwA{_Adp@md@raBchAvbSH~t@`cJm_@xMpZeA?vq^cxN??s{JzsBcgDFc@glEtkDqk@lf@M^|A|GtoAfuDiWj{Ao`A~_AcXh\\qFbSgDzRrh@bsCgFbdCazAxzFi`@vy@eR|f@azChmBcUn]mGj[bA~QjHlI?pNfFhDNhGuPAsB`AJrGfAnGMtBkGnLoArAFhEfClDt]?RnB~jA~{BfI|d@wQzIe{@{nAiXeQ[TcCnYwZoSirBJ",
+     "vrYul~Hhh@dEgfBwk@eM_|CWAeF|c@@t^rDjc@zEzYnGhY`f@|T",
+     "vbf@smpI[r@n`@zu@]y|@",
+     "fyPclrGLg@yBTDT",
+     "n~g@vvxIrrEl`CiIvv@o`SIb{Bm`DlCg@v|AmcA"
+    ]
+   }
+  },
+  {
+   "id": "pacific-islands",
+   "name": "Polynesia, Micronesia and the small Pacific states",
+   "release": "routing-pacific-islands-51316145402-1",
+   "bbox": [
+    -179.987,
+    -31.529,
+    179.991,
+    22.015
+   ],
+   "outline": {
+    "precision": 3,
+    "rings": [
+     "_gDsacIu^pQxy@`hAzGzSbjE~yN{}Jhfd@xpEhgG_Uf{C{m@dFsw@qAmdNmbHsCa^ckB{cEr^qdEO]{ePiUs]qbu@|}FuH@]b{WarJ|fLkdGnfC@PxtVgHlmCgfC~sBgeDkU",
+     "anBqfhIG`@zADIW",
+     "j{@kpgIyVa@~bEnUMQ",
+     "dgXgp~IrQr[mvEb}GouIrxBhCmjGuQ}gD",
+     "xca@|fwI}sAt|@lFrK{aCnxCamArAd@vAcHeAqK\\gDaDyjOzD`ZgPlMkUjPwSnReQ`TgNnV{KxXaIv|@il@z[_PfQ{FzQgEta@qEcrA{y@wF|N{fG`_BkWsJsB}G[IizDvaDg{FNwsC{pj@boCooD|eEyt@zwBsZzhLkmJv}D}`@soJsnMzxEe|Gdk]_~CnwMdwQw|KhpZbVb~ByoIrhN_PhIVn@~}BziAbq@dpDaQ`aAjrDheDhf@fwCk_AfdC",
+     "nfL~~eI~vArMksCsjOxlAuxBlu@owAxc@s}@|_Dd\\@c@y`Dg\\khDlpG",
+     "ymCdz|Hm@@b@dARQ",
+     "d}]vunIubBpxC`@bAfnCijD",
+     "hvD|f~IbP~@`]fFu}BA`\\_FzOcA"
+    ]
+   }
+  }
+ ]
+}
