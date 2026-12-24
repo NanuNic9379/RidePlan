@@ -14,7 +14,7 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
     BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.SAFE_RANGE, WidgetSlot.KM_SINCE_REFUEL), WidgetTap.GARAGE),
 
     /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
-    FUEL("fuel", listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
+    FUEL("fuel", listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.LAST_REFUEL, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER), WidgetTap.GARAGE),
 
     /**
      * "Go to" tiles (#755): the saved places in the order of the Home row, one tap each. The slots only mark
@@ -58,6 +58,9 @@ enum class WidgetSlot(val id: String, val group: WidgetSlotGroup) {
 
     /** Km the estimated fuel still takes the bike (the cautious 85% of the range). */
     KM_LEFT("km_left", WidgetSlotGroup.FUEL),
+
+    /** When the last fill-up was (#887): "Today", "2 days ago" or the date; "–" when none is known. */
+    LAST_REFUEL("last_refuel", WidgetSlotGroup.FUEL),
     SAFE_RANGE("safe_range", WidgetSlotGroup.FUEL),
     FUEL_NEXT_RIDE("fuel_next_ride", WidgetSlotGroup.FUEL),
     COST_NEXT_RIDE("cost_next_ride", WidgetSlotGroup.FUEL),
@@ -160,7 +163,7 @@ const val WIDGET_MAX_SLOTS = 12
  */
 @Serializable
 data class WidgetConfig(
-    val version: Int = 1,
+    val version: Int = CURRENT_VERSION,
     val preset: String = WidgetPreset.CUSTOM.id,
     val slots: List<String> = emptyList(),
     val tap: String = WidgetTap.OPEN_APP.id,
@@ -169,7 +172,7 @@ data class WidgetConfig(
     val theme: String = WidgetTheme.WALLPAPER.id,
     /** Show a pin and a number instead of the name of each place (#755): for a home screen others can see. */
     val hidePlaceNames: Boolean = false,
-    /** The "Filled up" and "Fuel station" buttons on this widget (#878): off until the rider turns them on. */
+    /** The "Filled up" and "Fuel station" buttons on this widget (#878): on by default for the fuel preset (#887); the rider can turn them off. */
     val fuelButtons: Boolean = false,
 ) {
     val presetValue: WidgetPreset get() = WidgetPreset.of(preset)
@@ -205,11 +208,46 @@ data class WidgetConfig(
 
     /** A preset's own slots and tap, keeping the rider's options (hide, theme). */
     fun withPreset(preset: WidgetPreset): WidgetConfig =
-        copy(preset = preset.id, slots = preset.slots.map { it.id }, tap = preset.tap.id)
+        copy(preset = preset.id, slots = preset.slots.map { it.id }, tap = preset.tap.id, fuelButtons = preset == WidgetPreset.FUEL)
+
+    /**
+     * A config saved before [CURRENT_VERSION] (#887): a fuel widget whose slots are still an older default list moves to the
+     * current default, and its fuel buttons go on (a version 1 config cannot tell "turned off" from "never set"). Slots the rider
+     * changed stay. Runs once: the result is version [CURRENT_VERSION], so a later explicit "off" sticks.
+     */
+    fun migrated(): WidgetConfig {
+        if (version >= CURRENT_VERSION) return this
+        val fuel = presetValue == WidgetPreset.FUEL
+        val old = fuel && slots in OLD_FUEL_DEFAULTS
+        return copy(
+            version = CURRENT_VERSION,
+            slots = if (old) WidgetPreset.FUEL.slots.map { it.id } else slots,
+            fuelButtons = if (fuel) true else fuelButtons,
+        )
+    }
 
     fun encode(): String = json.encodeToString(serializer(), this)
 
     companion object {
+        /** 2: fuel buttons on by default and the fuel tiles of #878 (see [migrated]). */
+        const val CURRENT_VERSION = 2
+
+        /** The fuel preset's slots before the fuel-left tiles (#878): the 4 and the 10 slot versions. */
+        private val OLD_FUEL_DEFAULTS: List<List<String>> = listOf(
+            listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP),
+            listOf(
+                WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP,
+                WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY,
+                WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE,
+            ),
+            // The default of #878, before the last-refuel tile.
+            listOf(
+                WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE,
+                WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE,
+                WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE,
+            ),
+        ).map { list -> list.map { it.id } }
+
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
 
         /** The preset's defaults as a new widget starts. */
@@ -219,7 +257,7 @@ data class WidgetConfig(
         fun decode(text: String?): WidgetConfig? {
             if (text.isNullOrBlank()) return null
             return runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
-                ?.let { it.copy(slots = it.slots.take(WIDGET_MAX_SLOTS)) }
+                ?.let { it.copy(slots = it.slots.take(WIDGET_MAX_SLOTS)).migrated() }
         }
     }
 }

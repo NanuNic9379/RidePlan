@@ -100,9 +100,11 @@ import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.GroupLinkRenewalHost
+import io.github.nanunic9379.rideplan.ride.RideDetails
 import io.github.nanunic9379.rideplan.ride.RideGroupCard
 import io.github.nanunic9379.rideplan.ride.RideGroupKey
 import io.github.nanunic9379.rideplan.ride.RideLink
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.ShareDialog
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -156,6 +158,23 @@ internal fun deleteRide(store: ProfileStore, saved: SavedRide, message: String, 
 }
 
 /**
+ * Duplicates the [selected] rides of the list in one save (#849); the snackbar's Undo removes the
+ * copies again in one save. Returns the id of the first copy, or null if nothing was copied.
+ */
+internal fun duplicateRides(
+    store: ProfileStore,
+    selected: Set<String>,
+    copyName: (SavedRide) -> String,
+    message: String,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+): String? {
+    val (fresh, newIds) = store.data.duplicateRides(selected, copyName, store.time()) ?: return null
+    store.update { fresh }
+    undoSnackbar(message) { store.update { it.deleteRides(newIds.toSet()) } }
+    return newIds.first()
+}
+
+/**
  * Deletes the [selected] rides of the list with their recorded tracks in one step (#614); the
  * snackbar's Undo puts all of them back where they were. [message] says how many went.
  */
@@ -187,6 +206,7 @@ internal fun RideShareHost(
     var qr by remember { mutableStateOf<String?>(null) }
     val share = actions?.shareGpx
     val groups = platform?.nostr?.groups
+    val identity = store.data.shareIdentity(platform.shareKey(), platform.storedShareKey())
     if (saved != null && share != null) {
         val id = saved.id
         val ride = remember(saved) { saved.toRide() }
@@ -196,8 +216,10 @@ internal fun RideShareHost(
             canRideTogether = groups != null,
             inGroup = groups?.groupFor(id) != null,
             gpxMode = store.data.settings.gpxMode,
-        ) { out, asLink, together, mode ->
+            identity = identity,
+        ) { shown, asLink, together, mode ->
             onDismiss()
+            val out = identity.stamp(shown)
             if (asLink) qr = savedRideLink(store, rides, saved, out, groupKeyToShare(groups, id, together, store.data.profile.name, name))
             else {
                 store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
@@ -504,6 +526,11 @@ fun RideDetailPage(
                 }
             }
         }
+        // Who made the ride and who sent it (#847); the outings count only for a ride that is kept.
+        RideDetailsCard(
+            RideDetails.of(saved.toRide(), if (received == null) saved.ridden.size else 0),
+            onTimes = { sheet = DetailSheet.HISTORY },
+        )
         val rows = buildList {
             if (saved.stops.isNotEmpty()) add(DetailSheet.STOPS)
             if (saved.stops.size >= 2) add(DetailSheet.RIDE_SHEET)

@@ -187,7 +187,7 @@ object PlanDays {
         return PlannedDays(ride, stages, rows, shift, stopKm)
     }
 
-    private fun place(stage: Stage, start: Boolean): PlanPlace {
+    internal fun place(stage: Stage, start: Boolean): PlanPlace {
         val stop = if (start) stage.stops.firstOrNull() else stage.stops.lastOrNull()
         val index = if (start) stage.startStop else stage.endStop
         val town = if (start) stage.startTown else stage.endTown
@@ -230,6 +230,9 @@ object PlanDays {
         return out.copy(stops = stops, dayCap = null)
     }
 
+    /** How many days the ride has for "Go day N" and the day-done line; 0 when it has no days. */
+    fun dayCount(ride: Ride, towns: List<Town>): Int = if (Stages.active(ride)) Stages.split(ride, towns = towns).size else 0
+
     /** Day [day] (1 = first) of [ride] as a ride of its own, for "Go day N"; null when the ride has no such day. */
     fun slice(ride: Ride, day: Int, towns: List<Town>): Ride? {
         if (!Stages.active(ride)) return null
@@ -241,7 +244,11 @@ object PlanDays {
         if (!Stages.active(ride)) return null
         val stages = Stages.split(ride, towns = towns)
         if (day < 1 || day >= stages.size) return null
-        return io.github.nanunic9379.rideplan.nav.DayDone(day, stages.size, stages[day].seconds.takeIf { it > 0 }?.times(pace))
+        val next = stages[day]
+        return io.github.nanunic9379.rideplan.nav.DayDone(
+            day, stages.size, next.seconds.takeIf { it > 0 }?.times(pace),
+            nextFrom = place(next, start = true).name, nextTo = place(next, start = false).name,
+        )
     }
 
     /**

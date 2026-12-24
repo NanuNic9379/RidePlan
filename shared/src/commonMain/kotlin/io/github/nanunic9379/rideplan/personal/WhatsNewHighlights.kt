@@ -87,7 +87,12 @@ import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
+import io.github.nanunic9379.rideplan.resources.whats_new_1301_ride_details
 import io.github.nanunic9379.rideplan.resources.whats_new_1302_shorter_variant
+import io.github.nanunic9379.rideplan.resources.whats_new_1298_location_off
+import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
+import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
+import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -543,6 +548,26 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area),
             ),
         ),
+        // The location button explains and opens the phone's location settings when location is off (#846).
+        WhatsNewRelease(
+            1298,
+            listOf(Highlight(AppIcons.MyLocation, Res.string.whats_new_1298_location_off)),
+        ),
+        // Duplicate several rides at once from the selection bar of the Rides list, with Undo (#849).
+        WhatsNewRelease(
+            1299,
+            listOf(Highlight(AppIcons.Copy, Res.string.whats_new_1299_duplicate_many)),
+        ),
+        // Rides list: the magnifier shows only when the list is long; one sheet sorts and filters by length, duration, dates, bike; active filters are chips (#845).
+        WhatsNewRelease(
+            1300,
+            listOf(Highlight(AppIcons.Search, Res.string.whats_new_1300_rides_filters)),
+        ),
+        // Ride details: Created by and Received from on the ride page, the nickname that travels with a shared ride and its switch (#847).
+        WhatsNewRelease(
+            1301,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_1301_ride_details)),
+        ),
         // Fix it also offers the shorter variant of the ride when it gets there in the light: distance, arrival and what it fixes shown first, Undo after (#768).
         WhatsNewRelease(
             1302,
@@ -552,6 +577,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1303,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_1303_old_route)),
+        ),
+        // Day by day: "Day N of M done" on the Ride Display at a day's end, only the next day of the Ride plan has Go day N (#821).
+        WhatsNewRelease(
+            1304,
+            listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_1304_day_by_day)),
         ),
         // A richer guided tour: steps for groups, Ride plan, Fix it, own pace, rides search and widgets, and the functions each More features step covers (#885).
         WhatsNewRelease(

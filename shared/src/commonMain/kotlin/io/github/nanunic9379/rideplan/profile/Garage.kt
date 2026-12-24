@@ -383,6 +383,8 @@ data class AppSettings(
     val ztlAvoidOffered: Boolean = false,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
     val offlineMapNotice: Boolean = true,
+    /** The location button explains and opens the phone's location settings when location is off (#846); one switch of the map layers. */
+    val askToTurnOnLocation: Boolean = true,
     /** Say so, once, when a photo layer is switched on with nothing to show (#844); one switch of the map layers. */
     val photoLayerHint: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
@@ -405,6 +407,11 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /**
+     * Send the profile nickname as "Created by" and "Received from" with the rides this rider creates
+     * or sends (#847). Off: they go out as unknown. The nickname is the profile's, see [Profile.name].
+     */
+    val shareNickname: Boolean = true,
     /** Warn on the ride sheet when a ride received by link computes differently from the sender's (#105). */
     val routeDiffWarning: Boolean = true,
     /** After a route update the map shows the old road in grey under the new one (#159). */
@@ -495,6 +502,12 @@ data class AppSettings(
      * the phone, never sent anywhere. Off: the map's time everywhere.
      */
     val riderPace: Boolean = true,
+    /**
+     * Day by day navigation (#821): a multi-day ride is ridden one day at a time, the Ride Display says "Day N of M
+     * done" at a day's end and only the next day of the Ride plan has "Go day N". Off: every day has its button and
+     * the end of a day asks what to do next.
+     */
+    val dayByDay: Boolean = true,
     /** The sunset and cold hints as a banner under the turn arrow in navigation (#231). */
     val rideHints: Boolean = true,
     /** Each hint is also said once per ride, unless the voice is muted (#231). */
@@ -569,6 +582,10 @@ data class AppSettings(
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */
     val updatedBadge: Boolean = true,
+    /** The Duplicate button in the selection bar of the Rides list (#849). */
+    val duplicateInSelection: Boolean = true,
+    /** The search and the filters of the Rides list (#845); off = a plain list. */
+    val ridesFilters: Boolean = true,
     /** Show saved places with a photo on the map (#254, #607). Saving the first one turns it on. */
     val photoSpots: Boolean = true,
     /** Show where photographers say they are on the map (#607). Saving the first one turns it on. */

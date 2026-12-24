@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.personal.shareKey
+import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.SideEffect
 import io.github.nanunic9379.rideplan.ui.AppScreen
@@ -172,6 +174,8 @@ import io.github.nanunic9379.rideplan.resources.room_share_ended
 import io.github.nanunic9379.rideplan.resources.plan_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
+import io.github.nanunic9379.rideplan.nav.LocationGate
+import io.github.nanunic9379.rideplan.nav.LocationGateDialog
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
@@ -528,9 +532,23 @@ fun App(
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
                         onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = rides.quickOrigin } else rides.navigating = false },
                         // Arrived at the finish of a saved ride: its road data can go now (#418). An approach to a ride's start is not that.
-                        onArrived = { if (rides.approachTo == null && dayDone == null) rides.savedId?.let { rides.arrivedRideId = it } },
+                        onArrived = {
+                            if (rides.approachTo == null && dayDone == null) rides.savedId?.let { rides.arrivedRideId = it }
+                            // The end of the last day closes the trip: the days start over (#821).
+                            val last = rides.navDay
+                            val id = rides.savedId
+                            val days = io.github.nanunic9379.rideplan.ride.PlanDays.dayCount(ride, rides.planTowns)
+                            if (rides.approachTo == null && store != null && id != null && last != null && days > 1 && last == days) {
+                                store.update { data -> data.markDayDone(id, last, days) }
+                            }
+                        },
                         // Go day N, not the last: arriving closes the day (mark it done, then the next day), not the ride.
                         daySlice = dayDone,
+                        dayByDay = settings?.dayByDay != false,
+                        onDayDone = { d ->
+                            val id = rides.savedId
+                            if (store != null && id != null) store.update { data -> data.markDayDone(id, d, dayDone?.days ?: d) }
+                        },
                         onNextDay = { rides.navDay = (rides.navDay ?: 1) + 1 },
                         continueWith = rides.approachTo?.let { id ->
                             store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
@@ -632,10 +650,10 @@ fun App(
                         } } else null,
                     )
                     }
-                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces, roadConditions)
@@ -733,6 +751,8 @@ private fun MapScreen(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
     rideGroups: io.github.nanunic9379.rideplan.social.RideGroups?,
+    /** The nickname and key that go with a shared ride (#847); null = none. */
+    shareIdentity: io.github.nanunic9379.rideplan.ride.ShareIdentity? = null,
     /**
      * Sharing the position with the ride group outside a ride (#617); null = not on this platform. No default on purpose:
      * the Explore map once left it out and so never listened to the groups' members (#856).
@@ -867,6 +887,8 @@ private fun MapScreen(
         }
     }
     var selectedPriceId by remember(ride) { mutableStateOf<Int?>(null) }
+    val dayByDay = store?.data?.settings?.dayByDay != false
+    val savedDaysDone = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.daysDone ?: 0
     // The Ride plan (days and fuel stops): what the ride needs, from the same ranges and prices as the rest.
     val planSettings = cheapSettings
     // The inputs of the Ride plan (#829): the rider's pace, the towns along the road, the fuel layer and the kept
@@ -1128,6 +1150,58 @@ private fun MapScreen(
     var locating by remember { mutableStateOf(false) }
     var locateFailed by remember { mutableStateOf(false) }
     var exploreFailed by remember { mutableStateOf(false) }
+    // Location is off or refused for good (#846): the dialog that sends the rider to the right settings.
+    var locationGate by remember { mutableStateOf<LocationGate?>(null) }
+    var waitingForLocationSettings by remember { mutableStateOf(false) }
+    fun locateMe() {
+        val nav = navigation ?: return
+        exploreLocating = true
+        scope.launch {
+            // The permission just given may leave the phone's location switch off: say so, no endless search.
+            val ask = store?.data?.settings?.askToTurnOnLocation != false
+            if (!nav.locationGranted()) {
+                // One explicit request only: asking again inside currentPosition() would make a second refusal permanent.
+                if (!nav.requestLocation()) {
+                    exploreLocating = false
+                    if (ask && nav.locationPermissionBlocked()) locationGate = LocationGate.PERMISSION_BLOCKED else exploreFailed = true
+                    return@launch
+                }
+                if (!nav.locationServicesOn() && ask) {
+                    exploreLocating = false
+                    locationGate = LocationGate.SERVICES_OFF
+                    return@launch
+                }
+            }
+            val here = nav.currentPosition()
+            exploreLocating = false
+            if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
+        }
+    }
+    // Back from the settings with everything on: centre on the position without another tap.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, navigation) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && waitingForLocationSettings) {
+                waitingForLocationSettings = false
+                val nav = navigation
+                if (nav != null && !exploreLocating && nav.locationGranted() && nav.locationServicesOn()) locateMe()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    locationGate?.let { gate ->
+        val nav = navigation
+        LocationGateDialog(
+            blocked = gate == LocationGate.PERMISSION_BLOCKED,
+            onNotNow = { locationGate = null },
+            onConfirm = {
+                locationGate = null
+                // Only a page that really opened is waited for: a later unrelated resume must not move the camera.
+                waitingForLocationSettings = (if (gate == LocationGate.PERMISSION_BLOCKED) nav?.openAppSettings() else nav?.openLocationSettings()) == true
+            },
+        )
+    }
     var planSheet by remember { mutableStateOf(0.dp) }
     var loopJob by remember { mutableStateOf<Job?>(null) }
     // Loops answer one start and one riding mode: a change sends the rider back to the form.
@@ -1298,7 +1372,7 @@ private fun MapScreen(
         val screen = maxHeight
         // Frame the ride in the part of the map left visible by the sheet, once the sheet has settled.
         // After an edit on the map the camera stays where the rider is working.
-        LaunchedEffect(ride, rides.panelOpen, peek) {
+        LaunchedEffect(ride, rides.panelOpen, peek, rides.focusDay) {
             if (ride == null || rides.stopsEdited) return@LaunchedEffect
             val wanted = if (rides.panelOpen) SheetValue.Expanded else SheetValue.PartiallyExpanded
             snapshotFlow { sheet.currentValue == wanted && !sheet.isAnimationRunning }.first { it }
@@ -1306,7 +1380,9 @@ private fun MapScreen(
             val covered = (screen - sheetTop).coerceAtLeast(peek)
             // The map viewport already excludes the top bar and the peek (viewportInsets below):
             // the fit padding only adds what the expanded sheet covers on top of that.
-            state.fitRide(ride, PaddingValues(start = 32.dp, end = 32.dp, top = 16.dp, bottom = (covered - peek).coerceAtLeast(0.dp) + 24.dp))
+            // A day of the Ride plan looked at (#821): the map frames that day's road until the plan is closed.
+            val shown = rides.focusDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.slice(ride, d, rides.planTowns) } ?: ride
+            state.fitRide(shown, PaddingValues(start = 32.dp, end = 32.dp, top = 16.dp, bottom = (covered - peek).coerceAtLeast(0.dp) + 24.dp))
         }
         BottomSheetScaffold(
             scaffoldState = scaffold,
@@ -1332,6 +1408,7 @@ private fun MapScreen(
                         onHeaderHeight = { header = it },
                         groups = if (store != null) rideGroups else null,
                         nickname = store?.data?.profile?.name.orEmpty(),
+                        identity = shareIdentity,
                         tollEstimate = store?.data?.settings?.tollEstimate != false,
                         onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
                         routeDiffWarning = store?.data?.settings?.routeDiffWarning != false,
@@ -1742,13 +1819,13 @@ private fun MapScreen(
                     SmallFloatingActionButton(
                         onClick = {
                             if (!exploreLocating) {
-                                exploreLocating = true
                                 exploreFailed = false
-                                scope.launch {
-                                    val here = navigation.currentPosition()
-                                    exploreLocating = false
-                                    if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
-                                }
+                                val gate = LocationGate.decide(
+                                    navigation.locationGranted(), navigation.locationServicesOn(), navigation.locationPermissionBlocked(),
+                                    store?.data?.settings?.askToTurnOnLocation != false,
+                                )
+                                if (gate == LocationGate.SERVICES_OFF || gate == LocationGate.PERMISSION_BLOCKED) locationGate = gate
+                                else locateMe()
                             }
                         },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar + (if (showFab) FabHeight else 0.dp)).padding(16.dp).size(Touch.Glove),
@@ -1773,15 +1850,20 @@ private fun MapScreen(
             }
         }
     }
+    // The day framed on the map belongs to the open plan and to this ride only.
+    LaunchedEffect(planSheetOpen, rides.savedId, ride?.stops) { if (!planSheetOpen) rides.focusDay = null }
     if (planSheetOpen) io.github.nanunic9379.rideplan.ride.RidePlanSheet(
         fuelPlan, if (canAddPlan) ({ addPlan() }) else null,
         onOpenStop = { planStopSlot = it },
-        onDismiss = { planSheetOpen = false },
-        onNotNow = { planNotNow = true; planSheetOpen = false },
+        onDismiss = { planSheetOpen = false; rides.focusDay = null },
+        onNotNow = { planNotNow = true; planSheetOpen = false; rides.focusDay = null },
         // Only for days the ride really has (not the proposal), on a routed ride with navigation.
-        days = plannedDays?.let { pd -> io.github.nanunic9379.rideplan.ride.PlanDaysInput(pd) { d, c -> moveEnd(pd, d, c) } },
+        days = plannedDays?.let { pd -> io.github.nanunic9379.rideplan.ride.PlanDaysInput(
+            pd, daysDone = savedDaysDone, dayByDay = dayByDay, onShowDay = { d -> rides.focusDay = d },
+        ) { d, c -> moveEnd(pd, d, c) } },
         onGoDay = if (navigation != null && ride != null && !ride.straightLines && Stages.active(ride) && rides.route == RouteState.Idle) ({ d ->
             planSheetOpen = false
+            rides.focusDay = null
             rides.navDay = d
             rides.navigating = true
         }) else null,

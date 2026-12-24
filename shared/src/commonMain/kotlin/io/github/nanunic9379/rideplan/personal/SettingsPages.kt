@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -954,6 +955,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.DayByDay,
+            checked = s.dayByDay,
+            onChecked = { v -> store.editSettings { copy(dayByDay = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.RideHints,
             checked = s.rideHints,
             onChecked = { v -> store.editSettings { copy(rideHints = v) } },
@@ -1023,6 +1030,12 @@ private fun PlanningSettings(store: ProfileStore) {
             SettingEntries.OldRoute,
             checked = s.showOldRoute,
             onChecked = { v -> store.editSettings { copy(showOldRoute = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RidesFilters,
+            checked = s.ridesFilters,
+            onChecked = { v -> store.editSettings { copy(ridesFilters = v) } },
         )
     }
 }
@@ -1175,6 +1188,13 @@ private fun LookSettings(store: ProfileStore, rides: RideScreenState, platform: 
 private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
     val s = store.data.settings
     SettingGroup {
+        // The nickname of the profile goes with the rides this rider creates or sends (#847): on, and off sends "Unknown".
+        SettingRow(
+            SettingEntries.ShareNickname,
+            checked = s.shareNickname,
+            onChecked = { v -> store.editSettings { copy(shareNickname = v) } },
+        )
+        SettingDivider()
         // Sharing the position with a ride group outside a ride (#617): off, and always for a time.
         if (platform?.roomShare != null) {
             val durations = io.github.nanunic9379.rideplan.live.RoomShareDuration.entries
