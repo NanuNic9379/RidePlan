@@ -117,6 +117,10 @@ class LivePositions(
      */
     val renewed: StateFlow<Boolean> get() = renewedHeard
 
+    /** Adds [rider] to the heard set; when full the oldest goes, so riders heard later still show their picture. */
+    private fun hearNow(heard: Set<String>, rider: String): Set<String> =
+        if (rider in heard) heard else if (heard.size >= MAX_RIDERS) heard.drop(1).toSet() + rider else heard + rider
+
     private var pictureStore: GroupPictureStore? = null
     private var pictureGroup = ""
     @kotlin.concurrent.Volatile private var picturesClosed = false
@@ -134,8 +138,10 @@ class LivePositions(
         scope.launch(relay.job + Dispatchers.Default) {
             val saved = runCatching { store.load(groupId, clock()) }.getOrNull().orEmpty()
             if (picturesClosed) return@launch
-            pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) } }
-            savePictures()
+            var changed = false
+            pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) }.also { changed = it !== c } }
+            // Nothing new from disk: no rewrite on every reconnect.
+            if (changed) savePictures()
         }
     }
 
@@ -178,7 +184,7 @@ class LivePositions(
                     item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r ->
-                            heardRiders.update { if (r.rider in it || it.size >= MAX_RIDERS) it else it + r.rider }
+                            heardRiders.update { hearNow(it, r.rider) }
                             var changed = false
                             pictureCache.update { c -> c.with(r).also { changed = it !== c } }
                             if (changed) savePictures()
@@ -204,7 +210,7 @@ class LivePositions(
                 if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
             }
             position?.let { p ->
-                heardRiders.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
+                heardRiders.update { hearNow(it, p.rider) }
                 ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 emit(p)
             }

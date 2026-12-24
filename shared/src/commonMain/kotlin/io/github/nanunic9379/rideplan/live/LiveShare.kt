@@ -481,11 +481,12 @@ class LiveShareHub(
         if (e.users <= 0) {
             entries.remove(id)
             e.positions.close()
-            pruneGroupPictures()
+            // Not at once: the rider may Undo a leave, so the check waits and then reads the groups held at that time.
+            scope.launch(sendContext) { delay(PICTURE_PRUNE_DELAY_MS); pruneGroupPictures() }
         }
     }
 
-    /** Forgets the kept pictures of groups the rider left (#892); done when a connection closes and at start, so an Undo of a leave finds them. */
+    /** Forgets the kept pictures of groups the rider left (#892); done at start and a while after a connection closes, so an Undo of a leave finds them. */
     fun pruneGroupPictures() {
         val store = pictureStore ?: return
         val held = runCatching { source?.heldGroups?.invoke() }.getOrNull() ?: return
@@ -493,6 +494,8 @@ class LiveShareHub(
     }
 
     private companion object {
+        /** Longer than any Undo of a leave. */
+        const val PICTURE_PRUNE_DELAY_MS = 120_000L
         const val ACQUIRE_TRIES = 40
         const val ACQUIRE_RETRY_MS = 3_000L
         /** Lets the listener's own subscription settle before it asks. */

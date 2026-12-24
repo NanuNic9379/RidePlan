@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.live
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -77,9 +78,16 @@ class GroupPictureStore(
                 if (groupId !in allowed.value) return@withLock
                 val merged = pictures.fold(stored(groupId).fold(PictureCache(MAX_RIDERS)) { c, r -> c.with(r) }) { c, r -> c.with(r) }
                 val entries = merged.all().filter { it.sentAt >= now - MAX_AGE_SECONDS }.map { Entry(it.rider, it.sequence, it.sentAt, it.picture?.encode()) }
-                write(groupId, json.encodeToString(Saved.serializer(), Saved(1, entries)))
-                // Left or wiped while writing: take it back, so a late save never brings the group's pictures back.
-                if (groupId !in allowed.value) write(groupId, null)
+                // A failed write (disk full, file removed under us) must not crash the app: the next save retries.
+                try {
+                    write(groupId, json.encodeToString(Saved.serializer(), Saved(1, entries)))
+                    // Left or wiped while writing: take it back, so a late save never brings the group's pictures back.
+                    if (groupId !in allowed.value) write(groupId, null)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // ignored on purpose
+                }
             }
         } finally {
             pending.update { m -> val n = (m[groupId] ?: 1) - 1; if (n <= 0) m - groupId else m + (groupId to n) }
