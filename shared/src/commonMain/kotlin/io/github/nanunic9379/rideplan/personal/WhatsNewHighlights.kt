@@ -90,6 +90,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
 import io.github.nanunic9379.rideplan.resources.whats_new_1302_shorter_variant
 import io.github.nanunic9379.rideplan.resources.whats_new_1298_location_off
 import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
+import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -553,6 +554,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1299,
             listOf(Highlight(AppIcons.Copy, Res.string.whats_new_1299_duplicate_many)),
+        ),
+        // Rides list: the magnifier shows only when the list is long; one sheet sorts and filters by length, duration, dates, bike; active filters are chips (#845).
+        WhatsNewRelease(
+            1300,
+            listOf(Highlight(AppIcons.Search, Res.string.whats_new_1300_rides_filters)),
         ),
         // Fix it also offers the shorter variant of the ride when it gets there in the light: distance, arrival and what it fixes shown first, Undo after (#768).
         WhatsNewRelease(

@@ -179,6 +179,8 @@ data class SavedRide(
     val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
+    /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
+    val createdAt: Long? = null,
 ) {
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
@@ -188,6 +190,9 @@ data class SavedRide(
         else -> "$startPlace → $endPlace"
     }
     val lastOpened: Long get() = openedAt ?: savedAt
+
+    /** The day the ride was first added, for the "Added" filter and sort. */
+    val created: Long get() = createdAt ?: savedAt
 
     /**
      * A copy to edit later (#632): same stops, road, options, bike, days and notes, under a new
@@ -199,6 +204,7 @@ data class SavedRide(
         id = id,
         name = name,
         savedAt = now,
+        createdAt = now,
         openedAt = null,
         ridden = emptyList(),
         riddenWith = emptyMap(),
@@ -259,6 +265,7 @@ data class SavedRide(
             id = id,
             name = ride.name,
             savedAt = now,
+            createdAt = now,
             km = ride.lengthKm,
             seconds = ride.route?.seconds?.toLong(),
             source = ride.source.name,
@@ -415,6 +422,7 @@ data class ProfileData(
             favourite = old.favourite,
             notes = old.notes,
             openedAt = old.openedAt,
+            createdAt = old.created,
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
@@ -462,6 +470,7 @@ data class ProfileData(
             favourite = old.favourite,
             notes = old.notes,
             openedAt = old.openedAt,
+            createdAt = old.created,
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
@@ -792,6 +801,7 @@ data class ProfileData(
             val newest = if (old == null || r.savedAt > old.savedAt) r else old
             val older = if (newest === r) old else r
             merged[r.id] = newest.copy(
+                createdAt = minOf(r.created, old?.created ?: r.created),
                 ridden = (old?.ridden.orEmpty() + r.ridden).distinct().sorted(),
                 riddenWith = r.riddenWith + old?.riddenWith.orEmpty(),
                 riddenNotes = r.riddenNotes + old?.riddenNotes.orEmpty(),

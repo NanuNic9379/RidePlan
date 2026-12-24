@@ -92,6 +92,9 @@ import io.github.nanunic9379.rideplan.resources.report_settings_title
 import io.github.nanunic9379.rideplan.resources.old_route_help
 import io.github.nanunic9379.rideplan.resources.old_route_switch
 import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.rides_filters_switch
+import io.github.nanunic9379.rideplan.resources.rides_filters_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_rides_filters
 import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_data
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_recenter
@@ -365,6 +368,10 @@ object SettingEntries {
         "route_diff", SettingsSection.PLANNING, Res.string.route_diff_switch, Res.string.route_diff_help, Res.string.settings_syn_route_diff,
         toggle = switchOf({ it.routeDiffWarning }) { copy(routeDiffWarning = it) },
     )
+    val RidesFilters = SettingEntry(
+        "rides_filters", SettingsSection.PLANNING, Res.string.rides_filters_switch, Res.string.rides_filters_help, Res.string.settings_syn_rides_filters,
+        toggle = switchOf({ it.ridesFilters }) { copy(ridesFilters = it) },
+    )
 
     val MapData = SettingEntry("map_data", SettingsSection.MAPS, Res.string.mapdata_title, null, Res.string.settings_syn_mapdata, page = Dest.MapData) { it?.mapData != null }
     val WifiOnly = SettingEntry(
@@ -445,7 +452,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, ShorterVariant, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, OldRoute,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, ShorterVariant, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

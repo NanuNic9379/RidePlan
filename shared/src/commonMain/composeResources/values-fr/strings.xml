@@ -3694,7 +3694,8 @@
     </plurals>
     <string name="setting_duplicate_selection">Dupliquer dans la sélection</string>
     <string name="setting_duplicate_selection_sub">Affiche le bouton Dupliquer quand tu sélectionnes des trajets dans la liste</string>
-    <string name="whats_new_1299_duplicate_many">Dupliquer plusieurs trajets : quand tu sélectionnes des trajets dans la liste, le bouton Dupliquer les copie tous d’un coup ; Annuler retire les copies. Tu peux le désactiver dans la feuille de tri et filtres.</string>, <string name="location_off_title">La localisation est désactivée</string>
+    <string name="whats_new_1299_duplicate_many">Dupliquer plusieurs trajets : quand tu sélectionnes des trajets dans la liste, le bouton Dupliquer les copie tous d’un coup ; Annuler retire les copies. Tu peux le désactiver dans la feuille de tri et filtres.</string>
+    <string name="location_off_title">La localisation est désactivée</string>
     <string name="location_off_text">Active la localisation du téléphone pour que RidePlan puisse montrer où tu es. Elle ne quitte jamais le téléphone.</string>
     <string name="location_off_confirm">Activer</string>
     <string name="location_blocked_title">Localisation non autorisée</string>
@@ -3702,7 +3703,8 @@
     <string name="location_blocked_confirm">Ouvrir les paramètres</string>
     <string name="location_dialog_not_now">Pas maintenant</string>
     <string name="layers_ask_location">Proposer d’activer la localisation</string>
-    <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>, <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>
+    <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
+    <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>
     <string name="old_route_by">Itinéraire mis à jour par %1$s</string>
     <string name="old_route_reason">Itinéraire mis à jour : %1$s</string>
     <string name="old_route_plain">Itinéraire mis à jour</string>
@@ -3714,5 +3716,27 @@
     <string name="old_route_help">Quand une sortie reçue est mise à jour, la carte montre le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière qui dit qui l’a changé et pourquoi. Tu peux le masquer à tout moment.</string>
     <string name="settings_syn_old_route">ancien itinéraire, gris, sortie mise à jour, itinéraire modifié, organisateur, bannière</string>
     <string name="whats_new_1303_old_route">Quand une sortie partagée est mise à jour, la carte montre maintenant le nouvel itinéraire comme d’habitude et l’ancien en gris dessous, avec une bannière comme « Itinéraire mis à jour par Marco : éboulement sur la SP12 ». La fiche de la sortie indique comment la distance a changé. Masque l’ancien itinéraire d’un toucher, ou désactive-le dans Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour.</string>
-    <string name="old_route_close">Fermer</string>,
+    <string name="old_route_close">Fermer</string>
+    <string name="filter_show_title">Afficher</string>
+    <string name="filter_show_all">Tous</string>
+    <string name="filter_duration">Durée</string>
+    <string name="filter_created">Ajouté</string>
+    <string name="filter_ridden">Dernière sortie</string>
+    <string name="age_week">7 derniers jours</string>
+    <string name="age_month">30 derniers jours</string>
+    <string name="age_year">Dernière année</string>
+    <string name="dur_up_1h">Jusqu’à 1 h</string>
+    <string name="dur_1_3h">1–3 h</string>
+    <string name="dur_over_3h">Plus de 3 h</string>
+    <string name="sort_longest_time">Durée la plus longue</string>
+    <string name="sort_newest">Ajoutés récemment</string>
+    <string name="chip_created">Ajouté · %1$s</string>
+    <string name="chip_ridden">Fait · %1$s</string>
+    <string name="chip_clear">Effacer</string>
+    <string name="chip_remove">Retirer le filtre %1$s</string>
+    <string name="filter_length_range">Longueur : %1$s</string>
+    <string name="rides_filters_switch">Recherche et filtres dans Trajets</string>
+    <string name="rides_filters_help">Affiche la recherche et les filtres dans la liste des trajets. La recherche apparaît quand la liste ne tient pas à l’écran ; les filtres trient et restreignent tes trajets par longueur, durée, dates, moto et plus.</string>
+    <string name="settings_syn_rides_filters">recherche, filtre, trier, liste des trajets, longueur, durée, moto</string>
+    <string name="whats_new_1300_rides_filters">Trajets : recherche et filtres. La loupe apparaît quand la liste est longue, et une feuille trie et restreint tes trajets par longueur, durée, dates, moto et ce que tu as fait. Les filtres actifs s’affichent en pastilles que tu retires une à une. À désactiver dans Réglages, Planification.</string>
 </resources>
