@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan
 
 import io.github.nanunic9379.rideplan.personal.shareKey
+import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.SideEffect
 import io.github.nanunic9379.rideplan.ui.AppScreen
@@ -632,10 +633,10 @@ fun App(
                         } } else null,
                     )
                     }
-                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform?.nostr?.data?.signer?.pubkey), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces, roadConditions)

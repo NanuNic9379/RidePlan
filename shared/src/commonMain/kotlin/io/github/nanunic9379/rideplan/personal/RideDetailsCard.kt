@@ -29,6 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 fun io.github.nanunic9379.rideplan.personal.PlatformActions?.shareKey(): String? =
     this?.nostr?.takeIf { it.data.enabled }?.data?.signer?.pubkey
 
+/** The key kept on this phone even while Nostr is off, to recognise this rider on a stored ride (#847); never sent. */
+fun io.github.nanunic9379.rideplan.personal.PlatformActions?.storedShareKey(): String? =
+    this?.nostr?.data?.signer?.pubkey
+
 /**
  * The permanent Details card of the ride page (#847): who created the ride, who sent it last, and,
  * once it was ridden, how many times. Times opens the list of outings with [onTimes]; the per-rider

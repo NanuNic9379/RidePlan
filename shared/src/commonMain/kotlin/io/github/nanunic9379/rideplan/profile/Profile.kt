@@ -405,8 +405,8 @@ data class ProfileData(
      * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
      */
     /** The rider as the rides they send show them (#847): the profile nickname, the Nostr key if there is one, and the switch. */
-    fun shareIdentity(pubkey: String?): ShareIdentity =
-        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname)
+    fun shareIdentity(pubkey: String?, storedKey: String? = null): ShareIdentity =
+        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname, storedKey)
 
     fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
 

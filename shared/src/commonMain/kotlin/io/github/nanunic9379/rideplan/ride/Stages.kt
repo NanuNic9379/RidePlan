@@ -47,7 +47,7 @@ data class Stage(
     val km: Double get() = endKm - startKm
 
     /** The day as a ride of its own, for a GPX file. */
-    fun toRide(ride: Ride, name: String): Ride = Ride(name, track, stops, ride.source, creator = ride.creator, receivedFrom = ride.receivedFrom)
+    fun toRide(ride: Ride, name: String): Ride = Ride(name, track, stops, ride.source, creator = ride.creator, receivedFrom = ride.receivedFrom, madeHere = ride.madeHere)
 }
 
 /**

@@ -253,6 +253,34 @@ class RideOriginTest {
         kotlin.io.encoding.Base64.UrlSafe.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT_OPTIONAL)
             .decode(link.substringAfter('#')).decodeToString().split('\n')
 
+    @Test
+    fun switchOffDropsAStoredCreatorThatIsMeEvenWithNostrOff() {
+        // Nostr is off: the shared identity has no key, but the stored key still recognises this rider.
+        val off = ShareIdentity(RiderRef("Marco"), share = false, storedKey = key)
+        val received = planned(creator = marco, source = Ride.Source.RIDEPLAN_LINK)
+        assertNull(off.stamp(received).creator)
+        assertEquals(giulia, off.stamp(planned(creator = giulia, source = Ride.Source.RIDEPLAN_LINK)).creator)
+        // No key anywhere: the same profile nickname identifies this rider.
+        val noKey = ShareIdentity(RiderRef("Giulia"), share = false)
+        assertNull(noKey.stamp(planned(creator = giulia, source = Ride.Source.RIDEPLAN_LINK)).creator)
+        assertEquals(marco, noKey.stamp(planned(creator = marco, source = Ride.Source.RIDEPLAN_LINK)).creator)
+    }
+
+    @Test
+    fun aDayOfAnOwnRideKeepsTheCreator() {
+        val own = Ride("Stelvio", emptyList(), stops, Ride.Source.GPX, madeHere = true)
+        val day = Stage(1, 0.0, 10.0, 600.0, emptyList(), stops, 0, 1, false).toRide(own, "Day 1")
+        assertTrue(day.isOwn)
+    }
+
+    @Test
+    fun cleanNicknameDropsSupplementaryFormatCharacters() {
+        // U+E0041 and U+E0001 (tag characters), as surrogate pairs.
+        assertEquals("Marco", RiderRef.cleanNickname("Mar\uDB40\uDC41\uDB40\uDC01co"))
+        assertEquals("a\uD83D\uDE00b", RiderRef.cleanNickname("a\uD83D\uDE00b"))
+        assertEquals("ab", RiderRef.cleanNickname("a\uD82F\uDCA0b"))
+    }
+
     private fun encodeFields(fields: List<String>): String =
         kotlin.io.encoding.Base64.UrlSafe.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT)
             .encode(fields.joinToString("\n").encodeToByteArray())

@@ -119,6 +119,7 @@ fun DaysSection(
         OvernightChips(ride, enabled, onChange)
 
         if (Stages.active(ride) && days.isNotEmpty()) {
+            if (share != null) identity?.let { NicknameNote(it) }
             days.forEach { day ->
                 DayRow(ride, day, fallbackName, share, zones, identity)
             }

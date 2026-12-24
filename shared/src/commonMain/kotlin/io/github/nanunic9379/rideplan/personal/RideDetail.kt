@@ -189,7 +189,7 @@ internal fun RideShareHost(
     var qr by remember { mutableStateOf<String?>(null) }
     val share = actions?.shareGpx
     val groups = platform?.nostr?.groups
-    val identity = store.data.shareIdentity(platform.shareKey())
+    val identity = store.data.shareIdentity(platform.shareKey(), platform.storedShareKey())
     if (saved != null && share != null) {
         val id = saved.id
         val ride = remember(saved) { saved.toRide() }

@@ -31,7 +31,13 @@ data class RiderRef(val nickname: String = "", val key: String? = null) {
                 val c = raw[i]
                 val pair = c.isHighSurrogate() && i + 1 < raw.length && raw[i + 1].isLowSurrogate()
                 when {
-                    pair -> { out.append(c).append(raw[i + 1]); i += 2; points++; continue }
+                    pair -> {
+                        // Supplementary-plane format characters (tag characters, shorthand format controls) vanish too.
+                        val cp = ((c.code - 0xD800) shl 10) + (raw[i + 1].code - 0xDC00) + 0x10000
+                        if (!isSupplementaryFormat(cp)) { out.append(c).append(raw[i + 1]); points++ }
+                        i += 2
+                        continue
+                    }
                     c.isSurrogate() -> {}
                     c.category == CharCategory.FORMAT || c.category == CharCategory.LINE_SEPARATOR ||
                         c.category == CharCategory.PARAGRAPH_SEPARATOR || c.category == CharCategory.CONTROL -> {
@@ -52,6 +58,10 @@ data class RiderRef(val nickname: String = "", val key: String? = null) {
             return spaced.substring(0, end).trim()
         }
 
+        /** Format characters outside the basic plane: tag characters, shorthand format controls, musical formatting. */
+        private fun isSupplementaryFormat(cp: Int): Boolean =
+            cp in 0xE0001..0xE007F || cp in 0x1BCA0..0x1BCA3 || cp in 0x1D173..0x1D17A
+
         /** A checked reference, or null when there is neither a usable nickname nor a key. */
         fun of(nickname: String?, key: String?): RiderRef? {
             val nick = cleanNickname(nickname)
@@ -66,12 +76,26 @@ data class RiderRef(val nickname: String = "", val key: String? = null) {
  * [me]: the nickname and key of this phone ([RiderRef.of] of the profile name and the Nostr key).
  * [share]: the settings switch "Share my nickname with rides I create or send"; off, this rider is
  * sent as unknown, including on a ride they only forward.
+ * [storedKey]: the public key kept on this phone even while Nostr is off (then [me] has no key), so a
+ * stored creator that is this rider is still recognised and dropped when the switch is off.
  */
-data class ShareIdentity(val me: RiderRef?, val share: Boolean = true) {
+data class ShareIdentity(val me: RiderRef?, val share: Boolean = true, val storedKey: String? = null) {
     /** [ref] is this rider: the same public key. A nickname alone never proves it. */
     fun isMe(ref: RiderRef?): Boolean {
         val k = me?.key ?: return false
         return ref?.key == k
+    }
+
+    /**
+     * [ref] is this rider for the purpose of dropping a stored creator: the same key, the stored key
+     * even with Nostr off, or, when this phone has no key at all, the same profile nickname.
+     */
+    private fun isMeForStamp(ref: RiderRef?): Boolean {
+        if (ref == null) return false
+        val k = me?.key ?: storedKey
+        if (k != null) return ref.key == k
+        val n = me?.nickname.orEmpty()
+        return ref.key == null && n.isNotEmpty() && ref.nickname == n
     }
 
     /** The nickname and key that go with a ride now: null when the switch is off or there is nothing to send. */
@@ -83,7 +107,7 @@ data class ShareIdentity(val me: RiderRef?, val share: Boolean = true) {
      * "Received from" becomes this rider.
      */
     fun stamp(ride: Ride): Ride {
-        val creator = if (ride.creator == null && ride.isOwn) sent else ride.creator?.takeUnless { isMe(it) && !share }
+        val creator = if (ride.creator == null && ride.isOwn) sent else ride.creator?.takeUnless { isMeForStamp(it) && !share }
         return ride.copy(creator = creator, receivedFrom = sent)
     }
 }

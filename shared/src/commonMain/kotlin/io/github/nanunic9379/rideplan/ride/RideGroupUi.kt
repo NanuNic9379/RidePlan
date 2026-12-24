@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.ride
 
 import io.github.nanunic9379.rideplan.personal.shareKey
+import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -174,7 +175,7 @@ internal fun GroupLinkSection(onRenew: () -> Unit, modifier: Modifier = Modifier
 
 /** What a new link does, in three plain lines, with one button to go on and one to stay as it is. */
 @Composable
-internal fun RenewLinkSheetContent(onMake: () -> Unit, onKeep: () -> Unit) {
+internal fun RenewLinkSheetContent(onMake: () -> Unit, onKeep: () -> Unit, identity: ShareIdentity? = null) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -183,6 +184,7 @@ internal fun RenewLinkSheetContent(onMake: () -> Unit, onKeep: () -> Unit) {
         for (line in listOf(Res.string.group_link_old, Res.string.group_link_give, Res.string.group_link_ask)) {
             Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
         }
+        identity?.let { NicknameNote(it) }
         Button(onClick = onMake, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
             Text(stringResource(Res.string.group_link_make))
         }
@@ -194,9 +196,9 @@ internal fun RenewLinkSheetContent(onMake: () -> Unit, onKeep: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RenewLinkSheet(onMake: () -> Unit, onKeep: () -> Unit) {
+internal fun RenewLinkSheet(onMake: () -> Unit, onKeep: () -> Unit, identity: ShareIdentity? = null) {
     ModalBottomSheet(onDismissRequest = onKeep, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        RenewLinkSheetContent(onMake, onKeep)
+        RenewLinkSheetContent(onMake, onKeep, identity)
     }
 }
 
@@ -218,9 +220,11 @@ internal fun GroupLinkRenewalHost(
     var qr by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val groups = platform?.nostr?.groups
+    val identity = store.data.shareIdentity(platform.shareKey(), platform.storedShareKey())
     if (saved != null && qr == null && groups != null) {
         RenewLinkSheet(
             onKeep = onClose,
+            identity = identity,
             onMake = {
                 val old = groups.groupFor(saved.id)
                 val renewed = groups.renew(saved.id)
@@ -228,7 +232,7 @@ internal fun GroupLinkRenewalHost(
                     // The notice is sealed with the old key, so it goes on after the key is replaced.
                     platform.roomShare?.hub?.let { hub -> scope.launch { runCatching { hub.announceRenewal(old) } } }
                     val out = SharePreview.of(saved.toRide(), store.data.privateZones, trimEnds = true).ride
-                        .stampedFor(store.data.shareIdentity(platform.shareKey()))
+                        .stampedFor(identity)
                     qr = savedRideLink(store, rides, saved, out, renewed.groupKey)
                 } else onClose()
             },
