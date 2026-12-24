@@ -356,7 +356,7 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         private const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"
         private const val FOLDER = "folder"
         private const val CHANNEL = "ride_reports"
-        private const val NOTIFICATION_ID = 344
+        const val NOTIFICATION_ID = 344
         private const val MAX_ARCHIVED_PER_RIDE = 10
         private const val BIKE_HISTORY_PREFIX = "bike_history_"
 

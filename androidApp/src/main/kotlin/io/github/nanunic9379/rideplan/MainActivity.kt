@@ -31,6 +31,8 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.view.accessibility.AccessibilityManager
 import androidx.core.splashscreen.SplashScreen
@@ -1628,6 +1630,22 @@ class MainActivity : ComponentActivity() {
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()
+        // Left on purpose (#909):
+        // - `navigation` prefs (location refused for good, battery offer shown), `shortcut_entry` (migration flag) and
+        //   `whats_new` (last version seen): no personal data, they describe the phone or the app version.
+        // - Pinned and dynamic launcher shortcuts: keepRideShortcutsInSync and keepPlaceShortcutsInSync disable them
+        //   as soon as the wiped profile has no rides or places.
+        // - The profile files: ProfileStore.wipe() replaces them and removes their copies.
+        //
+        // Everything else outside the profile (crash report, Nostr file and key, road condition files, the preferences of
+        // crash capture, arrivals, followed rides, widgets, detection consent and report folder, scheduled work, the
+        // widget redraw) is cleared by WipeLeftovers, the profile store's afterWipe step. The wipe marker covers it, so
+        // a wipe interrupted by the process dying finishes it at the next start (#903, #909).
+        // That step runs inside store.wipe(), right after this function returns: the service and the screen follow it then.
+        Handler(Looper.getMainLooper()).post {
+            RideDetectionRuntime.actions?.forgetDetection()
+            AutomaticRideService.settingsChanged(this)
+        }
     }
 
     /**

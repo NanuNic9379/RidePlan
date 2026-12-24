@@ -175,7 +175,7 @@ object RideDetectionRuntime {
             now = System::currentTimeMillis,
             fallbacks = files::fallbacks,
             executor = { task -> writer.execute(task) },
-            afterWipe = files::deleteCopies,
+            afterWipe = { files.deleteCopies(); WipeLeftovers.clear(context) },
             wipePending = files::wipePending,
             markWipe = files::markWipe,
         ).also { store ->
