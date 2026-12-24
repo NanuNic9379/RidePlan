@@ -1,0 +1,95 @@
+package io.github.nanunic9379.rideplan.profile
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Restoring a backup merges a bike with the same name into the local one instead of dropping it (#905). */
+class BackupBikeMergeTest {
+    private fun data(bikes: List<Bike>, rides: List<SavedRide> = emptyList(), defaultId: String? = bikes.firstOrNull()?.id) =
+        ProfileData(version = ProfileData.CURRENT_VERSION, profile = Profile(id = "p", createdAt = 0), bikes = bikes, defaultBikeId = defaultId, rides = rides)
+
+    private fun record(id: String, km: Int, at: Long) = MaintenanceRecord(id = id, task = MaintenanceTask.ENGINE_OIL, odometerKm = km, completedAt = at)
+
+    private fun ride(id: String, bikeId: String?, outings: Map<Long, String> = emptyMap()) = SavedRide(
+        id = id, name = id, savedAt = 1, km = 10.0, source = "GPX",
+        stops = listOf(SavedStop("A", 45.0, 9.0), SavedStop("B", 45.1, 9.1)),
+        ridden = outings.keys.toList(), riddenBikeIds = outings, bikeId = bikeId,
+    )
+
+    @Test
+    fun sameNameDifferentIdsMergeIntoTheLocalBike() {
+        val local = Bike(id = "local", name = "Tracer 7", odometerKm = 1000, maintenanceLog = listOf(record("a", 500, 10), record("shared", 900, 20)))
+        val remote = Bike(
+            id = "remote", name = " tracer 7 ", odometerKm = 12000,
+            maintenance = listOf(MaintenanceRule(MaintenanceTask.SPARK_PLUGS, everyKm = 12000, lastKm = 8000, lastAt = 5)),
+            maintenanceLog = listOf(record("shared", 900, 20), record("b", 11000, 30)),
+        )
+        val (merged, _) = data(listOf(local)).merge(data(listOf(remote)))
+        assertEquals(1, merged.bikes.size)
+        val bike = merged.bikes.single()
+        assertEquals("local", bike.id)
+        assertEquals(12000, bike.odometerKm)
+        assertEquals(setOf("a", "shared", "b"), bike.maintenanceLog.map { it.id }.toSet())
+        assertEquals(3, bike.maintenanceLog.size)
+        assertTrue(bike.maintenance.any { it.task == MaintenanceTask.SPARK_PLUGS && it.lastKm == 8000 })
+    }
+
+    @Test
+    fun theHigherOdometerStaysWhenTheLocalOneIsHigher() {
+        val (merged, _) = data(listOf(Bike("l", "SH", odometerKm = 500))).merge(data(listOf(Bike("r", "SH", odometerKm = 100))))
+        assertEquals(500, merged.bikes.single().odometerKm)
+    }
+
+    @Test
+    fun ridesOfTheBackupPointAtTheLocalBike() {
+        val local = data(listOf(Bike("local", "Tracer 7")), defaultId = "local")
+        val backup = data(
+            listOf(Bike("remote", "Tracer 7")),
+            rides = listOf(ride("r1", bikeId = "remote", outings = mapOf(100L to "remote", 200L to "other"))),
+            defaultId = "remote",
+        )
+        val (merged, added) = local.merge(backup)
+        assertEquals(1, added)
+        val r = merged.rides.single()
+        assertEquals("local", r.bikeId)
+        assertEquals(mapOf(100L to "local", 200L to "other"), r.riddenBikeIds)
+        assertEquals("local", merged.defaultBikeId)
+        assertEquals("Tracer 7", merged.defaultBike?.name)
+    }
+
+    @Test
+    fun onboardingBikeThenRestoreKeepsTheBackupHistory() {
+        // A new phone: the rider adds the bike at onboarding, then restores the backup.
+        val onboarding = ProfileData.fresh(1).saveBike(Bike(id = "new", name = "Tracer 7"), default = true)
+        val backup = data(
+            listOf(Bike("old", "Tracer 7", odometerKm = 30000, maintenanceLog = listOf(record("x", 29000, 99)))),
+            rides = listOf(ride("r1", bikeId = "old", outings = mapOf(100L to "old"))),
+        )
+        val (merged, _) = onboarding.merge(backup)
+        assertEquals(1, merged.bikes.size)
+        assertEquals("new", merged.defaultBikeId)
+        assertEquals(30000, merged.bikes.single().odometerKm)
+        assertEquals(listOf("x"), merged.bikes.single().maintenanceLog.map { it.id })
+        assertEquals("new", merged.rides.single().bikeId)
+        assertEquals("new", merged.rides.single().riddenBikeIds[100L])
+        assertEquals("Tracer 7", merged.profile.bike)
+    }
+
+    @Test
+    fun aDifferentBikeWithADifferentNameIsAdded() {
+        val (merged, _) = data(listOf(Bike("l", "SH"))).merge(data(listOf(Bike("r", "Tracer 7"))))
+        assertEquals(listOf("l", "r"), merged.bikes.map { it.id })
+    }
+
+    @Test
+    fun sameNameButAnotherEngineKeepsBothBikes() {
+        val local = Bike("l", "Runner", engine = Engine.OVER_150, finalDrive = FinalDrive.CHAIN)
+        val remote = Bike("r", "Runner", engine = Engine.ELECTRIC)
+        val (merged, _) = data(listOf(local)).merge(
+            data(listOf(remote), rides = listOf(ride("r1", bikeId = "r"))),
+        )
+        assertEquals(listOf("l", "r"), merged.bikes.map { it.id })
+        assertEquals("r", merged.rides.single().bikeId)
+    }
+}

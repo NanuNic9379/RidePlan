@@ -840,11 +840,15 @@ data class ProfileData(
      * saved last wins and the outings add up without duplicates.
      * The backup's name is used only if it is still empty here.
      * Private zones (#6) add up too: a zone is never lost by restoring.
-     * Bikes add up as well; a bike with the same name is not doubled.
+     * Bikes add up as well; a bike with the same name is not doubled but merged into the local
+     * one (#905), and the rides of the backup are pointed at the local bike.
      * Also returns how many new rides arrived.
      */
     fun merge(backup: ProfileData): Pair<ProfileData, Int> {
-        val other = backup.migrated()
+        val parsed = backup.migrated()
+        // Bikes first: a backup bike that matches a local one is merged into it, and its id is remapped everywhere.
+        val bikeMerge = mergeBikes(bikes, parsed.bikes)
+        val other = parsed.remapBikeIds(bikeMerge.idMap)
         val merged = rides.associateBy { it.id }.toMutableMap()
         var added = 0
         for (r in other.rides) {
@@ -865,15 +869,13 @@ data class ProfileData(
                 received = if (old != null && (old.received == null || r.received == null)) null else newest.received,
             )
         }
-        val names = bikes.map { it.name.trim().lowercase() }.toSet()
-        val ids = bikes.map { it.id }.toSet()
-        val newBikes = other.bikes.filter { it.id !in ids && it.name.trim().lowercase() !in names }
         val p = profile.copy(
             name = profile.name.ifBlank { other.profile.name },
             welcomed = true,
             createdAt = minOf(profile.createdAt, other.profile.createdAt),
         )
-        val all = bikes + newBikes
+        val all = bikeMerge.bikes
+        val newIds = bikeMerge.addedIds
         val result = copy(
             profile = p,
             rides = merged.values.sortedByDescending { it.savedAt },
@@ -884,9 +886,23 @@ data class ProfileData(
             circuits = (circuits + other.circuits).distinctBy { it.id },
             bikes = all,
             defaultBikeId = defaultBikeId?.takeIf { id -> all.any { it.id == id } }
-                ?: other.defaultBikeId?.takeIf { id -> newBikes.any { it.id == id } },
+                ?: other.defaultBikeId?.takeIf { id -> id in newIds },
         )
         return result.withBikeInProfile() to added
+    }
+
+    /** A copy where every bike id of a ride (the bike of the ride and of each outing) goes through [idMap]. */
+    private fun remapBikeIds(idMap: Map<String, String>): ProfileData {
+        if (idMap.isEmpty()) return this
+        return copy(
+            rides = rides.map { r ->
+                r.copy(
+                    bikeId = r.bikeId?.let { idMap[it] ?: it },
+                    riddenBikeIds = r.riddenBikeIds.mapValues { (_, id) -> idMap[id] ?: id },
+                )
+            },
+            defaultBikeId = defaultBikeId?.let { idMap[it] ?: it },
+        )
     }
 
     /**
@@ -920,6 +936,80 @@ data class ProfileData(
         @OptIn(ExperimentalStdlibApi::class)
         fun newId(): String = Random.nextBytes(16).toHexString()
     }
+}
+
+/**
+ * The garage after a restore (#905): [bikes], [idMap] (backup id to local id, only for bikes that were
+ * merged into a local one) and [addedIds] (the backup bikes that arrived as new bikes).
+ */
+private class BikeMerge(val bikes: List<Bike>, val idMap: Map<String, String>, val addedIds: Set<String>)
+
+/**
+ * Adds the bikes of a backup to the local garage. A backup bike with the same id or the same name
+ * (ignoring case) as a local one is merged into it, so its log, odometer and rules are not lost.
+ * When the two cannot be merged cleanly (another engine or drive), both bikes are kept.
+ */
+private fun mergeBikes(local: List<Bike>, backup: List<Bike>): BikeMerge {
+    val result = local.toMutableList()
+    val idMap = mutableMapOf<String, String>()
+    val added = mutableSetOf<String>()
+    fun key(b: Bike) = b.name.trim().lowercase()
+    for (b in backup) {
+        val i = result.indexOfFirst { it.id == b.id }.takeIf { it >= 0 }
+            ?: result.indexOfFirst { it.id !in added && key(it) == key(b) && it.canMergeWith(b) }.takeIf { it >= 0 }
+        if (i == null) {
+            // Same name but not mergeable: kept as its own bike. A bike seen twice in the backup is not doubled.
+            if (result.none { it.id == b.id }) { result.add(b); added.add(b.id) }
+            continue
+        }
+        val target = result[i]
+        if (target.id != b.id) idMap[b.id] = target.id
+        result[i] = target.mergedWith(b)
+    }
+    return BikeMerge(result, idMap, added)
+}
+
+/** Whether [other] is the same bike as this one: no conflict in engine, final drive or cooling. */
+private fun Bike.canMergeWith(other: Bike): Boolean =
+    (engine == Engine.ELECTRIC) == (other.engine == Engine.ELECTRIC) &&
+        (finalDrive == other.finalDrive || finalDrive == FinalDrive.UNKNOWN || other.finalDrive == FinalDrive.UNKNOWN) &&
+        (cooling == other.cooling || cooling == Cooling.UNKNOWN || other.cooling == Cooling.UNKNOWN)
+
+/** This bike (the local one) plus what [other] (the backup's) adds: the higher odometer, the union of the log and rules. */
+private fun Bike.mergedWith(other: Bike): Bike {
+    val rules = (maintenance.map { it.task } + other.maintenance.map { it.task }).distinct().mapNotNull { task ->
+        val mine = maintenance.firstOrNull { it.task == task }
+        val theirs = other.maintenance.firstOrNull { it.task == task }
+        // The rule serviced most recently wins; on a tie the local one stays.
+        if (mine == null || (theirs != null && (theirs.lastAt ?: Long.MIN_VALUE) > (mine.lastAt ?: Long.MIN_VALUE))) theirs else mine
+    }
+    val fuelFromBackup = (other.lastRefuelAt ?: Long.MIN_VALUE) > (lastRefuelAt ?: Long.MIN_VALUE)
+    return copy(
+        odometerKm = maxOf(odometerKm, other.odometerKm),
+        maintenance = rules,
+        maintenanceStopped = (maintenanceStopped + other.maintenanceStopped).distinct().filter { t -> rules.none { it.task == t } },
+        maintenanceNotified = (maintenanceNotified + other.maintenanceNotified).distinct(),
+        maintenanceSnoozedUntilKm = (maintenanceSnoozedUntilKm.keys + other.maintenanceSnoozedUntilKm.keys)
+            .associateWith { maxOf(maintenanceSnoozedUntilKm[it] ?: 0, other.maintenanceSnoozedUntilKm[it] ?: 0) },
+        maintenanceLog = (maintenanceLog + other.maintenanceLog).distinctBy { it.id },
+        officialChecks = (officialChecks + other.officialChecks).distinctBy { it.id },
+        odometerFromRides = odometerFromRides || other.odometerFromRides,
+        tankLitres = tankLitres ?: other.tankLitres,
+        kmPerLitre = kmPerLitre ?: other.kmPerLitre,
+        electricRangeKm = electricRangeKm ?: other.electricRangeKm,
+        cylinders = cylinders ?: other.cylinders,
+        finalDrive = if (finalDrive == FinalDrive.UNKNOWN) other.finalDrive else finalDrive,
+        cooling = if (cooling == Cooling.UNKNOWN) other.cooling else cooling,
+        tyres = tyres.ifBlank { other.tyres },
+        plate = plate.ifBlank { other.plate },
+        vin = vin.ifBlank { other.vin },
+        registeredIn = registeredIn ?: other.registeredIn,
+        lastRefuelKm = if (fuelFromBackup) other.lastRefuelKm else lastRefuelKm,
+        lastRefuelAt = if (fuelFromBackup) other.lastRefuelAt else lastRefuelAt,
+        litresAfterRefuel = if (fuelFromBackup) other.litresAfterRefuel else litresAfterRefuel,
+        previousRefuel = if (fuelFromBackup) other.previousRefuel else previousRefuel,
+        reserveNotifiedFor = if (fuelFromBackup) other.reserveNotifiedFor else reserveNotifiedFor,
+    )
 }
 
 /** What is said about one outing when it is marked: bike (name and garage id), note and road surface. */
