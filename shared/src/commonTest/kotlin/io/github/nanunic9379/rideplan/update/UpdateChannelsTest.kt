@@ -94,6 +94,37 @@ class UpdateChannelsTest {
         assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(page1, 1300, abis))
     }
 
+    private val noCandidatePage = "[" + (1..30).joinToString(",") { """{"tag_name":"routing-it-$it","prerelease":true,"draft":false,"assets":[]}""" } + "]"
+
+    @Test
+    fun `an oversized page 2 ends the search and the pages already read are used`() {
+        val asked = mutableListOf<Int>()
+        val pages = UpdateManifest.readReleasePages { page ->
+            asked += page
+            if (page == 1) noCandidatePage else throw RuntimeException("file too big")
+        }
+        assertEquals(listOf(1, 2), asked)
+        assertEquals(listOf(noCandidatePage), pages)
+        val stable = UpdateManifest.evaluateStable(stableManifest(), 300, abis)
+        val outcome = UpdateManifest.evaluateBeta(UpdateManifest.mergeReleasePages(pages), 300, abis, stable) as UpdateOutcome.Available
+        assertEquals(340, outcome.release.versionCode)
+    }
+
+    @Test
+    fun `page 1 failing or missing is still an error`() {
+        assertFails { UpdateManifest.readReleasePages { throw RuntimeException("file too big") } }
+        assertFails { UpdateManifest.readReleasePages { null } }
+    }
+
+    @Test
+    fun `a missing later page ends the search and a found beta stops it`() {
+        assertEquals(listOf(noCandidatePage), UpdateManifest.readReleasePages { if (it == 1) noCandidatePage else null })
+        val asked = mutableListOf<Int>()
+        val pages = UpdateManifest.readReleasePages { asked += it; if (it == 1) noCandidatePage else "[${release("v0.2.1310")}]" }
+        assertEquals(listOf(1, 2), asked)
+        assertEquals(2, pages.size)
+    }
+
     @Test
     fun `stable code is read only from a stable manifest`() {
         assertEquals(340, UpdateManifest.stableVersionCode(stableManifest()))
