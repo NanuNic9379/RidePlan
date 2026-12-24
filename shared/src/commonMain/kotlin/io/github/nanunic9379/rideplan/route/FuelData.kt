@@ -114,6 +114,59 @@ object FuelData {
         }
     }
 
+    /** The cells of one installed area and how to read the list of one of them (null: not on the phone). */
+    class Source(val cells: RoutingCells, val read: (packId: String) -> String?)
+
+    /**
+     * The stations that may be near the [line] of a ride across several areas (#912): each point
+     * of the line is read from the first of [sources] that has a list for the cell holding it, and
+     * the cells around it (grown by the usual distance) are read from every source that has them,
+     * so stations are found on both sides of an area border. A station held by two areas counts
+     * once. Null (unknown) when a point of the line lies in no cell with a list on the phone, or a
+     * cell near it has no list in any area: a missing list must never look like "no stations".
+     */
+    fun stationsAcross(sources: List<Source>, line: List<LatLon>): List<FuelStation>? {
+        if (line.isEmpty() || sources.isEmpty()) return null
+        val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        // The lists, parsed once per pack id (a cell shared by two areas is the same list).
+        val lists = HashMap<Pair<Int, String>, List<FuelStation>?>()
+        fun list(i: Int, id: String) = lists.getOrPut(i to id) {
+            sources[i].read(id)?.let { text -> runCatching { parse(text) }.getOrNull() }
+        }
+        val stations = LinkedHashMap<Pair<Double, Double>, FuelStation>()
+        val wanted = HashSet<Pair<Int, String>>()
+        for (p in line) {
+            var covered = false
+            for (i in sources.indices) {
+                val holding = level1[i].filter { it.contains(p) }
+                if (holding.any { list(i, it.id) != null }) { covered = true; break }
+            }
+            if (!covered) return null
+            val dLat = FuelAlong.NEAR_KM / KM_PER_DEG_LAT
+            val dLon = FuelAlong.NEAR_KM / (KM_PER_DEG_LON * cos(p.lat * PI / 180).coerceAtLeast(0.01))
+            for (i in sources.indices) for (c in level1[i]) {
+                if (p.lon >= c.bbox[0] - dLon && p.lon <= c.bbox[2] + dLon && p.lat >= c.bbox[1] - dLat && p.lat <= c.bbox[3] + dLat) {
+                    wanted += i to c.id
+                }
+            }
+        }
+        for ((i, id) in wanted) {
+            val found = list(i, id)
+            if (found == null) {
+                // No list for a cell near the line: fine only if another area's list holds that ground.
+                val cell = level1[i].first { it.id == id }
+                val centre = LatLon((cell.bbox[1] + cell.bbox[3]) / 2, (cell.bbox[0] + cell.bbox[2]) / 2)
+                val excused = sources.indices.any { j ->
+                    j != i && level1[j].any { it.contains(centre) && list(j, it.id) != null }
+                }
+                if (!excused) return null
+                continue
+            }
+            for (s in found) stations.putIfAbsent(s.point.lat to s.point.lon, s)
+        }
+        return stations.values.toList()
+    }
+
     private fun String?.orNullIfBlank(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
     internal const val KM_PER_DEG_LAT = 110.57

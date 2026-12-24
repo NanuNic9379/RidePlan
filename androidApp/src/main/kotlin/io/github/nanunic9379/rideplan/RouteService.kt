@@ -464,18 +464,19 @@ class RouteService(context: Context) {
 
     /**
      * The fuel stations that may be near [line] (#7), from the lists of the installed cells of
-     * the first area that has them all along the line (#14).
+     * every area on the phone (#14, #912): a ride across areas is covered by the cells of each
+     * one, a station held by two areas counts once.
      * Null when part of the line has no list on the phone: then nothing is said about fuel.
      */
     fun fuelNear(line: List<LatLon>): List<FuelStation>? {
-        for (local in localAreas()) {
-            val cells = local.cells ?: continue
+        val sources = localAreas().mapNotNull { local ->
+            val cells = local.cells ?: return@mapNotNull null
             val fuelDir = files(local.id).fuel
-            FuelData.stationsAlong(cells, line) { id ->
+            FuelData.Source(cells) { id ->
                 if (id in local.installed) File(fuelDir, "$id.tsv").takeIf { it.isFile }?.readText() else null
-            }?.let { return it }
+            }
         }
-        return null
+        return FuelData.stationsAcross(sources, line)
     }
 
     /**

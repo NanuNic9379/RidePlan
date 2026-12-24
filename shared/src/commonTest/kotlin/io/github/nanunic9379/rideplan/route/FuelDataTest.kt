@@ -6,6 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FuelDataTest {
     private val header = "#rideplan-fuel 1\tlat\tlon\tbrand\tname"
@@ -128,5 +129,62 @@ class FuelDataTest {
         assertEquals(8_009_000, CellsDownload(c, c.packs, wipe = false).bytes)
         assertEquals(c, RoutingCells.parse(c.toJson()))
         assertNull(RoutingCells.parse(json.replace("fuel-l0-2928-123.tsv", "fuel-l2-1-1.tsv")).packs[0].fuel)
+    }
+
+    @Test
+    fun aLineAcrossTwoAreasTakesTheStationsOfBoth() {
+        // Area one holds 12-13 °E, area two 13-14 °E: no single area covers the whole line (#912).
+        val one = RoutingCells("7", "d", "3.9.2", listOf(west))
+        val two = RoutingCells("7", "d", "3.9.2", listOf(east))
+        val line = listOf(LatLon(41.5, 12.5), LatLon(41.5, 13.5))
+        val files = mapOf(west.id to "$header\n41.5\t12.6\tA\t\n", east.id to "$header\n41.5\t13.4\tB\t\n")
+        val sources = listOf(FuelData.Source(one) { files[it] }, FuelData.Source(two) { files[it] })
+        assertNull(FuelData.stationsAlong(one, line) { files[it] })
+        assertEquals(listOf("A", "B"), FuelData.stationsAcross(sources, line)?.map { it.brand })
+    }
+
+    @Test
+    fun aStationInTheOverlapOfTwoAreasCountsOnce() {
+        val a = RoutingCells("7", "d", "3.9.2", listOf(west, east))
+        val b = RoutingCells("7", "d", "3.9.2", listOf(east))
+        val line = listOf(LatLon(41.5, 12.5), LatLon(41.5, 13.5))
+        val files = mapOf(west.id to "$header\n41.5\t12.6\tA\t\n", east.id to "$header\n41.5\t13.4\tB\t\n")
+        val found = FuelData.stationsAcross(listOf(FuelData.Source(a) { files[it] }, FuelData.Source(b) { files[it] }), line)
+        assertEquals(listOf("A", "B"), found?.map { it.brand })
+    }
+
+    @Test
+    fun unknownWhenOnePartOfTheRideIsInNoAreaOrHasNoList() {
+        val one = RoutingCells("7", "d", "3.9.2", listOf(west))
+        val two = RoutingCells("7", "d", "3.9.2", listOf(east))
+        val files = mapOf(west.id to "$header\n")
+        val far = listOf(LatLon(41.5, 12.5), LatLon(41.5, 14.5))
+        assertNull(FuelData.stationsAcross(listOf(FuelData.Source(one) { files[it] }, FuelData.Source(two) { "$header\n" }), far))
+        val line = listOf(LatLon(41.5, 12.5), LatLon(41.5, 13.5))
+        // The east cell is in the second area but its list is not on the phone.
+        assertNull(FuelData.stationsAcross(listOf(FuelData.Source(one) { files[it] }, FuelData.Source(two) { null }), line))
+        assertNull(FuelData.stationsAcross(emptyList(), line))
+    }
+
+    @Test
+    fun aLongRideAcrossThreeAreasGetsItsFuelStopsEveryDay() {
+        // 12 °E to 27 °E along 41.5 °N (about 1250 km), three areas of five cells, a station in each cell, three days.
+        val areas = (0 until 3).map { k -> (0 until 5).map { cell(12 + k * 5 + it, 41) } }
+        val sources = areas.map { cs ->
+            val files = cs.associate { c -> c.id to "$header\n41.5\t${c.bbox[0] + 0.5}\tQ8\t\n" }
+            FuelData.Source(RoutingCells("7", "d", "3.9.2", cs)) { files[it] }
+        }
+        val line = (0..150).map { LatLon(41.5, 12.0 + 15.0 * it / 150 - 0.0001 * (if (it == 150) 1 else 0)) }
+        assertNull(FuelData.stationsAlong(sources[0].cells, line) { null })
+        val found = assertNotNull(FuelData.stationsAcross(sources, line))
+        assertEquals(15, found.size)
+        val report = FuelAlong.report(line, found)
+        val stations = RidePlanAdvisor.unpriced(report.stations)
+        assertTrue(stations.isNotEmpty())
+        val total = report.stations.maxOf { it.km } + 40.0
+        val days = listOf(DaySpan(1, 0.0, total / 3), DaySpan(2, total / 3, 2 * total / 3), DaySpan(3, 2 * total / 3, total))
+        val plan = RidePlanAdvisor.plan(stations, days, 280.0)
+        assertTrue(plan.stops.isNotEmpty(), "no fuel stop planned")
+        assertEquals(setOf(1, 2, 3), plan.stops.map { it.day }.toSet())
     }
 }
