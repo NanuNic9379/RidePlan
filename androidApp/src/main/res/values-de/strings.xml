@@ -215,6 +215,10 @@
     <string name="widget_slot_fuel_left_short">Tank</string>
     <string name="widget_slot_km_left">Restreichweite</string>
     <string name="widget_slot_km_left_short">Reichweite</string>
+    <string name="widget_slot_last_refuel">Zuletzt getankt</string>
+    <string name="widget_slot_last_refuel_short">Zuletzt</string>
+    <string name="widget_last_refuel_yesterday">Gestern</string>
+    <string name="widget_last_refuel_days">Vor %1$d Tagen</string>
     <string name="widget_reserve">Reserve</string>
     <string name="widget_empty_estimate">–</string>
     <string name="widget_button_filled_up">Getankt</string>

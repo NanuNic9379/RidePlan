@@ -68,4 +68,34 @@ class DuplicateRideTest {
     fun unknownRideGivesNothing() {
         assertNull(data().duplicate("zzz", "c", now = 1))
     }
+
+    private fun many() = data().let { d ->
+        d.copy(rides = d.rides + listOf(original.copy(id = "b", name = "Coast"), original.copy(id = "c", name = "Hills")))
+    }
+
+    @Test
+    fun batchCopiesEveryPickedRideOnTopInListOrder() {
+        var n = 0
+        val (d, ids) = many().duplicateRides(setOf("c", "a"), { "${it.name} (copy)" }, now = 7, newId = { "n${n++}" })!!
+        assertEquals(listOf("n0", "n1"), ids)
+        assertEquals(listOf("n0", "n1", "a", "b", "c"), d.rides.map { it.id })
+        assertEquals(listOf("Lake loop (copy)", "Hills (copy)"), d.rides.take(2).map { it.name })
+        assertTrue(d.rides.take(2).all { it.savedAt == 7L && !it.favourite && it.ridden.isEmpty() })
+    }
+
+    @Test
+    fun undoingTheBatchRestoresTheList() {
+        val before = many()
+        val (d, ids) = before.duplicateRides(setOf("a", "b"), { it.name.orEmpty() + "!" }, now = 7)!!
+        assertEquals(before, d.deleteRides(ids.toSet()))
+    }
+
+    @Test
+    fun batchIgnoresUnknownIdsAndGivesNothingWhenNoneExist() {
+        val (d, ids) = many().duplicateRides(setOf("b", "zzz"), { it.name.orEmpty() }, now = 1)!!
+        assertEquals(1, ids.size)
+        assertEquals(4, d.rides.size)
+        assertNull(many().duplicateRides(setOf("zzz"), { it.name.orEmpty() }, now = 1))
+        assertNull(many().duplicateRides(emptySet(), { it.name.orEmpty() }, now = 1))
+    }
 }

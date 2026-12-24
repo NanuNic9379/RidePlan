@@ -307,7 +307,7 @@ class WidgetModelTest {
     }
 
     /** The Fuel preset as it was before "Fuel left" came first: the safe range leads. */
-    private val rangeLead = WidgetConfig.of(WidgetPreset.FUEL).copy(slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop"))
+    private val rangeLead = WidgetConfig.of(WidgetPreset.FUEL).copy(fuelButtons = false, slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop"))
 
     @Test
     fun `fuel with a range and nothing planned says it once`() {
@@ -665,7 +665,11 @@ class WidgetModelTest {
     @Test
     fun `the header says when the tank was filled and hides it with the figures`() {
         fun header(model: WidgetModel) = ((model.root as WidgetNode.Col).items.first() as WidgetNode.Header).trailing
-        assertEquals("Filled up 4${NB}days ago", header(fuel(fuelSummary(), WidgetSize.S4X2)))
+        val noTile = WidgetConfig.of(WidgetPreset.FUEL).copy(slots = listOf("fuel_left", "km_left", "safe_range"))
+        val withoutTile = WidgetModels.build(WidgetText(context, false), context, noTile, fuelSummary(), true, WidgetSize.S4X2, today, nowMs = nowMs)
+        assertEquals("Filled up 4${NB}days ago", header(withoutTile))
+        // The Last refuel tile says it already: the header does not repeat it.
+        assertFalse(header(fuel(fuelSummary(), WidgetSize.S4X2)).startsWith("Filled up"))
         assertEquals("", header(fuel(fuelSummary(), WidgetSize.S4X2, hide = true)).takeIf { it.isEmpty() } ?: "")
     }
 
@@ -676,5 +680,63 @@ class WidgetModelTest {
         assertEquals(WidgetIntents.ACTION_FUEL_STATION, intent.action)
         assertTrue(WidgetIntents.ACTION_FUEL_STATION in io.github.nanunic9379.rideplan.InternalEntry.ACTIONS)
         assertTrue(intent.extras == null || intent.extras!!.keySet().isEmpty())
+    }
+
+    private val oldFuelSlots = listOf(
+        "safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop", "km_since_refuel", "tank_size", "next_ride_distance", "next_ride_day", "bike_odometer", "next_service",
+    )
+
+    @Test
+    fun `on 4x2 the fuel buttons never push the tiles out when no ride is planned (#887)`() {
+        val config = WidgetConfig(preset = "fuel", slots = oldFuelSlots, fuelButtons = true)
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        val model = WidgetModels.build(WidgetText(context, false), context, config, summary, true, WidgetSize.S4X2, today, nowMs = nowMs)
+        assertEquals(listOf("Safe range", "Since refuel", "Tank size"), fuelCells(model.root).map { it.label })
+        assertEquals(listOf(WidgetTarget.FilledUp), targets(model))
+        assertFalse(all(model).contains("Plan a ride to see fuel and cost."))
+    }
+
+    @Test
+    fun `the last refuel tile says how long ago, a dash when unknown and blanks with the figures`() {
+        val day = (nowMs / 86_400_000L).toInt()
+        fun tile(summary: WidgetSummary, hide: Boolean = false) = fuelCells(
+            WidgetModels.build(
+                WidgetText(context, false, zone = java.util.TimeZone.getTimeZone("UTC")), context,
+                WidgetConfig.of(WidgetPreset.FUEL).copy(fuelButtons = false, hideSensitive = hide), summary, true, WidgetSize.S4X2, day, nowMs = nowMs,
+            ).root,
+        ).first { it.label.startsWith("Last") }
+        assertEquals("4 days ago", tile(fuelSummary()).value)
+        val none = fuelSummary().let { it.copy(bike = it.bike!!.copy(refuelAt = null)) }
+        assertEquals("–", tile(none).value)
+        assertEquals(WidgetText.BLANK, tile(fuelSummary(), hide = true).value)
+        val today = fuelSummary().let { it.copy(bike = it.bike!!.copy(refuelAt = nowMs)) }
+        assertEquals("Today", tile(today).value)
+    }
+
+    @Test
+    fun `tall fuel widgets keep a tile row and drop the note when the buttons are on (#887)`() {
+        val config = WidgetConfig(preset = "fuel", slots = oldFuelSlots, fuelButtons = true)
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        for (size in listOf(WidgetSize.S4X2, WidgetSize.S4X3, WidgetSize.S4X4)) for (height in listOf(200, 220, 260)) for (scale in listOf(1f, 1.15f, 1.3f)) {
+            val model = WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today, heightDp = height, fontScale = scale, nowMs = nowMs)
+            val label = "$size $height dp x$scale"
+            assertTrue(label, fuelCells(model.root).size >= 3)
+            assertEquals(label, listOf(WidgetTarget.FilledUp), targets(model))
+            assertFalse(label, all(model).contains("Plan a ride to see fuel and cost."))
+        }
+    }
+
+    @Test
+    fun `with no ride planned the buttons skip every ride-dependent tile and later tiles backfill (#887)`() {
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        fun labels(config: WidgetConfig, size: WidgetSize) =
+            fuelCells(WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today, nowMs = nowMs).root).map { it.label }
+        // Default Fuel on 4x4: the Ride length and Ride day tiles are gone, the odometer stays.
+        val all = labels(WidgetConfig.of(WidgetPreset.FUEL), WidgetSize.S4X4)
+        assertFalse(all.toString(), all.any { it == "Ride length" || it == "Ride day" })
+        assertTrue(all.toString(), all.contains("Odometer"))
+        // 4x2 with ride tiles early in the list: later slots backfill.
+        val custom = WidgetConfig(preset = "fuel", fuelButtons = true, slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop", "next_ride_distance", "next_ride_day", "km_since_refuel", "tank_size"))
+        assertEquals(listOf("Safe range", "Since refuel", "Tank size"), labels(custom, WidgetSize.S4X2))
     }
 }

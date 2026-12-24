@@ -95,6 +95,9 @@ import io.github.nanunic9379.rideplan.personal.MaintenanceAddPreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceListPreview
 import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
 import io.github.nanunic9379.rideplan.ride.GroupLinkRenewalPreview
+import io.github.nanunic9379.rideplan.personal.RidesSortSheetPreview
+import io.github.nanunic9379.rideplan.personal.RidesToolsCase
+import io.github.nanunic9379.rideplan.personal.RidesToolsPreview
 import io.github.nanunic9379.rideplan.ride.HomePlacesPreview
 import io.github.nanunic9379.rideplan.ride.QuickTripPreview
 import io.github.nanunic9379.rideplan.ride.QuickTripPreviewState
@@ -490,6 +493,19 @@ abstract class ScreenshotCases {
     // "Go to" a saved place (#170): the row on the Rides page and the sheet of the quick trip.
     @Test
     fun homePlaces() = variants("home-places") { HomePlacesPreview() }
+
+    // Search and filters of the Rides list (#845): three rides (no magnifier), a long list, active filters, and the sheet.
+    @Test
+    fun ridesToolsFew() = variants("rides-tools-few") { RidesToolsPreview(RidesToolsCase.FEW) }
+
+    @Test
+    fun ridesToolsLong() = variants("rides-tools-long") { RidesToolsPreview(RidesToolsCase.LONG) }
+
+    @Test
+    fun ridesToolsActive() = variants("rides-tools-active") { RidesToolsPreview(RidesToolsCase.ACTIVE) }
+
+    @Test
+    fun ridesSortSheet() = variants("rides-sort-sheet") { RidesSortSheetPreview() }
 
     @Test
     fun quickTripReady() = variants("quick-trip-ready") { QuickTripPreview(QuickTripPreviewState.READY) }
