@@ -179,11 +179,11 @@ object RideDetectionRuntime {
             wipeExtras = { WipeLeftovers.clear(context) },
             wipePending = files::wipePending,
             markWipe = files::markWipe,
+            extrasMarked = files::extrasPending,
+            markExtras = files::markExtras,
         ).also { store ->
             // A later screen can tell the rider; for now the log is the only trace.
             store.recovery?.let { android.util.Log.w("ProfileStore", "profile file was damaged at start: $it") }
-            // An interrupted "Delete all data" is finished off this lock and off the main thread (#909); the marker stays until then.
-            Thread({ store.finishInterruptedWipe() }, "wipe-extras").apply { isDaemon = true }.start()
         }
     }
 }

@@ -130,10 +130,12 @@ class ProfilePersistenceTest {
     @Test
     fun anInterruptedWipeIsFinishedAtTheNextStart() {
         val files = ProfileFiles(dir)
+        var extras = 0
         fun open2() = ProfileStore(
             read = files::read, write = files::write, backup = { files.setAside(it) }, now = { 5L },
             fallbacks = files::fallbacks, afterWipe = files::deleteCopies,
-            wipePending = files::wipePending, markWipe = files::markWipe,
+            wipePending = files::wipePending, markWipe = files::markWipe, wipeExtras = { extras++ },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
         )
         val first = open2()
         addBike(first, "secret-bike")
@@ -144,10 +146,12 @@ class ProfilePersistenceTest {
         val second = open2()
         assertTrue(second.data.bikes.none { it.id == "secret-bike" })
         assertTrue(!File(dir, "profile.json").readText().contains("secret-bike"))
-        // The marker stays until the extras have run, which the app does in the background.
-        assertTrue(files.wipePending())
-        second.finishInterruptedWipe()
+        // The store ran the extras by itself when it was opened (no executor here: on this thread), and both markers are gone.
+        assertEquals(1, extras)
         assertTrue(!files.wipePending())
+        assertTrue(!files.extrasPending())
+        second.finishInterruptedWipe()
+        assertEquals(1, extras)
         assertEquals(listOf("profile.json"), dir.listFiles().orEmpty().map { it.name })
     }
 
@@ -160,6 +164,7 @@ class ProfilePersistenceTest {
             read = files::read, write = { if (failing) error("disk full") else files.write(it) },
             now = { 5L }, afterWipe = files::deleteCopies, wipeExtras = { extras++ },
             wipePending = files::wipePending, markWipe = files::markWipe, executor = { it() },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
         )
         addBike(store, "x")
         failing = true
@@ -182,16 +187,53 @@ class ProfilePersistenceTest {
             read = files::read, write = files::write, now = { 5L }, afterWipe = files::deleteCopies,
             wipeExtras = { extras++; if (fail) error("keystore") },
             wipePending = files::wipePending, markWipe = files::markWipe,
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
         )
         val first = open()
         first.wipe()
-        assertTrue(files.wipePending())
+        // The profile part is done, the extras are not: their marker alone stays.
+        assertTrue(!files.wipePending())
+        assertTrue(files.extrasPending())
         fail = false
         val second = open()
-        assertEquals(1, extras)
+        assertEquals(2, extras)
+        assertTrue(!files.extrasPending())
         second.finishInterruptedWipe()
         assertEquals(2, extras)
-        assertTrue(!files.wipePending())
+    }
+
+    @Test
+    fun theExtrasOfAWipeRunOffTheCallerAndANewerWipeSupersedesAnOlderOne() {
+        val files = ProfileFiles(dir)
+        val queue = ArrayDeque<() -> Unit>()
+        var extras = 0
+        val store = ProfileStore(
+            read = files::read, write = files::write, now = { 5L }, afterWipe = files::deleteCopies,
+            wipeExtras = { extras++ }, executor = { queue.addLast(it) },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
+        )
+        store.wipe()
+        store.wipe()
+        // Nothing ran on the caller's thread; the marker waits for the extras.
+        assertEquals(0, extras)
+        assertTrue(files.extrasPending())
+        while (queue.isNotEmpty()) queue.removeFirst()()
+        // The first wipe's task found a newer wipe and did nothing: one run, then the marker is gone.
+        assertEquals(1, extras)
+        assertTrue(!files.extrasPending())
+    }
+
+    @Test
+    fun anExtrasMarkerAloneIsEnoughToRunThemAtTheNextStart() {
+        val files = ProfileFiles(dir)
+        var extras = 0
+        files.markExtras(true)
+        ProfileStore(
+            read = files::read, write = files::write, now = { 5L }, wipeExtras = { extras++ },
+            extrasMarked = files::extrasPending, markExtras = files::markExtras,
+        )
+        assertEquals(1, extras)
+        assertTrue(!files.extrasPending())
     }
     @Test
     fun aCompletedWipeLeavesNoMarker() {
