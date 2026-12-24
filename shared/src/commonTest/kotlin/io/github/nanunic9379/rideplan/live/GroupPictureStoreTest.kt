@@ -1,0 +1,62 @@
+package io.github.nanunic9379.rideplan.live
+
+import io.github.nanunic9379.rideplan.social.RideGroups
+import io.github.nanunic9379.rideplan.social.SocialStore
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** #892: pictures received from group members are kept on the phone between connections. */
+class GroupPictureStoreTest {
+    private fun jpeg(fill: Int) = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * fill).toByte() })!!
+    private fun got(rider: String, seq: Long, p: RiderPicture?) = ReceivedPicture(rider, seq, 1_000, p)
+
+    private val files = mutableMapOf<String, String>()
+    private val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
+
+    private fun reopen(group: String) = store.load(group).fold(PictureCache()) { c, r -> c.with(r) }
+
+    @Test fun picturesComeBackAfterAClose() {
+        val a = jpeg(1)
+        store.save("g1", listOf(got("k1", 1, a)))
+        assertEquals(mapOf("k1" to a), reopen("g1").pictures)
+        assertTrue(reopen("other").pictures.isEmpty(), "per group")
+    }
+
+    @Test fun aNewerSequenceReplacesTheKeptPicture() {
+        val a = jpeg(1)
+        val b = jpeg(2)
+        store.save("g1", listOf(got("k1", 1, a)))
+        assertEquals(mapOf("k1" to b), reopen("g1").with(got("k1", 2, b)).pictures)
+        assertEquals(mapOf("k1" to a), reopen("g1").with(got("k1", 1, b)).pictures, "an old one does not")
+    }
+
+    @Test fun aRemovalReplacesTheKeptPictureAndKeepsItFromComingBack() {
+        val a = jpeg(1)
+        store.save("g1", listOf(got("k1", 1, a)))
+        val removed = reopen("g1").with(got("k1", 2, null))
+        assertTrue(removed.pictures.isEmpty())
+        store.save("g1", removed.all())
+        val again = reopen("g1")
+        assertTrue(again.pictures.isEmpty())
+        assertTrue(again.with(got("k1", 1, a)).pictures.isEmpty(), "the removal is kept with its sequence")
+    }
+
+    @Test fun leavingTheGroupClearsIt() {
+        var saved: String? = null
+        val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
+        groups.onLeft = { ids -> ids.forEach { store.delete(it) } }
+        val made = groups.create("Barletta", "Gory")
+        store.save(made.groupId, listOf(got("k1", 1, jpeg(1))))
+        store.save("kept", listOf(got("k2", 1, jpeg(2))))
+        groups.leaveGroup(made.groupId)
+        assertNull(files[made.groupId])
+        assertTrue(files.containsKey("kept"))
+    }
+
+    @Test fun brokenTextIsIgnored() {
+        files["g1"] = "{not json"
+        assertTrue(store.load("g1").isEmpty())
+    }
+}

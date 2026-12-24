@@ -629,6 +629,8 @@ class MainActivity : ComponentActivity() {
             lastSeenVersionCode = lastSeenVersionCode,
         )
         nostr = nostrService()
+        // Leaving a group also forgets the pictures kept from its members (#892).
+        nostr.groups.onLeft = { ids -> ids.forEach { session.groupPictures.delete(it) } }
         val rideDetection = io.github.nanunic9379.rideplan.personal.RideDetectionActions(
             active = RideDetectionRuntime.enabled(this),
             // Called only from the consent dialog on the You tab: confirming it is the consent (#398).
@@ -1608,6 +1610,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()
+        File(filesDir, "group-pictures").deleteRecursively()
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()

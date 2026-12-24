@@ -34,7 +34,7 @@ class PresenceRequestTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, val picture: RiderPicture? = null) {
+    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, val picture: RiderPicture? = null, val pictureStore: GroupPictureStore? = null) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         @Volatile var now = 0L
@@ -44,6 +44,7 @@ class PresenceRequestTest {
         val hub = LiveShareHub(
             relays, scope, clock = { now }, sendContext = Dispatchers.Default, ownKeys = keyStore,
             open = { g, r, t, s -> LivePositions(g.secret, g.nickname, r, t, s, clock = { kotlin.time.Clock.System.now().epochSeconds + skew }, keyStore = keyStore, slot = g.id) },
+            pictureStore = pictureStore,
         ).apply {
             source = LiveShareSource(
                 groupFor = { id -> groups.resolve(id) },
@@ -101,6 +102,48 @@ class PresenceRequestTest {
         delay(300)
         nico.listen(nicoId)
         assertEquals(listOf(pic), pictures.await().values.toList())
+    }
+
+    /** #892: the picture goes with the answer, so a rider who sends nothing in a private zone sends no picture either. */
+    @Test
+    fun noPictureWhenTheAnswerIsNothing() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 5).toByte() })!!
+        val home = PrivateZone("h", "Home", 41.3, 16.3, 500)
+        val gory = Phone(zones = listOf(home), inZone = PrivateZoneShare.NOTHING, picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val pictures = scope.async { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
+        delay(300)
+        nico.listen(nicoId)
+        delay(2_000)
+        assertFalse(pictures.isCompleted)
+        pictures.cancel()
+    }
+
+    /** #892: a picture once received stays on the phone after the connection closes. */
+    @Test
+    fun aReceivedPictureSurvivesCloseAndReopen() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 3).toByte() })!!
+        val files = mutableMapOf<String, String>()
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text })
+        val gory = Phone(picture = pic)
+        val nico = Phone(pictureStore = store)
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val first = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
+        delay(300)
+        val listener = nico.listen(nicoId)
+        assertEquals(listOf(pic), first.await().values.toList())
+        // The connection closes (last collector gone); nobody is there to send it again.
+        relays.breakSockets()
+        delay(500)
+        assertTrue(files.isNotEmpty())
+        val reopened = withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
+        assertEquals(listOf(pic), reopened.values.toList())
+        listener.cancel()
     }
 
     @Test

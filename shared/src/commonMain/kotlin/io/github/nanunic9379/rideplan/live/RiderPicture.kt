@@ -158,8 +158,8 @@ internal class PictureCodec(private val keys: LiveGroupKeys, private val key: Th
 }
 
 /**
- * The pictures received in one group, in memory only and dropped with the group's connection
- * ([LivePositions.close]): never written to disk. The newest per rider wins (by their sequence);
+ * The pictures received in one group. The phone keeps them between connections ([GroupPictureStore]),
+ * never anywhere else. The newest per rider wins (by their sequence);
  * a removal deletes it. At most [maxRiders], the oldest forgotten first. Immutable: each change
  * gives a new cache, so it can live in a state flow.
  */
@@ -171,6 +171,9 @@ internal class PictureCache private constructor(
 
     /** The picture of each rider who has one, by throwaway key. */
     val pictures: Map<String, RiderPicture> get() = entries.mapNotNull { (k, v) -> v.picture?.let { k to it } }.toMap()
+
+    /** Everything held, removals included (their sequence keeps an older picture from coming back). */
+    fun all(): List<ReceivedPicture> = entries.values.toList()
 
     /** This cache with [r], or this same cache when [r] is older than what it has. */
     fun with(r: ReceivedPicture): PictureCache {

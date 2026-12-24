@@ -89,6 +89,8 @@ class LiveShareHub(
     private val wallClock: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
     /** Milliseconds from a wall-clock time to the end of that local day (#617). */
     private val msToDayEnd: (Long) -> Long = { RoomSharePolicy.msToEndOfDay(it, io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes(it)) },
+    /** Where the pictures received from each group are kept between connections (#892); null = memory only. */
+    private val pictureStore: GroupPictureStore? = null,
 ) {
     /** Set by the app as soon as the stores are open; null = nothing to share. */
     var source: LiveShareSource? = null
@@ -401,7 +403,7 @@ class LiveShareHub(
      * through the normal path (same schedule: private zones and precision), at most once per
      * [PRESENCE_ANSWER_GAP_MS]. Nothing is sent when not sharing or with no fix yet; in a private zone only the area, or nothing (#866).
      */
-    private fun answerPresence(group: String) {
+    private fun answerPresence(group: String, newRider: Boolean) {
         if (sendingGroup != group) return
         val positions = sending ?: return
         val fix = lastFix ?: return
@@ -411,7 +413,11 @@ class LiveShareHub(
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
         val out = schedule.now(fix, now, zones, inZone = inZoneShare()) ?: return
         lastAnswerMs = now
-        scope.launch(sendContext) { runCatching { positions.send(out) } }
+        scope.launch(sendContext) {
+            runCatching { positions.send(out) }
+            // Only with an answer actually sent, so zones, "nothing in a private zone" and the gap all apply to the picture too (#892).
+            if (newRider) runCatching { positions.sendPictureNow() }
+        }
     }
 
     private fun currentPicture(): RiderPicture? = runCatching { source?.picture?.invoke() }.getOrNull()
@@ -438,7 +444,8 @@ class LiveShareHub(
         val positions = runCatching { open(group, relays, transport, scope) }.getOrNull() ?: return null
         positions.ownKeys = ownKeys
         positions.nearby = nearby
-        positions.onPresenceRequest = { answerPresence(group.id) }
+        pictureStore?.let { positions.keepPictures(it, group.groupId) }
+        positions.onPresenceRequest = { newRider -> answerPresence(group.id, newRider) }
         positions.answerPresenceRequests()
         positions.diagnostics = diagnostics?.let { log -> { text -> log("group ${group.id}: $text") } }
         diagnostics?.invoke("group ${group.id}: opened on ${relays.distinct().size} relays")
