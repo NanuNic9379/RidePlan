@@ -117,11 +117,7 @@ class LivePositions(
 
     private var pictureStore: GroupPictureStore? = null
     private var pictureGroup = ""
-    private val pictureSaveLock = Mutex()
-    @kotlin.concurrent.Volatile private var picturesLoaded = false
     @kotlin.concurrent.Volatile private var picturesClosed = false
-    @kotlin.concurrent.Volatile private var pictureSaves = 0L
-    private var pictureSaved = 0L
 
     /**
      * Keeps the pictures received in this group on the phone (#892): what an earlier connection stored comes back at
@@ -136,26 +132,16 @@ class LivePositions(
         scope.launch(Dispatchers.Default) {
             val saved = runCatching { store.load(groupId, clock()) }.getOrNull().orEmpty()
             pictureCache.update { c -> saved.fold(c) { acc, r -> acc.with(r) } }
-            // Saving starts only now: what came from the file is part of every later write, never dropped.
-            picturesLoaded = true
             savePictures()
         }
     }
 
-    /** Writes the cache as it is now, in order, off the calling thread; never after [close] and never before the stored ones are merged. */
+    /** Hands the cache to the store, off the calling thread; the store orders and merges the writes. Never after [close]. */
     private fun savePictures() {
         val store = pictureStore ?: return
-        if (!picturesLoaded || picturesClosed) return
+        if (picturesClosed) return
         val snapshot = pictureCache.value.all()
-        val ticket = ++pictureSaves
-        scope.launch(Dispatchers.Default) {
-            pictureSaveLock.withLock {
-                if (ticket > pictureSaved) {
-                    pictureSaved = ticket
-                    runCatching { store.save(pictureGroup, snapshot) }
-                }
-            }
-        }
+        scope.launch(Dispatchers.Default) { runCatching { store.save(pictureGroup, snapshot) } }
     }
 
     /** Pictures of the other riders, by their throwaway key ([ReceivedPosition.rider]); memory only. */

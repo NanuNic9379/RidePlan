@@ -92,7 +92,7 @@ class Session(app: Application) : AndroidViewModel(app) {
         io.github.nanunic9379.rideplan.live.GroupPictureStore(
             read = { id -> fileOf(id).takeIf { it.exists() }?.readText() },
             write = { id, text ->
-                if (text == null) fileOf(id).delete()
+                if (text == null) io.github.nanunic9379.rideplan.profile.DurableFile(fileOf(id)).delete()
                 else { dir.mkdirs(); io.github.nanunic9379.rideplan.profile.DurableFile(fileOf(id)).write(text) }
             },
         )

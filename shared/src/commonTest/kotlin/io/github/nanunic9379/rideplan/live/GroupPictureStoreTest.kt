@@ -2,6 +2,9 @@ package io.github.nanunic9379.rideplan.live
 
 import io.github.nanunic9379.rideplan.social.RideGroups
 import io.github.nanunic9379.rideplan.social.SocialStore
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,16 +20,16 @@ class GroupPictureStoreTest {
 
     private fun GroupPictureStore.allowSave(id: String) = allow(id)
 
-    private fun reopen(group: String) = store.load(group, 1_000).fold(PictureCache()) { c, r -> c.with(r) }
+    private suspend fun reopen(group: String) = store.load(group, 1_000).fold(PictureCache()) { c, r -> c.with(r) }
 
-    @Test fun picturesComeBackAfterAClose() {
+    @Test fun picturesComeBackAfterAClose() = runTest {
         val a = jpeg(1)
         store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
         assertEquals(mapOf("k1" to a), reopen("g1").pictures)
         assertTrue(reopen("other").pictures.isEmpty(), "per group")
     }
 
-    @Test fun aNewerSequenceReplacesTheKeptPicture() {
+    @Test fun aNewerSequenceReplacesTheKeptPicture() = runTest {
         val a = jpeg(1)
         val b = jpeg(2)
         store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
@@ -34,7 +37,7 @@ class GroupPictureStoreTest {
         assertEquals(mapOf("k1" to a), reopen("g1").with(got("k1", 1, b)).pictures, "an old one does not")
     }
 
-    @Test fun aRemovalReplacesTheKeptPictureAndKeepsItFromComingBack() {
+    @Test fun aRemovalReplacesTheKeptPictureAndKeepsItFromComingBack() = runTest {
         val a = jpeg(1)
         store.allowSave("g1"); store.save("g1", listOf(got("k1", 1, a)))
         val removed = reopen("g1").with(got("k1", 2, null))
@@ -45,7 +48,7 @@ class GroupPictureStoreTest {
         assertTrue(again.with(got("k1", 1, a)).pictures.isEmpty(), "the removal is kept with its sequence")
     }
 
-    @Test fun leavingTheGroupClearsIt() {
+    @Test fun leavingTheGroupClearsIt() = runTest {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         groups.onLeft = { ids -> ids.forEach { store.delete(it) } }
@@ -57,19 +60,19 @@ class GroupPictureStoreTest {
         assertTrue(files.containsKey("kept"))
     }
 
-    @Test fun brokenTextIsIgnored() {
+    @Test fun brokenTextIsIgnored() = runTest {
         files["g1"] = "{not json"
         assertTrue(store.load("g1", 1_000).isEmpty())
     }
 
-    @Test fun oldKeptPicturesAreDroppedOnLoad() {
+    @Test fun oldKeptPicturesAreDroppedOnLoad() = runTest {
         store.allowSave("g1")
         store.save("g1", listOf(got("fresh", 1, jpeg(1)).copy(sentAt = 1_000_000), got("stale", 1, jpeg(2)).copy(sentAt = 1_000)))
         val now = 1_000 + GroupPictureStore.MAX_AGE_SECONDS + 1
         assertEquals(setOf("fresh"), store.load("g1", now).map { it.rider }.toSet())
     }
 
-    @Test fun aSaveAfterLeavingOrWipingNeverBringsTheFileBack() {
+    @Test fun aSaveAfterLeavingOrWipingNeverBringsTheFileBack() = runTest {
         store.allowSave("g1")
         store.delete("g1")
         store.save("g1", listOf(got("k1", 1, jpeg(1))))
@@ -80,5 +83,18 @@ class GroupPictureStoreTest {
         store.forgetAll()
         store.save("g2", listOf(got("k1", 2, jpeg(1))))
         assertEquals(1, store.load("g2", 1_000).single().sequence.toInt())
+    }
+
+    @Test fun twoConnectionsOfOneGroupLoseNeitherPicture() = runTest {
+        store.allow("g1")
+        val a = jpeg(1)
+        val b = jpeg(2)
+        // Two instances, each knowing only its own picture, and an older snapshot arriving last.
+        listOf(
+            async { store.save("g1", listOf(got("k1", 5, a))) },
+            async { store.save("g1", listOf(got("k2", 1, b))) },
+            async { store.save("g1", listOf(got("k1", 4, b))) },
+        ).awaitAll()
+        assertEquals(mapOf("k1" to a, "k2" to b), reopen("g1").pictures)
     }
 }
