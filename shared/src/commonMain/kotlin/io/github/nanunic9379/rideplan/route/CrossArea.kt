@@ -268,6 +268,33 @@ object CrossArea {
         return Way(null, gaveUp)
     }
 
+    /** How far from a junction that failed ([AcrossRoute]) another one is looked for. */
+    const val ALTERNATIVE_RADIUS_KM = 80.0
+
+    /** Alternatives are at least this far from each other and from the ones that failed: the same bay would fail again. */
+    const val ALTERNATIVE_SPACING_KM = 8.0
+
+    /**
+     * Other places for the junction between [a] and [b] when the engine could not place [around]
+     * on a road (it is at sea: the outlines of areas include the sea): places at least [DEEP_KM]
+     * inside both outlines, on the same piece of each as [around], the nearest first, spaced
+     * [ALTERNATIVE_SPACING_KM] apart and away from every junction in [rejected].
+     */
+    fun alternatives(a: RoutingArea, b: RoutingArea, around: LatLon, rejected: List<LatLon>, max: Int = 12): List<LatLon> {
+        val ringA = a.ringOf(around)
+        val ringB = b.ringOf(around)
+        val picked = ArrayList<LatLon>()
+        deepOf(a, b)
+            .filter { it.ringA == ringA && it.ringB == ringB }
+            .map { it.at to distanceKm(around, it.at) }
+            .filter { (_, d) -> d <= ALTERNATIVE_RADIUS_KM }
+            .sortedBy { it.second }
+            .forEach { (p, _) ->
+                if (picked.size < max && (rejected + picked).none { distanceKm(it, p) < ALTERNATIVE_SPACING_KM }) picked += p
+            }
+        return picked
+    }
+
     /** [sign]: the id and build of each area, as for [Split]: no outline is kept. */
     private class Neighbours(val sign: List<Pair<String, String>>, val of: Map<String, List<String>>)
 
