@@ -1653,18 +1653,7 @@ class MainActivity : ComponentActivity() {
     /** A file from another app: never a local file or one of this app's own providers (#security). */
     private fun loadFile(uri: Uri) {
         if (!RideIntake.mayRead(uri, packageName)) return showIncomingError(ImportError.FILE_UNREADABLE)
-        // A .rideplan file holds several rides (#850) and opens a list; anything else is one ride.
-        session.viewModelScope.launch {
-            val bundle = withContext(Dispatchers.IO) {
-                runCatching { RideIntake.bundleOrNull(this@MainActivity, uri) }
-            }
-            val received = bundle.getOrNull()
-            when {
-                received != null -> { rides.error = null; rides.bundleIn = received }
-                bundle.isFailure -> rides.error = bundle.exceptionOrNull()
-                else -> loadIncoming { RideIntake.fromUri(this@MainActivity, uri) }
-            }
-        }
+        loadIncoming { RideIntake.fromUri(this, uri) }
     }
 
     /** A ride from outside: a plan being drawn is never replaced by it, the same as for an incoming place. */
@@ -1678,6 +1667,8 @@ class MainActivity : ComponentActivity() {
         rides.busy = true
         session.viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching(block) }
+            // Several rides in one file or link (#850): the list of received rides, over whatever is open.
+            (result.exceptionOrNull() as? io.github.nanunic9379.rideplan.ride.BundleInput)?.let { rides.busy = false; rides.bundleIn = it.received; return@launch }
             // Not while navigating (#399): it would end the navigation and lose the recording.
             if (rides.navigating) rides.hold(result) else open(result)
         }

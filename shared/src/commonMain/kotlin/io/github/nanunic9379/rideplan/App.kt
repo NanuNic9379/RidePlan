@@ -485,7 +485,8 @@ fun App(
         val bundleReceived = rides.bundleIn
         if (bundleReceived != null && store == null) {
             LaunchedEffect(bundleReceived) { rides.bundleIn = null }
-        } else if (bundleReceived != null && store != null) {
+        } else if (bundleReceived != null && store != null && !rides.navigating) {
+            // Not while navigating: the list waits until the navigation is over.
             io.github.nanunic9379.rideplan.ride.BundleImportDialog(
                 bundleReceived,
                 saved = store.data.rides,

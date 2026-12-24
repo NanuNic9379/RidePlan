@@ -42,7 +42,8 @@ import io.github.nanunic9379.rideplan.resources.bundle_link_hint
 import io.github.nanunic9379.rideplan.resources.bundle_not_now
 import io.github.nanunic9379.rideplan.resources.bundle_privacy_note
 import io.github.nanunic9379.rideplan.resources.bundle_received
-import io.github.nanunic9379.rideplan.resources.bundle_received_from
+import io.github.nanunic9379.rideplan.resources.bundle_left_out
+import io.github.nanunic9379.rideplan.resources.bundle_update
 import io.github.nanunic9379.rideplan.resources.bundle_share_file
 import io.github.nanunic9379.rideplan.resources.bundle_share_link
 import io.github.nanunic9379.rideplan.resources.bundle_share_title
@@ -125,21 +126,24 @@ internal fun BundleImportDialog(
     onImport: (List<Ride>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val already = remember(received, saved) { received.rides.map { RideBundle.isSaved(it, saved) } }
+    val status = remember(received, saved) { received.rides.map { RideBundle.status(it, saved) } }
     val ticks = remember(received) { mutableStateListOf<Boolean>().apply { addAll(RideBundle.defaultTicks(received, saved)) } }
     val count = ticks.count { it }
     val total = received.rides.size
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(AppIcons.Download, contentDescription = null) },
-        title = {
-            Text(
-                received.sender?.let { pluralStringResource(Res.plurals.bundle_received_from, total, total, it) }
-                    ?: pluralStringResource(Res.plurals.bundle_received, total, total),
-            )
-        },
+        title = { Text(pluralStringResource(Res.plurals.bundle_received, total, total)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (received.leftOut > 0) {
+                    Text(
+                        pluralStringResource(Res.plurals.bundle_left_out, received.leftOut, received.leftOut),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
                 received.rides.forEachIndexed { i, ride ->
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = Touch.Min)
@@ -154,8 +158,10 @@ internal fun BundleImportDialog(
                                 add(pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size))
                             }.joinToString(" · ")
                             Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (already[i]) {
-                                Text(stringResource(Res.string.bundle_already_saved), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            when (status[i]) {
+                                RideBundle.Status.SAVED -> Text(stringResource(Res.string.bundle_already_saved), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                RideBundle.Status.UPDATE -> Text(stringResource(Res.string.bundle_update), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                RideBundle.Status.NEW -> {}
                             }
                         }
                     }

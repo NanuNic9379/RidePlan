@@ -3678,7 +3678,7 @@
         <item quantity="one">Partager %1$d trajet</item>
         <item quantity="other">Partager %1$d trajets</item>
     </plurals>
-    <string name="bundle_link_hint">Scannez-le avec RidePlan sur l’autre téléphone, ou envoyez le lien.</string>
+    <string name="bundle_link_hint">L’autre personne ouvre le lien dans RidePlan ; le QR fonctionne aussi avec l’appareil photo.</string>
     <string name="bundle_share_link">Partager le lien</string>
     <plurals name="bundle_file_summary">
         <item quantity="one">%1$d trajet · %2$s</item>
@@ -3688,10 +3688,6 @@
     <string name="bundle_share_file">Partager le fichier</string>
     <string name="bundle_privacy_note">Le départ et l’arrivée peuvent révéler où vous habitez ou garez votre moto. Vos zones privées sont retirées de chaque trajet.</string>
     <string name="bundle_nothing_to_share">Tous les trajets sélectionnés sont dans vos zones privées : il n’y a rien à partager.</string>
-    <plurals name="bundle_received_from">
-        <item quantity="one">%1$d trajet reçu de %2$s</item>
-        <item quantity="other">%1$d trajets reçus de %2$s</item>
-    </plurals>
     <plurals name="bundle_received">
         <item quantity="one">%1$d trajet reçu</item>
         <item quantity="other">%1$d trajets reçus</item>
@@ -3705,5 +3701,11 @@
     <string name="share_many_switch">Partager plusieurs trajets à la fois</string>
     <string name="share_many_help">Ajoute Partager aux trajets que vous sélectionnez dans la liste : RidePlan les envoie en un seul lien avec QR quand ils tiennent, sinon en un seul fichier. Désactivé : le bouton est masqué. Recevoir des trajets envoyés ainsi fonctionne toujours.</string>
     <string name="settings_syn_share_many">partager, envoyer, plusieurs trajets, QR, lien, fichier, fichier rideplan, sélectionner</string>
-    <string name="whats_new_894_share_many">Sélectionnez plusieurs trajets dans Trajets et touchez Partager : RidePlan les envoie ensemble en un lien avec QR, ou en un fichier s’ils sont trop nombreux. L’autre personne voit ce qui est arrivé et choisit ce qu’elle garde. Il a son propre interrupteur dans les Réglages.</string>
+    <string name="whats_new_1305_share_many">Sélectionnez plusieurs trajets dans Trajets et touchez Partager : RidePlan les envoie ensemble en un lien avec QR, ou en un fichier s’ils sont trop nombreux. L’autre personne voit ce qui est arrivé et choisit ce qu’elle garde. Il a son propre interrupteur dans les Réglages.</string>
+    <string name="bundle_update">Version plus récente d’un trajet que vous avez</string>
+    <string name="bundle_capped">On ne peut partager que %1$d trajets à la fois ; les autres ont été laissés de côté.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d trajet a été laissé de côté : trop nombreux dans un partage, ou illisible.</item>
+        <item quantity="other">%1$d trajets ont été laissés de côté : trop nombreux dans un partage, ou illisibles.</item>
+    </plurals>
 </resources>

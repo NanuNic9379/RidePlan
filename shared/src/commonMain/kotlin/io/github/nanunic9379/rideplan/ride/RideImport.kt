@@ -14,6 +14,12 @@ enum class ImportError {
 class ImportException(val error: ImportError, val detail: String? = null) : Exception("$error${detail?.let { ": $it" } ?: ""}")
 
 /**
+ * [text] held several rides (#850), a `.rideplan` file or a bundle link: not an error, but not one ride either.
+ * Thrown by [RideImport.parse] so every way in (file, picker, paste, link) reaches the list of received rides.
+ */
+class BundleInput(val received: RideBundle.Received) : Exception("several rides")
+
+/**
  * Reading a ride from GPX, KML or a Google Maps link (#27, #5).
  * Everything happens on the phone. The only thing that goes over the network is opening a
  * Google short link (maps.app.goo.gl), and the platform does that.
@@ -33,6 +39,8 @@ object RideImport {
         parseUnchecked(text)
     } catch (e: ImportException) {
         throw e
+    } catch (e: BundleInput) {
+        throw e
     } catch (e: Exception) {
         // A parser bug on odd input must show the "unreadable" message, not crash the app.
         throw ImportException(ImportError.UNKNOWN_FORMAT, e::class.simpleName)
@@ -42,8 +50,10 @@ object RideImport {
         val trimmed = text.trim().removePrefix("﻿")
         val url = findUrl(trimmed)
         return when {
+            RideBundle.isFile(trimmed) -> throw BundleInput(RideBundle.decodeFile(trimmed))
             trimmed.contains("<gpx", ignoreCase = true) -> Gpx.parse(trimmed)
             trimmed.contains("<kml", ignoreCase = true) -> Kml.parse(trimmed)
+            RideBundle.isLink(trimmed) -> throw BundleInput(RideBundle.decodeLink(trimmed) ?: throw ImportException(ImportError.LINK_BROKEN))
             RideLink.isLink(trimmed) -> RideLink.decode(trimmed).ride
             url != null -> GoogleMapsLink.parse(url)
             else -> throw ImportException(ImportError.UNKNOWN_FORMAT)

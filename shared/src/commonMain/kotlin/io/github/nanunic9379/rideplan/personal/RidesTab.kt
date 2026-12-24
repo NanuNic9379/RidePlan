@@ -144,6 +144,7 @@ import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.bundle_nothing_to_share
+import io.github.nanunic9379.rideplan.resources.bundle_capped
 import io.github.nanunic9379.rideplan.resources.rides_share_selected
 import io.github.nanunic9379.rideplan.ride.BundleShareDialog
 import io.github.nanunic9379.rideplan.ride.RideBundle
@@ -284,6 +285,7 @@ fun RidesTab(
     var confirmDelete by remember { mutableStateOf(false) }
     var bundlePlan by remember { mutableStateOf<RideBundle.Plan?>(null) }
     val nothingToShare = stringResource(Res.string.bundle_nothing_to_share)
+    val cappedMessage = stringResource(Res.string.bundle_capped, RideBundle.MAX_RIDES)
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
@@ -368,12 +370,13 @@ fun RidesTab(
                     IconButton(
                         onClick = {
                             // The private zones and the trimmed ends apply to every ride, like a single share.
-                            val entries = data.rides.filter { it.id in selection }.mapNotNull { saved ->
+                            val entries = RideBundle.capped(data.rides.filter { it.id in selection }).mapNotNull { saved ->
                                 val preview = SharePreview.of(saved.toRide(), data.privateZones, trimEnds = true, hideZones = true)
                                 if (preview.empty) null else savedRideEntry(store, rides, saved, preview.ride)
                             }
-                            val plan = RideBundle.plan(entries, data.profile.name.ifBlank { null })
+                            val plan = RideBundle.plan(entries)
                             if (plan == null) snackbar?.let { scope.launch { it.showSnackbar(nothingToShare) } } else bundlePlan = plan
+                            if (selection.count > RideBundle.MAX_RIDES) snackbar?.let { scope.launch { it.showSnackbar(cappedMessage) } }
                         },
                         modifier = Modifier.size(Touch.Glove),
                     ) {

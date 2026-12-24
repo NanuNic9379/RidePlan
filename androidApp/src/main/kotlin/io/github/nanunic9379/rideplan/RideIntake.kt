@@ -6,7 +6,6 @@ import android.os.Build
 import io.github.nanunic9379.rideplan.ride.BoundedRead
 import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
-import io.github.nanunic9379.rideplan.ride.RideBundle
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideArchive
 import io.github.nanunic9379.rideplan.ride.RideImport
@@ -46,20 +45,6 @@ object RideIntake {
             throw ImportException(ImportError.FILE_UNREADABLE, e.javaClass.simpleName)
         }
         return RideImport.parse(RideArchive.text(bytes))
-    }
-
-    /** The rides of a `.rideplan` file (#850); null when the file is anything else. A broken bundle throws. */
-    fun bundleOrNull(context: Context, uri: Uri): RideBundle.Received? {
-        if (!mayRead(uri, context.packageName)) throw ImportException(ImportError.FILE_UNREADABLE)
-        val bytes = try {
-            read(context, uri)
-        } catch (e: java.io.IOException) {
-            return null
-        } catch (e: SecurityException) {
-            return null
-        }
-        val text = RideArchive.text(bytes)
-        return if (RideBundle.isFile(text)) RideBundle.decodeFile(text) else null
     }
 
     private fun read(context: Context, uri: Uri): ByteArray =

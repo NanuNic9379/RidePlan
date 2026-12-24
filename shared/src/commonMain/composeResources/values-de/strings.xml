@@ -3659,7 +3659,7 @@
         <item quantity="one">%1$d Tour teilen</item>
         <item quantity="other">%1$d Touren teilen</item>
     </plurals>
-    <string name="bundle_link_hint">Mit RidePlan auf dem anderen Handy scannen oder den Link senden.</string>
+    <string name="bundle_link_hint">Die andere Person öffnet den Link in RidePlan; der QR-Code funktioniert auch mit der Kamera.</string>
     <string name="bundle_share_link">Link teilen</string>
     <plurals name="bundle_file_summary">
         <item quantity="one">%1$d Tour · %2$s</item>
@@ -3669,10 +3669,6 @@
     <string name="bundle_share_file">Datei teilen</string>
     <string name="bundle_privacy_note">Start und Ziel können verraten, wo du wohnst oder dein Motorrad parkst. Deine privaten Zonen werden aus jeder Tour herausgeschnitten.</string>
     <string name="bundle_nothing_to_share">Jede ausgewählte Tour liegt in deinen privaten Zonen, es gibt also nichts zu teilen.</string>
-    <plurals name="bundle_received_from">
-        <item quantity="one">%1$d Tour von %2$s erhalten</item>
-        <item quantity="other">%1$d Touren von %2$s erhalten</item>
-    </plurals>
     <plurals name="bundle_received">
         <item quantity="one">%1$d Tour erhalten</item>
         <item quantity="other">%1$d Touren erhalten</item>
@@ -3686,5 +3682,11 @@
     <string name="share_many_switch">Mehrere Touren auf einmal teilen</string>
     <string name="share_many_help">Fügt den in der Liste ausgewählten Touren „Teilen“ hinzu: RidePlan sendet sie als einen Link mit QR-Code, wenn sie passen, sonst als eine Datei. Aus: Die Schaltfläche ist ausgeblendet. Auf diese Weise gesendete Touren zu empfangen funktioniert immer.</string>
     <string name="settings_syn_share_many">teilen, senden, mehrere Touren, viele Touren, QR, Link, Datei, rideplan-Datei, auswählen</string>
-    <string name="whats_new_894_share_many">Wähle in Touren mehrere aus und tippe auf Teilen: RidePlan sendet sie zusammen als einen Link mit QR-Code oder, bei zu vielen, als eine Datei. Die andere Person sieht, was angekommen ist, und wählt, was sie behält. Es gibt einen eigenen Schalter in den Einstellungen.</string>
+    <string name="whats_new_1305_share_many">Wähle in Touren mehrere aus und tippe auf Teilen: RidePlan sendet sie zusammen als einen Link mit QR-Code oder, bei zu vielen, als eine Datei. Die andere Person sieht, was angekommen ist, und wählt, was sie behält. Es gibt einen eigenen Schalter in den Einstellungen.</string>
+    <string name="bundle_update">Neuere Version einer Tour, die du hast</string>
+    <string name="bundle_capped">Es können höchstens %1$d Touren auf einmal geteilt werden; die übrigen wurden weggelassen.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d Tour wurde weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
+        <item quantity="other">%1$d Touren wurden weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
+    </plurals>
 </resources>

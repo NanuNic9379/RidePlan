@@ -3678,7 +3678,7 @@
         <item quantity="one">Compartir %1$d ruta</item>
         <item quantity="other">Compartir %1$d rutas</item>
     </plurals>
-    <string name="bundle_link_hint">Escanéalo con RidePlan en el otro móvil o envía el enlace.</string>
+    <string name="bundle_link_hint">La otra persona abre el enlace en RidePlan; el QR también funciona con la cámara.</string>
     <string name="bundle_share_link">Compartir enlace</string>
     <plurals name="bundle_file_summary">
         <item quantity="one">%1$d ruta · %2$s</item>
@@ -3688,10 +3688,6 @@
     <string name="bundle_share_file">Compartir archivo</string>
     <string name="bundle_privacy_note">La salida y la llegada pueden revelar dónde vives o guardas la moto. Tus zonas privadas se recortan de todas las rutas.</string>
     <string name="bundle_nothing_to_share">Todas las rutas seleccionadas están dentro de tus zonas privadas, así que no hay nada que compartir.</string>
-    <plurals name="bundle_received_from">
-        <item quantity="one">%1$d ruta recibida de %2$s</item>
-        <item quantity="other">%1$d rutas recibidas de %2$s</item>
-    </plurals>
     <plurals name="bundle_received">
         <item quantity="one">%1$d ruta recibida</item>
         <item quantity="other">%1$d rutas recibidas</item>
@@ -3705,5 +3701,11 @@
     <string name="share_many_switch">Compartir varias rutas a la vez</string>
     <string name="share_many_help">Añade Compartir a las rutas que selecciones en la lista: RidePlan las envía como un enlace con QR cuando caben, o como un archivo si no. Desactivado: el botón se oculta. Recibir rutas enviadas así funciona siempre.</string>
     <string name="settings_syn_share_many">compartir, enviar, varias rutas, muchas rutas, QR, enlace, archivo, archivo rideplan, seleccionar</string>
-    <string name="whats_new_894_share_many">Selecciona varias rutas en Rutas y toca Compartir: RidePlan las envía juntas como un enlace con QR, o como un archivo si son demasiadas. La otra persona ve lo que ha llegado y elige cuáles guardar. Tiene su propio interruptor en Ajustes.</string>
+    <string name="whats_new_1305_share_many">Selecciona varias rutas en Rutas y toca Compartir: RidePlan las envía juntas como un enlace con QR, o como un archivo si son demasiadas. La otra persona ve lo que ha llegado y elige cuáles guardar. Tiene su propio interruptor en Ajustes.</string>
+    <string name="bundle_update">Versión más reciente de una ruta que tienes</string>
+    <string name="bundle_capped">Solo se pueden compartir %1$d rutas a la vez; las demás se han dejado fuera.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d ruta se dejó fuera: demasiadas en un envío o no se pudo leer.</item>
+        <item quantity="other">%1$d rutas se dejaron fuera: demasiadas en un envío o no se pudieron leer.</item>
+    </plurals>
 </resources>

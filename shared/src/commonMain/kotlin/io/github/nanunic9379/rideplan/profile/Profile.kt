@@ -178,6 +178,11 @@ data class SavedRide(
     val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
+    /**
+     * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
+     * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
+     */
+    val sentRoute: SavedSentRoute? = null,
 ) {
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
@@ -248,6 +253,9 @@ data class SavedRide(
         date = date,
         avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
+        sent = sentRoute?.let { s ->
+            Ride.Sent(RideLink.SenderRoute(s.km, s.dataId, s.noMotorways), stops.map { it.toStop() }.map { it.point to it.kind }, options?.let(RideLink::parseOptions))
+        },
     )
 
     companion object {
@@ -429,7 +437,15 @@ data class ProfileData(
         val existing = sameRide(ride)
         if (existing != null) return adopt(existing, ride, now)
         val (data, id) = save(ride, null, now)
-        return data.change(id) { it.copy(received = Received(now)) } to id
+        // No road yet: the list shows the sender's km, and the check value waits for the first routing.
+        val sent = ride.sent?.takeIf { ride.route == null && ride.needsRoute }
+        return data.change(id) {
+            it.copy(
+                received = Received(now),
+                sentRoute = sent?.let { s -> SavedSentRoute(s.route.km, s.route.dataId, s.route.noMotorways) },
+                km = sent?.route?.km ?: it.km,
+            )
+        } to id
     }
 
     /** The saved ride that is the same ride as [ride] (same [RideVersion.rideId]), if any. */
@@ -818,6 +834,9 @@ data class Stats(
  * Daily cap of a multi-day trip (#12). [unit] is the name of [DayCap.Unit], so the file stays
  * readable; an unknown unit (from a newer version) is ignored.
  */
+@Serializable
+data class SavedSentRoute(val km: Double, val dataId: String? = null, val noMotorways: Boolean = false)
+
 @Serializable
 data class SavedDayCap(val unit: String, val value: Double) {
     fun toDayCap(): DayCap? = DayCap.Unit.entries.firstOrNull { it.name == unit }?.let { DayCap(it, value) }?.takeIf { it.valid }

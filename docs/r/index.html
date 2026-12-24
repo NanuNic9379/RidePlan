@@ -48,6 +48,7 @@
 // English by default; Italian, German, French and Spanish by the browser's language.
 var TEXTS = {
   en: {
+    bundle: "Several rides in one link. Open it in RidePlan to see them and choose which to keep.",
     title: 'RidePlan ride', open: 'Open in RidePlan', openIntent: 'If nothing happens, try the alternative app link',
     copy: "Copy the ride link", copyNote: "Still nothing? Copy the link, then open it from the RidePlan app (“Paste a link”) or paste it in Chrome's address bar.", copied: "Link copied",
     overnight: 'Overnight', dayStart: 'Day starts here',
@@ -62,6 +63,7 @@ var TEXTS = {
     purpose_meeting: 'Meeting point', purpose_fuel: 'Fuel', purpose_coffee: 'Coffee', purpose_lunch: 'Lunch', purpose_photo: 'Photo stop'
   },
   it: {
+    bundle: "Più giri in un solo link. Aprilo in RidePlan per vederli e scegliere quali tenere.",
     title: 'Giro RidePlan', open: 'Apri in RidePlan', openIntent: 'Se non succede nulla, prova il link alternativo',
     copy: "Copia il link del giro", copyNote: "Ancora niente? Copia il link e aprilo dall'app RidePlan (“Incolla un link”) oppure incollalo nella barra degli indirizzi di Chrome.", copied: "Link copiato",
     overnight: 'Notte', dayStart: 'Il giorno parte da qui',
@@ -76,6 +78,7 @@ var TEXTS = {
     purpose_meeting: 'Ritrovo', purpose_fuel: 'Benzina', purpose_coffee: 'Caffè', purpose_lunch: 'Pranzo', purpose_photo: 'Sosta foto'
   },
   de: {
+    bundle: "Mehrere Touren in einem Link. Öffne ihn in RidePlan, um sie zu sehen und auszuwählen, welche du behältst.",
     title: 'RidePlan-Tour', open: 'In RidePlan öffnen', openIntent: 'Passiert nichts? Probiere den alternativen App-Link',
     copy: "Tour-Link kopieren", copyNote: "Immer noch nichts? Kopiere den Link und öffne ihn in der RidePlan-App („Link einfügen“) oder füge ihn in die Adressleiste von Chrome ein.", copied: "Link kopiert",
     overnight: 'Übernachtung', dayStart: 'Hier beginnt der Tag',
@@ -90,6 +93,7 @@ var TEXTS = {
     purpose_meeting: 'Treffpunkt', purpose_fuel: 'Tanken', purpose_coffee: 'Kaffee', purpose_lunch: 'Mittagessen', purpose_photo: 'Fotostopp'
   },
   fr: {
+    bundle: "Plusieurs sorties dans un seul lien. Ouvrez-le dans RidePlan pour les voir et choisir lesquelles garder.",
     title: 'Sortie RidePlan', open: 'Ouvrir dans RidePlan', openIntent: "Rien ne se passe ? Essayez le lien alternatif de l'appli",
     copy: "Copier le lien de la sortie", copyNote: "Toujours rien ? Copiez le lien, puis ouvrez-le depuis l'appli RidePlan (« Coller un lien ») ou collez-le dans la barre d'adresse de Chrome.", copied: "Lien copié",
     overnight: 'Nuit', dayStart: 'La journée commence ici',
@@ -104,6 +108,7 @@ var TEXTS = {
     purpose_meeting: 'Rendez-vous', purpose_fuel: 'Essence', purpose_coffee: 'Café', purpose_lunch: 'Déjeuner', purpose_photo: 'Arrêt photo'
   },
   es: {
+    bundle: "Varias rutas en un solo enlace. Ábrelo en RidePlan para verlas y elegir cuáles guardar.",
     title: 'Ruta RidePlan', open: 'Abrir en RidePlan', openIntent: 'Si no pasa nada, prueba el enlace alternativo de la app',
     copy: "Copiar el enlace de la ruta", copyNote: "¿Sigue sin pasar nada? Copia el enlace y ábrelo desde la app RidePlan («Pegar un enlace») o pégalo en la barra de direcciones de Chrome.", copied: "Enlace copiado",
     overnight: 'Noche', dayStart: 'El día empieza aquí',
@@ -135,6 +140,26 @@ if (LANG !== 'en') {
     $('summary').textContent = T.broken;
     $('summary').className = 'error';
     $('open').style.display = $('openIntent').style.display = $('copy').style.display = $('copyNote').style.display = $('google').style.display = $('gpx').style.display = $('googleNote').style.display = 'none';
+  }
+  // Several rides in one link (#850): "B." then one payload per ride. The app lists them; this page only hands the link over.
+  var bundle = /^B\./.test(data);
+  if (bundle) {
+    $('summary').textContent = T.bundle;
+    $('meta').style.display = $('google').style.display = $('googleNote').style.display = $('gpx').style.display = 'none';
+    var ua0 = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua0) || (/Macintosh/.test(ua0) && navigator.maxTouchPoints > 1)) { $('open').style.display = $('openIntent').style.display = 'none'; }
+    else {
+      $('open').href = 'rideplan://r?d=' + data;
+      $('openIntent').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
+        'S.browser_fallback_url=' + encodeURIComponent('https://github.com/NanuNic9379/RidePlan/releases/latest') + ';end';
+    }
+    $('copy').addEventListener('click', function () {
+      var b = this, link = location.href;
+      var done = function () { b.textContent = T.copied; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt('', link); });
+      else window.prompt('', link);
+    });
+    return;
   }
   try {
     var ride = RideLink.decode(data);
