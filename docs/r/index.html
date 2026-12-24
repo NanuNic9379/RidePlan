@@ -193,8 +193,8 @@ if (LANG !== 'en') {
     else {
       // intent:// is what Chrome on Android honours (#388); the plain scheme stays as the alternative.
       var links = AppLink.appLinks('r', data);
-      $('open').href = links.intent;
-      $('openIntent').href = links.scheme;
+      if (links) { $('open').href = links.intent; $('openIntent').href = links.scheme; }
+      else { $('open').style.display = $('openIntent').style.display = 'none'; }
     }
     $('copy').addEventListener('click', function () {
       var link = location.href, b = this;

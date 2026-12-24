@@ -6,12 +6,17 @@
   var PACKAGE = 'io.github.nanunic9379.rideplan';
   var FALLBACK = 'https://github.com/NanuNic9379/RidePlan/releases/latest';
 
-  /** host: "r" (a ride) or "group"; data: the base64url payload (only A-Z a-z 0-9 - _). */
+  /**
+   * host: "r" (a ride) or "group"; data: the base64url payload (A-Z a-z 0-9 - _), optionally padded with "=".
+   * scheme is the link every app version reads: ?d= for a ride, the "#" form for a group (apps before #388
+   * read only that). intent is the Chrome form; it needs an app that reads ?d= for groups.
+   */
   function appLinks(host, data) {
+    data = String(data).replace(/=+$/, '');
     if (!/^(r|group)$/.test(host) || !/^[A-Za-z0-9_-]+$/.test(data)) return null;
     var query = host + '?d=' + data;
     return {
-      scheme: 'rideplan://' + query,
+      scheme: host === 'group' ? 'rideplan://group#' + data : 'rideplan://' + query,
       intent: 'intent://' + query + '#Intent;scheme=rideplan;package=' + PACKAGE +
         ';S.browser_fallback_url=' + encodeURIComponent(FALLBACK) + ';end'
     };
