@@ -3680,5 +3680,5 @@
     <string name="location_blocked_confirm">Ouvrir les paramètres</string>
     <string name="location_dialog_not_now">Pas maintenant</string>
     <string name="layers_ask_location">Proposer d’activer la localisation</string>
-    <string name="whats_new_1290_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
+    <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
 </resources>
