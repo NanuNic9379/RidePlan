@@ -6,6 +6,12 @@
                                                            notes of a Stable Release from the betas it brings (#183)
   python release_notes.py promote-manifest BETA_MANIFEST VERSION REPO
                                                            the Stable manifest of a promoted beta (#183)
+  python release_notes.py gate WHATS_NEW_KT TAGS_FILE FIX_PRS_JSON NEW_COMMITS_FILE
+                                                           does the daily beta train have anything to publish? (#891)
+  python release_notes.py train-notes PRS_JSON NEW_COMMITS_FILE
+                                                           notes of a daily beta from the PRs merged since the last one (#891)
+  python release_notes.py stable-check RELEASES_JSON P1_BUGS_JSON NOW [BETA_TAG]
+                                                           is a beta old enough, with no open P1 bug, to become Stable? (#891)
 
 PR_JSON is the answer of `gh api repos/OWNER/REPO/commits/SHA/pulls` (a list; the first PR is
 used) or a single PR object. An empty or unreadable file falls back to FALLBACK_SUBJECT.
@@ -13,9 +19,14 @@ used) or a single PR object. An empty or unreadable file falls back to FALLBACK_
 Pruning only ever selects tags that match ^v0\\.M\\.\\d+$ for any minor M (the app Releases). Anything else, such
 as `routing-*` or a Stable Release "vX.Y.Z" (X at least 1), is never returned, whatever KEEP is.
 """
+import datetime
 import json
 import re
 import sys
+
+# A beta becomes a candidate for Stable after this many days out with no open P1 bug (#891).
+# The one place the number lives; docs/RELEASES.md and promote.yml refer to this constant.
+STABLE_AFTER_DAYS = 7
 
 APP_TAG = re.compile(r"^v0\.[0-9]+\.([0-9]+)$")
 RIDER_HEADING = re.compile(r"^\s{0,3}#{1,6}\s*for the rider\s*:?\s*$", re.I)
@@ -142,6 +153,95 @@ def promote_manifest(beta, version, repo):
     return out
 
 
+WHATS_NEW_CODE = re.compile(r"WhatsNewRelease\(\s*(\d+)\s*,")
+
+
+def whats_new_max_code(kotlin_text):
+    """Highest version code with a What's New entry in WhatsNewHighlights.kt, or 0."""
+    return max((int(c) for c in WHATS_NEW_CODE.findall(kotlin_text or "")), default=0)
+
+
+def last_beta_code(tags):
+    """Highest version code among the published app tags "v0.M.N", or None when there is none."""
+    codes = [c for c in (beta_code(t) for t in tags) if c is not None]
+    return max(codes) if codes else None
+
+
+def beta_gate(whats_new_code, tags, fix_prs, new_commits):
+    """Should the daily train publish a beta? (#891)
+
+    Yes when something rider-visible landed since the last published beta: a What's New entry above
+    that beta's version code, or a merged PR labelled `release:fix` whose merge commit is in
+    [new_commits] (the commits after the last published tag). The first beta (no tag) always publishes.
+    Returns {"publish": bool, "reason": str, "last_code": int|None}.
+    """
+    last = last_beta_code(tags)
+    if last is None:
+        return {"publish": True, "reason": "no beta published yet", "last_code": None}
+    if not new_commits:
+        return {"publish": False, "reason": "no commits since the last beta (code %d)" % last, "last_code": last}
+    if whats_new_code > last:
+        return {"publish": True, "reason": "new What's New entry (code %d > %d)" % (whats_new_code, last), "last_code": last}
+    commits = set(new_commits)
+    fixes = sorted(
+        pr["number"] for pr in (fix_prs or [])
+        if ((pr.get("mergeCommit") or {}).get("oid") or "") in commits
+    )
+    if fixes:
+        return {"publish": True, "reason": "release:fix PR(s) merged: " + ", ".join("#%d" % n for n in fixes), "last_code": last}
+    return {"publish": False, "reason": "nothing rider-visible since the last beta (code %d)" % last, "last_code": last}
+
+
+def _parse_time(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def stable_eligibility(beta_tag, releases, open_p1_bugs, now, days=STABLE_AFTER_DAYS):
+    """(eligible, reason) for promoting [beta_tag] to Stable (#891).
+
+    [releases] is `gh release list --json tagName,isPrerelease,publishedAt`; [open_p1_bugs] the open
+    issues labelled both `P1` and `bug`. Any open P1 bug blocks, whichever beta it was found on.
+    """
+    beta = next((r for r in releases if r.get("tagName") == beta_tag), None)
+    if beta is None or not beta.get("isPrerelease"):
+        return False, "%s is not a published beta" % beta_tag
+    age = _parse_time(now) - _parse_time(beta["publishedAt"])
+    if age < datetime.timedelta(days=days):
+        return False, "%s has been out %.1f days, %d needed" % (beta_tag, age.total_seconds() / 86400, days)
+    if open_p1_bugs:
+        return False, "open P1 bug(s): " + ", ".join("#%d" % b["number"] for b in open_p1_bugs)
+    return True, "%s has been out %d+ days with no open P1 bug" % (beta_tag, days)
+
+
+def newest_eligible(releases, open_p1_bugs, now, days=STABLE_AFTER_DAYS):
+    """The newest beta tag that [stable_eligibility] accepts, or None."""
+    betas = sorted(
+        (r["tagName"] for r in releases if r.get("isPrerelease") and beta_code(r.get("tagName")) is not None),
+        key=beta_code, reverse=True,
+    )
+    for tag in betas:
+        if stable_eligibility(tag, releases, open_p1_bugs, now, days)[0]:
+            return tag
+    return None
+
+
+def train_notes(prs, new_commits):
+    """{"title", "rider", "banner"} of a daily beta from the PRs merged since the last one (#891).
+
+    [prs] is `gh pr list --state merged --json number,title,body,mergeCommit`; only those whose merge
+    commit is in [new_commits] count. The rider text joins their "For the rider" lines, oldest PR first.
+    """
+    commits = set(new_commits)
+    picked = sorted(
+        (pr for pr in (prs or []) if ((pr.get("mergeCommit") or {}).get("oid") or "") in commits),
+        key=lambda pr: pr.get("number", 0),
+    )
+    riders = [r for r in (rider_line(pr.get("body")) for pr in picked) if r]
+    title = "%d change%s since the last beta" % (len(picked), "" if len(picked) == 1 else "s")
+    rider = " ".join(r if r[-1] in ".!?" else r + "." for r in riders)
+    return {"title": title, "rider": rider, "banner": banner_note(title, rider)}
+
+
 def _load_pr(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -171,6 +271,33 @@ def main(argv):
             beta = json.load(f)
         print(json.dumps(promote_manifest(beta, argv[3], argv[4])))
         return 0
+    if len(argv) == 4 and argv[1] == "train-notes":
+        with open(argv[3], encoding="utf-8") as f:
+            commits = [line.strip() for line in f if line.strip()]
+        print(json.dumps(train_notes(_load_pr(argv[2]) or [], commits)))
+        return 0
+    if len(argv) == 6 and argv[1] == "gate":
+        with open(argv[2], encoding="utf-8") as f:
+            code = whats_new_max_code(f.read())
+        with open(argv[3], encoding="utf-8") as f:
+            tags = [line.strip() for line in f if line.strip()]
+        fix_prs = _load_pr(argv[4]) or []
+        with open(argv[5], encoding="utf-8") as f:
+            commits = [line.strip() for line in f if line.strip()]
+        print(json.dumps(beta_gate(code, tags, fix_prs, commits)))
+        return 0
+    if len(argv) in (5, 6) and argv[1] == "stable-check":
+        with open(argv[2], encoding="utf-8") as f:
+            releases = json.load(f)
+        with open(argv[3], encoding="utf-8") as f:
+            bugs = json.load(f)
+        if len(argv) == 6:
+            ok, reason = stable_eligibility(argv[5], releases, bugs, argv[4])
+            print(reason)
+            return 0 if ok else 1
+        tag = newest_eligible(releases, bugs, argv[4])
+        print(tag or "")
+        return 0 if tag else 1
     print(__doc__, file=sys.stderr)
     return 2
 

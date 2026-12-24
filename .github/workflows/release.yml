@@ -1,12 +1,17 @@
 name: Release
 
-# On every merge to main: signed APKs, one per processor, published as a beta Release "v0.M.N"
-# (N = number of commits + 100). Until the first Stable release the channels are off
-# (UpdateChannels.ENABLED): each build is a normal Release marked "latest", which every installed
-# copy follows; afterwards builds go back to pre-releases (--prerelease) (#183). They download directly, without
-# login, and the app uses them to update itself (#30). A tested beta becomes the Stable version
-# "vX.Y.Z" with promote.yml: the same files copied, never rebuilt. GitHub's "latest" Release is
-# therefore always the newest Stable one.
+# Signed APKs, one per processor (#891).
+#  - Every merge to main: an internal build. CI builds and signs the APKs and keeps them as an
+#    Actions artifact (14 days). No Release, no rider sees it.
+#  - One beta a day (schedule, plus workflow_dispatch for a hotfix): published as a pre-release
+#    "v0.M.N" (N = number of commits + 100) only if something rider-visible landed since the last
+#    published beta: a What's New entry above that beta's version code, or a merged PR labelled
+#    `release:fix`. Otherwise the run ends cleanly without building or publishing.
+# Channels are on (UpdateChannels.ENABLED): betas are --prerelease with a `channel: beta` manifest
+# (#183). They download directly, without login, and the app uses them to update itself (#30).
+# A beta that has been out STABLE_AFTER_DAYS (data/release_notes.py) with no open P1 bug becomes the
+# Stable version "vX.Y.Z" with promote.yml: the same files copied, never rebuilt. GitHub's "latest"
+# Release is therefore always the newest Stable one.
 
 on:
   push:
@@ -19,8 +24,14 @@ on:
       - "data/**"
       - ".github/workflows/routing-*.yml"
       - ".claude/**"
+  schedule:
+    - cron: "17 4 * * *" # the daily beta train, 04:17 UTC (a quiet minute, not the top of the hour)
   workflow_dispatch:
     inputs:
+      force:
+        description: "Publish a beta even if nothing rider-visible landed (hotfix); needs the main branch"
+        type: boolean
+        default: false
       prune_dry_run:
         description: "Only log which old Releases would be pruned (#182)"
         type: boolean
@@ -35,7 +46,7 @@ concurrency:
 
 jobs:
   android:
-    name: Signed APKs in the Release
+    name: Signed APKs, and the daily beta
     permissions:
       contents: write
       id-token: write # build provenance attestation (#184)
@@ -50,23 +61,68 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the full history is needed to count the commits
+      # Pushes only build (internal build). The daily run and a manual run publish, and only when
+      # the gate finds something rider-visible since the last published beta (#891).
+      - name: Decide what this run does
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            echo "Merge to main: internal build only, kept as an Actions artifact."
+            { echo "build=true"; echo "publish=false"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Betas are only published from main"; exit 1; }
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > tags.txt
+          last=$(grep -E '^v0\.[0-9]+\.[0-9]+$' tags.txt | sort -t. -k3,3n | tail -n 1 || true)
+          if [ -n "$last" ]; then
+            git rev-parse -q --verify "refs/tags/$last^{commit}" > /dev/null || { echo "::error::Tag $last is not in the checkout"; exit 1; }
+            git rev-list "$last..HEAD" > commits.txt
+          else
+            git rev-list HEAD > commits.txt
+          fi
+          # Merged PRs labelled release:fix: a rider-visible fix that has no What's New entry.
+          gh pr list --state merged --base main --label release:fix --limit 200 --json number,mergeCommit > fixprs.json
+          python3 -I data/release_notes.py gate \
+            shared/src/commonMain/kotlin/io/github/nanunic9379/rideplan/personal/WhatsNewHighlights.kt \
+            tags.txt fixprs.json commits.txt > gate.json
+          cat gate.json
+          publish=$(python3 -I -c 'import json; print(str(json.load(open("gate.json"))["publish"]).lower())')
+          reason=$(python3 -I -c 'import json; print(json.load(open("gate.json"))["reason"])')
+          if [ "$publish" != "true" ] && [ "$FORCE" = "true" ]; then
+            publish=true
+            reason="forced by hand ($reason)"
+          fi
+          echo "Last published beta: ${last:-none}. Publish: $publish ($reason)"
+          echo "### Daily beta: $publish" >> "$GITHUB_STEP_SUMMARY"
+          echo "$reason" >> "$GITHUB_STEP_SUMMARY"
+          echo "build=$publish" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.decide.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.decide.outputs.build == 'true'
       - name: NDK to strip debug symbols from the routing engine (133 MB -> 8 MB)
+        if: steps.decide.outputs.build == 'true'
         run: |
           # Same version AGP 9.5 expects (default android.ndkVersion).
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
 
       - name: Signing key
         id: key
+        if: steps.decide.outputs.build == 'true'
         env:
           KEYSTORE_B64: ${{ secrets.RIDEPLAN_KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::Secret RIDEPLAN_KEYSTORE_B64 missing: no Release published."
+            echo "::warning::Secret RIDEPLAN_KEYSTORE_B64 missing: no APK built, no Release published."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -119,6 +175,7 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ steps.decide.outputs.publish }}
         run: |
           rm -f "$RUNNER_TEMP/release.jks"
           # Same number as the app: commits on main + 100 (see androidApp/build.gradle.kts, #46).
@@ -160,19 +217,23 @@ jobs:
               json.dumps({
                   "tag_name": f"v{version}",
                   "version_code": int(version.rsplit(".", 1)[1]),
-                  # Channels off (UpdateChannels.ENABLED false): "stable", because copies built
-                  # before the app stopped checking the channel only take a "stable" manifest.
-                  # Back to "beta" together with --prerelease when the channels are turned on.
-                  "channel": "stable",
+                  # Channels on (UpdateChannels.ENABLED): a beta says so, like its --prerelease flag (#891).
+                  "channel": "beta",
                   "assets": assets,
               }),
               encoding="utf-8",
           )
           PY
-          # Notes from the merged PR: its title and its "For the rider" line (#182). A direct push
-          # (no PR) falls back to the commit subject.
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > pr.json || echo '[]' > pr.json
-          python3 -I data/release_notes.py notes pr.json "$(git log -1 --format=%s)" > headline.json
+          # Notes. A published beta lists the "For the rider" lines of every PR merged since the
+          # last beta (#891). An internal build (a push) uses its own merged PR: title and rider line
+          # (#182); a direct push (no PR) falls back to the commit subject.
+          if [ "$PUBLISH" = "true" ]; then
+            gh pr list --state merged --base main --limit 200 --json number,title,body,mergeCommit > pr.json
+            python3 -I data/release_notes.py train-notes pr.json commits.txt > headline.json
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > pr.json || echo '[]' > pr.json
+            python3 -I data/release_notes.py notes pr.json "$(git log -1 --format=%s)" > headline.json
+          fi
           python3 - "$VERSION" <<'PY'
           import json
           import pathlib
@@ -205,41 +266,53 @@ jobs:
           cat notes.md
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # The internal build of every merge, and the files of a beta before it is published.
+      - name: Keep the build as an Actions artifact
+        if: steps.key.outputs.ok == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rideplan-${{ steps.files.outputs.version }}
+          path: |
+            out/*.apk
+            out/SHA256SUMS.txt
+            out/rideplan-update.json
+          retention-days: 14
+
       # The attestation shares the repository's hourly API quota with the routing builds, which
       # can use it up. It is retried twice, 5 and 10 minutes later, before the job fails: a
       # Release is never published without its provenance.
       - name: Attest build provenance of the APKs
         id: attest1
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true'
         continue-on-error: true
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.apk
 
       - name: Wait before the second attestation attempt
-        if: steps.key.outputs.ok == 'true' && steps.attest1.outcome == 'failure'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true' && steps.attest1.outcome == 'failure'
         run: sleep 300
 
       - name: Attest build provenance of the APKs (second attempt)
         id: attest2
-        if: steps.key.outputs.ok == 'true' && steps.attest1.outcome == 'failure'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true' && steps.attest1.outcome == 'failure'
         continue-on-error: true
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.apk
 
       - name: Wait before the last attestation attempt
-        if: steps.key.outputs.ok == 'true' && steps.attest2.outcome == 'failure'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true' && steps.attest2.outcome == 'failure'
         run: sleep 600
 
       - name: Attest build provenance of the APKs (last attempt)
-        if: steps.key.outputs.ok == 'true' && steps.attest2.outcome == 'failure'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true' && steps.attest2.outcome == 'failure'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.apk
 
-      - name: Publish the Release
-        if: steps.key.outputs.ok == 'true'
+      - name: Publish the beta Release
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.files.outputs.version }}
@@ -251,7 +324,7 @@ jobs:
               --target "$GITHUB_SHA" \
               --title "RidePlan $VERSION (beta)" \
               --notes-file notes.md \
-              --latest; then
+              --prerelease; then
               exit 0
             fi
             gh release delete "v$VERSION" --yes --cleanup-tag || true
@@ -264,7 +337,7 @@ jobs:
       # skipped too, as a second guard.
       # The candidates are always logged; with prune_dry_run nothing is deleted.
       - name: Prune old app Releases
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.decide.outputs.publish == 'true'
         continue-on-error: true # a pruning problem must not fail a published release
         env:
           GH_TOKEN: ${{ github.token }}
