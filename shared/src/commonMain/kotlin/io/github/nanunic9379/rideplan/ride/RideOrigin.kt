@@ -92,10 +92,9 @@ data class ShareIdentity(val me: RiderRef?, val share: Boolean = true, val store
      */
     private fun isMeForStamp(ref: RiderRef?): Boolean {
         if (ref == null) return false
-        val k = me?.key ?: storedKey
-        if (k != null) return ref.key == k
-        val n = me?.nickname.orEmpty()
-        return ref.key == null && n.isNotEmpty() && ref.nickname == n
+        // A keyless creator (stamped before this phone had a key) is this rider when the nickname matches.
+        if (ref.key == null) return me?.nickname.orEmpty().let { it.isNotEmpty() && ref.nickname == it }
+        return ref.key == (me?.key ?: storedKey)
     }
 
     /** The nickname and key that go with a ride now: null when the switch is off or there is nothing to send. */

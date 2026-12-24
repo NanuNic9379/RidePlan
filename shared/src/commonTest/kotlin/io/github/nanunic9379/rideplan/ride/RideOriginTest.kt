@@ -120,6 +120,13 @@ class RideOriginTest {
     }
 
     @Test
+    fun myKeylessNameIsDroppedWhenTheSwitchIsOffEvenWithAKeyNow() {
+        val stampedBeforeTheKey = planned(creator = RiderRef("Marco"), from = giulia, source = Ride.Source.RIDEPLAN_LINK)
+        assertNull(ShareIdentity(marco, share = false).stamp(stampedBeforeTheKey).creator)
+        assertEquals(RiderRef("Marco"), ShareIdentity(marco, share = true).stamp(stampedBeforeTheKey).creator)
+    }
+
+    @Test
     fun aRideNotPlannedHereIsNotStampedAsMine() {
         val gpx = planned(source = Ride.Source.GPX)
         assertNull(ShareIdentity(marco).stamp(gpx).creator)
