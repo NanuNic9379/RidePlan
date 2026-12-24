@@ -11,8 +11,11 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,23 +35,33 @@ class PresenceRequestTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA) {
+    private inner class Phone(val zones: List<PrivateZone> = emptyList(), val inZone: PrivateZoneShare = PrivateZoneShare.AREA, var picture: RiderPicture? = null, val pictureStore: GroupPictureStore? = null) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
         @Volatile var now = 0L
-        val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = Dispatchers.Default).apply {
+        /** Seconds added to the real clock of the group connection (the announcer's floor is in seconds). */
+        @Volatile var skew = 0L
+        private val keyStore = OwnKeys()
+        val hub = LiveShareHub(
+            relays, scope, clock = { now }, sendContext = Dispatchers.Default, ownKeys = keyStore,
+            open = { g, r, t, s -> LivePositions(g.secret, g.nickname, r, t, s, clock = { kotlin.time.Clock.System.now().epochSeconds + skew }, keyStore = keyStore, slot = g.id) },
+            pictureStore = pictureStore,
+        ).apply {
             source = LiveShareSource(
                 groupFor = { id -> groups.resolve(id) },
                 relays = { listOf("wss://one.example.org") },
                 zones = { zones },
                 inZone = { inZone },
+                picture = { picture },
             )
         }
         val fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 0.0, bearing = 0.0)
 
+        var lastListener: kotlinx.coroutines.Job? = null
+
         fun listen(groupId: String): Channel<List<FriendPosition>> {
             val ch = Channel<List<FriendPosition>>(Channel.UNLIMITED)
-            scope.launch(start = CoroutineStart.UNDISPATCHED) { hub.positionsOf(groupId).collect { ch.send(it) } }
+            lastListener = scope.launch(start = CoroutineStart.UNDISPATCHED) { hub.positionsOf(groupId).collect { ch.send(it) } }
             return ch
         }
     }
@@ -76,6 +89,106 @@ class PresenceRequestTest {
         // No further fix from the sender: only the answer to the request can bring the position.
         val list = withTimeout(5_000) { heard.receive() }
         assertEquals(listOf("Gory"), list.map { it.nickname })
+    }
+
+    /** #892: the joiner's request also brings the sender's picture, which no relay kept. */
+    @Test
+    fun aNewListenerGetsThePictureAtOnce() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 7).toByte() })!!
+        val gory = Phone(picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        // Past the anti-spam floor since the first picture, which nobody was there to hear.
+        gory.skew += 15
+        val pictures = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
+        delay(300)
+        nico.listen(nicoId)
+        assertEquals(listOf(pic), pictures.await().values.toList())
+    }
+
+    /** #892: the picture goes with the answer, so a rider who sends nothing in a private zone sends no picture either. */
+    @Test
+    fun noPictureWhenTheAnswerIsNothing() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 5).toByte() })!!
+        val home = PrivateZone("h", "Home", 41.3, 16.3, 500)
+        val gory = Phone(zones = listOf(home), inZone = PrivateZoneShare.NOTHING, picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val pictures = scope.async { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
+        delay(300)
+        nico.listen(nicoId)
+        delay(2_000)
+        assertFalse(pictures.isCompleted)
+        pictures.cancel()
+    }
+
+    /** #892: a picture once received stays on the phone after the connection closes, but shows again only once its rider is heard. */
+    @Test
+    fun aReceivedPictureIsKeptAfterCloseAndShownOnlyOnceItsRiderIsHeard() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 3).toByte() })!!
+        val files = mutableMapOf<String, String>()
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text }, { held -> files.keys.retainAll(held) })
+        val gory = Phone(picture = pic)
+        val nico = Phone(pictureStore = store)
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val first = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
+        delay(300)
+        val listener = nico.listen(nicoId)
+        assertEquals(listOf(pic), first.await().values.toList())
+        // The connection closes (last collector gone); nobody is there to send it again.
+        listener.cancel()
+        nico.lastListener!!.cancelAndJoin()
+        relays.breakSockets()
+        delay(1_000)
+        assertTrue(files.isNotEmpty())
+        // Reopened: the kept picture waits for its rider (it may have been withdrawn meanwhile).
+        assertTrue(withTimeout(5_000) { nico.hub.picturesOf(nicoId).first() }.isEmpty())
+    }
+
+    /** #892: the picture is read again when answering: switched off since sharing started, nothing is sent. */
+    @Test
+    fun noPictureWhenItWasSwitchedOff() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 11).toByte() })!!
+        val gory = Phone(picture = pic)
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        gory.picture = null
+        val pictures = scope.async { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } }
+        delay(300)
+        nico.listen(nicoId)
+        delay(2_000)
+        assertFalse(pictures.isCompleted)
+        pictures.cancel()
+    }
+
+    /** #892: what was kept is part of every later write, not replaced by the first picture received. */
+    @Test
+    fun keptPicturesAreNotDroppedByTheFirstSave() = runBlocking {
+        val pic = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 13).toByte() })!!
+        val old = RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * 17).toByte() })!!
+        val files = mutableMapOf<String, String>()
+        val store = GroupPictureStore({ files[it] }, { id, text -> if (text == null) files.remove(id) else files[id] = text }, { held -> files.keys.retainAll(held) })
+        val gory = Phone(picture = pic)
+        val nico = Phone(pictureStore = store)
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        store.allow(nicoId)
+        store.save(nicoId, listOf(ReceivedPicture("someone-else", 1, kotlin.time.Clock.System.now().epochSeconds, old)), kotlin.time.Clock.System.now().epochSeconds)
+        shareOnce(gory, goryId)
+        gory.skew += 15
+        val got = scope.async { withTimeout(5_000) { nico.hub.picturesOf(nicoId).first { it.isNotEmpty() } } }
+        delay(300)
+        nico.listen(nicoId)
+        // Only the rider heard shows; the kept one of someone not heard yet waits, but stays in the file.
+        assertEquals(listOf(pic), got.await().values.toList())
+        delay(500)
+        assertEquals(2, store.load(nicoId, kotlin.time.Clock.System.now().epochSeconds).size)
     }
 
     @Test

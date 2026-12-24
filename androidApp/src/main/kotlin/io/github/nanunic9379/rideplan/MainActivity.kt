@@ -666,7 +666,10 @@ class MainActivity : ComponentActivity() {
             zones = { storeNow.data.privateZones },
             picture = { storeNow.data.profile.groupPicture },
             inZone = { storeNow.data.settings.inPrivateZone },
+            heldGroups = { nostrNow.groups.all().mapTo(HashSet()) { it.groupId } },
         )
+        // Pictures kept from groups the rider left (an Undo had its time) go now, and whenever a group connection closes (#892).
+        lifecycleScope.launch(Dispatchers.IO) { session.liveShare.pruneGroupPictures() }
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
             buildNumber = BuildConfig.VERSION_CODE,
@@ -1616,6 +1619,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()
+        session.groupPictures.forgetAll()
+        File(filesDir, "group-pictures").deleteRecursively()
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()
