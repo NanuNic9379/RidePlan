@@ -88,6 +88,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
 import io.github.nanunic9379.rideplan.resources.whats_new_1302_shorter_variant
+import io.github.nanunic9379.rideplan.resources.whats_new_1298_location_off
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -541,6 +542,11 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Group, Res.string.whats_new_892_member_card),
                 Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area),
             ),
+        ),
+        // The location button explains and opens the phone's location settings when location is off (#846).
+        WhatsNewRelease(
+            1298,
+            listOf(Highlight(AppIcons.MyLocation, Res.string.whats_new_1298_location_off)),
         ),
         // Fix it also offers the shorter variant of the ride when it gets there in the light: distance, arrival and what it fixes shown first, Undo after (#768).
         WhatsNewRelease(
