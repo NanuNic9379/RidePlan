@@ -481,8 +481,12 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
-            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0, update = RideUpdate.between(old.toRide(), ride, now), update = diff.copy(
-                oldShape = oldShape, oldKm = old.km.takeIf { old.hasRoadShape && it > 0 }, newKm = fresh.km.takeIf { fresh.hasRoadShape && it > 0 }, ),
+            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
+            update = diff.copy(
+                oldShape = oldShape,
+                oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
+                newKm = fresh.km.takeIf { fresh.hasRoadShape && it > 0 },
+            ),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,
             // A link from an older app carries no day: the one already here stays.
