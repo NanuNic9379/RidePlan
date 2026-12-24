@@ -235,6 +235,7 @@ def profile(kind, now):
         data["bikes"] = [bike(**{**known, "lastRefuelKm": odo - 360})]
     elif kind in ("undo-open", "undo-expired"):
         age = 30_000 if kind == "undo-open" else 5 * 60_000
+        now = now_ms()  # the Undo window is 2 minutes: age it from this render, not from the start of the run
         data["bikes"] = [bike(**{**known, "lastRefuelAt": now - age, "lastRefuelKm": odo - 100, "previousRefuel": {"km": odo - 400, "at": now - 5 * day, "litres": 21.0}})]
     else:
         raise ValueError(kind)

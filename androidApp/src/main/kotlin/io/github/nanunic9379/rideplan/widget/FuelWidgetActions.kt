@@ -25,13 +25,14 @@ object FuelWidgetActions {
         val app = context.applicationContext
         val store = RideDetectionRuntime.store(app)
         store.update(durable = true) { it.markRefuelled(null, store.time()) }
-        HomeWidgets.writeAndWait(app, store)
         // The Undo button goes after 2 minutes; the widget is not drawn again by itself, so a worker does it.
+        // Queued before the redraw, so a failed redraw cannot leave the Undo button on the widget for good.
         WorkManager.getInstance(app).enqueueUniqueWork(
             UNDO_EXPIRY,
             androidx.work.ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<UndoExpiryWorker>().setInitialDelay(REFUEL_UNDO_MS + 1_000L, TimeUnit.MILLISECONDS).build(),
         )
+        HomeWidgets.writeAndWait(app, store)
     }
 
     /** "Undo": back to what the bike held before the fill-up, only within 2 minutes of it. */
