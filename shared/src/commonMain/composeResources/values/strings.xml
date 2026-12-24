@@ -3654,4 +3654,26 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="filter_show_title">Show</string>
+    <string name="filter_show_all">All</string>
+    <string name="filter_duration">Duration</string>
+    <string name="filter_created">Added</string>
+    <string name="filter_ridden">Last ridden</string>
+    <string name="age_week">Last 7 days</string>
+    <string name="age_month">Last 30 days</string>
+    <string name="age_year">Last year</string>
+    <string name="dur_up_1h">Up to 1 h</string>
+    <string name="dur_1_3h">1–3 h</string>
+    <string name="dur_over_3h">Over 3 h</string>
+    <string name="sort_longest_time">Longest time</string>
+    <string name="sort_newest">Newest added</string>
+    <string name="chip_created">Added · %1$s</string>
+    <string name="chip_ridden">Ridden · %1$s</string>
+    <string name="chip_clear">Clear</string>
+    <string name="chip_remove">Remove the filter %1$s</string>
+    <string name="filter_length_range">Length: %1$s</string>
+    <string name="rides_filters_switch">Search and filters in Rides</string>
+    <string name="rides_filters_help">Shows the search and the filters on the Rides list. The search appears when the list does not fit the screen; the filters sort and narrow your rides by length, duration, dates, bike and more.</string>
+    <string name="settings_syn_rides_filters">search, filter, sort, rides list, length, duration, bike</string>
+    <string name="whats_new_894_rides_filters">Rides: search and filters. The magnifier appears when the list is long, and one sheet sorts and narrows your rides by length, duration, dates, bike and what you rode. Active filters show as chips you can remove one by one. Switch it off in Settings, Planning.</string>
 </resources>

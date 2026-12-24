@@ -3672,4 +3672,26 @@
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
     <string name="zone_share_note">En una zona privada tu posición exacta nunca se envía. El área aproximada (unos 5 km, sin velocidad ni dirección) deja que tus amigos vean más o menos dónde estás; con No enviar nada desapareces de su mapa hasta que salgas.</string>
+    <string name="filter_show_title">Mostrar</string>
+    <string name="filter_show_all">Todas</string>
+    <string name="filter_duration">Duración</string>
+    <string name="filter_created">Añadida</string>
+    <string name="filter_ridden">Última vez recorrida</string>
+    <string name="age_week">Últimos 7 días</string>
+    <string name="age_month">Últimos 30 días</string>
+    <string name="age_year">Último año</string>
+    <string name="dur_up_1h">Hasta 1 h</string>
+    <string name="dur_1_3h">1–3 h</string>
+    <string name="dur_over_3h">Más de 3 h</string>
+    <string name="sort_longest_time">Más tiempo</string>
+    <string name="sort_newest">Añadidas recientemente</string>
+    <string name="chip_created">Añadida · %1$s</string>
+    <string name="chip_ridden">Recorrida · %1$s</string>
+    <string name="chip_clear">Quitar</string>
+    <string name="chip_remove">Quitar el filtro %1$s</string>
+    <string name="filter_length_range">Longitud: %1$s</string>
+    <string name="rides_filters_switch">Búsqueda y filtros en Rutas</string>
+    <string name="rides_filters_help">Muestra la búsqueda y los filtros en la lista de rutas. La búsqueda aparece cuando la lista no cabe en la pantalla; los filtros ordenan y acotan tus rutas por longitud, duración, fechas, moto y más.</string>
+    <string name="settings_syn_rides_filters">búsqueda, filtro, ordenar, lista de rutas, longitud, duración, moto</string>
+    <string name="whats_new_894_rides_filters">Rutas: búsqueda y filtros. La lupa aparece cuando la lista es larga, y una hoja ordena y acota tus rutas por longitud, duración, fechas, moto y lo que has recorrido. Los filtros activos salen como chips que puedes quitar uno a uno. Se desactiva en Ajustes, Planificación.</string>
 </resources>

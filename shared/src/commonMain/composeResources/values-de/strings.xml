@@ -3653,4 +3653,26 @@
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>
     <string name="zone_share_note">In einer privaten Zone wird dein genauer Standort nie gesendet. Das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) zeigt Freunden grob, wo du bist; bei „Nichts senden“ verschwindest du von ihrer Karte, bis du die Zone verlässt.</string>
+    <string name="filter_show_title">Anzeigen</string>
+    <string name="filter_show_all">Alle</string>
+    <string name="filter_duration">Dauer</string>
+    <string name="filter_created">Hinzugefügt</string>
+    <string name="filter_ridden">Zuletzt gefahren</string>
+    <string name="age_week">Letzte 7 Tage</string>
+    <string name="age_month">Letzte 30 Tage</string>
+    <string name="age_year">Letztes Jahr</string>
+    <string name="dur_up_1h">Bis 1 Std.</string>
+    <string name="dur_1_3h">1–3 Std.</string>
+    <string name="dur_over_3h">Über 3 Std.</string>
+    <string name="sort_longest_time">Längste Dauer</string>
+    <string name="sort_newest">Zuletzt hinzugefügt</string>
+    <string name="chip_created">Hinzugefügt · %1$s</string>
+    <string name="chip_ridden">Gefahren · %1$s</string>
+    <string name="chip_clear">Zurücksetzen</string>
+    <string name="chip_remove">Filter %1$s entfernen</string>
+    <string name="filter_length_range">Länge: %1$s</string>
+    <string name="rides_filters_switch">Suche und Filter in Touren</string>
+    <string name="rides_filters_help">Zeigt Suche und Filter in der Tourenliste. Die Suche erscheint, wenn die Liste nicht auf den Bildschirm passt; die Filter sortieren und grenzen deine Touren nach Länge, Dauer, Datum, Motorrad und mehr ein.</string>
+    <string name="settings_syn_rides_filters">suche, filter, sortieren, tourenliste, länge, dauer, motorrad</string>
+    <string name="whats_new_894_rides_filters">Touren: Suche und Filter. Die Lupe erscheint bei langer Liste, und ein Blatt sortiert und grenzt deine Touren nach Länge, Dauer, Datum, Motorrad und Gefahren ein. Aktive Filter erscheinen als Chips, die du einzeln entfernen kannst. Ausschalten unter Einstellungen, Planung.</string>
 </resources>
