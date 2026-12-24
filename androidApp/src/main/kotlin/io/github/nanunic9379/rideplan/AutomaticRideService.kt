@@ -175,6 +175,7 @@ object RideDetectionRuntime {
             now = System::currentTimeMillis,
             fallbacks = files::fallbacks,
             executor = { task -> writer.execute(task) },
+            afterWipe = files::deleteCopies,
         ).also { store ->
             // A later screen can tell the rider; for now the log is the only trace.
             store.recovery?.let { android.util.Log.w("ProfileStore", "profile file was damaged at start: $it") }

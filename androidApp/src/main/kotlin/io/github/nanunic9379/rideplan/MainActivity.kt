@@ -1612,6 +1612,8 @@ class MainActivity : ComponentActivity() {
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
+        RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
+        File(filesDir, "automatic_recording").deleteRecursively()
         PhotoSpotFiles.wipe(filesDir)
         AndroidRideReports.reportsDir(this).deleteRecursively()
         AndroidRideReports.archiveDir(this).deleteRecursively()

@@ -31,6 +31,8 @@ class ProfileStore(
     private val now: () -> Long,
     private val fallbacks: () -> List<String> = { emptyList() },
     private val executor: ((() -> Unit) -> Unit)? = null,
+    /** Runs at the end of [wipe], after the fresh profile is written: removes the old copies kept next to the file. */
+    private val afterWipe: () -> Unit = {},
 ) {
     /** The file as last read or written, to carry over the fields this version does not know. */
     private var raw: JsonObject? = null
@@ -76,17 +78,23 @@ class ProfileStore(
 
     private fun drain(rethrow: Boolean) = ioLock.withLock {
         while (true) {
+            var data: ProfileData? = null
             val text = lock.withLock {
                 val next = pending
                 pending = null
                 if (next == null) scheduled = false
+                data = next
                 next?.let { encodeKeeping(it) }
             } ?: return@withLock
             try {
                 write(text)
                 writeFailed = false
             } catch (e: Exception) {
-                lock.withLock { scheduled = false }
+                // The change is not lost: it waits again for the next flush or update, unless a newer one arrived.
+                lock.withLock {
+                    if (pending == null) pending = data
+                    scheduled = false
+                }
                 writeFailed = true
                 if (rethrow) throw e
                 return@withLock
@@ -112,6 +120,8 @@ class ProfileStore(
             update { it.wiped(now()) }
         }
         flush()
+        // The write above copied the old profile into the backup: nothing of it may stay on the phone.
+        runCatching(afterWipe)
     }
 
     /** Outcome of the last backup or restore, to show in the profile; null = nothing to say. */

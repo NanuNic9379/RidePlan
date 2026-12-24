@@ -85,6 +85,27 @@ class ProfilePersistenceTest {
     }
 
     @Test
+    fun wipeLeavesNoOldCopyOnTheDisk() {
+        val files = ProfileFiles(dir)
+        val store = ProfileStore(
+            read = files::read, write = files::write, backup = { files.setAside(it) }, now = { 5L },
+            fallbacks = files::fallbacks, afterWipe = files::deleteCopies,
+        )
+        addBike(store, "secret-bike")
+        addBike(store, "other")
+        files.setAside("damaged secret-bike", time = 1)
+        File(dir, "profile.json.new").writeText("secret-bike")
+        assertTrue(File(dir, "profile.json.bak").exists())
+        store.wipe()
+        assertTrue(File(dir, "profile.json.bak").exists().not())
+        assertTrue(File(dir, "profile.json.new").exists().not())
+        assertTrue(files.rovinato().isEmpty())
+        val left = dir.listFiles().orEmpty().map { it.name }
+        assertEquals(listOf("profile.json"), left)
+        assertTrue(!File(dir, "profile.json").readText().contains("secret-bike"))
+    }
+
+    @Test
     fun onlyTheThreeNewestRovinatoFilesAreKept() {
         val files = ProfileFiles(dir)
         (1L..6L).forEach { files.setAside("bad $it", time = 1000 + it) }
