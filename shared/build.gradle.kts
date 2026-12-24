@@ -63,6 +63,13 @@ tasks.withType<Test>().configureEach {
     inputs.files(rootProject.layout.projectDirectory.file("data/routing-areas.json"), fileTree(rootProject.layout.projectDirectory.dir("data/outlines")))
         .withPropertyName("areaData")
     systemProperty("rideplan.leanFixtures", fixtures.asFile.absolutePath)
+    // The official version code of a build from here (commit count + 100, as release.yml), read by
+    // WhatsNewCodesTest to check that no What's New code is above the build that ships it (#874).
+    // Absent without git history, then that check is skipped.
+    runCatching {
+        providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
+            .standardOutput.asText.get().trim().toInt()
+    }.getOrNull()?.let { systemProperty("rideplan.officialVersionCode", it + 100) }
     for (key in listOf("regenerate", "import", "name", "synthetic")) {
         providers.gradleProperty("leanFixtures.$key").orNull?.let { systemProperty("rideplan.leanFixtures.$key", it) }
     }
