@@ -187,4 +187,39 @@ class FuelDataTest {
         assertTrue(plan.stops.isNotEmpty(), "no fuel stop planned")
         assertEquals(setOf(1, 2, 3), plan.stops.map { it.day }.toSet())
     }
+
+    @Test
+    fun aLongRideWithAHighwayGapStillGetsFuelStopsEveryDay() {
+        // The same 3 areas, 3 days, but the road runs through cells nobody downloaded: no list for 19-20 °E and 24-25 °E.
+        val areas = (0 until 3).map { k -> (0 until 5).map { cell(12 + k * 5 + it, 41) } }
+        val gaps = setOf(cell(19, 41).id, cell(24, 41).id)
+        val sources = areas.map { cs ->
+            val files = cs.filter { it.id !in gaps }.associate { c -> c.id to "$header\n41.5\t${c.bbox[0] + 0.5}\tQ8\t\n" }
+            FuelData.Source(RoutingCells("7", "d", "3.9.2", cs), "a${cs.first().id}") { files[it] }
+        }
+        val line = (0..150).map { LatLon(41.5, 12.0 + 15.0 * it / 150 - 0.0001 * (if (it == 150) 1 else 0)) }
+        // A cell is about 83 km: over the default margin the stretch is unknown, with a wider one it is planned.
+        assertNull(FuelData.stationsAcross(sources, line))
+        assertEquals(2, FuelData.missingLists(sources, line).size)
+        val found = assertNotNull(FuelData.stationsAcross(sources, line, maxGapKm = 120.0))
+        assertEquals(13, found.size)
+        val report = FuelAlong.report(line, found)
+        val stations = RidePlanAdvisor.unpriced(report.stations)
+        val total = 1250.0
+        val days = listOf(DaySpan(1, 0.0, total / 3), DaySpan(2, total / 3, 2 * total / 3), DaySpan(3, 2 * total / 3, total))
+        val plan = RidePlanAdvisor.plan(stations, days, 280.0)
+        assertEquals(setOf(1, 2, 3), plan.stops.map { it.day }.toSet())
+    }
+
+    @Test
+    fun aShortGapIsToleratedButNotAtTheStartOrTheEnd() {
+        val one = RoutingCells("7", "d", "3.9.2", listOf(west, east))
+        val files = mapOf(west.id to "$header\n41.5\t12.6\tA\t\n", east.id to "$header\n41.5\t13.4\tB\t\n")
+        // Points every 10 km along 41.5 °N: 12.2 to 13.8 is 133 km.
+        val line = (0..16).map { LatLon(41.5, 12.2 + it * 0.1) }
+        fun src(hide: Set<String>) = listOf(FuelData.Source(one, "it") { id -> files[id].takeIf { id !in hide } })
+        assertNotNull(FuelData.stationsAcross(src(emptySet()), line))
+        // No list for the east cell: the end of the line is unknown.
+        assertNull(FuelData.stationsAcross(src(setOf(east.id)), line, maxGapKm = 500.0))
+    }
 }

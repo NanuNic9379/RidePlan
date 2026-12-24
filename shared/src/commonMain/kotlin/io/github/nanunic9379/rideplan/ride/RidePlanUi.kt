@@ -465,7 +465,7 @@ internal fun PlanDayRow(d: PlanDay, open: Boolean, onClick: () -> Unit, state: D
             Text("${placeText(d.from)} \u2192 ${placeText(d.to)}", style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val figures = when (state) {
                 DayProgress.State.DONE -> "${distanceText(d.km)} · ${stringResource(Res.string.ride_plan_day_done)}"
-                DayProgress.State.LATER -> "${distanceText(d.km)} · ${durationText(d.seconds)} · ${stringResource(Res.string.ride_plan_day_after, d.day - 1)}"
+                DayProgress.State.LATER -> "${durationText(d.seconds)} · ${stringResource(Res.string.ride_plan_day_after, d.day - 1)}"
                 else -> dayFigures(d)
             }
             Text(figures, style = MaterialTheme.typography.bodySmall.merge(TabularFigures), color = scheme.onSurfaceVariant)
