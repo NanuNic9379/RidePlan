@@ -24,6 +24,8 @@ data class ManifestRelease(
     /** The number compared with the installed one; never read from the tag text of a stable release (#183). */
     val versionCode: Int = 0,
     val channel: UpdateChannel = UpdateChannel.BETA,
+    /** The manifest's "version_name" as sent (untrusted: [UpdateRules.displayVersion] checks it), or null (#872). */
+    val declaredVersion: String? = null,
 )
 
 /** Reads the release manifest (rideplan-update.json) and the list of Releases, without platform code. */
@@ -162,7 +164,7 @@ object UpdateManifest {
         val url = asset.getValue("browser_download_url").jsonPrimitive.content
         if (!UpdateRules.isTrustedDownloadUrl(url, name)) return Pick.Unusable
         val size = (asset["size"] as? JsonPrimitive)?.longOrNull ?: -1L
-        return Pick.Found(ManifestRelease(tag, name, url, sha, size, notes, code, channel))
+        return Pick.Found(ManifestRelease(tag, name, url, sha, size, notes, code, channel, (json["version_name"] as? JsonPrimitive)?.contentOrNull?.take(40)))
     }
 
     /** "version_code" of the manifest, else the number of a beta tag; null when neither exists. */

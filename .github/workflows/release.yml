@@ -130,7 +130,7 @@ jobs:
           [[ "$PATCH_BASE" =~ ^[0-9]+$ ]] || { echo "::error::rideplan.versionPatchBase must be a number"; exit 1; }
           BUILD=$(( $(git rev-list --count HEAD) + 100 ))
           PATCH=$(( BUILD - PATCH_BASE ))
-          [ "$PATCH" -ge 0 ] || { echo "::error::build $BUILD is below rideplan.versionPatchBase $PATCH_BASE: the tag would not be unique"; exit 1; }
+          if [ "$PATCH" -lt 0 ]; then echo "::warning::build $BUILD is below rideplan.versionPatchBase $PATCH_BASE: patch clamped to 0 (the tag still carries the build)"; PATCH=0; fi
           VERSION="$MAJOR_MINOR.$PATCH"
           # The git tag keeps the build number (v0.3.1296): the apps already installed find the newest Release
           # by reading the number at the end of the tag (UpdateRules.versionCodeFromTag) and would never see
@@ -173,6 +173,7 @@ jobs:
               json.dumps({
                   "tag_name": tag,
                   "version_code": build,  # the build number, not the patch in the tag (#872)
+                  "version_name": version,  # what the app shows: the tag keeps the build number (#872)
                   # Channels off (UpdateChannels.ENABLED false): "stable", because copies built
                   # before the app stopped checking the channel only take a "stable" manifest.
                   # Back to "beta" together with --prerelease when the channels are turned on.

@@ -143,21 +143,44 @@ class UpdateChannelsTest {
 
     @Test
     fun `a release with the reset patch in its name and the build in its tag is offered to every older app`() {
-        // v0.3.1296 is "RidePlan 0.3.0": the tag and version_code keep the build, the APK name carries the patch.
-        val tag = "v0.3.1296"
+        // v0.3.1297 is "RidePlan 0.3.0": the tag and version_code keep the build, the APK name carries the patch.
+        val tag = "v0.3.1297"
         val apk = "RidePlan-0.3.0-arm64-v8a.apk"
-        val manifest = stableManifest(tag = tag, code = 1296, channel = "stable", apk = apk)
-        assertEquals(tag, (UpdateManifest.parse(manifest, 1295, abis))?.tag)
-        assertEquals(1296, (UpdateManifest.evaluateStable(manifest, 1295, abis) as UpdateOutcome.Available).release.versionCode)
+        val manifest = stableManifest(tag = tag, code = 1297, channel = "stable", apk = apk)
+        assertEquals(tag, (UpdateManifest.parse(manifest, 1296, abis))?.tag)
+        assertEquals(1297, (UpdateManifest.evaluateStable(manifest, 1296, abis) as UpdateOutcome.Available).release.versionCode)
         // The old manifest without version_code still works: the tag ends in the build.
         val noCode = stableManifest(tag = tag, code = null, channel = null, apk = apk)
-        assertEquals(1296, (UpdateManifest.evaluateStable(noCode, 1295, abis, channelsEnabled = false) as UpdateOutcome.Available).release.versionCode)
-        val list = "[" + release(tag, apk = apk) + "," + release("v0.2.1295") + "]"
-        val beta = UpdateManifest.evaluateBeta(list, 1295, abis) as UpdateOutcome.Available
-        assertEquals(1296, beta.release.versionCode)
+        assertEquals(1297, (UpdateManifest.evaluateStable(noCode, 1296, abis, channelsEnabled = false) as UpdateOutcome.Available).release.versionCode)
+        val list = "[" + release(tag, apk = apk) + "," + release("v0.2.1296") + "]"
+        val beta = UpdateManifest.evaluateBeta(list, 1296, abis) as UpdateOutcome.Available
+        assertEquals(1297, beta.release.versionCode)
         assertEquals(apk, beta.release.apkName)
-        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1296, abis))
-        assertTrue(UpdateRules.isBetaTag(tag) && UpdateRules.isNewer(tag, 1295))
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1297, abis))
+        assertTrue(UpdateRules.isBetaTag(tag) && UpdateRules.isNewer(tag, 1296))
+    }
+
+    @Test
+    fun `the shown version is the declared one, else the APK name, else the tag`() {
+        val tag = "v0.3.1297"
+        assertEquals("0.3.0", UpdateRules.displayVersion("0.3.0", "RidePlan-9.9.9-arm64-v8a.apk", tag))
+        assertEquals("0.3.0", UpdateRules.displayVersion(null, "RidePlan-0.3.0-arm64-v8a.apk", tag))
+        assertEquals("0.3.0", UpdateRules.displayVersion(null, "RidePlan-0.3.0-x86_64.apk", tag))
+        assertEquals("0.3.1297", UpdateRules.displayVersion(null, "app.apk", tag))
+        assertEquals("1.0.0", UpdateRules.displayVersion(null, null, "v1.0.0"))
+        // Network input: anything but digits and dots, or too long, is ignored.
+        assertEquals("0.3.0", UpdateRules.displayVersion("<b>hi</b>", "RidePlan-0.3.0-arm64-v8a.apk", tag))
+        assertEquals("0.3.0", UpdateRules.displayVersion("1.2.3.4.5", "RidePlan-0.3.0-arm64-v8a.apk", tag))
+        assertEquals("0.3.0", UpdateRules.displayVersion("0.".repeat(30) + "1", "RidePlan-0.3.0-arm64-v8a.apk", tag))
+        assertEquals("0.3.1297", UpdateRules.displayVersion("", "RidePlan-x-arm64-v8a.apk", tag))
+    }
+
+    @Test
+    fun `the manifest version_name is carried to the release`() {
+        val manifest = stableManifest(tag = "v0.3.1297", code = 1297, channel = "beta", apk = "RidePlan-0.3.0-arm64-v8a.apk")
+            .replaceFirst("{", "{\"version_name\":\"0.3.0\",")
+        val r = UpdateManifest.evaluateStable(manifest, 1290, abis) as UpdateOutcome.Available
+        assertEquals("0.3.0", UpdateRules.displayVersion(r.release.declaredVersion, r.release.apkName, r.release.tag))
     }
 
     // --- Edge cases
