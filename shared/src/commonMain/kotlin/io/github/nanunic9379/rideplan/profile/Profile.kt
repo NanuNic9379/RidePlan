@@ -187,9 +187,13 @@ data class SavedRide(
      * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
      * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
      */
-    val sentRoute: SavedSentRoute? = null, /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
-    val creator: RiderRef? = null, val receivedFrom: RiderRef? = null, /** Made on this phone, even after a newer version came back from somebody else (#847). */
-    val madeHere: Boolean = false, /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */,
+    val sentRoute: SavedSentRoute? = null,
+    /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
+    val creator: RiderRef? = null,
+    val receivedFrom: RiderRef? = null,
+    /** Made on this phone, even after a newer version came back from somebody else (#847). */
+    val madeHere: Boolean = false,
+    /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
     val createdAt: Long? = null,
 ) {
     /** Made on this phone, see [Ride.isOwn]. */
