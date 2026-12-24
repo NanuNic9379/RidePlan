@@ -158,8 +158,8 @@ internal class PictureCodec(private val keys: LiveGroupKeys, private val key: Th
 }
 
 /**
- * The pictures received in one group, in memory only and dropped with the group's connection
- * ([LivePositions.close]): never written to disk. The newest per rider wins (by their sequence);
+ * The pictures received in one group. The phone keeps them between connections ([GroupPictureStore]),
+ * never anywhere else. The newest per rider wins (by their sequence);
  * a removal deletes it. At most [maxRiders], the oldest forgotten first. Immutable: each change
  * gives a new cache, so it can live in a state flow.
  */
@@ -171,6 +171,9 @@ internal class PictureCache private constructor(
 
     /** The picture of each rider who has one, by throwaway key. */
     val pictures: Map<String, RiderPicture> get() = entries.mapNotNull { (k, v) -> v.picture?.let { k to it } }.toMap()
+
+    /** Everything held, removals included (their sequence keeps an older picture from coming back). */
+    fun all(): List<ReceivedPicture> = entries.values.toList()
 
     /** This cache with [r], or this same cache when [r] is older than what it has. */
     fun with(r: ReceivedPicture): PictureCache {
@@ -188,14 +191,18 @@ internal class PictureCache private constructor(
  * When to send this rider's picture to the group, without platform or clock: once when there is
  * one to send, again when it changes or is removed, again when a rider not seen before shows up
  * (no relay keeps ephemeral events: a late joiner would never get it) but not more often than
- * every [minGapSeconds], and every [refreshSeconds] anyway for riders who only watch.
+ * every [minGapSeconds], and every [refreshSeconds] anyway for riders who only watch. A "who is
+ * there?" request from a rider not seen yet (#892) sends it at once, at most every
+ * [requestGapSeconds] whoever asks.
  */
 internal class PictureAnnouncer(
     private val minGapSeconds: Long = 60,
     private val refreshSeconds: Long = 600,
+    private val requestGapSeconds: Long = 10,
 ) {
     private var sent: RiderPicture? = null
     private var sentOnce = false
+    private var everSentPicture = false
     private var lastSentAt = Long.MIN_VALUE
     private var ridersAtSend = 0
 
@@ -213,10 +220,23 @@ internal class PictureAnnouncer(
         return null
     }
 
+    /**
+     * What to send now for a presence request from a rider not seen yet (#892): the current picture,
+     * unless something was sent less than [requestGapSeconds] ago (anti-spam floor across requesters).
+     * With no picture now but one shared before, the removal: a rider who was away when it was withdrawn
+     * keeps the old picture otherwise. Changes still go through [next].
+     */
+    fun onPresenceRequest(current: RiderPicture?, now: Long): Send? {
+        if (current == null && !everSentPicture) return null
+        if (lastSentAt != Long.MIN_VALUE && now - lastSentAt < requestGapSeconds) return null
+        return Send(current)
+    }
+
     /** [send] reached at least one relay at [now]. */
     fun sent(send: Send, ridersSeen: Int, now: Long) {
         sent = send.picture
         sentOnce = true
+        if (send.picture != null) everSentPicture = true
         lastSentAt = now
         ridersAtSend = ridersSeen
     }
