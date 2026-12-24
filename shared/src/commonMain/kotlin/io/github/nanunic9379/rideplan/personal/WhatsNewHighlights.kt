@@ -88,8 +88,10 @@ import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
 import io.github.nanunic9379.rideplan.resources.whats_new_1302_shorter_variant
+import io.github.nanunic9379.rideplan.resources.whats_new_1298_location_off
 import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
+import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -542,6 +544,11 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area),
             ),
         ),
+        // The location button explains and opens the phone's location settings when location is off (#846).
+        WhatsNewRelease(
+            1298,
+            listOf(Highlight(AppIcons.MyLocation, Res.string.whats_new_1298_location_off)),
+        ),
         // Duplicate several rides at once from the selection bar of the Rides list, with Undo (#849).
         WhatsNewRelease(
             1299,
@@ -551,6 +558,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1302,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_1302_shorter_variant)),
+        ),
+        // After a route update the map shows the old road in grey under the new one, with a banner, and the card says the km change (#159).
+        WhatsNewRelease(
+            1303,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_1303_old_route)),
         ),
     )
 

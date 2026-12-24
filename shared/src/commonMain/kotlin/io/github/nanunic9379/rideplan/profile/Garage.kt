@@ -383,6 +383,8 @@ data class AppSettings(
     val ztlAvoidOffered: Boolean = false,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
     val offlineMapNotice: Boolean = true,
+    /** The location button explains and opens the phone's location settings when location is off (#846); one switch of the map layers. */
+    val askToTurnOnLocation: Boolean = true,
     /** Say so, once, when a photo layer is switched on with nothing to show (#844); one switch of the map layers. */
     val photoLayerHint: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
@@ -407,6 +409,8 @@ data class AppSettings(
     val tollEstimate: Boolean = true,
     /** Warn on the ride sheet when a ride received by link computes differently from the sender's (#105). */
     val routeDiffWarning: Boolean = true,
+    /** After a route update the map shows the old road in grey under the new one (#159). */
+    val showOldRoute: Boolean = true,
     /** Saved places (home, work) on the Explore map (#170): the "Go to" pills and, since #501, their pins. Off hides both. */
     val quickPlaces: Boolean = true,
     /**

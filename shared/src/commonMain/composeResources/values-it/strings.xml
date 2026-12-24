@@ -3675,5 +3675,25 @@
     </plurals>
     <string name="setting_duplicate_selection">Duplica in modalità selezione</string>
     <string name="setting_duplicate_selection_sub">Mostra il pulsante Duplica quando selezioni dei giri nella lista</string>
-    <string name="whats_new_1299_duplicate_many">Duplicare più giri: quando selezioni dei giri nella lista compare il pulsante Duplica, che li copia tutti insieme; Annulla toglie le copie. Lo spegni nel foglio di ordinamento e filtri.</string>
+    <string name="whats_new_1299_duplicate_many">Duplicare più giri: quando selezioni dei giri nella lista compare il pulsante Duplica, che li copia tutti insieme; Annulla toglie le copie. Lo spegni nel foglio di ordinamento e filtri.</string>, <string name="location_off_title">La posizione è disattivata</string>
+    <string name="location_off_text">Attiva la posizione del telefono così RidePlan può mostrarti dove sei. Non lascia mai il telefono.</string>
+    <string name="location_off_confirm">Attiva</string>
+    <string name="location_blocked_title">La posizione non è consentita</string>
+    <string name="location_blocked_text">RidePlan non può chiederla di nuovo. Apri le impostazioni dell’app, tocca Autorizzazioni → Posizione e scegli “Solo con l’app in uso”.</string>
+    <string name="location_blocked_confirm">Apri impostazioni</string>
+    <string name="location_dialog_not_now">Non ora</string>
+    <string name="layers_ask_location">Chiedi di attivare la posizione</string>
+    <string name="whats_new_1298_location_off">Posizione disattivata? Il pulsante della posizione ora te lo spiega e apre le impostazioni di posizione del telefono, poi centra la mappa al tuo ritorno. Se la posizione è negata per sempre, ti porta alle impostazioni dell’app. Puoi disattivarlo nei livelli della mappa.</string>, <string name="old_route_by_reason">Percorso aggiornato da %1$s: %2$s</string>
+    <string name="old_route_by">Percorso aggiornato da %1$s</string>
+    <string name="old_route_reason">Percorso aggiornato: %1$s</string>
+    <string name="old_route_plain">Percorso aggiornato</string>
+    <string name="old_route_new">Nuovo</string>
+    <string name="old_route_old">Vecchio</string>
+    <string name="old_route_hide">Nascondi il vecchio percorso</string>
+    <string name="old_route_distance">%1$s, prima %2$s</string>
+    <string name="old_route_switch">Mostra il vecchio percorso dopo un aggiornamento</string>
+    <string name="old_route_help">Quando un giro che hai ricevuto viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello precedente in grigio sotto, con un banner che dice chi lo ha cambiato e perché. Puoi nasconderlo quando vuoi.</string>
+    <string name="settings_syn_old_route">vecchio percorso, grigio, giro aggiornato, percorso cambiato, organizzatore, banner</string>
+    <string name="whats_new_1303_old_route">Quando un giro condiviso viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello vecchio in grigio sotto, con un banner come “Percorso aggiornato da Marco: frana sulla SP12”. La scheda del giro dice come è cambiata la distanza. Nascondi il vecchio percorso con un tocco, o disattivalo in Impostazioni, Pianificazione, Mostra il vecchio percorso dopo un aggiornamento.</string>
+    <string name="old_route_close">Chiudi</string>,
 </resources>

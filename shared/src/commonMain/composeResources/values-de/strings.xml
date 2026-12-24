@@ -3675,5 +3675,25 @@
     </plurals>
     <string name="setting_duplicate_selection">In der Auswahl duplizieren</string>
     <string name="setting_duplicate_selection_sub">Zeigt die Schaltfläche „Duplizieren“, wenn du Touren in der Liste auswählst</string>
-    <string name="whats_new_1299_duplicate_many">Mehrere Touren duplizieren: Wenn du Touren in der Liste auswählst, erscheint die Schaltfläche „Duplizieren“, die alle auf einmal kopiert; „Rückgängig“ entfernt die Kopien. Du kannst sie im Sortier- und Filterblatt ausschalten.</string>
+    <string name="whats_new_1299_duplicate_many">Mehrere Touren duplizieren: Wenn du Touren in der Liste auswählst, erscheint die Schaltfläche „Duplizieren“, die alle auf einmal kopiert; „Rückgängig“ entfernt die Kopien. Du kannst sie im Sortier- und Filterblatt ausschalten.</string>, <string name="location_off_title">Standort ist aus</string>
+    <string name="location_off_text">Schalte den Standort deines Telefons ein, damit RidePlan zeigen kann, wo du bist. Er verlässt nie das Telefon.</string>
+    <string name="location_off_confirm">Einschalten</string>
+    <string name="location_blocked_title">Standort nicht erlaubt</string>
+    <string name="location_blocked_text">RidePlan kann nicht erneut fragen. Öffne die App-Einstellungen, tippe auf Berechtigungen → Standort und wähle „Nur während der Nutzung der App“.</string>
+    <string name="location_blocked_confirm">Einstellungen öffnen</string>
+    <string name="location_dialog_not_now">Nicht jetzt</string>
+    <string name="layers_ask_location">Zum Einschalten des Standorts auffordern</string>
+    <string name="whats_new_1298_location_off">Standort aus? Die Standort-Taste erklärt es jetzt und öffnet die Standorteinstellungen des Telefons, danach zentriert sich die Karte, sobald du zurück bist. Ist der Standort dauerhaft nicht erlaubt, führt sie zu den App-Einstellungen. Du kannst das in den Kartenebenen ausschalten.</string>, <string name="old_route_by_reason">Route aktualisiert von %1$s: %2$s</string>
+    <string name="old_route_by">Route aktualisiert von %1$s</string>
+    <string name="old_route_reason">Route aktualisiert: %1$s</string>
+    <string name="old_route_plain">Route aktualisiert</string>
+    <string name="old_route_new">Neu</string>
+    <string name="old_route_old">Alt</string>
+    <string name="old_route_hide">Alte Route ausblenden</string>
+    <string name="old_route_distance">%1$s, vorher %2$s</string>
+    <string name="old_route_switch">Alte Route nach einer Aktualisierung zeigen</string>
+    <string name="old_route_help">Wird eine empfangene Tour aktualisiert, zeigt die Karte die neue Route wie gewohnt und die bisherige grau darunter, mit einem Banner, wer sie geändert hat und warum. Du kannst sie jederzeit ausblenden.</string>
+    <string name="settings_syn_old_route">alte Route, grau, aktualisierte Tour, geänderte Route, Organisator, Banner</string>
+    <string name="whats_new_1303_old_route">Wird eine geteilte Tour aktualisiert, zeigt die Karte jetzt die neue Route wie gewohnt und die alte grau darunter, mit einem Banner wie „Route aktualisiert von Marco: Erdrutsch auf der SP12“. Die Tourkarte zeigt, wie sich die Strecke geändert hat. Blende die alte Route mit einem Tipp aus oder schalte sie in Einstellungen, Planung, Alte Route nach einer Aktualisierung zeigen ab.</string>
+    <string name="old_route_close">Schließen</string>,
 </resources>
