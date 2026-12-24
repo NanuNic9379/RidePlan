@@ -230,6 +230,9 @@ object PlanDays {
         return out.copy(stops = stops, dayCap = null)
     }
 
+    /** How many days the ride has for "Go day N" and the day-done line; 0 when it has no days. */
+    fun dayCount(ride: Ride, towns: List<Town>): Int = if (Stages.active(ride)) Stages.split(ride, towns = towns).size else 0
+
     /** Day [day] (1 = first) of [ride] as a ride of its own, for "Go day N"; null when the ride has no such day. */
     fun slice(ride: Ride, day: Int, towns: List<Town>): Ride? {
         if (!Stages.active(ride)) return null

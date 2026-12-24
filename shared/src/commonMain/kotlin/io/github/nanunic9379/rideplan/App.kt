@@ -526,7 +526,10 @@ fun App(
                             // The end of the last day closes the trip: the days start over (#821).
                             val last = rides.navDay
                             val id = rides.savedId
-                            if (store != null && id != null && last != null && dayDone == null) store.update { data -> data.markDayDone(id, last, last) }
+                            val days = io.github.nanunic9379.rideplan.ride.PlanDays.dayCount(ride, rides.planTowns)
+                            if (rides.approachTo == null && store != null && id != null && last != null && days > 1 && last == days) {
+                                store.update { data -> data.markDayDone(id, last, days) }
+                            }
                         },
                         // Go day N, not the last: arriving closes the day (mark it done, then the next day), not the ride.
                         daySlice = dayDone,
@@ -1748,6 +1751,8 @@ private fun MapScreen(
             }
         }
     }
+    // The day framed on the map belongs to the open plan and to this ride only.
+    LaunchedEffect(planSheetOpen, rides.savedId, ride?.stops) { if (!planSheetOpen) rides.focusDay = null }
     if (planSheetOpen) io.github.nanunic9379.rideplan.ride.RidePlanSheet(
         fuelPlan, if (canAddPlan) ({ addPlan() }) else null,
         onOpenStop = { planStopSlot = it },

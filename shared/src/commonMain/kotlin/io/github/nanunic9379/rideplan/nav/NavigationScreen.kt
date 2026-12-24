@@ -1119,11 +1119,12 @@ fun NavigationScreen(
 
     var dayMarked by remember(session) { mutableStateOf(false) }
     val dayEnd = session.arrived && daySlice != null
-    LaunchedEffect(dayEnd, daySlice?.day) { if (dayEnd && daySlice != null) onDayDone?.invoke(daySlice.day) }
+    // Day by day: arriving is enough. The dialog (setting off) marks the day only when the rider says so.
+    LaunchedEffect(dayEnd, daySlice?.day) { if (dayByDay && dayEnd && daySlice != null) onDayDone?.invoke(daySlice.day) }
     if (dayEnd && daySlice != null) {
         if (!dayByDay) DayDoneDialog(
             daySlice, dayMarked,
-            onMark = { dayMarked = true },
+            onMark = { dayMarked = true; onDayDone?.invoke(daySlice.day) },
             onNextDay = { session.dismissArrival(); onNextDay?.invoke() },
             onExit = { session.dismissArrival(); onExit() },
         )

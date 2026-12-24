@@ -3680,5 +3680,5 @@
     <string name="day_by_day_switch">Navegación día a día</string>
     <string name="day_by_day_help">Haz una ruta de varios días un día cada vez. Al final de un día la pantalla de ruta muestra una sola línea, «Día 1 de 3 hecho» con el tiempo de mañana, y en el Plan de la ruta solo el día siguiente tiene «Ir al día N»; los días posteriores se pueden consultar igualmente. Desactívalo para ver «Ir al día N» en todos los días.</string>
     <string name="settings_syn_day_by_day">días, varios días, día a día, día siguiente, hecho, etapa</string>
-    <string name="whats_new_894_day_by_day">Día a día: en una ruta de varios días la pantalla de ruta cierra el día con una línea, «Día 1 de 3 hecho», y el tiempo de mañana. En el Plan de la ruta los días terminados llevan un check y solo el día siguiente tiene «Ir al día N»; los posteriores se pueden consultar igualmente. Un interruptor en Ajustes lo desactiva.</string>
+    <string name="whats_new_1304_day_by_day">Día a día: en una ruta de varios días la pantalla de ruta cierra el día con una línea, «Día 1 de 3 hecho», y el tiempo de mañana. En el Plan de la ruta los días terminados llevan un check y solo el día siguiente tiene «Ir al día N»; los posteriores se pueden consultar igualmente. Un interruptor en Ajustes lo desactiva.</string>
 </resources>

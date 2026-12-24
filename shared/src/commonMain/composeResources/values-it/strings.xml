@@ -3661,5 +3661,5 @@
     <string name="day_by_day_switch">Navigazione giorno per giorno</string>
     <string name="day_by_day_help">Affronta un viaggio di più giorni un giorno alla volta. A fine giornata la Ride Display mostra una sola riga, «Giorno 1 di 3 fatto» con la durata di domani, e nel Piano del giro solo il giorno successivo ha «Vai al giorno N»; i giorni dopo si possono comunque consultare. Disattivalo per avere «Vai al giorno N» su ogni giorno.</string>
     <string name="settings_syn_day_by_day">giorni, più giorni, giorno per giorno, giorno successivo, fatto, tappa</string>
-    <string name="whats_new_894_day_by_day">Giorno per giorno: in un viaggio di più giorni la Ride Display chiude la giornata con una riga, «Giorno 1 di 3 fatto», e la durata di domani. Nel Piano del giro i giorni finiti hanno la spunta e solo il giorno successivo ha «Vai al giorno N»; i giorni dopo si possono comunque consultare. Un interruttore nelle Impostazioni lo disattiva.</string>
+    <string name="whats_new_1304_day_by_day">Giorno per giorno: in un viaggio di più giorni la Ride Display chiude la giornata con una riga, «Giorno 1 di 3 fatto», e la durata di domani. Nel Piano del giro i giorni finiti hanno la spunta e solo il giorno successivo ha «Vai al giorno N»; i giorni dopo si possono comunque consultare. Un interruttore nelle Impostazioni lo disattiva.</string>
 </resources>

@@ -272,7 +272,7 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
             for (day in plan.days) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val planned = days?.planned?.days?.firstOrNull { it.day == day.day }
-                    val state = if (days != null && days.dayByDay) DayProgress.stateOf(day.day, days.daysDone, plan.days.size) else null
+                    val state = if (days != null && days.dayByDay) DayProgress.stateOf(day.day, days.daysDone, days.planned.days.size) else null
                     if (planned != null && several) {
                         PlanDayRow(planned, open = openDay == day.day, state = state, onClick = {
                             openDay = if (openDay == day.day) null else day.day

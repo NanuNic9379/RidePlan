@@ -212,6 +212,7 @@ data class SavedRide(
         version = null,
         update = null,
         forecast = null,
+        daysDone = 0,
     )
     val lastRidden: Long? get() = ridden.maxOrNull()
 
@@ -457,6 +458,7 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
+            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
             update = RideUpdate.between(old.toRide(), ride, now),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,

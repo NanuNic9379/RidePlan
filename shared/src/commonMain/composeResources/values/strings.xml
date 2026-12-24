@@ -3662,5 +3662,5 @@
     <string name="day_by_day_switch">Day by day navigation</string>
     <string name="day_by_day_help">Ride a multi-day ride one day at a time. At the end of a day the Ride Display shows one line, “Day 1 of 3 done” with tomorrow’s time, and in the Ride plan only the next day has “Go day N”; later days can still be looked at. Turn it off to see “Go day N” on every day.</string>
     <string name="settings_syn_day_by_day">days, multi-day, day by day, next day, done, stage</string>
-    <string name="whats_new_894_day_by_day">Day by day: on a multi-day ride the Ride Display ends a day with one line, “Day 1 of 3 done”, and tomorrow’s time. In the Ride plan the finished days get a check and only the next day has “Go day N”; later days can still be looked at. A switch in Settings turns it off.</string>
+    <string name="whats_new_1304_day_by_day">Day by day: on a multi-day ride the Ride Display ends a day with one line, “Day 1 of 3 done”, and tomorrow’s time. In the Ride plan the finished days get a check and only the next day has “Go day N”; later days can still be looked at. A switch in Settings turns it off.</string>
 </resources>

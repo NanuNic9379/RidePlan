@@ -21,10 +21,17 @@ class DayProgressTest {
         assertFalse(DayProgress.canGo(3, 1, 3))
     }
 
-    @Test fun allDoneHasNoNextDay() {
-        assertNull(DayProgress.next(3, 3))
-        assertNull(DayProgress.next(9, 3))
-        assertEquals(listOf(false, false, false), (1..3).map { DayProgress.canGo(it, 3, 3) })
+    @Test fun staleProgressNeverLeavesThePlanWithoutAButton() {
+        // All days (or more) done is a finished or stale count: it starts over, day 1 can go.
+        assertEquals(1, DayProgress.next(3, 3))
+        assertEquals(1, DayProgress.next(9, 3))
+        assertEquals(listOf(true, false, false), (1..3).map { DayProgress.canGo(it, 3, 3) })
+        assertEquals(listOf(true, false), (1..2).map { DayProgress.canGo(it, 5, 2) })
+        assertEquals(1, (1..4).count { DayProgress.canGo(it, 2, 4) })
+    }
+
+    @Test fun nextIsNullOnlyWithoutDays() {
+        assertNull(DayProgress.next(0, 0))
     }
 
     @Test fun arrivalCountsOnlyTheNextDay() {
@@ -34,12 +41,20 @@ class DayProgressTest {
         assertEquals(1, DayProgress.afterArrival(1, 3, 3)) // a later day: nothing
     }
 
+    @Test fun theDayCountDecidesTheLastDay() {
+        // A ride of 3 days: arriving at the end of day 2 is not the end of the trip, day 3 is.
+        assertEquals(2, DayProgress.afterArrival(1, 2, 3))
+        assertEquals(0, DayProgress.afterArrival(2, 3, 3))
+        // Passing the day as its own total (the old mistake) would reset at once; with the real count it does not.
+        assertEquals(2, DayProgress.afterArrival(1, 2, 3))
+    }
+
     @Test fun theLastDayClosesTheTrip() {
         assertEquals(0, DayProgress.afterArrival(2, 3, 3))
     }
 
     @Test fun negativeAndTooLargeCountsAreClamped() {
         assertEquals(DayProgress.State.NEXT, DayProgress.stateOf(1, -4, 2))
-        assertEquals(DayProgress.State.DONE, DayProgress.stateOf(2, 7, 2))
+        assertEquals(DayProgress.State.NEXT, DayProgress.stateOf(1, 7, 2))
     }
 }
