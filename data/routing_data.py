@@ -4,8 +4,10 @@
   python routing_data.py poly   CONFIG.json                     -> URL of the outline of the extract (.poly), or nothing
   python routing_data.py cells  CONFIG.json TILES_DIR OUTDIR BUILD OSM_DATE VALHALLA [FUEL.geojsonseq]
                                 [--outline=AREA.poly] [--notes=road-notes.json] [--places=places.tsv.gz]
+                                [--split=yes]
                                                                -> one .zip pack per grid cell, plus cells.json
-                                                                  (and one fuel station list per cell, #7)
+                                                                  (and one fuel station list per cell, #7);
+                                                                  with --split also the packs of format 2 and cells-v2.json
   python routing_data.py stale  CELLS.json < NAMES             -> old packs to remove from the Release
   python routing_data.py verify-md5 PBF CHECKSUM            -> fail if a download differs from its MD5
 
@@ -15,6 +17,15 @@ The Valhalla tile directory is then split into packs:
   - one pack per 1-degree cell (the level-1 tile plus its 16 level-2 tiles);
   - one pack per 4-degree block with the main roads (level 0), shared by the cells inside it.
 The app downloads only the packs around the ride and puts them all into the same directory.
+
+Route first (#898): with --split the build also publishes the same data in two packs per cell, apart:
+`s1-<cell id>-<build>.zip` holds the level-1 tile (main roads of the cell, enough to compute a route) and
+`s2-<cell id>-<build>.zip` the 16 level-2 tiles (local roads, about 84% of the bytes), both listed in
+`cells-v2.json` (format 2; level 1 and level 2 packs share the cell number: l1-752, l2-752; the level-0
+blocks, fuel lists, road notes and places are the very same files). `cells.json` and its combined cell
+packs stay exactly as before, so app versions that do not know format 2 keep working; newer apps read
+cells-v2.json when it exists and fall back to cells.json. The combined packs can go once those app
+versions are retired (the Release then holds the split packs only).
 
 Fuel stations (#7): Valhalla keeps no points of interest, so the stations (amenity=fuel, from
 `osmium export ... -f geojsonseq`) go into a small text file per 4-degree block (#653), with a
@@ -51,6 +62,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under `py
 from routing_areas import parse_poly  # noqa: E402
 
 FORMAT = 1  # change only if the app can no longer read the manifest
+FORMAT_SPLIT = 2  # cells-v2.json: level 1 and level 2 packs apart (#898)
+SPLIT_MANIFEST = "cells-v2.json"
 
 # Tile side in degrees for each Valhalla level (world grid with origin -180, -90).
 TILE_SIZE = {0: 4.0, 1: 1.0, 2: 0.25}
@@ -330,8 +343,49 @@ def write_fuel(outdir, build, cell_ids, stations):
     return entries
 
 
+def write_pack(path, tiles_dir, rels):
+    """Zips the tiles `rels` (relative paths) into `path`; returns the tile bytes (space used once extracted)."""
+    tile_bytes = 0
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for rel in sorted(rels):
+            full = os.path.join(tiles_dir, rel)
+            tile_bytes += os.path.getsize(full)
+            z.write(full, rel)
+    return tile_bytes
+
+
+def split_packs(groups, tiles_dir, outdir, build, fuel):
+    """The packs of format 2 (#898) for every 1-degree cell of `groups`: the level-1 tile alone ("l1-<id>",
+    file s1-...) and the level-2 tiles ("l2-<id>", file s2-..., none for a cell without local roads).
+    The level-0 blocks are not repeated here: the same pack file serves both formats."""
+    out = []
+    for (level, tile_id), rels in sorted(groups.items()):
+        if level != 1:
+            continue
+        for pack_level, prefix in ((1, "1/"), (2, "2/")):
+            part = [r for r in rels if r.startswith(prefix)]
+            if not part:
+                continue
+            file = f"s{pack_level}-{tile_id}-{build}.zip"
+            path = os.path.join(outdir, file)
+            tile_bytes = write_pack(path, tiles_dir, part)
+            pack = {
+                "id": f"l{pack_level}-{tile_id}",
+                "level": pack_level,
+                "bbox": tile_bbox(1, tile_id),
+                "file": file,
+                "bytes": os.path.getsize(path),
+                "tileBytes": tile_bytes,
+                "sha256": sha256(path),
+            }
+            if pack_level == 1 and tile_id in fuel:
+                pack["fuel"] = fuel[tile_id]
+            out.append(pack)
+    return out
+
+
 def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=None, outline=None, notes=None,
-          places=None):
+          places=None, split=None):
     area = load(config_path)["bbox"]
     groups = {}  # (pack level, id) -> [relative paths]
     sizes = {}  # (pack level, id) -> tile bytes
@@ -377,12 +431,7 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
         bbox = tile_bbox(level, tile_id)
         file = f"l{level}-{tile_id}-{build}.zip"
         path = os.path.join(outdir, file)
-        tile_bytes = 0
-        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            for rel in sorted(rels):
-                full = os.path.join(tiles_dir, rel)
-                tile_bytes += os.path.getsize(full)
-                z.write(full, rel)
+        tile_bytes = write_pack(path, tiles_dir, rels)
         pack = {
             "id": f"l{level}-{tile_id}",
             "level": level,
@@ -395,7 +444,9 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
         if level == 1 and tile_id in fuel:
             pack["fuel"] = fuel[tile_id]
         packs.append(pack)
-    problems = release_problems(packs)
+    detail = split_packs(groups, tiles_dir, outdir, build, fuel) if split else []
+    # Both formats sit in the same Release: the budget counts the files of both.
+    problems = release_problems(packs + detail)
     if problems:
         sys.exit("\n".join(problems))
     data = {"format": FORMAT, "build": build, "osmDate": osm_date, "valhalla": valhalla, "packs": packs}
@@ -405,6 +456,13 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
         data["places"] = notes_entry(places, MAX_PLACES_BYTES)
     with open(os.path.join(outdir, "cells.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
+    if detail:
+        v2 = dict(data, format=FORMAT_SPLIT, packs=[p for p in packs if p["level"] == 0] + detail)
+        with open(os.path.join(outdir, SPLIT_MANIFEST), "w", encoding="utf-8") as f:
+            json.dump(v2, f, indent=2)
+        l2 = [p for p in detail if p["level"] == 2]
+        print(f"format 2: {len(detail)} packs, level 1 {sum(p['bytes'] for p in detail if p['level'] == 1) / 1e6:.0f} MB, "
+              f"level 2 {sum(p['bytes'] for p in l2) / 1e6:.0f} MB")
     cell_sizes = sorted(p["bytes"] for p in packs if p["level"] == 1)
     print(f"{len(packs)} packs, {sum(p['bytes'] for p in packs) / 1e6:.0f} MB in total; "
           f"average cell {sum(cell_sizes) / len(cell_sizes) / 1e6:.1f} MB, largest {cell_sizes[-1] / 1e6:.1f} MB")

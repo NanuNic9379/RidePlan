@@ -38,6 +38,8 @@ import routing_data  # noqa: E402
 
 KEEP = 2  # published builds kept per area (the newest first): the one in use and the one before
 CELLS = "cells.json"
+CELLS_V2 = routing_data.SPLIT_MANIFEST  # format 2 (#898): level 1 and level 2 packs apart, next to cells.json
+MANIFESTS = (CELLS, CELLS_V2)
 TAG_MAX = len("routing-") + 40  # the app reads tags of at most this length (RoutingAreas.RELEASE)
 
 NOTES = """Road data for routing on the phone (area {area}, build {build}), split into squares of about 100 km.
@@ -178,10 +180,14 @@ def publish(tag, title, paths, target=None, notes=None, run=release_upload.gh, s
     the same tag is resumed. cells.json, when given, must describe the other files exactly."""
     expected = expected_assets(paths)
     if CELLS in expected:
-        cells = next(p for p in paths if os.path.basename(p) == CELLS)
-        problems = check_manifest(routing_data.load(cells), expected)
-        extra = set(expected) - manifest_names(routing_data.load(cells)) - {CELLS}
-        problems += [f"{n}: not listed in cells.json" for n in sorted(extra)]
+        problems, listed = [], set(MANIFESTS)
+        for name in MANIFESTS:
+            if name not in expected:
+                continue
+            manifest = routing_data.load(next(p for p in paths if os.path.basename(p) == name))
+            problems += check_manifest(manifest, expected)
+            listed |= manifest_names(manifest)
+        problems += [f"{n}: not listed in {CELLS}" for n in sorted(set(expected) - listed)]
         if problems:
             sys.exit("\n".join(problems[:20]) + f"\n{len(problems)} problem(s): nothing uploaded")
     state = release_state(tag, run)
@@ -197,7 +203,7 @@ def publish(tag, title, paths, target=None, notes=None, run=release_upload.gh, s
     else:
         log(f"{tag}: resuming the draft of a failed run", flush=True)
     # Packs and fuel lists first, cells.json last (only a habit now: nothing is visible before publishing).
-    ordered = sorted(paths, key=lambda p: os.path.basename(p) == CELLS)
+    ordered = sorted(paths, key=lambda p: os.path.basename(p) in MANIFESTS)
     release_upload.upload(tag, ordered, run, sleep, log=log)
     problems = verify(release_upload.remote_assets(tag, run, sleep), expected, log)
     if problems:

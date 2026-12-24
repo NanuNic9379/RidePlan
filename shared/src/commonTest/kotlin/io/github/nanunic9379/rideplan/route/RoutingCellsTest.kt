@@ -132,7 +132,7 @@ class RoutingCellsTest {
         assertEquals(12_000_000, c.packs[1].tileBytes)
         assertEquals(c, RoutingCells.parse(c.toJson()))
         assertTrue(c.packs[1].contains(LatLon(41.9, 12.5)))
-        assertFailsWith<IllegalArgumentException> { RoutingCells.parse("""{"format":2,"build":"1","osmDate":"x","valhalla":"x","packs":[]}""") }
+        assertFailsWith<IllegalArgumentException> { RoutingCells.parse("""{"format":3,"build":"1","osmDate":"x","valhalla":"x","packs":[]}""") }
         // An odd id is rejected: it becomes a file name on the phone.
         assertFailsWith<IllegalArgumentException> { RoutingCells.parse(json.replace("l1-47352\",", "../x\",")) }
     }

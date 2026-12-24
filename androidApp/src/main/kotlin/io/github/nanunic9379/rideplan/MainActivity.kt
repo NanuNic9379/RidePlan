@@ -73,6 +73,7 @@ import io.github.nanunic9379.rideplan.route.RoadConditionExchange
 import io.github.nanunic9379.rideplan.profile.BackupNotice
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.routeFirst
 import io.github.nanunic9379.rideplan.profile.RideExport
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.forBike
@@ -1724,7 +1725,7 @@ class MainActivity : ComponentActivity() {
             rides.route = RouteState.Checking
             routeStep(ride) {
                 val points = ride.stops.map { it.point }
-                val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points) }
+                val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst) }
                 if (local != null) {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
                     withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points) } }
@@ -1736,7 +1737,7 @@ class MainActivity : ComponentActivity() {
                         // Areas of road data (#14): the one covering the ride, see RoutingAreas.
                         val published = router.publishedAreas(points)
                         outside = outsideStops(ride.stops, published.orEmpty())
-                        val plan = if (published != null) router.plan(published, points)
+                        val plan = if (published != null) router.plan(published, points, store.data.settings.routeFirst)
                         else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
                         // The countries with no data, from every area of the index (#270): a ride in
                         // Turkey has no area near it at all, and would get only "no data here".
@@ -1747,7 +1748,7 @@ class MainActivity : ComponentActivity() {
                         // Stops with no area's data, or areas that do not meet: say which (#14, #270).
                         download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
-                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false) }
+                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst) }
                             ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
@@ -2002,7 +2003,7 @@ class MainActivity : ComponentActivity() {
      */
     private suspend fun checkTrack(track: List<LatLon>, noMotorways: Boolean): TrackBans? =
         withContext(Dispatchers.IO) {
-            val data = router.localData(track, strict = false) ?: return@withContext null
+            val data = router.localData(track, strict = false, deferDetails = store.data.settings.routeFirst) ?: return@withContext null
             val job = coroutineContext.job
             runCatching { router.checkTrack(track, data, noMotorways) { !job.isActive } }.getOrNull()
         }
@@ -2016,7 +2017,7 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
-            val data = router.localData(points, strict = false) ?: return@withContext null
+            val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst) ?: return@withContext null
             val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()

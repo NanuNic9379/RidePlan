@@ -238,6 +238,33 @@ class PublishTest(unittest.TestCase):
                 routing_releases.publish("routing-tr-1-1", "t", files, run=gh, sleep=quiet, log=quiet)
             self.assertEqual([], gh.calls)
 
+    def test_a_format_2_manifest_lists_its_own_packs_next_to_cells_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = build_dir(tmp)
+            data = b"s1pack"
+            with open(os.path.join(tmp, "s1-1-7.zip"), "wb") as f:
+                f.write(data)
+            manifest = {"format": 2, "build": "7", "osmDate": "x", "valhalla": "3.9.2", "packs": [
+                {"id": "l1-1", "level": 1, "bbox": [0, 0, 1, 1], "file": "s1-1-7.zip", "bytes": len(data),
+                 "tileBytes": 9, "sha256": hashlib.sha256(data).hexdigest()}]}
+            v2 = os.path.join(tmp, "cells-v2.json")
+            with open(v2, "w", encoding="utf-8") as f:
+                json.dump(manifest, f)
+            both = files + [os.path.join(tmp, "s1-1-7.zip"), v2]
+            gh = FakeGitHub()
+            routing_releases.publish("routing-tr-1-1", "t", both, run=gh, sleep=quiet, log=quiet)
+            self.assertEqual("cells-v2.json", os.path.basename(gh.commands("release", "upload")[-1][3]))
+        with tempfile.TemporaryDirectory() as tmp:
+            # A split pack that no manifest lists stops the publication before any upload.
+            files = build_dir(tmp)
+            with open(os.path.join(tmp, "s1-1-7.zip"), "wb") as f:
+                f.write(b"stray")
+            gh = FakeGitHub()
+            with self.assertRaises(SystemExit):
+                routing_releases.publish("routing-tr-1-1", "t", files + [os.path.join(tmp, "s1-1-7.zip")],
+                                         run=gh, sleep=quiet, log=quiet)
+            self.assertEqual([], gh.calls)
+
     def test_verify_counts_sizes_and_extra_assets(self):
         expected = {"a.zip": (3, "aa"), "cells.json": (2, "cc")}
         remote = {"a.zip": {"name": "a.zip", "state": "uploaded", "size": 3, "digest": "sha256:aa"},

@@ -489,6 +489,9 @@
     <string name="map_colors_note">Seguir la luz del día: mapa claro de día y oscuro desde el anochecer, estés donde estés. El resto de la app mantiene su tema.</string>
     <string name="wifi_only">Descargar solo con Wi-Fi</string>
     <string name="wifi_only_text">Los datos de carreteras pueden pesar decenas de MB: con datos móviles la app pregunta antes</string>
+    <string name="defer_details_title">Descargar los detalles de navegación después</string>
+    <string name="defer_details_text">Primero los datos de carreteras para calcular la ruta; las calles locales a lo largo de la ruta llegan en segundo plano mientras conduces. Desactivado: todo se descarga antes de mostrar la ruta.</string>
+    <string name="settings_syn_defer_details">detalles de navegación, calles locales, ruta primero, descarga, después, más rápido</string>
     <string name="route_auto_fetching">Obteniendo datos de carreteras para %1$s… %2$s de %3$s</string>
     <string name="auto_data_title">Datos de carreteras automáticos</string>
     <string name="auto_data_text">Lo que necesita la ruta se descarga mientras se calcula y se borra al cerrarla</string>

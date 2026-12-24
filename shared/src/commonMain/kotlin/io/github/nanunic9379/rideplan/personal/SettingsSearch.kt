@@ -38,6 +38,9 @@ import io.github.nanunic9379.rideplan.resources.auto_recenter_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_body
 import io.github.nanunic9379.rideplan.resources.auto_ride_title
 import io.github.nanunic9379.rideplan.resources.background_data_text
+import io.github.nanunic9379.rideplan.resources.defer_details_text
+import io.github.nanunic9379.rideplan.resources.defer_details_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_defer_details
 import io.github.nanunic9379.rideplan.resources.background_data_title
 import io.github.nanunic9379.rideplan.resources.battery_saver_note
 import io.github.nanunic9379.rideplan.resources.battery_saver_title
@@ -395,6 +398,10 @@ object SettingEntries {
         "wifi_only", SettingsSection.MAPS, Res.string.wifi_only, Res.string.wifi_only_text, Res.string.settings_syn_wifi_only,
         toggle = switchOf({ it.wifiOnly }) { copy(wifiOnly = it) },
     )
+    val DeferDetails = SettingEntry(
+        "defer_details", SettingsSection.MAPS, Res.string.defer_details_title, Res.string.defer_details_text, Res.string.settings_syn_defer_details,
+        toggle = switchOf({ it.deferNavigationDetails }) { copy(deferNavigationDetails = it) },
+    )
     val AutoData = SettingEntry("auto_data", SettingsSection.MAPS, Res.string.auto_data_title, Res.string.auto_data_text, Res.string.settings_syn_auto_data)
     val BackgroundData = SettingEntry(
         "background_data", SettingsSection.MAPS, Res.string.background_data_title, Res.string.background_data_text, Res.string.settings_syn_background_data,
@@ -474,7 +481,7 @@ object SettingEntries {
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
-        MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
+        MapData, WifiOnly, DeferDetails, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
         ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,

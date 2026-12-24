@@ -488,6 +488,9 @@
     <string name="map_colors_note">Tageslicht folgen: helle Karte am Tag, dunkle ab der Dämmerung, wo immer du bist. Der Rest der App behält sein Design.</string>
     <string name="wifi_only">Nur über WLAN laden</string>
     <string name="wifi_only_text">Straßendaten können Dutzende MB groß sein: im Mobilfunknetz fragt die App vorher</string>
+    <string name="defer_details_title">Navigationsdetails später laden</string>
+    <string name="defer_details_text">Zuerst kommen die Straßendaten zur Routenberechnung; die Nebenstraßen entlang der Route folgen im Hintergrund während der Fahrt. Aus: alles wird geladen, bevor die Route erscheint.</string>
+    <string name="settings_syn_defer_details">Navigationsdetails, Nebenstraßen, Route zuerst, Download, später, schneller</string>
     <string name="route_auto_fetching">Hole Straßendaten für %1$s… %2$s von %3$s</string>
     <string name="auto_data_title">Straßendaten automatisch holen</string>
     <string name="auto_data_text">Was eine Tour braucht, wird beim Berechnen der Route geladen und beim Schließen der Tour entfernt</string>

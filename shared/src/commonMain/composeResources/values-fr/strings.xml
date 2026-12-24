@@ -489,6 +489,9 @@
     <string name="map_colors_note">Suivre la lumière du jour : carte claire le jour, sombre dès le crépuscule, où que tu sois. Le reste de l'appli garde son thème.</string>
     <string name="wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
+    <string name="defer_details_title">Télécharger les détails de navigation plus tard</string>
+    <string name="defer_details_text">Les données routières pour calculer l’itinéraire viennent d’abord ; les routes locales le long de l’itinéraire suivent en arrière-plan pendant que vous roulez. Désactivé : tout est téléchargé avant l’affichage de l’itinéraire.</string>
+    <string name="settings_syn_defer_details">détails de navigation, routes locales, itinéraire d’abord, téléchargement, plus tard, plus rapide</string>
     <string name="route_auto_fetching">Récupération des données routières pour %1$s… %2$s sur %3$s</string>
     <string name="auto_data_title">Données routières automatiques</string>
     <string name="auto_data_text">Ce dont la balade a besoin est téléchargé pendant le calcul de l’itinéraire, et supprimé à la fermeture de la balade</string>

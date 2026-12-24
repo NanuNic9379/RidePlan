@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -144,6 +145,66 @@ class CellsTest(unittest.TestCase):
             self.assertEqual({"file": "road-notes.json", "bytes": len(body),
                               "sha256": hashlib.sha256(body).hexdigest()}, data["roadNotes"])
             self.assertFalse(os.path.exists(os.path.join(out, f"l1-{ferry}-42.zip")))
+
+
+class SplitPacksTest(unittest.TestCase):
+    """Route first (#898): --split adds the packs of format 2 next to the unchanged cells.json."""
+
+    @staticmethod
+    def tile(tiles, level, tile_id, size):
+        digits = f"{tile_id:09d}" if level == 2 else f"{tile_id:06d}"
+        rel = f"{level}/" + "/".join(digits[i:i + 3] for i in range(0, len(digits), 3)) + ".gph"
+        os.makedirs(os.path.dirname(os.path.join(tiles, rel)), exist_ok=True)
+        with open(os.path.join(tiles, rel), "wb") as f:
+            f.write(b"x" * size)
+
+    def build(self, tmp, split):
+        tiles = os.path.join(tmp, "tiles")
+        cell = routing_data.tile_id_at(1, 10.5, 46.5)
+        self.tile(tiles, 0, routing_data.tile_id_at(0, 10.5, 46.5), 3000)
+        self.tile(tiles, 1, cell, 4000)
+        self.tile(tiles, 2, routing_data.tile_id_at(2, 10.4, 46.6), 9000)
+        self.tile(tiles, 2, routing_data.tile_id_at(2, 10.9, 46.1), 9000)
+        config = os.path.join(tmp, "area.json")
+        with open(config, "w") as f:
+            json.dump({"source": "", "bbox": [4.5, 42.5, 17.0, 48.5]}, f)
+        out = os.path.join(tmp, "out")
+        routing_data.cells(config, tiles, out, "42", "2026-11-24", "3.9.2", None, split=split)
+        return out, cell
+
+    def test_without_split_nothing_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, cell = self.build(tmp, None)
+            self.assertFalse(os.path.exists(os.path.join(out, "cells-v2.json")))
+            self.assertFalse(os.path.exists(os.path.join(out, f"s1-{cell}-42.zip")))
+
+    def test_old_manifest_keeps_the_combined_packs_and_the_new_one_splits_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, cell = self.build(tmp, "yes")
+            old = routing_data.load(os.path.join(out, "cells.json"))
+            new = routing_data.load(os.path.join(out, "cells-v2.json"))
+            self.assertEqual(1, old["format"])
+            self.assertEqual(2, new["format"])
+            self.assertEqual(["l0", f"l1-{cell}"], [p["id"][:2] if p["level"] == 0 else p["id"] for p in old["packs"]])
+            self.assertEqual([0, 1, 2], sorted(p["level"] for p in new["packs"]))
+            by_id = {p["id"]: p for p in new["packs"]}
+            self.assertEqual(f"s1-{cell}-42.zip", by_id[f"l1-{cell}"]["file"])
+            self.assertEqual(f"s2-{cell}-42.zip", by_id[f"l2-{cell}"]["file"])
+            # The combined pack of the old manifest holds both: nothing is lost for old apps.
+            with zipfile.ZipFile(os.path.join(out, f"l1-{cell}-42.zip")) as z:
+                combined = sorted(z.namelist())
+            with zipfile.ZipFile(os.path.join(out, f"s1-{cell}-42.zip")) as z:
+                core = z.namelist()
+            with zipfile.ZipFile(os.path.join(out, f"s2-{cell}-42.zip")) as z:
+                details = z.namelist()
+            self.assertEqual(combined, sorted(core + details))
+            self.assertTrue(all(n.startswith("1/") for n in core))
+            self.assertEqual(2, len(details))
+            self.assertTrue(all(n.startswith("2/") for n in details))
+            # Same checksum as the file: the app checks it before installing.
+            self.assertEqual(routing_data.sha256(os.path.join(out, f"s2-{cell}-42.zip")), by_id[f"l2-{cell}"]["sha256"])
+            # The block pack is the same file in both manifests.
+            self.assertEqual([p for p in old["packs"] if p["level"] == 0], [p for p in new["packs"] if p["level"] == 0])
 
 
 def camera(osm_id, lon, lat):
