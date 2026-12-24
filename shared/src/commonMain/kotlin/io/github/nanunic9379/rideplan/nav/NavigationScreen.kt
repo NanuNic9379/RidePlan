@@ -408,6 +408,10 @@ fun NavigationScreen(
     daySlice: DayDone? = null,
     /** Starts the next day, after the rider marked this one as done. */
     onNextDay: (() -> Unit)? = null,
+    /** Day by day (#821): the end of a day is one line on the Ride Display, no buttons; off = the dialog that asks. */
+    dayByDay: Boolean = true,
+    /** The rider arrived at the end of day [DayDone.day]: the ride remembers it as done. */
+    onDayDone: ((Int) -> Unit)? = null,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -769,6 +773,8 @@ fun NavigationScreen(
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
                 Box(Modifier.onSizeChanged { bannerPx = it.height }.rideZone(rideZones, "banner")) { Banner(session, onExit, compact = landscape) }
+                // The end of a day of a multi-day ride (#821): one line to read, shown once, never a control.
+                if (dayByDay && session.arrived && daySlice != null) DayDoneCard(daySlice, Modifier.padding(top = 8.dp))
                 // Landscape (design): the banner spans the screen, what comes under it sits in the middle
                 // between the two columns of chips.
                 Column(if (landscape) Modifier.width(340.dp).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth()) {
@@ -1112,8 +1118,10 @@ fun NavigationScreen(
     }
 
     var dayMarked by remember(session) { mutableStateOf(false) }
-    if (session.arrived && daySlice != null) {
-        DayDoneDialog(
+    val dayEnd = session.arrived && daySlice != null
+    LaunchedEffect(dayEnd, daySlice?.day) { if (dayEnd && daySlice != null) onDayDone?.invoke(daySlice.day) }
+    if (dayEnd && daySlice != null) {
+        if (!dayByDay) DayDoneDialog(
             daySlice, dayMarked,
             onMark = { dayMarked = true },
             onNextDay = { session.dismissArrival(); onNextDay?.invoke() },

@@ -948,6 +948,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.DayByDay,
+            checked = s.dayByDay,
+            onChecked = { v -> store.editSettings { copy(dayByDay = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.RideHints,
             checked = s.rideHints,
             onChecked = { v -> store.editSettings { copy(rideHints = v) } },

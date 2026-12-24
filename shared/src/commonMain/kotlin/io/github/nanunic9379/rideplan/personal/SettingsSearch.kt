@@ -3,6 +3,9 @@ package io.github.nanunic9379.rideplan.personal
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.rider_pace_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_day_by_day
 import io.github.nanunic9379.rideplan.resources.rider_pace_help
 import io.github.nanunic9379.rideplan.resources.settings_syn_rider_pace
 import io.github.nanunic9379.rideplan.resources.Res
@@ -311,6 +314,10 @@ object SettingEntries {
         "rider_pace", SettingsSection.PLANNING, Res.string.rider_pace_switch, Res.string.rider_pace_help, Res.string.settings_syn_rider_pace,
         toggle = switchOf({ it.riderPace }) { copy(riderPace = it) },
     )
+    val DayByDay = SettingEntry(
+        "day_by_day", SettingsSection.PLANNING, Res.string.day_by_day_switch, Res.string.day_by_day_help, Res.string.settings_syn_day_by_day,
+        toggle = switchOf({ it.dayByDay }) { copy(dayByDay = it) },
+    )
     val RideHints = SettingEntry(
         "ride_hints", SettingsSection.PLANNING, Res.string.ride_hints_switch, Res.string.ride_hints_help, Res.string.settings_syn_ride_hints,
         toggle = switchOf({ it.rideHints }) { copy(rideHints = it) },
@@ -431,7 +438,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

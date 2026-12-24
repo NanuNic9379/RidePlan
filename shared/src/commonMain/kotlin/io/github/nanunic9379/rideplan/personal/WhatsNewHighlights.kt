@@ -87,6 +87,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
+import io.github.nanunic9379.rideplan.resources.whats_new_894_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
@@ -608,6 +609,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             893,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_893_zone_area)),
+        ),
+        // Day by day: "Day N of M done" on the Ride Display at a day's end, only the next day of the Ride plan has Go day N (#821).
+        WhatsNewRelease(
+            894,
+            listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_894_day_by_day)),
         ),
     )
 

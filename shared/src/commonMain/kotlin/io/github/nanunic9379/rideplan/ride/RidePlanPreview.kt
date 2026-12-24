@@ -99,6 +99,17 @@ fun RidePlanDaysPreview() {
     }
 }
 
+/** Day by day (#821): day 1 done with its check, only day 2 has "Go day 2", day 3 can be looked at but not started. */
+@Composable
+fun RidePlanDayByDayPreview() {
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        RidePlanSheetBody(
+            ridePlanExample(), onAdd = null, onOpenStop = {}, onNotNow = {}, onGoDay = {},
+            days = PlanDaysInput(examplePlanned(), daysDone = 1, dayByDay = true) { _, _ -> },
+        )
+    }
+}
+
 /** Tap a fuel stop: why here, the other stations, remove. */
 @Composable
 fun FuelStopDetailPreview() {

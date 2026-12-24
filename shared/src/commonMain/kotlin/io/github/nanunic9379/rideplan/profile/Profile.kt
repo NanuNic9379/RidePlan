@@ -123,6 +123,8 @@ data class SavedRide(
     val riddenNotes: Map<Long, String> = emptyMap(),
     /** Daily cap of a multi-day trip (#12), see [SavedDayCap]. */
     val dayCap: SavedDayCap? = null,
+    /** Days of the multi-day trip reached so far, from the first (#821); 0 = none. Changing the route starts over. */
+    val daysDone: Int = 0,
     /** Version of the ride (#11); null for rides saved before versions existed. */
     val version: RideVersion? = null,
     /** A newer version replaced this ride (#11): shown until you dismiss it. */
@@ -416,6 +418,7 @@ data class ProfileData(
             riddenNotes = old.riddenNotes,
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
+            daysDone = if (fresh.sameRouteAs(old)) old.daysDone else 0,
             version = nextVersion(old, fresh, ride.version, now),
             update = old.update,
             // The forecast knows which day and times it was asked for: a stale one is never shown.
@@ -566,6 +569,11 @@ data class ProfileData(
     fun setOutingSurface(id: String, day: Long, surface: RoadSurface?): ProfileData = change(id) { r ->
         if (day !in r.ridden) r
         else r.copy(riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name))
+    }
+
+    /** The days done of a multi-day trip after arriving at the end of [day] of [days] (#821), see [io.github.nanunic9379.rideplan.ride.DayProgress]. */
+    fun markDayDone(id: String, day: Int, days: Int): ProfileData = change(id) {
+        it.copy(daysDone = io.github.nanunic9379.rideplan.ride.DayProgress.afterArrival(it.daysDone, day, days))
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */

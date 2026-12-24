@@ -85,6 +85,8 @@ import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_no_fuel
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_days
 import io.github.nanunic9379.rideplan.resources.ride_plan_go_day
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_done
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_after
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_one
 import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_body
 import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_title
@@ -270,8 +272,12 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
             for (day in plan.days) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val planned = days?.planned?.days?.firstOrNull { it.day == day.day }
+                    val state = if (days != null && days.dayByDay) DayProgress.stateOf(day.day, days.daysDone, plan.days.size) else null
                     if (planned != null && several) {
-                        PlanDayRow(planned, open = openDay == day.day, onClick = { openDay = if (openDay == day.day) null else day.day })
+                        PlanDayRow(planned, open = openDay == day.day, state = state, onClick = {
+                            openDay = if (openDay == day.day) null else day.day
+                            days?.onShowDay?.invoke(day.day)
+                        })
                         if (openDay == day.day && !planned.last) PlanDayDetail(planned, days.planned, days.onMove)
                     } else if (several) {
                         Text(
@@ -284,7 +290,7 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
                         Text(stringResource(Res.string.ride_plan_day_no_fuel), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                     }
                     stops.forEach { s -> StopRow(s) { onOpenStop(s.slot) } }
-                    if (onGoDay != null) {
+                    if (onGoDay != null && (state == null || state == DayProgress.State.NEXT)) {
                         FilledTonalButton(onClick = { onGoDay(day.day) }, modifier = Modifier.heightIn(min = Touch.Min)) {
                             Text(stringResource(Res.string.ride_plan_go_day, day.day))
                         }
@@ -417,7 +423,15 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
 }
 
 /** What the plan sheet needs for the days: the days with their reasons, and what "Move the end" does. */
-class PlanDaysInput(val planned: PlannedDays, val onMove: (day: Int, to: DayMoves.Candidate) -> Unit)
+class PlanDaysInput(
+    val planned: PlannedDays,
+    /** Days done so far (#821) and whether the ride goes day by day: only the next day has "Go day N". */
+    val daysDone: Int = 0,
+    val dayByDay: Boolean = false,
+    /** A day row was tapped: show that day's road on the map; never starts navigation. */
+    val onShowDay: (Int) -> Unit = {},
+    val onMove: (day: Int, to: DayMoves.Candidate) -> Unit,
+)
 
 /** A place of a day: its name, else the stop number, else where on the road. */
 @Composable
@@ -438,16 +452,23 @@ private fun dayFigures(d: PlanDay): String {
 
 /** One day of the plan: its number, where it goes and its figures; a day that ends before the finish opens its reasons. */
 @Composable
-private fun PlanDayRow(d: PlanDay, open: Boolean, onClick: () -> Unit) {
+internal fun PlanDayRow(d: PlanDay, open: Boolean, onClick: () -> Unit, state: DayProgress.State? = null) {
     val scheme = MaterialTheme.colorScheme
-    val modifier = if (d.last) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().heightIn(min = Touch.Min).clickable(role = Role.Button, onClick = onClick)
+    // Every day can be looked at (#821), also one that cannot be started yet.
+    val modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min).clickable(role = Role.Button, onClick = onClick)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(24.dp).background(scheme.onSurface, Radius.Tag), contentAlignment = Alignment.Center) {
-            Text("${d.day}", color = scheme.surface, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            if (state == DayProgress.State.DONE) Icon(AppIcons.Check, contentDescription = null, tint = scheme.surface, modifier = Modifier.size(16.dp))
+            else Text("${d.day}", color = scheme.surface, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         Column(Modifier.weight(1f)) {
             Text("${placeText(d.from)} \u2192 ${placeText(d.to)}", style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(dayFigures(d), style = MaterialTheme.typography.bodySmall.merge(TabularFigures), color = scheme.onSurfaceVariant)
+            val figures = when (state) {
+                DayProgress.State.DONE -> "${distanceText(d.km)} · ${stringResource(Res.string.ride_plan_day_done)}"
+                DayProgress.State.LATER -> "${durationText(d.seconds)} · ${stringResource(Res.string.ride_plan_day_after, d.day - 1)}"
+                else -> dayFigures(d)
+            }
+            Text(figures, style = MaterialTheme.typography.bodySmall.merge(TabularFigures), color = scheme.onSurfaceVariant)
         }
         if (!d.last) Icon(AppIcons.Chevron, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
     }

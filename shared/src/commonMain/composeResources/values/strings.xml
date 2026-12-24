@@ -3654,4 +3654,13 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="ride_plan_day_done">done</string>
+    <string name="ride_plan_day_after">after day %1$d</string>
+    <string name="day_done_title">Day %1$d of %2$d done</string>
+    <string name="day_done_tomorrow">Tomorrow %1$s</string>
+    <string name="day_done_tomorrow_route">Tomorrow %1$s · %2$s to %3$s</string>
+    <string name="day_by_day_switch">Day by day navigation</string>
+    <string name="day_by_day_help">Ride a multi-day ride one day at a time. At the end of a day the Ride Display shows one line, “Day 1 of 3 done” with tomorrow’s time, and in the Ride plan only the next day has “Go day N”; later days can still be looked at. Turn it off to see “Go day N” on every day.</string>
+    <string name="settings_syn_day_by_day">days, multi-day, day by day, next day, done, stage</string>
+    <string name="whats_new_894_day_by_day">Day by day: on a multi-day ride the Ride Display ends a day with one line, “Day 1 of 3 done”, and tomorrow’s time. In the Ride plan the finished days get a check and only the next day has “Go day N”; later days can still be looked at. A switch in Settings turns it off.</string>
 </resources>

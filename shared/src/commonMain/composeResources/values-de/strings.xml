@@ -3653,4 +3653,13 @@
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>
     <string name="zone_share_note">In einer privaten Zone wird dein genauer Standort nie gesendet. Das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) zeigt Freunden grob, wo du bist; bei „Nichts senden“ verschwindest du von ihrer Karte, bis du die Zone verlässt.</string>
+    <string name="ride_plan_day_done">erledigt</string>
+    <string name="ride_plan_day_after">nach Tag %1$d</string>
+    <string name="day_done_title">Tag %1$d von %2$d geschafft</string>
+    <string name="day_done_tomorrow">Morgen %1$s</string>
+    <string name="day_done_tomorrow_route">Morgen %1$s · %2$s nach %3$s</string>
+    <string name="day_by_day_switch">Navigation Tag für Tag</string>
+    <string name="day_by_day_help">Eine mehrtägige Fahrt Tag für Tag fahren. Am Tagesende zeigt die Fahranzeige eine Zeile, „Tag 1 von 3 geschafft“ mit der Zeit für morgen, und im Fahrtplan hat nur der nächste Tag „Tag N starten“; spätere Tage lassen sich weiterhin ansehen. Ausschalten, um „Tag N starten“ bei jedem Tag zu sehen.</string>
+    <string name="settings_syn_day_by_day">Tage, mehrtägig, Tag für Tag, nächster Tag, erledigt, Etappe</string>
+    <string name="whats_new_894_day_by_day">Tag für Tag: Bei einer mehrtägigen Fahrt endet ein Tag in der Fahranzeige mit einer Zeile, „Tag 1 von 3 geschafft“, und der Zeit für morgen. Im Fahrtplan haben erledigte Tage einen Haken und nur der nächste Tag hat „Tag N starten“; spätere Tage lassen sich weiterhin ansehen. Ein Schalter in den Einstellungen schaltet es aus.</string>
 </resources>

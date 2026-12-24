@@ -187,7 +187,7 @@ object PlanDays {
         return PlannedDays(ride, stages, rows, shift, stopKm)
     }
 
-    private fun place(stage: Stage, start: Boolean): PlanPlace {
+    internal fun place(stage: Stage, start: Boolean): PlanPlace {
         val stop = if (start) stage.stops.firstOrNull() else stage.stops.lastOrNull()
         val index = if (start) stage.startStop else stage.endStop
         val town = if (start) stage.startTown else stage.endTown
@@ -241,7 +241,11 @@ object PlanDays {
         if (!Stages.active(ride)) return null
         val stages = Stages.split(ride, towns = towns)
         if (day < 1 || day >= stages.size) return null
-        return io.github.nanunic9379.rideplan.nav.DayDone(day, stages.size, stages[day].seconds.takeIf { it > 0 }?.times(pace))
+        val next = stages[day]
+        return io.github.nanunic9379.rideplan.nav.DayDone(
+            day, stages.size, next.seconds.takeIf { it > 0 }?.times(pace),
+            nextFrom = place(next, start = true).name, nextTo = place(next, start = false).name,
+        )
     }
 
     /**
