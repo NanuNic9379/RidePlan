@@ -46,6 +46,17 @@ class AndroidKeyVault(context: Context) : KeyVault {
         io.github.nanunic9379.rideplan.profile.DurableFile(blob, keepBackup = true).write(wrapped)
     }
 
+    /**
+     * "Delete all data": like [delete], but a failure is thrown, so the wipe keeps its marker and tries again. A phone with
+     * no Keystore entry has nothing to remove.
+     */
+    fun wipe() {
+        io.github.nanunic9379.rideplan.profile.DurableFile(blob, keepBackup = true).delete()
+        check(!blob.exists()) { "key file not removed" }
+        val ks = keyStore()
+        if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS)
+    }
+
     override fun delete() {
         io.github.nanunic9379.rideplan.profile.DurableFile(blob, keepBackup = true).delete()
         runCatching { keyStore().deleteEntry(ALIAS) }

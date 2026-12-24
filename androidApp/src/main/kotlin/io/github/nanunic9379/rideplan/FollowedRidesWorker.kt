@@ -82,7 +82,7 @@ class FollowedRidesWorker(context: Context, params: WorkerParameters) : Coroutin
         private const val WORK_NAME = "followed-rides-check"
         private const val PREFS = "followed_rides_notified"
         private const val CHANNEL = "followed_rides"
-        private const val NOTIFICATION_ID = 161
+        const val NOTIFICATION_ID = 161
 
         fun notificationsAllowed(context: Context): Boolean =
             Build.VERSION.SDK_INT < 33 ||

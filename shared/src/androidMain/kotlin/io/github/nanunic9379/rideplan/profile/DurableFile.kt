@@ -79,6 +79,18 @@ class ProfileFiles(private val dir: File) {
         } else wipeMarker.delete()
     }
 
+    private val extrasMarker = File(dir, "profile.wipe.extras")
+
+    /** True when the extras of a wipe (outside the profile) did not finish; a marker apart from [wipePending]. */
+    fun extrasPending(): Boolean = extrasMarker.exists()
+
+    fun markExtras(on: Boolean) {
+        if (on) {
+            dir.mkdirs()
+            FileOutputStream(extrasMarker).use { it.write(1); it.fd.sync() }
+        } else extrasMarker.delete()
+    }
+
     /** Removes the backup, the unfinished write and the damaged copies, keeping only `profile.json` ("Delete all data"). */
     fun deleteCopies() {
         main.deleteCopies()

@@ -176,8 +176,11 @@ object RideDetectionRuntime {
             fallbacks = files::fallbacks,
             executor = { task -> writer.execute(task) },
             afterWipe = files::deleteCopies,
+            wipeExtras = { WipeLeftovers.clear(context) },
             wipePending = files::wipePending,
             markWipe = files::markWipe,
+            extrasMarked = files::extrasPending,
+            markExtras = files::markExtras,
         ).also { store ->
             // A later screen can tell the rider; for now the log is the only trace.
             store.recovery?.let { android.util.Log.w("ProfileStore", "profile file was damaged at start: $it") }
@@ -773,7 +776,7 @@ class AutomaticRideService : Service() {
     companion object {
         private const val CHANNEL = "automatic_ride_detection"
         private const val NOTIFICATION_ID = 391
-        private const val PAUSED_NOTIFICATION_ID = 392
+        const val PAUSED_NOTIFICATION_ID = 392
         private const val ACTION_START = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.STOP_AUTOMATIC_RIDE"
         private const val ACTION_CRASH_CANCEL = "io.github.nanunic9379.rideplan.CANCEL_AUTOMATIC_CRASH"

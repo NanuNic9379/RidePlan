@@ -184,6 +184,14 @@ class RideDetectionActions(
         consented = true
         startAction()
     }
+
+    /** "Delete all data": the detection switches and the consent are gone, the next start asks again. */
+    fun forgetDetection() {
+        consented = false
+        active = false
+        status = RideDetectionStatus.OFF
+        crashActive = false
+    }
     fun stop() = stopAction()
     fun addShortcut() = shortcutAction()
     fun navigationChanged(active: Boolean) = navigationAction(active)

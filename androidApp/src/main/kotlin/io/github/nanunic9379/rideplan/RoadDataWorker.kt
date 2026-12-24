@@ -161,7 +161,7 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
         private const val RIDE = "ride"
         private const val FORCE = "force"
         private const val CHANNEL = "road_data"
-        private const val NOTIFICATION_ID = 418
+        const val NOTIFICATION_ID = 418
         private const val MAX_ATTEMPTS = 3
 
         private fun metered(context: Context): Boolean =

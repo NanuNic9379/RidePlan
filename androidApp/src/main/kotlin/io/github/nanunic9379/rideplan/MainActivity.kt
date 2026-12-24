@@ -789,6 +789,10 @@ class MainActivity : ComponentActivity() {
             rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },
             placeShortcuts = io.github.nanunic9379.rideplan.personal.PlaceShortcutActions(::pinPlaceShortcut),
         )
+        WipeLeftovers.crashReport = platform.crashReport
+        // The extras of an interrupted wipe may have deleted the report between the read above and this line, with nobody
+        // to tell: the entry is read again now that it can be told.
+        if (CrashCapture.report(this) == null) platform.crashReport?.forget()
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
         setContent {
@@ -1630,6 +1634,19 @@ class MainActivity : ComponentActivity() {
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()
+        // Left on purpose (#909):
+        // - `navigation` prefs (location refused for good, battery offer shown), `shortcut_entry` (migration flag) and
+        //   `whats_new` (last version seen): no personal data, they describe the phone or the app version.
+        // - Pinned and dynamic launcher shortcuts: keepRideShortcutsInSync and keepPlaceShortcutsInSync disable them
+        //   as soon as the wiped profile has no rides or places.
+        // - The profile files: ProfileStore.wipe() replaces them and removes their copies.
+        //
+        // Everything else outside the profile (crash report file, Nostr key and copies, road condition copies, the preferences of
+        // arrivals, followed rides, widgets, detection consent and report folder, scheduled data work, notices, the widget
+        // redraw) is cleared by WipeLeftovers, the profile store's wipeExtras step. The wipe marker covers it, so
+        // a wipe interrupted by the process dying finishes it at the next start (#903, #909).
+        // That step runs inside store.wipe(), right after this function returns. The detection switches, the service and the
+        // crash report entry are reset there too, once the preferences are cleared, so memory and preferences agree.
     }
 
     /**
@@ -1972,6 +1989,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        // The entry holds this activity through its actions: do not keep it past the activity (unless a newer one replaced it).
+        if (::platform.isInitialized) WipeLeftovers.release(platform.crashReport)
         navigation.close()
         runCatching { RideDetectionRuntime.store(this).flush() }
         super.onDestroy()
