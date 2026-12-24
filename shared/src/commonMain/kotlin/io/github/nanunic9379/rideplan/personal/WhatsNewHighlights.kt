@@ -130,11 +130,13 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
  * time you write the entry (`git rev-list --count origin/main`, plus 100, plus 1 or 2 for the commits
  * your own PR adds), append the release at the END of the list and keep the list sorted and unique.
  * Several highlights of one release can share a code. [MIN_NEW_CODE] is the floor the tests enforce
- * for every entry above [LEGACY_MAX_CODE]; raise it to the last published code + 1 when you notice
- * it is stale (it only ever goes up).
+ * for every entry above [LEGACY_MAX_CODE]; when a release ships, raise BOTH together: set
+ * [LEGACY_MAX_CODE] to the highest code now in the list and [MIN_NEW_CODE] to the last published
+ * version code + 1 (they only ever go up). The tests also fail when a code is above the version
+ * code of the current build (a rider would not see it yet), see WhatsNewCodesTest.
  */
 object WhatsNewHighlights {
-    /** Entries up to this code predate the rule above; they are left alone. */
+    /** Entries up to this code are not checked against [MIN_NEW_CODE]. */
     const val LEGACY_MAX_CODE = 831
 
     /** Lowest code a newer entry may use: just above the last release published when it was set. */
@@ -429,7 +431,6 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos),
                 Highlight(AppIcons.Snowflake, Res.string.whats_new_850_track_closures),
             ),
-            offersTour = true,
         ),
         // Entries first written with codes 851-861, below the version that shipped them: shown from here on.
         // Routes honour timed zones and closures of the ride day, with a switch in the route settings (#150), and curves go down to Some on gravel (#141).
@@ -448,7 +449,6 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Flag, Res.string.whats_new_860_comment_moderation),
                 Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides),
             ),
-            offersTour = true,
         ),
         // Entries first written with codes 863-868, below the version that shipped them: shown from here on.
         // Room sharing follow-ups: a map button, a reminder 5 minutes before the end and a dashed circle for approximate members (#617).
