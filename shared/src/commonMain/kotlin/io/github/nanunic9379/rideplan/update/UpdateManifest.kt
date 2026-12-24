@@ -153,8 +153,16 @@ object UpdateManifest {
     fun notesFromBody(release: JsonObject): String? {
         val body = (release["body"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull ?: return null
         val paragraphs = body.replace("\r\n", "\n").split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }
-        val text = paragraphs.getOrNull(1)?.takeUnless { it.startsWith("**") } ?: paragraphs.firstOrNull()
-        return text?.replace(Regex("\\s+"), " ")?.take(MAX_NOTES)?.ifEmpty { null }
+        val text = paragraphs.getOrNull(1)?.takeUnless { it.startsWith("**") } ?: paragraphs.firstOrNull() ?: return null
+        // A daily beta lists one "- note" per PR: shown as sentences, not as raw dashes.
+        val lines = text.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+        val joined = if (lines.size > 0 && lines.all { it.startsWith("- ") }) {
+            lines.map { it.removePrefix("- ").trim().trimEnd('.', '!', '?') }.filter { it.isNotEmpty() }
+                .joinToString(". ").let { if (it.isEmpty()) it else "$it." }
+        } else {
+            text
+        }
+        return joined.replace(Regex("\\s+"), " ").take(MAX_NOTES).ifEmpty { null }
     }
 
     private sealed interface Pick {

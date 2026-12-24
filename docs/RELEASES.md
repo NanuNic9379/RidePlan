@@ -69,6 +69,8 @@ It publishes only if something rider-visible landed since the last published bet
   `WhatsNewRelease` since the last published beta's tag (the gate compares the file at that tag with
   the file now), or
 - a merged PR labelled **`release:fix`**: put it on a fix riders will notice, which gets no What's New entry.
+  Such a PR must have a "## For the rider" section: the "Release fix note" check fails the PR
+  without it, because a PR title never reaches riders (#841).
 
 Otherwise the run ends cleanly: no build, no Release. A manual run can set `force` to publish anyway
 (hotfix), but never when there is no commit since the last beta: a published beta is never published

@@ -6,6 +6,7 @@
                                                            notes of a Stable Release from the betas it brings (#183)
   python release_notes.py promote-manifest BETA_MANIFEST VERSION REPO
                                                            the Stable manifest of a promoted beta (#183)
+  python release_notes.py check-fix-pr EVENT_JSON          fails a PR labelled release:fix without a "For the rider" line (#891)
   python release_notes.py last-beta RELEASES_JSON          newest published (non-draft) app tag "v0.M.N", or nothing (#891)
   python release_notes.py gate NEW_KT OLD_KT RELEASES_JSON FIX_PRS_JSON NEW_COMMITS_FILE
                                                            does the daily beta train have anything to publish? (#891)
@@ -287,7 +288,9 @@ def train_notes(prs, new_commits):
 
     [prs] is `gh pr list --state merged --json number,title,body,mergeCommit`; only those whose merge
     commit is in [new_commits] count. The rider text joins their "For the rider" lines, oldest PR
-    first; a `release:fix` PR without such a line contributes its title.
+    first. A PR without such a line adds no rider text, whatever its labels: a PR title never reaches
+    riders (#841). A `release:fix` PR must carry the line (see check_fix_pr); if it does not, the beta
+    still publishes, with the generic banner.
     """
     commits = set(new_commits)
     picked = sorted(
@@ -297,13 +300,24 @@ def train_notes(prs, new_commits):
     riders = []
     for pr in picked:
         line = rider_line(pr.get("body"))
-        if not line and any(l.get("name") == "release:fix" for l in pr.get("labels") or []):
-            line = _one_line(pr.get("title") or "")  # a fix riders notice, written without a rider line
         if line:
             riders.append(line)
     title = "%d change%s since the last beta" % (len(picked), "" if len(picked) == 1 else "s")
     rider = " ".join(r if r[-1] in ".!?" else r + "." for r in riders)
     return {"title": title, "rider": rider, "riders": riders, "banner": banner_note(title, rider)}
+
+
+def check_fix_pr(event):
+    """Problem text for a pull request event that must not merge, or "" (#891).
+
+    A PR labelled `release:fix` triggers a beta and is described to riders only by its "For the
+    rider" line, so the line is required.
+    """
+    pr = (event or {}).get("pull_request") or {}
+    labels = [l.get("name") for l in pr.get("labels") or []]
+    if "release:fix" in labels and not rider_line(pr.get("body")):
+        return 'PR labelled release:fix needs a "## For the rider" section: one line saying what changes for the rider.'
+    return ""
 
 
 def _load_pr(path):
@@ -339,6 +353,12 @@ def main(argv):
         with open(argv[3], encoding="utf-8") as f:
             commits = [line.strip() for line in f if line.strip()]
         print(json.dumps(train_notes(_load_pr(argv[2]) or [], commits)))
+        return 0
+    if len(argv) == 3 and argv[1] == "check-fix-pr":
+        problem = check_fix_pr(_load_pr(argv[2]))
+        if problem:
+            print("::error::" + problem)
+            return 1
         return 0
     if len(argv) == 3 and argv[1] == "last-beta":
         with open(argv[2], encoding="utf-8") as f:

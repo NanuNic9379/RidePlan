@@ -200,13 +200,24 @@ class DailyTrainTests(unittest.TestCase):
         draft = [_rel("v0.2.1310", pre=False, draft=True, name="RidePlan (beta, bridge)"), _rel("v0.2.1300", pre=False)]
         self.assertTrue(rn.beta_gate(_kt(1), _kt(1, 2), draft, [], ["a"])["bridge"])
 
-    def test_release_fix_pr_without_rider_line_uses_its_title(self):
+    def test_release_fix_pr_without_rider_line_adds_no_text(self):
         prs = [
             {"number": 1, "title": "Fix crash on resume", "body": "", "mergeCommit": {"oid": "a"}, "labels": [{"name": "release:fix"}]},
             {"number": 2, "title": "CI tweak", "body": "", "mergeCommit": {"oid": "b"}, "labels": []},
         ]
         notes = rn.train_notes(prs, ["a", "b"])
-        self.assertEqual(notes["riders"], ["Fix crash on resume"])
+        self.assertEqual(notes["riders"], [])
+        self.assertEqual(notes["banner"], "")
+        self.assertEqual(notes["title"], "2 changes since the last beta")
+
+    def test_ci_requires_the_rider_line_on_a_release_fix_pr(self):
+        def ev(body, *labels):
+            return {"pull_request": {"body": body, "labels": [{"name": n} for n in labels]}}
+        self.assertTrue(rn.check_fix_pr(ev("", "release:fix")))
+        self.assertTrue(rn.check_fix_pr(ev("## For the rider\n\n<!-- What changes. -->\n\n## Done", "release:fix")))
+        self.assertFalse(rn.check_fix_pr(ev("## For the rider\nFixes the crash.", "release:fix")))
+        self.assertFalse(rn.check_fix_pr(ev("", "bug")))
+        self.assertFalse(rn.check_fix_pr({}))
 
     def test_generated_title_is_not_a_rider_note(self):
         self.assertEqual(rn.beta_rider_lines("2 changes since the last beta\n\n**Which APK to download**"), [])

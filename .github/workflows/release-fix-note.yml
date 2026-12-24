@@ -1,0 +1,22 @@
+name: Release fix note
+
+# A PR labelled `release:fix` triggers a beta (#891) and is described to riders only by its
+# "For the rider" line (PR titles never reach riders, #841): fail the PR that lacks the line.
+# No secrets, no write access: it only reads the event payload.
+
+on:
+  pull_request:
+    types: [opened, edited, labeled, unlabeled, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  rider-line:
+    name: release:fix has a For the rider line
+    runs-on: ubuntu-latest # GitHub-hosted only: this runs on pull_request
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the PR description
+        run: python3 -I data/release_notes.py check-fix-pr "$GITHUB_EVENT_PATH"

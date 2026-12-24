@@ -159,6 +159,14 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a daily beta list of notes reads as sentences without dashes`() {
+        val body = "2 changes since the last beta\\n\\n- Faster routing.\\n- New tour step\\n\\n**Which APK to download**\\n- arm64"
+        val list = "[" + release("v0.1.343", body = body) + "]"
+        val notes = (UpdateManifest.evaluateBeta(list, 340, abis) as UpdateOutcome.Available).release.notes
+        assertEquals("Faster routing. New tour step.", notes)
+    }
+
+    @Test
     fun `beta notes are the title and the rider line and never the download help`() {
         val body = "Fuel stops show price age\\n\\nYou now see how old each price is.\\n\\n**Which APK to download**\\n- arm64"
         val list = "[" + release("v0.1.343", body = body) + "]"
