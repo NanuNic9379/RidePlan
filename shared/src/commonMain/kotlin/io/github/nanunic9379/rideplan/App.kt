@@ -183,6 +183,12 @@ import io.github.nanunic9379.rideplan.profile.PhotoSpotKind
 import io.github.nanunic9379.rideplan.profile.SpotWindow
 import io.github.nanunic9379.rideplan.profile.savePhotoSpotAndShow
 import io.github.nanunic9379.rideplan.profile.visiblePhotoSpots
+import io.github.nanunic9379.rideplan.profile.PhotoLayerHint
+import io.github.nanunic9379.rideplan.resources.photo_layer_empty_photo
+import io.github.nanunic9379.rideplan.resources.photo_layer_empty_photographer
+import io.github.nanunic9379.rideplan.resources.photo_layer_manage
+import io.github.nanunic9379.rideplan.resources.photo_layer_off_photo
+import io.github.nanunic9379.rideplan.resources.photo_layer_off_photographer
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -1707,7 +1713,31 @@ private fun MapScreen(
                 if (layersOpen && ride == null && store != null) {
                     MapLayersSheet(
                         settings = store.data.settings,
-                        onSettings = { change -> store.update { it.copy(settings = change(it.settings)) } },
+                        onSettings = { change ->
+                            val before = store.data.settings
+                            val after = change(before)
+                            store.update { it.copy(settings = change(it.settings)) }
+                            // #844: switching a photo layer on with nothing to draw says so, once, with a way to add or manage.
+                            PhotoLayerHint.forChange(before, after, store.data.photoSpots)?.let { hint ->
+                                // The sheet is modal: close it, or the snackbar and its Manage action sit behind its scrim.
+                                layersOpen = false
+                                scope.launch {
+                                    val message = getString(
+                                        when (hint) {
+                                            PhotoLayerHint.EMPTY_PHOTO -> Res.string.photo_layer_empty_photo
+                                            PhotoLayerHint.EMPTY_PHOTOGRAPHER -> Res.string.photo_layer_empty_photographer
+                                            PhotoLayerHint.ALL_OFF_PHOTO -> Res.string.photo_layer_off_photo
+                                            PhotoLayerHint.ALL_OFF_PHOTOGRAPHER -> Res.string.photo_layer_off_photographer
+                                        },
+                                    )
+                                    scaffold.snackbarHostState.currentSnackbarData?.dismiss()
+                                    if (scaffold.snackbarHostState.showSnackbar(message, getString(Res.string.photo_layer_manage), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                                        rides.tab(Page.YOU)
+                                        rides.open(Dest.PhotoSpots)
+                                    }
+                                }
+                            }
+                        },
                         offroad = offroad,
                         onOffroad = { v -> store.update { it.copy(settings = it.settings.copy(offroadOnMap = v)) } },
                         offroadColors = roadColors,

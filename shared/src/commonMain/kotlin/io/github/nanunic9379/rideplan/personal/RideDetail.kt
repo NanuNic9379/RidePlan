@@ -321,7 +321,10 @@ fun RideDetailPage(
             ) {
                 when (open) {
                     DetailSheet.STOPS -> Stops(saved)
-                    DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather)
+                    DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather, onStopsReplaced = {
+                        // The ride open on the map takes the new stops, or its next save would bring the old ones back.
+                        if (rides.savedId == saved.id) store.data.rides.firstOrNull { it.id == saved.id }?.let { actions?.openRide?.invoke(it.toRide()) }
+                    })
                     DetailSheet.NOTES -> Notes(store, saved)
                     DetailSheet.HISTORY -> {
                         val recorded = store.data.recordedDays(id)
