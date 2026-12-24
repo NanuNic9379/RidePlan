@@ -383,6 +383,8 @@ data class AppSettings(
     val ztlAvoidOffered: Boolean = false,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
     val offlineMapNotice: Boolean = true,
+    /** Say so, once, when a photo layer is switched on with nothing to show (#844); one switch of the map layers. */
+    val photoLayerHint: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
     val offroadOnMap: Boolean = false,
     /**
@@ -466,6 +468,11 @@ data class AppSettings(
      * [weatherForecast]: without a forecast nothing can be said about the cold.
      */
     val coldWarnings: Boolean = true,
+    /**
+     * "Take the shorter variant" in Fix it (#768) when a variant of the ride ends in the light.
+     * Needs [sunsetWarnings]. Off: Fix it never offers it.
+     */
+    val shorterVariant: Boolean = true,
     /** Cold at or below this many degrees Celsius: 3, 5 or 8 (#231). */
     val coldThresholdC: Int = 5,
     /** The ride counts as dark this many minutes before sunset: 0, 15 or 30 (#231). */

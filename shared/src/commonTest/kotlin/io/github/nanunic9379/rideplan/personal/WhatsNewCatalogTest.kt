@@ -88,3 +88,27 @@ class WhatsNewCatalogTest {
         assertTrue(codesSince(239, lastSeen = null).isEmpty())
     }
 }
+
+class WhatsNewHighlightsGuardTest {
+    private val codes = WhatsNewHighlights.releases.map { it.code }
+
+    @Test
+    fun codesAreUniqueAndSortedOldestFirst() {
+        assertEquals(codes.sorted().distinct(), codes)
+    }
+
+    @Test
+    fun newEntriesAreAboveTheLastPublishedRelease() {
+        // An entry between the legacy block and the floor would be below the version that ships it
+        // (issue number or PR number used as a code) and no rider would ever see it.
+        val dead = codes.filter { it > WhatsNewHighlights.LEGACY_MAX_CODE && it < WhatsNewHighlights.MIN_NEW_CODE }
+        assertTrue(dead.isEmpty(), "What's New codes $dead are below ${WhatsNewHighlights.MIN_NEW_CODE}: use commit count + 100")
+    }
+
+    @Test
+    fun anUpdaterFromTheLastReleaseSeesTheRenumberedEntries() {
+        val shown = WhatsNewCatalog.releasesSince(1300, isDebugBuild = false, lastSeenVersionCode = 1288).map { it.code }
+        assertEquals(codes.filter { it >= WhatsNewHighlights.MIN_NEW_CODE && it <= 1300 }.sortedDescending(), shown)
+        assertTrue(shown.isNotEmpty())
+    }
+}
