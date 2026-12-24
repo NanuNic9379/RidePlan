@@ -3660,5 +3660,5 @@
     </plurals>
     <string name="setting_duplicate_selection">In der Auswahl duplizieren</string>
     <string name="setting_duplicate_selection_sub">Zeigt die Schaltfläche „Duplizieren“, wenn du Touren in der Liste auswählst</string>
-    <string name="whats_new_894_duplicate_many">Mehrere Touren duplizieren: Wenn du Touren in der Liste auswählst, erscheint die Schaltfläche „Duplizieren“, die alle auf einmal kopiert; „Rückgängig“ entfernt die Kopien. Du kannst sie im Sortier- und Filterblatt ausschalten.</string>
+    <string name="whats_new_1299_duplicate_many">Mehrere Touren duplizieren: Wenn du Touren in der Liste auswählst, erscheint die Schaltfläche „Duplizieren“, die alle auf einmal kopiert; „Rückgängig“ entfernt die Kopien. Du kannst sie im Sortier- und Filterblatt ausschalten.</string>
 </resources>

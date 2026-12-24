@@ -3660,5 +3660,5 @@
     </plurals>
     <string name="setting_duplicate_selection">Duplica in modalità selezione</string>
     <string name="setting_duplicate_selection_sub">Mostra il pulsante Duplica quando selezioni dei giri nella lista</string>
-    <string name="whats_new_894_duplicate_many">Duplicare più giri: quando selezioni dei giri nella lista compare il pulsante Duplica, che li copia tutti insieme; Annulla toglie le copie. Lo spegni nel foglio di ordinamento e filtri.</string>
+    <string name="whats_new_1299_duplicate_many">Duplicare più giri: quando selezioni dei giri nella lista compare il pulsante Duplica, che li copia tutti insieme; Annulla toglie le copie. Lo spegni nel foglio di ordinamento e filtri.</string>
 </resources>

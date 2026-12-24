@@ -3679,5 +3679,5 @@
     </plurals>
     <string name="setting_duplicate_selection">Dupliquer dans la sélection</string>
     <string name="setting_duplicate_selection_sub">Affiche le bouton Dupliquer quand tu sélectionnes des trajets dans la liste</string>
-    <string name="whats_new_894_duplicate_many">Dupliquer plusieurs trajets : quand tu sélectionnes des trajets dans la liste, le bouton Dupliquer les copie tous d’un coup ; Annuler retire les copies. Tu peux le désactiver dans la feuille de tri et filtres.</string>
+    <string name="whats_new_1299_duplicate_many">Dupliquer plusieurs trajets : quand tu sélectionnes des trajets dans la liste, le bouton Dupliquer les copie tous d’un coup ; Annuler retire les copies. Tu peux le désactiver dans la feuille de tri et filtres.</string>
 </resources>

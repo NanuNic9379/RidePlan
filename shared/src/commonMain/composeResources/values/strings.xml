@@ -3661,5 +3661,5 @@
     </plurals>
     <string name="setting_duplicate_selection">Duplicate in selection mode</string>
     <string name="setting_duplicate_selection_sub">Show a Duplicate button when you select rides in the list</string>
-    <string name="whats_new_894_duplicate_many">Duplicated rides: the copies are named “(copy)”. A new Duplicate button appears when you select rides in the list: it copies them all at once and Undo removes the copies. You can turn it off in the sort and filter sheet.</string>
+    <string name="whats_new_1299_duplicate_many">Duplicated rides: the copies are named “(copy)”. A new Duplicate button appears when you select rides in the list: it copies them all at once and Undo removes the copies. You can turn it off in the sort and filter sheet.</string>
 </resources>
