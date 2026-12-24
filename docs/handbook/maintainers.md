@@ -75,9 +75,9 @@ build plus a release build and an emulator launch test.
    update only when it brings at least one entry newer than the last release seen (never on a fresh
    install, which gets the tour offer): it lists those highlights, newest first. An update without
    entries opens nothing and just records the new version.
-   The dialog links to all changes on GitHub Releases and can offer the guided tour. It opens on the
-   Stable channel only: Beta riders get a short message with "See changes" in the update banner,
-   and nothing is recorded as seen on Beta, so the Stable sheet lists everything they skipped.
+   The dialog links to all changes on GitHub Releases and can offer the guided tour. It opens on
+   both channels (#891): with no Stable yet everyone is on Beta. Beta riders also get "See changes"
+   in the update banner.
 3. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
 4. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
 5. If the signing secret is missing the workflow warns and publishes nothing.

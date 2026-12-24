@@ -67,7 +67,7 @@ jobs:
         env:
           IGNORE_SOAK: ${{ inputs.ignore_soak }}
         run: |
-          gh release list --limit 1000 --json tagName,isPrerelease,publishedAt > soak-releases.json
+          gh release list --limit 1000 --json tagName,isPrerelease,isDraft,publishedAt > soak-releases.json
           gh issue list --state open --label P1 --label bug --limit 200 --json number,title > soak-bugs.json
           now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           if python3 -I data/release_notes.py stable-check soak-releases.json soak-bugs.json "$now" "$BETA_TAG"; then

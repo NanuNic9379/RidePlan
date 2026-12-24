@@ -138,6 +138,8 @@ def beta_rider_lines(body, fallback=""):
     if out:
         return out
     title = _one_line(parts[0]) if parts else _one_line(fallback)
+    if GENERATED_TITLE.match(title):
+        return []  # the title of a daily beta says nothing a rider can use
     return [title] if title else []
 
 
@@ -189,6 +191,8 @@ def promote_manifest(beta, version, repo):
     return out
 
 
+BRIDGE_MARK = "(beta, bridge)"  # in the title of the one bridge Release; release.yml writes it
+GENERATED_TITLE = re.compile(r"^\d+ changes? since the last beta$")
 WHATS_NEW_CODE = re.compile(r"WhatsNewRelease\(\s*(\d+)\s*,")
 
 
@@ -217,13 +221,15 @@ def beta_gate(old_kt, new_kt, releases, fix_prs, new_commits):
     WhatsNewHighlights.kt) gained What's New entries against [old_kt] (the file at that beta's tag),
     or a merged PR labelled `release:fix` has its merge commit in [new_commits] (the commits after
     that tag). Drafts never count as published. The first beta (no published tag) always publishes.
-    "bridge" is true until a pre-release beta exists: the first daily beta is then also published as
-    "latest", so installs from before the channels (which follow only "latest") update into a build
-    that has them.
+    "bridge" is true until a pre-release beta or a bridge build (its title has BRIDGE_MARK) exists:
+    the first daily beta is then also published as "latest", so installs from before the channels
+    (which follow only "latest") update into a build that has them. Later betas are pre-releases.
     Returns {"publish": bool, "reason": str, "last_tag": str|None, "bridge": bool}.
     """
     last = last_beta_tag(releases)
-    bridge = not any(r.get("isPrerelease") for r in published_app_releases(releases))
+    pub = published_app_releases(releases)
+    # The bridge build is not a pre-release, so its title carries the durable marker (BRIDGE_MARK).
+    bridge = not any(r.get("isPrerelease") or BRIDGE_MARK in (r.get("name") or "") for r in pub)
     out = {"last_tag": last, "bridge": bridge}
     if last is None:
         return dict(out, publish=True, reason="no beta published yet")
@@ -252,8 +258,8 @@ def stable_eligibility(beta_tag, releases, open_p1_bugs, now, days=STABLE_AFTER_
     [releases] is `gh release list --json tagName,isPrerelease,publishedAt`; [open_p1_bugs] the open
     issues labelled both `P1` and `bug`. Any open P1 bug blocks, whichever beta it was found on.
     """
-    beta = next((r for r in releases if r.get("tagName") == beta_tag), None)
-    if beta is None or not beta.get("isPrerelease"):
+    beta = next((r for r in releases if r.get("tagName") == beta_tag and not r.get("isDraft")), None)
+    if beta is None or not beta.get("isPrerelease") or not beta.get("publishedAt"):
         return False, "%s is not a published beta" % beta_tag
     age = _parse_time(now) - _parse_time(beta["publishedAt"])
     if age < datetime.timedelta(days=days):
@@ -266,7 +272,8 @@ def stable_eligibility(beta_tag, releases, open_p1_bugs, now, days=STABLE_AFTER_
 def newest_eligible(releases, open_p1_bugs, now, days=STABLE_AFTER_DAYS):
     """The newest beta tag that [stable_eligibility] accepts, or None."""
     betas = sorted(
-        (r["tagName"] for r in releases if r.get("isPrerelease") and beta_code(r.get("tagName")) is not None),
+        (r["tagName"] for r in releases
+         if r.get("isPrerelease") and not r.get("isDraft") and r.get("publishedAt") and beta_code(r.get("tagName")) is not None),
         key=beta_code, reverse=True,
     )
     for tag in betas:
@@ -279,14 +286,21 @@ def train_notes(prs, new_commits):
     """{"title", "rider", "banner"} of a daily beta from the PRs merged since the last one (#891).
 
     [prs] is `gh pr list --state merged --json number,title,body,mergeCommit`; only those whose merge
-    commit is in [new_commits] count. The rider text joins their "For the rider" lines, oldest PR first.
+    commit is in [new_commits] count. The rider text joins their "For the rider" lines, oldest PR
+    first; a `release:fix` PR without such a line contributes its title.
     """
     commits = set(new_commits)
     picked = sorted(
         (pr for pr in (prs or []) if ((pr.get("mergeCommit") or {}).get("oid") or "") in commits),
         key=lambda pr: pr.get("number", 0),
     )
-    riders = [r for r in (rider_line(pr.get("body")) for pr in picked) if r]
+    riders = []
+    for pr in picked:
+        line = rider_line(pr.get("body"))
+        if not line and any(l.get("name") == "release:fix" for l in pr.get("labels") or []):
+            line = _one_line(pr.get("title") or "")  # a fix riders notice, written without a rider line
+        if line:
+            riders.append(line)
     title = "%d change%s since the last beta" % (len(picked), "" if len(picked) == 1 else "s")
     rider = " ".join(r if r[-1] in ".!?" else r + "." for r in riders)
     return {"title": title, "rider": rider, "riders": riders, "banner": banner_note(title, rider)}

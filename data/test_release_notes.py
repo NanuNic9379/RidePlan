@@ -149,8 +149,8 @@ class Promote(unittest.TestCase):
         tags = ["v0.1.%d" % n for n in range(300, 345)] + ["v1.0.0", "v1.1.0", "v10.2.3"]
         self.assertFalse({"v1.0.0", "v1.1.0", "v10.2.3"} & set(rn.select_prune(tags, 1)))
 
-def _rel(tag, pre=True, draft=False):
-    return {"tagName": tag, "isPrerelease": pre, "isDraft": draft}
+def _rel(tag, pre=True, draft=False, name=""):
+    return {"tagName": tag, "isPrerelease": pre, "isDraft": draft, "name": name}
 
 
 def _kt(*codes):
@@ -192,6 +192,27 @@ class DailyTrainTests(unittest.TestCase):
         self.assertEqual(rn.last_beta_tag(rels), "v0.2.1300")
         self.assertFalse(rn.beta_gate(_kt(1), _kt(1, 2), [_rel("v0.2.1400", draft=True)], [], ["a"])["last_tag"])
 
+    def test_bridge_ends_once_a_bridge_build_is_published(self):
+        bridge = _rel("v0.2.1310", pre=False, name="RidePlan 0.2.1310 (beta, bridge)")
+        old = [bridge, _rel("v0.2.1300", pre=False)]
+        self.assertFalse(rn.beta_gate(_kt(1), _kt(1, 2), old, [], ["a"])["bridge"])
+        # A bridge that is still a draft does not count.
+        draft = [_rel("v0.2.1310", pre=False, draft=True, name="RidePlan (beta, bridge)"), _rel("v0.2.1300", pre=False)]
+        self.assertTrue(rn.beta_gate(_kt(1), _kt(1, 2), draft, [], ["a"])["bridge"])
+
+    def test_release_fix_pr_without_rider_line_uses_its_title(self):
+        prs = [
+            {"number": 1, "title": "Fix crash on resume", "body": "", "mergeCommit": {"oid": "a"}, "labels": [{"name": "release:fix"}]},
+            {"number": 2, "title": "CI tweak", "body": "", "mergeCommit": {"oid": "b"}, "labels": []},
+        ]
+        notes = rn.train_notes(prs, ["a", "b"])
+        self.assertEqual(notes["riders"], ["Fix crash on resume"])
+
+    def test_generated_title_is_not_a_rider_note(self):
+        self.assertEqual(rn.beta_rider_lines("2 changes since the last beta\n\n**Which APK to download**"), [])
+        self.assertEqual(rn.beta_rider_lines("1 change since the last beta"), [])
+        self.assertEqual(rn.beta_rider_lines("Fix crash\n\n**Which APK to download**"), ["Fix crash"])
+
     def test_bridge_until_a_prerelease_beta_exists(self):
         old = [_rel("v0.2.1300", pre=False), _rel("v0.2.1290", pre=False)]
         self.assertTrue(rn.beta_gate(_kt(1), _kt(1, 2), old, [], ["a"])["bridge"])
@@ -231,6 +252,16 @@ class StableCheckTests(unittest.TestCase):
         ok, reason = rn.stable_eligibility("v0.2.1300", self.RELEASES, [{"number": 5}], self.NOW)
         self.assertFalse(ok)
         self.assertIn("#5", reason)
+
+    def test_drafts_and_missing_dates_are_never_eligible(self):
+        rels = [
+            {"tagName": "v0.2.1400", "isPrerelease": True, "isDraft": True, "publishedAt": "2026-12-01T08:00:00Z"},
+            {"tagName": "v0.2.1390", "isPrerelease": True, "isDraft": False, "publishedAt": None},
+            {"tagName": "v0.2.1380", "isPrerelease": True, "isDraft": False, "publishedAt": ""},
+        ]
+        for tag in ("v0.2.1400", "v0.2.1390", "v0.2.1380"):
+            self.assertFalse(rn.stable_eligibility(tag, rels, [], self.NOW)[0])
+        self.assertIsNone(rn.newest_eligible(rels, [], self.NOW))
 
     def test_stable_or_unknown_tag_is_not_a_beta(self):
         self.assertFalse(rn.stable_eligibility("v1.0.0", self.RELEASES, [], self.NOW)[0])

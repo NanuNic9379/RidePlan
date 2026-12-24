@@ -228,9 +228,18 @@ class UpdateChannelsTest {
     }
 
     @Test
-    fun `the full whats new sheet is for stable only`() {
+    fun `the full whats new sheet shows on both channels`() {
         assertTrue(UpdateChannels.showsFullWhatsNew(UpdateChannel.STABLE))
-        assertFalse(UpdateChannels.showsFullWhatsNew(UpdateChannel.BETA))
+        assertTrue(UpdateChannels.showsFullWhatsNew(UpdateChannel.BETA))
+    }
+
+    @Test
+    fun `an old stored channel is dropped once so an existing install follows beta`() {
+        assertNull(UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = false))
+        val stored = UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = false)
+        assertEquals(UpdateChannel.BETA, UpdateChannels.resolve(stored, InstallOrigin.EXISTING, stableExists = false).channel)
+        // After the migration a choice made with the channels on is kept.
+        assertEquals(UpdateChannel.STABLE, UpdateChannels.storedChannelAfterMigration(UpdateChannel.STABLE, alreadyMigrated = true))
     }
 
     // --- Notification throttling

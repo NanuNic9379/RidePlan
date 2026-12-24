@@ -145,6 +145,10 @@ object UpdateStore {
         }
         val prefs = preferences(context)
         dropBetaStoredAsStable(prefs)
+        // The channel of the channels-off era (the old Beta switch) is dropped once (#891).
+        val migrated = prefs.getBoolean("channels_migrated", false)
+        val stored = UpdateChannels.storedChannelAfterMigration(UpdateChannel.parse(prefs.getString("channel", null)), migrated)
+        if (!migrated) prefs.edit().remove("channel").putBoolean("channels_migrated", true).apply()
         val origin = prefs.getString("origin", null)?.let { runCatching { InstallOrigin.valueOf(it) }.getOrNull() } ?: run {
             // Never updated since install: a new rider. Recorded now, because later updates would look like "existing".
             val fresh = runCatching {
@@ -153,7 +157,7 @@ object UpdateStore {
             (if (fresh) InstallOrigin.NEW else InstallOrigin.EXISTING).also { prefs.edit().putString("origin", it.name).apply() }
         }
         val resolved = UpdateChannels.resolve(
-            UpdateChannel.parse(prefs.getString("channel", null)), origin, prefs.getInt("stable_code", 0) > 0,
+            stored, origin, prefs.getInt("stable_code", 0) > 0,
         )
         if (resolved.persist) {
             val editor = prefs.edit().putString("channel", resolved.channel.name)

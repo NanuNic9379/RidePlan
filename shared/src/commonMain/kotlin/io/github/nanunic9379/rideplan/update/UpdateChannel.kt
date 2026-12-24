@@ -74,8 +74,20 @@ object UpdateChannels {
             else -> latestStableVersionCode != null && installedVersionCode > latestStableVersionCode
         }
 
-    /** The full What's New sheet is for Stable; Beta riders get a short message with "See changes". */
-    fun showsFullWhatsNew(channel: UpdateChannel): Boolean = channel == UpdateChannel.STABLE
+    /**
+     * The full What's New sheet (and the tour offer) shows on both channels (#891): with no Stable
+     * yet everyone is on Beta, and a daily beta brings every entry since the last version seen in one
+     * sheet. Beta riders also get "See changes" in the update banner.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun showsFullWhatsNew(channel: UpdateChannel): Boolean = true
+
+    /**
+     * The channel stored by the channels-off era (the old Beta switch, "stable" or "beta") is dropped
+     * once, the first time the channels are on, so that an existing install resolves to Beta (#891).
+     */
+    fun storedChannelAfterMigration(stored: UpdateChannel?, alreadyMigrated: Boolean): UpdateChannel? =
+        if (alreadyMigrated) stored else null
 
     /**
      * Whether the background check may post a notification for [foundCode]. Never twice for the

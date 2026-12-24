@@ -78,7 +78,7 @@ jobs:
             exit 0
           fi
           [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Betas are only published from main"; exit 1; }
-          gh release list --limit 1000 --json tagName,isDraft,isPrerelease > releases.json
+          gh release list --limit 1000 --json tagName,isDraft,isPrerelease,name > releases.json
           # Only published Releases count: a draft is a leftover of a failed run.
           last=$(python3 -I data/release_notes.py last-beta releases.json)
           kt=shared/src/commonMain/kotlin/io/github/nanunic9379/rideplan/personal/WhatsNewHighlights.kt
@@ -254,7 +254,7 @@ jobs:
           # last beta (#891). An internal build (a push) uses its own merged PR: title and rider line
           # (#182); a direct push (no PR) falls back to the commit subject.
           if [ "$PUBLISH" = "true" ]; then
-            gh pr list --state merged --base main --limit 200 --json number,title,body,mergeCommit > pr.json
+            gh pr list --state merged --base main --limit 200 --json number,title,body,mergeCommit,labels > pr.json
             python3 -I data/release_notes.py train-notes pr.json commits.txt > headline.json
           else
             gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > pr.json || echo '[]' > pr.json
@@ -306,6 +306,7 @@ jobs:
             out/SHA256SUMS.txt
             out/rideplan-update.json
           retention-days: 14
+          overwrite: true # a re-run of a failed job uploads the same name again
 
       # The attestation shares the repository's hourly API quota with the routing builds, which
       # can use it up. It is retried twice, 5 and 10 minutes later, before the job fails: a
@@ -356,8 +357,10 @@ jobs:
           # Bridge (#891): installs from before the channels follow only the Release marked "latest".
           # Until a pre-release beta exists, the first daily beta is that one, so those installs update
           # into a build that has the channels. From then on betas are pre-releases.
+          title="RidePlan $VERSION (beta)"
           if [ "$BRIDGE" = "true" ]; then
             flag=--latest
+            title="RidePlan $VERSION (beta, bridge)" # the marker that ends the bridge, see release_notes.BRIDGE_MARK
             echo "Bridge build: published as latest, not as a pre-release."
           else
             flag=--prerelease
@@ -366,7 +369,7 @@ jobs:
             sleep "$wait"
             if gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
               --target "$GITHUB_SHA" \
-              --title "RidePlan $VERSION (beta)" \
+              --title "$title" \
               --notes-file notes.md \
               "$flag"; then
               exit 0

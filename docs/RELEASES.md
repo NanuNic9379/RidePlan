@@ -87,8 +87,9 @@ place of a pending daily or manual run; publishing runs and `promote.yml` share 
 **The bridge build (one time).** Installs from before the channels (`UpdateChannels.ENABLED` false)
 follow only the Release marked **latest**. So the **first** daily beta after the channels shipped is
 also published as `--latest` (not a pre-release), with a `stable` manifest, which those installs
-accept; it is a build with the channels on. The workflow detects it by there being no published
-pre-release `v0.M.N` yet. From the next beta on, betas are pre-releases with a `beta` manifest. The
+accept; it is a build with the channels on. Its title ends with `(beta, bridge)`, the durable marker:
+the workflow publishes a bridge only while no published pre-release and no published bridge exists.
+From the next beta on, betas are pre-releases with a `beta` manifest, and promotable. The
 app reads any `v0.M.N` tag as a beta whatever its manifest says, so the bridge build and the older
 "latest" betas never pin a new install to Stable. The bridge stays "latest" until the first Stable
 is promoted. It cannot be promoted itself (it is not a pre-release).
@@ -99,7 +100,7 @@ is open (any open issue labelled `P1` and `bug`). N lives in one place, `STABLE_
 and stops unless `ignore_soak` is set. To see which beta is ready now:
 
 ```
-gh release list --limit 200 --json tagName,isPrerelease,publishedAt > releases.json
+gh release list --limit 1000 --json tagName,isPrerelease,isDraft,publishedAt > releases.json
 gh issue list --state open --label P1 --label bug --json number,title > bugs.json
 python data/release_notes.py stable-check releases.json bugs.json "$(date -u +%Y-%m-%dT%H:%M:%SZ)"   # newest eligible beta
 ```
@@ -134,7 +135,7 @@ other's versions.
 | Made by | `promote.yml`, by hand | `release.yml`, the daily beta train |
 | The app reads | `/releases/latest/download/rideplan-update.json` | the newest 10 Releases from the GitHub API, the highest `version_code` among the pre-releases (about one call every 12 hours) |
 | Notifications | as before, once per version | at most one a day; the banner always shows |
-| What's New | full sheet after an update | a short message with "See changes" |
+| What's New | full sheet after an update | full sheet after an update (all entries since the last version seen), plus "See changes" in the banner |
 
 The pre-release flag is the source of truth. `rideplan-update.json` carries `channel` and an explicit
 `version_code`, because the tag of a Stable Release (`v1.0.0`) does not hold the number the app
