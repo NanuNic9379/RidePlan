@@ -394,6 +394,20 @@ class AutomaticRideService : Service() {
         publish()
     }
 
+    /**
+     * "Delete all data": lets go of the ride in memory (recorder, raw file, motion samples) without
+     * saving it, so nothing recorded before the wipe lands in the new profile.
+     */
+    private fun discardRide() {
+        stopMotion()
+        val currentRaw = raw
+        recorder = null
+        motion = null
+        raw = null
+        movement.reset()
+        runCatching { currentRaw?.discard() }
+    }
+
     private fun shutDown() {
         started = false
         mainHandler.removeCallbacks(tick)
@@ -773,6 +787,9 @@ class AutomaticRideService : Service() {
             val app = context.applicationContext
             if (on) ensureRunning(app) else settingsChanged(app)
         }
+
+        /** Drops the ride being recorded, if any, without saving it ("Delete all data"). Main thread. */
+        fun discardRide() { instance?.discardRide() }
 
         /** Automatic ride recording off; crash detection and the odometer, if on, go on. */
         fun stop(context: Context) {

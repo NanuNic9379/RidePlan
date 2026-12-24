@@ -42,6 +42,9 @@ class ProfileStore(
     private var pending: ProfileData? = null
     private var scheduled = false
 
+    /** Set by [wipe] until the wiped profile is on the disk and [afterWipe] has removed the old copies. */
+    private var copiesDirty = false
+
     /** Set when the file on the phone was empty or damaged when it was opened; null = it was fine. */
     var recovery: ProfileRecovery? = null
         private set
@@ -79,16 +82,20 @@ class ProfileStore(
     private fun drain(rethrow: Boolean) = ioLock.withLock {
         while (true) {
             var data: ProfileData? = null
+            var afterWipeWrite = false
             val text = lock.withLock {
                 val next = pending
                 pending = null
                 if (next == null) scheduled = false
                 data = next
+                afterWipeWrite = copiesDirty
                 next?.let { encodeKeeping(it) }
             } ?: return@withLock
             try {
                 write(text)
                 writeFailed = false
+                // This write carries the wiped profile (or a newer one): the old copies it pushed aside can go.
+                if (afterWipeWrite) removeOldCopies()
             } catch (e: Exception) {
                 // The change is not lost: it waits again for the next flush or update, unless a newer one arrived.
                 lock.withLock {
@@ -100,6 +107,13 @@ class ProfileStore(
                 return@withLock
             }
         }
+    }
+
+    /** Runs [afterWipe] once; always called with [ioLock] held, so never while a write moves the file. */
+    private fun removeOldCopies() {
+        if (!copiesDirty) return
+        copiesDirty = false
+        runCatching(afterWipe)
     }
 
     fun time(): Long = now()
@@ -117,11 +131,13 @@ class ProfileStore(
         // Everything goes, also what a newer version wrote.
         lock.withLock {
             raw = null
+            copiesDirty = true
             update { it.wiped(now()) }
         }
         flush()
         // The write above copied the old profile into the backup: nothing of it may stay on the phone.
-        runCatching(afterWipe)
+        // If that write failed the copies are removed after the next successful one (see drain).
+        ioLock.withLock { if (!writeFailed) removeOldCopies() }
     }
 
     /** Outcome of the last backup or restore, to show in the profile; null = nothing to say. */

@@ -777,7 +777,9 @@ class MainActivity : ComponentActivity() {
                 share = ::shareRawRide,
                 delete = {
                     RideRecording.deleteAll(recordingFiles(this))
-                    RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
+                    // A ride still in memory must not be saved into the new profile when the service stops.
+        AutomaticRideService.discardRide()
+        RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
                 },
             ),
             rideReport = rideReports.actions,

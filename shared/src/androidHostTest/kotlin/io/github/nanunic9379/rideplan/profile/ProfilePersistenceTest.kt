@@ -106,6 +106,28 @@ class ProfilePersistenceTest {
     }
 
     @Test
+    fun wipeWithAFailingWriteCleansUpAfterTheNextGoodWrite() {
+        val files = ProfileFiles(dir)
+        var failing = false
+        val store = ProfileStore(
+            read = files::read, write = { if (failing) error("disk full") else files.write(it) },
+            backup = { files.setAside(it) }, now = { 5L }, fallbacks = files::fallbacks, afterWipe = files::deleteCopies,
+            executor = { it() },
+        )
+        addBike(store, "secret-bike")
+        addBike(store, "other")
+        files.setAside("damaged secret-bike", time = 1)
+        failing = true
+        store.wipe()
+        assertTrue(store.writeFailed)
+        failing = false
+        store.flush()
+        assertTrue(!store.writeFailed)
+        assertEquals(listOf("profile.json"), dir.listFiles().orEmpty().map { it.name })
+        assertTrue(!File(dir, "profile.json").readText().contains("secret-bike"))
+    }
+
+    @Test
     fun onlyTheThreeNewestRovinatoFilesAreKept() {
         val files = ProfileFiles(dir)
         (1L..6L).forEach { files.setAside("bad $it", time = 1000 + it) }
