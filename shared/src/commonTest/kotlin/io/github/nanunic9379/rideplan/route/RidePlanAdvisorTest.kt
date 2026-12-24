@@ -178,3 +178,40 @@ class RidePlanAdvisorTest {
         assertEquals(fresh, fresh.withFuelStopsAdded(listOf(s1, s2)))
     }
 }
+
+class RidePlanApplyTest {
+    private fun ride(overnight: Boolean = false) = Ride(
+        null, emptyList(),
+        listOf(Stop("A", LatLon(45.0, 9.0)), Stop("B", LatLon(45.0, 11.5), overnight = overnight), Stop("C", LatLon(45.0, 14.0))),
+        Ride.Source.PLANNED,
+    )
+    private val station = StationOnRide(FuelStation(LatLon(45.0, 10.0), name = "One"), 100.0, 0.1)
+
+    @Test
+    fun oneActionAddsTheDayEndsAndTheFuelStops() {
+        val before = ride()
+        val withDays = before.copy(stops = before.stops.mapIndexed { i, s -> if (i == 1) s.copy(overnight = true) else s })
+        val fresh = RidePlanApply.apply(before, withDays, listOf(station))
+        assertEquals(listOf("A", "One", "B", "C"), fresh.stops.map { it.name })
+        assertTrue(fresh.stops[2].overnight)
+    }
+
+    @Test
+    fun aSwitchedOffPartAddsNothing() {
+        val before = ride()
+        val withDays = before.copy(stops = before.stops.mapIndexed { i, s -> if (i == 1) s.copy(overnight = true) else s })
+        // Fuel off: no stations. Days off: the ride as it is.
+        assertEquals(listOf("A", "B", "C"), RidePlanApply.apply(before, withDays, emptyList()).stops.map { it.name })
+        assertEquals(listOf("A", "One", "B", "C"), RidePlanApply.apply(before, before, listOf(station)).stops.map { it.name })
+        assertEquals(before, RidePlanApply.apply(before, before, emptyList()))
+    }
+
+    @Test
+    fun theSignatureTracksTheStopsSoTheCardStaysAwayOnlyForThem() {
+        val before = ride()
+        val fresh = RidePlanApply.apply(before, before, listOf(station))
+        assertEquals(RidePlanApply.signature(fresh), RidePlanApply.signature(fresh.unrouted()))
+        // Undo gives the old stops back: the signature differs, so the card may come back.
+        assertTrue(RidePlanApply.signature(before) != RidePlanApply.signature(fresh))
+    }
+}

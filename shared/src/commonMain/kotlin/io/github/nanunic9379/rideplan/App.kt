@@ -129,7 +129,6 @@ import io.github.nanunic9379.rideplan.ride.RidePlanInput
 import io.github.nanunic9379.rideplan.ride.SplitPrefs
 import io.github.nanunic9379.rideplan.route.RidePlan
 import io.github.nanunic9379.rideplan.route.RidePlanAdvisor
-import io.github.nanunic9379.rideplan.route.withFuelStopsAdded
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.ride_plan_added
@@ -929,6 +928,9 @@ private fun MapScreen(
     var planChosen by remember(cheapPricing) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var planDismissed by remember(cheapPricing) { mutableStateOf<Set<Int>>(emptySet()) }
     var planNotNow by remember(ride?.stops) { mutableStateOf(false) }
+    // The stops right after "Add to the ride" (#894): the card stays away while the ride has them, so one tap is all it asks.
+    var planApplied by remember { mutableStateOf<List<Triple<String?, io.github.nanunic9379.rideplan.ride.Stop.Kind, Boolean>>?>(null) }
+    val planDone = planNotNow || (ride != null && planApplied == io.github.nanunic9379.rideplan.route.RidePlanApply.signature(ride))
     var planSheetOpen by remember { mutableStateOf(false) }
     var planStopSlot by remember { mutableStateOf<Int?>(null) }
     // The days with the shifts of the fuel and cold layers applied, their reasons and where each end can move.
@@ -981,7 +983,7 @@ private fun MapScreen(
         if (ride != null) { RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
         // Only the planned stops are drawn; the price chips of every station come back with "Show all stations".
         if (cheapJson != null && planSettings?.showAllStations == true) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
-        if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
+        if (fuelPlan.stops.isNotEmpty() && !planDone) PlannedFuelLayers(plannedJson) { planStopSlot = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         if (friends != null || groupMembers.isNotEmpty()) {
@@ -1250,6 +1252,7 @@ private fun MapScreen(
     val planAddedMessage = stringResource(Res.string.ride_plan_added)
     fun undoPlanAdd(before: io.github.nanunic9379.rideplan.ride.Ride) {
         val current = rides.ride ?: return
+        planApplied = null
         selected = null
         rides.stopsEdited = true
         if (current.stops == before.stops) { rides.ride = current.copy(dayCap = before.dayCap); return }
@@ -1260,10 +1263,11 @@ private fun MapScreen(
         val before = rides.ride ?: return
         // The days as the plan shows them: the proposed cap and the day ends the fuel and cold layers moved.
         val withDays = plannedDays?.ride ?: planProposal?.let { before.copy(dayCap = it.cap) } ?: before
-        val fresh = withDays.withFuelStopsAdded(fuelPlan.suggested.map { it.station.station })
+        val fresh = io.github.nanunic9379.rideplan.route.RidePlanApply.apply(before, withDays, fuelPlan.suggested.map { it.station.station })
         if (fresh == before) return
         planSheetOpen = false
         planNotNow = true
+        planApplied = io.github.nanunic9379.rideplan.route.RidePlanApply.signature(fresh)
         if (fresh.stops == before.stops) rides.ride = fresh
         else edit { fresh }
         scope.launch {
@@ -1416,7 +1420,7 @@ private fun MapScreen(
                         // outing: its first outing carries the track (#526). savedAt moves on a
                         // rename, so the first outing is the mark, not the save time.
                         roadConditions = conditionsInput,
-                        ridePlan = if (planNotNow || (!fuelPlan.needed && planProposal == null)) null
+                        ridePlan = if (planDone || (!fuelPlan.needed && planProposal == null)) null
                         else RidePlanInput(fuelPlan, planProposal, if (canAddPlan) ({ addPlan() }) else null, { planSheetOpen = true }, { planNotNow = true }),
                         ztl = ZtlPlanning(
                             vehicle = ztlVehicle,

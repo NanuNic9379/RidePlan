@@ -222,3 +222,23 @@ fun Ride.withFuelStopsAdded(at: List<StationOnRide>): Ride {
     }
     return copy(stops = out).unrouted()
 }
+
+/**
+ * "Add to the ride" of the Ride plan card (#894): one action for the whole plan. [withDays] is the ride with the
+ * planned days (the proposed cap and the day ends the fuel and cold layers moved); the fuel stops [fuel] go in on top
+ * of it. A part that is switched off arrives here empty (the same ride, no stations) and adds nothing. No further
+ * prompt: the caller edits once and shows one Undo that restores [before].
+ */
+object RidePlanApply {
+    /** The ride after the tap, or [before] when there is nothing to add. */
+    fun apply(before: Ride, withDays: Ride, fuel: List<StationOnRide>): Ride {
+        val fresh = withDays.withFuelStopsAdded(fuel)
+        return if (fresh == before) before else fresh
+    }
+
+    /**
+     * What identifies the stops of a ride after the plan was added: the card stays hidden while the ride has exactly
+     * these stops (the road routed again does not change them), and comes back when the rider changes them or undoes.
+     */
+    fun signature(ride: Ride): List<Triple<String?, Stop.Kind, Boolean>> = ride.stops.map { Triple(it.name, it.kind, it.overnight) }
+}
