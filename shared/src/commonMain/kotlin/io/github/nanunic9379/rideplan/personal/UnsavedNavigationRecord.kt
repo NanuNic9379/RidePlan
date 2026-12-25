@@ -45,3 +45,12 @@ fun ProfileData.keepUnsavedNavigation(
     )
     return saveBackgroundOuting(ride, track, keepRoute, now)
 }
+
+/** "yyyy-MM-dd HH:mm" on this phone's clock, as the background names the rides it records (#978). */
+fun localRideStamp(epochMillis: Long): String {
+    val local = epochMillis + localUtcOffsetMinutes(epochMillis) * 60_000L
+    val (d, m, y) = io.github.nanunic9379.rideplan.profile.civilDate(local)
+    val minutes = (local.floorDiv(60_000L)).mod(1440L).toInt()
+    fun two(n: Int) = n.toString().padStart(2, '0')
+    return "$y-${two(m)}-${two(d)} ${two(minutes / 60)}:${two(minutes % 60)}"
+}

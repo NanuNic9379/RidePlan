@@ -70,4 +70,12 @@ class UnsavedNavigationRecordTest {
         assertTrue(shouldHandOverUnsavedRecording(canMarkDone = false, alreadyHandedOver = false))
         assertFalse(shouldHandOverUnsavedRecording(canMarkDone = false, alreadyHandedOver = true))
     }
+
+    @Test fun stampHasDateAndTimeOnThePhoneClock() {
+        val at = 1_766_660_000_000L
+        val stamp = localRideStamp(at)
+        assertTrue(Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").matches(stamp), stamp)
+        val minutes = ((at + localUtcOffsetMinutes(at) * 60_000L) / 60_000L % 1440L).toInt()
+        assertEquals("${(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}", stamp.takeLast(5))
+    }
 }

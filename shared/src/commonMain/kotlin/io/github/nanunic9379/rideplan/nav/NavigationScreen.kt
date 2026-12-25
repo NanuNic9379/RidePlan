@@ -1170,7 +1170,7 @@ fun NavigationScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { session.dismissArrival(); onExit() }, Modifier.heightIn(min = ButtonHeight)) {
+                TextButton(onClick = { session.dismissArrival(); finishRide() }, Modifier.heightIn(min = ButtonHeight)) {
                     Text(stringResource(Res.string.nav_exit))
                 }
             },

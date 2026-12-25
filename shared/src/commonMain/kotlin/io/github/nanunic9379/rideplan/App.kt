@@ -707,7 +707,7 @@ fun App(
                             if (recordRides || odometer) notices.launch {
                                 val now = store.time()
                                 val track = runCatching { recorded.build(now) }.getOrNull() ?: return@launch
-                                val name = getString(Res.string.auto_ride_name, io.github.nanunic9379.rideplan.profile.civilDate(track.startedAt).let { (d, m, y) -> "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}" })
+                                val name = getString(Res.string.auto_ride_name, io.github.nanunic9379.rideplan.personal.localRideStamp(track.startedAt))
                                 store.update(durable = true) { data ->
                                     data.keepUnsavedNavigation(track, name, recordRides, odometer, data.settings.keepBackgroundRoute, now)
                                 }
