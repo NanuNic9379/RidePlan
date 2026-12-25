@@ -86,6 +86,15 @@ class StationPricesTest {
     }
 
     @Test
+    fun spanishTilesGetTheirOwnIdsAndCredit() {
+        val tile = """{"schema":1,"country":"ES","tile":"41_2","extracted":"2026-12-24","fuel":"petrol","self":true,"brands":["Bp Oil"],"stations":[[100,38000,17000,1579,0,0]]}"""
+        val list = assertNotNull(StationPrices.parseTile(tile, "41_2", country = "ES"))
+        assertEquals(listOf(-1_000_000_100), list.map { it.id })
+        assertEquals("ES", list[0].country)
+        assertEquals("MITECO, Geoportal de gasolineras (reutilizacion de informacion publica)", StationPrices.sourceNames(listOf("ES")))
+    }
+
+    @Test
     fun anUnknownBrandNeverAgreesAndHasNoName() {
         assertTrue(!StationMatching.brandAgrees(FuelStation(LatLon(0.0, 0.0), "Esso"), ""))
         val m = StationMatching.match(listOf(osm(45.0, 9.0)), listOf(StationPrice(-1, LatLon(45.0, 9.0), 1.8, "2026-12-21", "", "FR")), "2026-12-22")
