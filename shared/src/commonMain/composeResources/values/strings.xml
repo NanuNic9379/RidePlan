@@ -139,6 +139,7 @@
     <string name="route_err_network">Network error: the road data was not downloaded.</string>
     <string name="route_err_checksum">The downloaded data does not match the published data, so it was deleted.</string>
     <string name="route_err_no_space">There is not enough free space on the phone.</string>
+    <string name="route_err_no_space_numbers">This ride needs %1$s of free space, only %2$s is free.</string>
     <string name="route_err_no_route">No road found between these stops.</string>
     <string name="route_err_engine">The route engine stopped. Try again; if it keeps happening, restart the app.</string>
     <string name="route_err_engine_stops">This ride has more stops than can be calculated at once. Remove a few stops, or split it into two rides.</string>
@@ -496,6 +497,12 @@
     <string name="defer_details_wifi_text">Background download waits for a Wi-Fi network.</string>
     <string name="defer_details_off_note">Off: the ride downloads completely before you can leave, as now.</string>
     <string name="settings_syn_defer_details_wifi">wifi, wi-fi, only wifi, mobile data, cellular, navigation details, background</string>
+    <string name="lazy_pieces_title">Download navigation one piece at a time</string>
+    <string name="lazy_pieces_text">Before you leave only the first stretch between stops comes; the rest downloads along the way, at least 150 km ahead.</string>
+    <string name="settings_syn_lazy_pieces">navigation, details, local roads, piece, stretch, download, along the way, lazy, space</string>
+    <string name="free_ridden_title">Free space of pieces already ridden</string>
+    <string name="free_ridden_text">Navigation details of stretches you rode are deleted once you are well past them or the ride ends, unless another ride, the way back or an offline area needs them.</string>
+    <string name="settings_syn_free_ridden">free space, delete, ridden, navigation details, storage, clean up</string>
     <string name="route_auto_fetching">Getting road data for %1$s… %2$s of %3$s</string>
     <string name="auto_data_title">Get road data automatically</string>
     <string name="auto_data_text">What a ride needs is fetched while the route is calculated, and removed when you close the ride</string>

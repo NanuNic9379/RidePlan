@@ -212,6 +212,12 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
     /** [holder] no longer needs anything: the ride was closed, the navigation ended. */
     fun release(holder: String): AutoDataLedger = copy(packs = packs.map { it.copy(holders = it.holders - holder) })
 
+    /** [holder] no longer needs these packs only (#955): the rider is past them. Others holding them keep them.*/
+    fun releaseFrom(holder: String, refs: Collection<PackRef>): AutoDataLedger {
+        val set = refs.toSet()
+        return copy(packs = packs.map { p -> if (PackRef(p.area, p.id) in set) p.copy(holders = p.holders - holder) else p })
+    }
+
     /** At app start nothing is open: every holder is gone, except the saved rides still to come (see [releaseSavedExcept]). */
     fun releaseAll(): AutoDataLedger =
         copy(packs = packs.map { p -> p.copy(holders = p.holders.filter { it.startsWith(AutoData.SAVED_PREFIX) }.toSet()) })

@@ -375,6 +375,14 @@ data class AppSettings(
      * metered. Only matters while [deferNavigationDetails] is on.
      */
     val deferDetailsWifiOnly: Boolean = true,
+    /**
+     * Navigation details one ride piece at a time (#955): before leaving only the first piece (and the
+     * second when the first is short), then at least [io.github.nanunic9379.rideplan.route.LazyPieces.LOOKAHEAD_KM]
+     * ahead of the rider. Off: all of it before departure, as in #898.
+     */
+    val lazyPieces: Boolean = true,
+    /** The navigation details of pieces already ridden are deleted (#955), unless something else needs them. */
+    val freeRiddenPieces: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
     /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */

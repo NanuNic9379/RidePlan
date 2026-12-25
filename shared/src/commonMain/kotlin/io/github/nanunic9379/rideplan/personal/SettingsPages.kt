@@ -1107,6 +1107,21 @@ private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: P
             explanation = stringResource(if (s.deferNavigationDetails) Res.string.defer_details_wifi_text else Res.string.defer_details_off_note),
         )
         SettingDivider()
+        // One ride piece at a time, and free what is ridden (#955).
+        SettingRow(
+            SettingEntries.LazyPieces,
+            checked = s.lazyPieces,
+            onChecked = { v -> store.editSettings { copy(lazyPieces = v) } },
+            enabled = s.deferNavigationDetails,
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.FreeRidden,
+            checked = s.freeRiddenPieces,
+            onChecked = { v -> store.editSettings { copy(freeRiddenPieces = v) } },
+            enabled = s.deferNavigationDetails,
+        )
+        SettingDivider()
         // Road data fetched by itself (#418): switchable, and limited on mobile data.
         SettingRow(
             SettingEntries.AutoData,

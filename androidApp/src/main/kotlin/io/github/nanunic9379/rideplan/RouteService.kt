@@ -27,6 +27,7 @@ import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.PackRef
 import io.github.nanunic9379.rideplan.route.CellsDownload
+import io.github.nanunic9379.rideplan.route.LazyPieces
 import io.github.nanunic9379.rideplan.route.AcrossRoute
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.CrossArea
@@ -352,12 +353,18 @@ class RouteService(context: Context) {
         return RoutingAreas.download(published, local, points, deferDetails)
     }
 
+    /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
+    private fun checkRoom(needed: Long) {
+        val free = dir.usableSpace
+        if (!StorageFull.hasRoom(free, needed)) throw RouteException(RouteError.NO_SPACE, StorageFull.noSpaceDetail(needed + StorageFull.HEADROOM_BYTES, free))
+    }
+
     /**
      * The cells of every area a ride crosses, one area after the other; progress counts over all of
      * them. [holder]: fetched by itself for it (#418), see the other [download].
      */
     fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
-        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(plan.tileBytes)
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
@@ -378,7 +385,7 @@ class RouteService(context: Context) {
         areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
 
     private fun downloadLocked(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
-        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(plan.tileBytes)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
         val base = releaseUrl(plan.release)
@@ -461,7 +468,7 @@ class RouteService(context: Context) {
             // the unpacked size (tileBytes), not the zip: counting the zip let a long ride start packs a full phone could not hold.
             fun fetch(pack: RoutingPack, active: () -> Boolean) {
                 synchronized(reservedBytes) {
-                    if (!StorageFull.hasRoom(dir.usableSpace, reservedBytes.get() + pack.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+                    checkRoom(reservedBytes.get() + pack.tileBytes)
                     reservedBytes.addAndGet(pack.tileBytes)
                 }
                 try {
@@ -885,7 +892,7 @@ class RouteService(context: Context) {
      * the SHA-256 of the published file. If anything goes wrong nothing half-done is left.
      */
     fun download(region: RoutingRegion, isActive: () -> Boolean, progress: (Long) -> Unit) {
-        if (!StorageFull.hasRoom(dir.usableSpace, region.tarBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(region.tarBytes)
         val part = File(dir, region.id + ".tar.part")
         try {
             get(BuildConfig.ROUTING_DATA_URL + region.file).use { raw ->
@@ -1336,6 +1343,36 @@ class RouteService(context: Context) {
             plan.drop.forEach { ref -> deletePack(ref)?.let { freed += it } }
             changeLedger { it.forget(deleted + plan.drop) }
             freed
+        }
+    }
+
+    /**
+     * Frees the navigation details of the cells the rider has left behind (#955): the level 2 packs
+     * this navigation fetched ([AutoData.NAVIGATION]) that [LazyPieces.ridden] lists for the [route] and
+     * [progressKm] (all the ridden ones when the ride has [ended]). They are let go of by this navigation;
+     * the cleanup then deletes only those no other holder (a saved ride, the open ride) needs and that
+     * [keepRoutes] (the other saved rides) do not touch. Packs the rider downloaded or pinned are not in
+     * the ledger, so they are never deleted. Under the lock of each area, like a download of it.
+     * Returns the bytes freed.
+     */
+    fun freeRidden(route: List<LatLon>, progressKm: Double, ended: Boolean, keepRoutes: List<List<LatLon>>): Long {
+        if (!ledgerFile.isFile || route.size < 2) return 0
+        val local = localAreas()
+        val keep = AutoData.keep(local, keepRoutes)
+        val held = ledger().packs.filter { AutoData.NAVIGATION in it.holders }
+        val refs = ArrayList<PackRef>()
+        for (area in local) {
+            val cells = area.cells ?: continue
+            val mine = held.filter { it.area == area.id }.map { it.id }.toSet()
+            if (mine.isEmpty()) continue
+            val shared = keep.filter { it.area == area.id }.map { it.pack }.toSet()
+            LazyPieces.ridden(cells, route, mine, shared, progressKm, ended).forEach { refs += PackRef(area.id, it.id) }
+        }
+        if (refs.isEmpty()) return 0
+        fun locked(areas: List<String>, block: () -> Long): Long =
+            if (areas.isEmpty()) block() else areaLocks.withLock(areas.first()) { locked(areas.drop(1), block) }
+        return locked(refs.map { it.area }.distinct().sorted()) {
+            releaseAndClean({ it.releaseFrom(AutoData.NAVIGATION, refs) }, keepRoutes)
         }
     }
 

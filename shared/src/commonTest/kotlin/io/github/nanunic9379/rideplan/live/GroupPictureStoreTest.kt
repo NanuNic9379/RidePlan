@@ -2,9 +2,11 @@ package io.github.nanunic9379.rideplan.live
 
 import io.github.nanunic9379.rideplan.social.RideGroups
 import io.github.nanunic9379.rideplan.social.SocialStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -80,7 +82,8 @@ class GroupPictureStoreTest {
     @Test fun aLoadWaitsForTheSaveOfTheConnectionThatJustClosed() = runTest {
         store.allow("g1")
         store.saveLater(this, "g1", listOf(got("k1", 1, jpeg(1))), NOW)
-        assertEquals(listOf("k1"), store.load("g1", NOW).map { it.rider })
+        // The save runs on a real thread: wait for it on the real clock, not on runTest's virtual one (which would skip the 5 s wait at once).
+        assertEquals(listOf("k1"), withContext(Dispatchers.Default) { store.load("g1", NOW) }.map { it.rider })
     }
 
     @Test fun savingDropsEntriesOlderThanTheLimitFromTheFile() = runTest {

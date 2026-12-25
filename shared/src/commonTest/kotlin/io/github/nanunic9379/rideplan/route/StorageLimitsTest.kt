@@ -95,4 +95,13 @@ class StorageLimitsTest {
     fun an_unknown_free_space_is_not_refused() {
         assertTrue(StorageFull.hasRoom(-1, 5_000_000_000L))
     }
+
+    @Test
+    fun noSpaceNumbersRoundTrip() {
+        val detail = StorageFull.noSpaceDetail(2_100_000_000L, 1_500_000_000L)
+        assertEquals(2_100_000_000L to 1_500_000_000L, StorageFull.numbersOf(detail))
+        assertEquals(null, StorageFull.numbersOf("IOException"))
+        assertEquals(null, StorageFull.numbersOf(null))
+        assertEquals(null, StorageFull.noSpaceDetail(1_000L, -1L))
+    }
 }
