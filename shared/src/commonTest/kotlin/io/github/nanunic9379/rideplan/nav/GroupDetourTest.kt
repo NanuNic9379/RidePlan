@@ -208,6 +208,7 @@ class GroupDetourTest {
         s.ridingToMember("g:m", "Alex")
         s.goToRider("g:m", "Alex", at(500.0, 600.0))
         assertNull(s.detour)
+        assertFalse(s.detourFailed)
         assertNotNull(s.ridingToMember(s.update!!))
         s.close()
     }

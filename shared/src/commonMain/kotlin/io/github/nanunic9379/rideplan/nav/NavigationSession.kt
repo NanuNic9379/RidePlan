@@ -1050,7 +1050,7 @@ class NavigationSession(
         detourJob?.cancel()
         detourFailed = false
         if (fix == null) {
-            detourFailed = true
+            detourFailed = !(next is Detour.ToRider && ridingTo?.id == next.id)
             return
         }
         rerouteJob?.cancel()
@@ -1060,7 +1060,8 @@ class NavigationSession(
             val fresh = routeDetour(fix, next)
             rerouting = false
             if (fresh == null) {
-                detourFailed = true
+                // Go there (#974): the trip already leads to the member, so no road for the detour is no failure.
+                detourFailed = !(next is Detour.ToRider && ridingTo?.id == next.id)
                 publishNotice()
                 return@launch
             }
