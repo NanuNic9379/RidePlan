@@ -182,12 +182,19 @@ object Elevation {
     fun stats(shape: List<LatLon>, tile: (String) -> HgtTile?): ElevationStats? {
         val points = samples(shape)
         if (points.size < 2) return null
-        val cache = HashMap<String, HgtTile?>()
+        // Only the tile in use is held: samples come in route order, and the caller's own cache
+        // covers a route that crosses back, so a long ride never keeps every tile in memory at once.
+        var lastName: String? = null
+        var lastTile: HgtTile? = null
         val heights = ArrayList<Double?>(points.size)
         var voids = 0
         for (p in points) {
             val name = Hgt.name(p.lat, p.lon)
-            val t = cache.getOrPut(name) { tile(name) } ?: return null
+            if (name != lastName) {
+                lastTile = tile(name)
+                lastName = name
+            }
+            val t = lastTile ?: return null
             val h = t.heightAt(p.lat, p.lon)
             if (h == null) voids++
             heights += h

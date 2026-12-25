@@ -135,6 +135,17 @@ class ElevationTest {
     }
 
     @Test
+    fun asksForEachTileOnlyWhenTheRouteEntersIt() {
+        val a = tile(46, 10, Hgt.SIDE_3_ARC) { _, _ -> 1000 }
+        val b = tile(46, 11, Hgt.SIDE_3_ARC) { _, _ -> 1000 }
+        val asked = mutableListOf<String>()
+        val shape = listOf(LatLon(46.5, 10.9), LatLon(46.5, 11.1), LatLon(46.5, 10.9))
+        assertNotNull(Elevation.stats(shape) { asked += it; if (it == "N46E010") a else b })
+        // In, across, and back: three lookups, not one per sample, and nothing kept beyond the tile in use.
+        assertEquals(listOf("N46E010", "N46E011", "N46E010"), asked)
+    }
+
+    @Test
     fun voidsAreFilledButAMostlyVoidRouteIsNotReported() {
         val some = tile(46, 10, Hgt.SIDE_3_ARC) { r, c -> if (c in 600..602) Hgt.VOID else 1000 }
         val shape = listOf(LatLon(46.5, 10.3), LatLon(46.5, 10.7))
