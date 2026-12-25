@@ -7,7 +7,9 @@ import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.profile.FuelUnknownReason
 import io.github.nanunic9379.rideplan.profile.REFUEL_UNDO_MS
+import io.github.nanunic9379.rideplan.profile.fuelUnknownReason
 import io.github.nanunic9379.rideplan.profile.kmSinceRefuel
 import io.github.nanunic9379.rideplan.profile.reserveShown
 import io.github.nanunic9379.rideplan.profile.tankEstimate
@@ -53,6 +55,8 @@ data class WidgetBike(
     val refuelAt: Long? = null,
     /** The fill-up can be undone until this time; null when there is nothing to undo. */
     val undoUntil: Long? = null,
+    /** Why [fuelKm] is unknown (#920), so the fuel widget can say it and offer the fix; null when known, off, or hints are off. */
+    val fuelUnknown: FuelUnknownReason? = null,
 )
 
 /**
@@ -160,6 +164,7 @@ object WidgetSummaries {
                     reserve = bike.reserveShown,
                     refuelAt = bike.lastRefuelAt,
                     undoUntil = bike.lastRefuelAt?.takeIf { bike.previousRefuel != null }?.plus(REFUEL_UNDO_MS),
+                    fuelUnknown = bike.fuelUnknownReason.takeIf { data.settings.widgetFuelHints },
                 )
             },
             nextRide = nextRide(data, today, prices),

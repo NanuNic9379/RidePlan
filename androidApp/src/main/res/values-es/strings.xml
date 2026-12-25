@@ -227,6 +227,16 @@
     <string name="widget_button_filled_up_description">Repostado: el depósito está lleno</string>
     <string name="widget_button_undo_description">Deshacer el repostaje</string>
     <string name="widget_button_station_description">Ir a la gasolinera más barata cercana</string>
+    <string name="widget_fuel_unknown_title">Autonomía desconocida</string>
+    <string name="widget_fuel_unknown_no_tank">Falta la capacidad del depósito.</string>
+    <string name="widget_fuel_unknown_no_fill_up">Capacidad del depósito indicada. Solo falta el último repostaje.</string>
+    <string name="widget_fuel_unknown_no_tank_and_fill_up">Faltan el último repostaje y la capacidad del depósito.</string>
+    <string name="widget_fuel_unknown_no_consumption">Falta el consumo (km por litro).</string>
+    <string name="widget_fuel_unknown_odometer_not_from_rides">El cuentakilómetros no cuenta tus rutas, así que no sigue el repostaje.</string>
+    <string name="widget_fuel_unknown_odometer_unknown">Falta el cuentakilómetros, ahora o en el último repostaje.</string>
+    <string name="widget_fuel_fix_fill_up">Registrar repostaje</string>
+    <string name="widget_fuel_fix_tank">Indicar capacidad del depósito</string>
+    <string name="widget_fuel_fix_garage">Abrir el garaje</string>
     <string name="widget_filled_today">Repostado hoy</string>
     <string name="widget_filled_yesterday">Repostado ayer</string>
     <string name="widget_filled_days">Repostado hace %1$d días</string>

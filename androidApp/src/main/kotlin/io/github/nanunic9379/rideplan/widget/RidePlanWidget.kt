@@ -201,6 +201,7 @@ class RidePlanWidget : GlanceAppWidget() {
                     WidgetTarget.PlacesPage -> actionStartActivity(WidgetIntents.places(context))
                     WidgetTarget.PlanRide -> actionStartActivity(WidgetIntents.plan(context))
                     WidgetTarget.Garage -> actionStartActivity(WidgetIntents.garage(context))
+                    WidgetTarget.TankSize -> actionStartActivity(WidgetIntents.tankSize(context))
                     WidgetTarget.FuelStation -> actionStartActivity(WidgetIntents.fuelStation(context))
                     WidgetTarget.FilledUp -> actionRunCallback<FilledUpAction>()
                     WidgetTarget.UndoFilledUp -> actionRunCallback<UndoFilledUpAction>()
@@ -314,6 +315,9 @@ object WidgetIntents {
     const val TARGET_PLAN = "plan"
     const val TARGET_GARAGE = "garage"
 
+    /** The tank size sheet over the map (#920): the fix of a fuel widget with no tank size. */
+    const val TARGET_TANK = "tank"
+
     /**
      * A tile of the Places widget (#755): the first widget tap that starts something. The intent goes through the
      * non-exported entry activity, carries the place id only and nothing else: no name, no coordinates. The app looks the
@@ -354,6 +358,13 @@ object WidgetIntents {
             .setAction(ACTION)
             .putExtra(EXTRA_TARGET, TARGET_GARAGE)
             .setData(Uri.parse("rideplan-widget://garage"))
+
+    /** Opens the tank size sheet (#920). */
+    fun tankSize(context: Context): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(ACTION)
+            .putExtra(EXTRA_TARGET, TARGET_TANK)
+            .setData(Uri.parse("rideplan-widget://tank"))
 
     /** Goes through the non-exported entry activity: MainActivity ignores [ACTION] from anywhere else. */
     fun open(context: Context, widgetId: Int, tap: WidgetTap, nextRideId: String?): Intent =

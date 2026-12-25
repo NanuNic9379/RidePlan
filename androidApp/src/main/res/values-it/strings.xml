@@ -227,6 +227,16 @@
     <string name="widget_button_filled_up_description">Pieno fatto: il serbatoio è pieno</string>
     <string name="widget_button_undo_description">Annulla il rifornimento</string>
     <string name="widget_button_station_description">Vai al distributore più economico vicino</string>
+    <string name="widget_fuel_unknown_title">Autonomia sconosciuta</string>
+    <string name="widget_fuel_unknown_no_tank">Manca la capacità del serbatoio.</string>
+    <string name="widget_fuel_unknown_no_fill_up">Serbatoio impostato. Manca solo l’ultimo rifornimento.</string>
+    <string name="widget_fuel_unknown_no_tank_and_fill_up">Mancano l’ultimo rifornimento e la capacità del serbatoio.</string>
+    <string name="widget_fuel_unknown_no_consumption">Manca il consumo (km per litro).</string>
+    <string name="widget_fuel_unknown_odometer_not_from_rides">Il contachilometri non conta i tuoi giri, quindi non segue il rifornimento.</string>
+    <string name="widget_fuel_unknown_odometer_unknown">Manca il contachilometri, adesso o al rifornimento.</string>
+    <string name="widget_fuel_fix_fill_up">Registra rifornimento</string>
+    <string name="widget_fuel_fix_tank">Imposta capacità serbatoio</string>
+    <string name="widget_fuel_fix_garage">Apri il Garage</string>
     <string name="widget_filled_today">Pieno fatto oggi</string>
     <string name="widget_filled_yesterday">Pieno fatto ieri</string>
     <string name="widget_filled_days">Pieno fatto %1$d giorni fa</string>

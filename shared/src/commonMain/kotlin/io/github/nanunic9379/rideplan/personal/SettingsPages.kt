@@ -1274,6 +1274,12 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
                 onChecked = { v -> store.editSettings { copy(widgetHideSensitive = v) } },
             )
             SettingDivider()
+            SettingRow(
+                SettingEntries.WidgetFuelHints,
+                checked = s.widgetFuelHints,
+                onChecked = { v -> store.editSettings { copy(widgetFuelHints = v) } },
+            )
+            SettingDivider()
         }
         // Launcher shortcuts to the first saved places (#755): off until turned on, since some launchers index their names.
         if (platform?.placeShortcuts != null) {

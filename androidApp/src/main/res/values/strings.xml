@@ -228,6 +228,16 @@
     <string name="widget_button_filled_up_description">Filled up: the tank is full</string>
     <string name="widget_button_undo_description">Undo the fill-up</string>
     <string name="widget_button_station_description">Go to the cheapest fuel station nearby</string>
+    <string name="widget_fuel_unknown_title">Range unknown</string>
+    <string name="widget_fuel_unknown_no_tank">The tank size is missing.</string>
+    <string name="widget_fuel_unknown_no_fill_up">The tank size is set. Only the last fill-up is missing.</string>
+    <string name="widget_fuel_unknown_no_tank_and_fill_up">The last fill-up and the tank size are missing.</string>
+    <string name="widget_fuel_unknown_no_consumption">The consumption (km per litre) is missing.</string>
+    <string name="widget_fuel_unknown_odometer_not_from_rides">The odometer is not counted from your rides, so it cannot follow the fill-up.</string>
+    <string name="widget_fuel_unknown_odometer_unknown">The odometer is missing, now or at the last fill-up.</string>
+    <string name="widget_fuel_fix_fill_up">Log fill-up</string>
+    <string name="widget_fuel_fix_tank">Set tank size</string>
+    <string name="widget_fuel_fix_garage">Open Garage</string>
     <string name="widget_filled_today">Filled up today</string>
     <string name="widget_filled_yesterday">Filled up yesterday</string>
     <string name="widget_filled_days">Filled up %1$d days ago</string>

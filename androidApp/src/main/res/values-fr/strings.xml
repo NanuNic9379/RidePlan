@@ -227,6 +227,16 @@
     <string name="widget_button_filled_up_description">Plein fait : le réservoir est plein</string>
     <string name="widget_button_undo_description">Annuler le plein</string>
     <string name="widget_button_station_description">Aller à la station la moins chère à proximité</string>
+    <string name="widget_fuel_unknown_title">Autonomie inconnue</string>
+    <string name="widget_fuel_unknown_no_tank">La capacité du réservoir manque.</string>
+    <string name="widget_fuel_unknown_no_fill_up">Capacité du réservoir réglée. Seul le dernier plein manque.</string>
+    <string name="widget_fuel_unknown_no_tank_and_fill_up">Le dernier plein et la capacité du réservoir manquent.</string>
+    <string name="widget_fuel_unknown_no_consumption">La consommation (km par litre) manque.</string>
+    <string name="widget_fuel_unknown_odometer_not_from_rides">Le compteur ne compte pas tes sorties, il ne suit donc pas le plein.</string>
+    <string name="widget_fuel_unknown_odometer_unknown">Le compteur manque, maintenant ou au dernier plein.</string>
+    <string name="widget_fuel_fix_fill_up">Enregistrer un plein</string>
+    <string name="widget_fuel_fix_tank">Régler la capacité du réservoir</string>
+    <string name="widget_fuel_fix_garage">Ouvrir le garage</string>
     <string name="widget_filled_today">Plein fait aujourd’hui</string>
     <string name="widget_filled_yesterday">Plein fait hier</string>
     <string name="widget_filled_days">Plein fait il y a %1$d jours</string>

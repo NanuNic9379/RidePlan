@@ -227,6 +227,16 @@
     <string name="widget_button_filled_up_description">Getankt: der Tank ist voll</string>
     <string name="widget_button_undo_description">Tanken rückgängig machen</string>
     <string name="widget_button_station_description">Zur günstigsten Tankstelle in der Nähe</string>
+    <string name="widget_fuel_unknown_title">Reichweite unbekannt</string>
+    <string name="widget_fuel_unknown_no_tank">Die Tankgröße fehlt.</string>
+    <string name="widget_fuel_unknown_no_fill_up">Tankgröße ist gesetzt. Es fehlt nur der letzte Tankstopp.</string>
+    <string name="widget_fuel_unknown_no_tank_and_fill_up">Der letzte Tankstopp und die Tankgröße fehlen.</string>
+    <string name="widget_fuel_unknown_no_consumption">Der Verbrauch (km pro Liter) fehlt.</string>
+    <string name="widget_fuel_unknown_odometer_not_from_rides">Der Kilometerstand zählt deine Touren nicht mit und folgt dem Tankstopp daher nicht.</string>
+    <string name="widget_fuel_unknown_odometer_unknown">Der Kilometerstand fehlt, jetzt oder beim letzten Tankstopp.</string>
+    <string name="widget_fuel_fix_fill_up">Tankstopp eintragen</string>
+    <string name="widget_fuel_fix_tank">Tankgröße festlegen</string>
+    <string name="widget_fuel_fix_garage">Garage öffnen</string>
     <string name="widget_filled_today">Heute getankt</string>
     <string name="widget_filled_yesterday">Gestern getankt</string>
     <string name="widget_filled_days">Vor %1$d Tagen getankt</string>

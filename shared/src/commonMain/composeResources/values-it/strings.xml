@@ -2802,6 +2802,13 @@
     <string name="widget_hide_title">Nascondi i dati nei widget</string>
     <string name="widget_hide_text">Mostra •• al posto dei tuoi numeri su ogni widget, nel caso altri vedano la tua schermata Home.</string>
     <string name="settings_syn_widget_hide">widget, nascondi, privato, home, schermata</string>
+    <string name="widget_fuel_hints_title">Suggerimenti widget carburante</string>
+    <string name="widget_fuel_hints_text">Quando il widget del carburante non sa quanto carburante resta, dice perché e offre un tocco per risolvere: registrare un rifornimento, impostare la capacità del serbatoio o aprire il Garage. Disattiva per tenerlo silenzioso.</string>
+    <string name="tank_sheet_title">Capacità serbatoio</string>
+    <string name="tank_sheet_text">Serve per stimare quanti km puoi fare. La trovi sul libretto della moto.</string>
+    <string name="tank_sheet_litres">Litri</string>
+    <string name="tank_sheet_cancel">Annulla</string>
+    <string name="settings_syn_widget_fuel_hints">widget, carburante, suggerimento, consiglio, sconosciuto, serbatoio, rifornimento, autonomia</string>
     <string name="whats_new_838_widgets">Un widget di RidePlan per la schermata Home. Aggiungilo dal launcher, scegli cosa mostra (ultimo giro, chilometri della settimana o del mese, prossimo giro pianificato, contachilometri e tagliando della moto) e cambialo quando vuoi con una pressione lunga, Riconfigura. Mostra solo numeri e date salvati sul telefono, mai un luogo, ed è spento finché non attivi “Widget della schermata Home” nelle Impostazioni, sotto “Persone e privacy”.</string>
     <string name="friend_approximate">posizione approssimata</string>
     <string name="whats_new_863_room_share_followups">La condivisione della posizione con un gruppo ha tre novità: un pulsante sulla mappa del giro per avviarla o fermarla, una notifica 5 minuti prima della fine con l’azione “+1 ora”, e chi condivide solo la zona ora appare come un cerchio tratteggiato di circa 5 km, indicato come approssimato.</string>
