@@ -1,0 +1,9 @@
+{"status":true,"mensagem":"sucesso","resultado":[
+{"Id":93389,"Nome":"E. LECLERC LOUSADA","TipoPosto":"Outro","Municipio":"Lousada","Preco":"1,638 €","Marca":"LECLERC","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-12-24 07:30","Distrito":"Porto","Latitude":41.2646,"Longitude":-8.2926},
+{"Id":94684,"Nome":"PLENERGY - ABRANTES I","TipoPosto":"Outro","Municipio":"Abrantes","Preco":"1,699 €","Marca":"PLENERGY  SA","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-12-22 12:00","Distrito":"Santarem","Latitude":39.472458,"Longitude":-8.19324},
+{"Id":95001,"Nome":"FUNCHAL 1","TipoPosto":"Outro","Municipio":"Funchal","Preco":"1,799 €","Marca":"GALP","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-12-25 10:35","Distrito":"Madeira","Latitude":32.65,"Longitude":-16.91},
+{"Id":95002,"Nome":"OLD PRICE","TipoPosto":"Outro","Municipio":"Faro","Preco":"1,700 €","Marca":"GALP","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-11-01 10:00","Latitude":37.02,"Longitude":-7.93},
+{"Id":95003,"Nome":"DIESEL ROW","TipoPosto":"Outro","Municipio":"Faro","Preco":"1,600 €","Marca":"GALP","Combustivel":"Gasóleo simples","DataAtualizacao":"2026-12-25 10:00","Latitude":37.03,"Longitude":-7.93},
+{"Id":95004,"Nome":"NO POSITION","TipoPosto":"Outro","Municipio":"Faro","Preco":"1,700 €","Marca":"GALP","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-12-25 10:00","Latitude":null,"Longitude":null},
+{"Id":95005,"Nome":"TYPO","TipoPosto":"Outro","Municipio":"Faro","Preco":"17,00 €","Marca":"GALP","Combustivel":"Gasolina simples 95","DataAtualizacao":"2026-12-25 10:00","Latitude":37.05,"Longitude":-7.93}
+]}

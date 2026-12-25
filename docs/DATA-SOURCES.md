@@ -29,6 +29,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | MIMIT prezzi carburanti | petrol price in Italy | IODL 2.0 | yes |
 | Prix des carburants en France (data.gouv.fr) | petrol price per station in France | Licence Ouverte 2.0 | yes |
 | MITECO Geoportal de gasolineras (Spain) | petrol price per station in Spain | Spanish public sector information reuse (Ley 37/2007, RD 1495/2011): attribution | yes |
+| DGEG Precos dos Combustiveis (Portugal) | petrol price per station in Portugal | DGEG site terms: free reuse, identify DGEG, give date and time | yes |
 | Toll rates | motorcycle toll per km | our own table, no source | no |
 | Vosk speech models | offline voice commands | Apache-2.0 | yes (notice) |
 | Nostr relays | share rides and photo spots, group positions | no data licence; each relay's own rules | no |
@@ -224,8 +225,20 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   restricted-sale stations dropped, decimal commas converted, brand tidied, coordinates rounded to
   1e-5 degrees, rows with an implausible price or position or far from the national median
   dropped, tiled. Read by `data/prices.py`.
-  Not used: Portugal (DGEG says integrations need a signed agreement), Austria (E-Control answers
-  only per query with the cheapest stations, no bulk data) and Germany (Tankerkoenig needs a key).
+* **Direcao-Geral de Energia e Geologia (DGEG), Precos dos Combustiveis** (#934), no key,
+  <https://precoscombustiveis.dgeg.gov.pt>, the JSON search the public site itself calls:
+  `https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?idsTiposComb=3201&qtdPorPagina=100000&pagina=1`
+  (every station with a "Gasolina simples 95" price, about 2900, with position, brand, price in EUR
+  with a decimal comma and the day and time of the last update). Terms (the site's "Politica de
+  Privacidade e Seguranca", checked 2026-12-25): information free and usable freely; reuse must
+  identify DGEG, give the date and time of the last price update and reproduce the information
+  faithfully; content under copyright; prices are the responsibility of the station holders. No
+  named licence, and the API is undocumented: confirm with `precoscombustiveis@dgeg.gov.pt` before
+  relying on it. Published as 1-degree tiles under `stations/pt/`. Changes made: 95 petrol only,
+  brand tidied, coordinates rounded to 1e-5 degrees, rows with an implausible price or position,
+  older than 14 days or far from the national median dropped, tiled. Read by `data/prices.py`.
+  Not used: Austria (E-Control's Spritpreisrechner FAQ says its data may not be reused by third-party
+  apps or sites, and there is no official API or terms) and Germany (Tankerkoenig needs a key).
 * **Toll rates**: `data/toll-rates.json`, kept by hand. No operator publishes motorcycle rates as
   open data; every row carries its date and a source note, most are marked "approximate"
   (`data/PRICES.md`). Rates are facts, but see the gaps below.

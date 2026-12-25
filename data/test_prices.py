@@ -318,6 +318,68 @@ class SpainTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class PortugalTest(unittest.TestCase):
+    SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "dgeg_sample.json")
+
+    def sample(self):
+        with open(self.SAMPLE, "rb") as f:
+            return f.read()
+
+    def build(self):
+        return prices.build_stations_pt(self.sample(), "2026-12-25", min_stations=1)
+
+    def test_petrol_95_of_each_station_in_eur(self):
+        docs, index = self.build()
+        # Mainland, west of Greenwich (offsets stay inside the tile) and Madeira; the price is already EUR per litre.
+        self.assertEqual({"41_-9", "39_-9", "32_-17"}, set(docs))
+        self.assertEqual([[93389, 26460, 70740, 1638, 1, 0]], docs["41_-9"]["stations"])
+        self.assertEqual([[95001, 65000, 9000, 1799, 0, 0]], docs["32_-17"]["stations"])
+        self.assertEqual(["Plenergy Sa"], docs["39_-9"]["brands"])
+
+    def test_rows_dropped(self):
+        when, stations = prices.parse_dgeg(self.sample())
+        self.assertEqual(datetime.date(2026, 12, 25), when)
+        # Diesel, no position and an impossible price are left out; the stale one is left out by the build.
+        self.assertEqual({93389, 94684, 95001, 95002}, set(stations))
+        self.assertEqual(1.638, stations[93389][1][0])
+        _, index = self.build()
+        self.assertEqual(3, sum(index["tiles"].values()))
+
+    def test_id_too_large_for_the_app_is_left_out(self):
+        row = {"Id": 100_000_000, "Combustivel": "Gasolina simples 95", "Latitude": 38.7, "Longitude": -9.1,
+               "Preco": "1,700 \u20ac", "DataAtualizacao": "2026-12-25 08:00", "Marca": "X"}
+        ok = dict(row, Id=99_999_999)
+        _, stations = prices.parse_dgeg(json.dumps({"status": True, "resultado": [row, ok]}))
+        self.assertEqual({99_999_999}, set(stations))
+
+    def test_format_and_attribution(self):
+        docs, index = self.build()
+        self.assertEqual("PT", index["country"])
+        self.assertEqual("2026-12-25", index["extracted"])
+        self.assertEqual([], prices.validate_station_index(index))
+        for doc in docs.values():
+            self.assertEqual("PT", doc["country"])
+            self.assertEqual([], prices.validate_station_tile(doc))
+        self.assertIn("dgeg-precos", index["sources"])
+        self.assertIn("DGEG", index["attribution"])
+
+    def test_bad_documents_are_refused(self):
+        with self.assertRaises(ValueError):
+            prices.build_stations_pt(self.sample(), "2026-12-25")  # partial: below the minimum
+        for bad in (b"<html/>", b"[]", b'{"status":false,"resultado":[]}', b'{"status":true,"resultado":[]}'):
+            with self.assertRaises(ValueError):
+                prices.parse_dgeg(bad)
+
+    def test_written_into_its_own_folder(self):
+        docs, index = self.build()
+        d = tempfile.mkdtemp()
+        try:
+            prices.write_stations(d, docs, index)
+            self.assertTrue(os.path.exists(os.path.join(d, "pt", "index.json")))
+        finally:
+            shutil.rmtree(d)
+
+
 class BulletinTest(unittest.TestCase):
     def test_petrol_per_litre_by_country(self):
         date, by_country = prices.parse_bulletin(bulletin_xlsx(EU))

@@ -41,6 +41,7 @@ The **Prices** workflow (`.github/workflows/prices.yml`) rebuilds the file every
 | Petrol price per station, Italy (#743) | Same dataset: `prezzo_alle_8.csv` joined with `anagrafica_impianti_attivi.csv` (station registry with position and brand) | [IODL 2.0](https://www.dati.gov.it/iodl/2.0/) (attribution) | Latest self-service petrol price of every active station, with the date the station reported it. Published as the station tiles below. |
 | Petrol price per station, France (#750) | Ministere de l'Economie, [Prix des carburants en France, flux instantane](https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree) (`https://donnees.roulez-eco.fr/opendata/instantane`, ZIP with one XML) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (attribution) | Latest SP95-E10 (or SP95) price of every station, with the date the station reported it. Published as the station tiles below. |
 | Petrol price per station, Spain (#934) | Ministerio para la Transicion Ecologica y el Reto Demografico, [Geoportal de gasolineras](https://geoportalgasolineras.es) (`https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`, JSON) | Spanish public sector information reuse regime (Ley 37/2007, attribution and date); no named licence on the page | Latest 95 E10 (or 95 E5) price of every public-sale station, dated with the feed's date. Published as the station tiles below. |
+| Petrol price per station, Portugal (#934) | Direcao-Geral de Energia e Geologia, [Precos dos Combustiveis](https://precoscombustiveis.dgeg.gov.pt) (`PesquisarPostos` JSON search of the site, fuel 3201 "Gasolina simples 95", no key) | DGEG site terms (no named licence): free reuse, identify DGEG, state the date and time of the last update, reproduce faithfully | Latest 95 petrol price of every station, with the date the station reported it (at most 14 days old). Published as the station tiles below. |
 | Motorcycle toll rate per km | None: `data/toll-rates.json`, kept by hand | PolyForm Noncommercial 1.0.0 (this repository) | Approximate figures, not verified against the operators. |
 
 Changes made to the data: averages and medians are computed and units are converted, as described
@@ -184,8 +185,9 @@ Attribution: the app's Licences page credits "Ministere de l'Economie, prix des 
 flux instantane" (Licence Ouverte 2.0) and states the changes above; `index.json` repeats the source,
 licence and changes.
 - Attribution: the app's Licences page credits MIMIT (IODL 2.0) and states the changes listed above;
-  `index.json` repeats them in `sources` and `attribution`. Italy and France
-  only: Spain, Germany and Austria are not used until their licences are clear.
+  `index.json` repeats them in `sources` and `attribution`. Italy, France,
+  Spain and Portugal only: Germany is not used (Tankerkoenig needs a key) and Austria forbids reuse
+  (E-Control's Spritpreisrechner FAQ).
 
 ## Running it locally
 
