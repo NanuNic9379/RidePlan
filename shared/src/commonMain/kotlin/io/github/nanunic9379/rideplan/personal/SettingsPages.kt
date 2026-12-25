@@ -1376,6 +1376,12 @@ private fun GroupsSettings(store: ProfileStore, rides: RideScreenState, platform
     platform?.nostr?.let {
         SettingGroup(stringResource(Res.string.nostr_title)) {
             io.github.nanunic9379.rideplan.social.NostrSettingsRow(it, rides)
+            SettingDivider()
+            SettingRow(
+                SettingEntries.OfferExistingGroups,
+                checked = s.offerExistingGroups,
+                onChecked = { v -> store.editSettings { copy(offerExistingGroups = v) } },
+            )
         }
         // Renewing the link of a group the rider organises: off by default; the prompt after a ride is a second switch.
         SettingAdvanced(advancedKeys(SettingsSection.GROUPS)) {

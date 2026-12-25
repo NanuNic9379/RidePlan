@@ -609,6 +609,10 @@ data class AppSettings(
     val groupLinkRenewal: Boolean = false,
     /** With [groupLinkRenewal]: after a group ride the rider organised, ask whether to make a new link. Off by default. */
     val groupLinkAskAfterRide: Boolean = false,
+    /** "Ride together" lists the groups the rider already has next to "New group", and a ride's group can be changed (#973). Off = only a new group. */
+    val offerExistingGroups: Boolean = true,
+    /** The group a ride was last shared with (#973): where the list in "Ride together" starts. */
+    val lastShareGroupId: String = "",
     /** The rider read the explanation shown before the first sharing in a room (#617). */
     val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */

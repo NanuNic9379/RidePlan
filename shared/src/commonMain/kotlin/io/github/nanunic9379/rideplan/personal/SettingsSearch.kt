@@ -55,6 +55,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_rider_pace
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.auto_data_text
 import io.github.nanunic9379.rideplan.resources.group_link_ask_help
+import io.github.nanunic9379.rideplan.resources.group_offer_existing_help
+import io.github.nanunic9379.rideplan.resources.group_offer_existing_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_group_offer_existing
 import io.github.nanunic9379.rideplan.resources.group_link_ask_title
 import io.github.nanunic9379.rideplan.resources.group_link_setting_help
 import io.github.nanunic9379.rideplan.resources.groups_setting_help
@@ -595,6 +598,11 @@ object SettingEntries {
         available = { it?.nostr != null },
         advanced = true,
     )
+    val OfferExistingGroups = SettingEntry(
+        "offer_existing_groups", SettingsSection.GROUPS, Res.string.group_offer_existing_title, Res.string.group_offer_existing_help, Res.string.settings_syn_group_offer_existing,
+        toggle = switchOf({ it.offerExistingGroups }) { copy(offerExistingGroups = it) },
+        available = { it?.nostr != null },
+    )
     val GroupLinkAsk = SettingEntry(
         "group_link_ask", SettingsSection.GROUPS, Res.string.group_link_ask_title, Res.string.group_link_ask_help, Res.string.settings_syn_group_link_ask,
         toggle = switchOf({ it.groupLinkAskAfterRide }) { copy(groupLinkAskAfterRide = it) },
@@ -673,7 +681,7 @@ object SettingEntries {
         RawRide,
         // Groups and sharing
         RoomShare, Groups, MemberDetails, RideToYouNotify, RideToYouTell, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
-        GroupLink, GroupLinkAsk,
+        OfferExistingGroups, GroupLink, GroupLinkAsk,
         // Privacy and backup
         ShareNickname, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, DeleteAll,
         // Look and language

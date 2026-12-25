@@ -95,6 +95,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
+import io.github.nanunic9379.rideplan.personal.editSettings
 import io.github.nanunic9379.rideplan.ride.JoinGroupDialog
 import io.github.nanunic9379.rideplan.ride.RideLayers
 import io.github.nanunic9379.rideplan.ride.RoadConditionDetailSheet
@@ -1532,6 +1533,9 @@ private fun MapScreen(
                         zones = store?.data?.privateZones.orEmpty(),
                         gpxMode = store?.data?.settings?.gpxMode ?: io.github.nanunic9379.rideplan.ride.GpxMode.BOTH,
                         onGpxMode = { mode -> store?.update { it.copy(settings = it.settings.copy(gpxMode = mode)) } },
+                        offerExistingGroups = store?.data?.settings?.offerExistingGroups == true,
+                        lastGroupId = store?.data?.settings?.lastShareGroupId.orEmpty(),
+                        onGroupUsed = { id -> store?.editSettings { copy(lastShareGroupId = id) } },
                     )
                 }
             },
