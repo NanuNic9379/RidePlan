@@ -172,11 +172,14 @@ class EmergencyActions(private val context: Context) {
     @SuppressLint("MissingPermission")
     private suspend fun callInTurn(numbers: List<String>) {
         val telecom = context.getSystemService(TelecomManager::class.java) ?: return
-        for (number in numbers) {
+        val canWatch = has(Manifest.permission.READ_PHONE_STATE)
+        // Without READ_PHONE_STATE the end of a call cannot be seen: only the first contact is called (#907).
+        for (number in EmergencyCallPlan.numbers(numbers, canWatch)) {
             val extras = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, !intercom()) }
             if (runCatching { telecom.placeCall(Uri.fromParts("tel", number, null), extras) }.isFailure) continue
             val started = withTimeoutOrNull(START_MS) { while (!inCall(telecom)) delay(250) } != null
             if (!started) continue
+            if (!canWatch) return
             val from = SystemClock.elapsedRealtime()
             while (inCall(telecom)) delay(500)
             if (SystemClock.elapsedRealtime() - from >= SHORT_CALL_MS) return
