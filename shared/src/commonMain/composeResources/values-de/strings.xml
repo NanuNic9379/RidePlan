@@ -138,6 +138,7 @@
     <string name="route_err_network">Netzwerkfehler: Die Straßendaten wurden nicht heruntergeladen.</string>
     <string name="route_err_checksum">Die heruntergeladenen Daten stimmen nicht mit den veröffentlichten überein und wurden gelöscht.</string>
     <string name="route_err_no_space">Auf dem Telefon ist nicht genug Speicher frei.</string>
+    <string name="route_err_no_space_numbers">Diese Fahrt braucht %1$s freien Speicher, frei sind nur %2$s.</string>
     <string name="route_err_no_route">Keine Straße zwischen diesen Stopps gefunden.</string>
     <string name="route_err_engine">Die Routen-Engine wurde angehalten. Versuche es erneut; falls es weiter passiert, starte die App neu.</string>
     <string name="route_err_engine_stops">Diese Fahrt hat mehr Stopps, als auf einmal berechnet werden können. Entferne ein paar Stopps oder teile sie in zwei Fahrten.</string>

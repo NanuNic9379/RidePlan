@@ -138,6 +138,7 @@
     <string name="route_err_network">Error de red: no se descargaron los datos de carreteras.</string>
     <string name="route_err_checksum">Los datos descargados no coinciden con los publicados: se han borrado.</string>
     <string name="route_err_no_space">No hay suficiente espacio libre en el teléfono.</string>
+    <string name="route_err_no_space_numbers">Este recorrido necesita %1$s de espacio libre, solo hay %2$s libres.</string>
     <string name="route_err_no_route">No se encontró ninguna carretera entre estas paradas.</string>
     <string name="route_err_engine">El motor de rutas se detuvo. Inténtalo de nuevo; si sigue pasando, reinicia la app.</string>
     <string name="route_err_engine_stops">Este viaje tiene más paradas de las que se pueden calcular a la vez. Quita algunas o divídelo en dos viajes.</string>

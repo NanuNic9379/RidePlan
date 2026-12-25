@@ -138,6 +138,7 @@
     <string name="route_err_network">Errore di rete: i dati stradali non sono stati scaricati.</string>
     <string name="route_err_checksum">I dati scaricati non corrispondono a quelli pubblicati: li ho cancellati.</string>
     <string name="route_err_no_space">Non c’è abbastanza spazio libero sul telefono.</string>
+    <string name="route_err_no_space_numbers">Questo giro richiede %1$s di spazio libero, ne sono liberi solo %2$s.</string>
     <string name="route_err_no_route">Nessuna strada trovata tra queste tappe.</string>
     <string name="route_err_engine">Il motore del percorso si è fermato. Riprova; se succede ancora, riavvia l’app.</string>
     <string name="route_err_engine_stops">Questo giro ha più tappe di quante se ne possano calcolare insieme. Togline qualcuna, oppure dividilo in due giri.</string>

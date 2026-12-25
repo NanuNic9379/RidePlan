@@ -352,12 +352,18 @@ class RouteService(context: Context) {
         return RoutingAreas.download(published, local, points, deferDetails)
     }
 
+    /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
+    private fun checkRoom(needed: Long) {
+        val free = dir.usableSpace
+        if (!StorageFull.hasRoom(free, needed)) throw RouteException(RouteError.NO_SPACE, StorageFull.noSpaceDetail(needed + StorageFull.HEADROOM_BYTES, free))
+    }
+
     /**
      * The cells of every area a ride crosses, one area after the other; progress counts over all of
      * them. [holder]: fetched by itself for it (#418), see the other [download].
      */
     fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
-        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(plan.tileBytes)
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
@@ -378,7 +384,7 @@ class RouteService(context: Context) {
         areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
 
     private fun downloadLocked(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
-        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(plan.tileBytes)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
         val base = releaseUrl(plan.release)
@@ -461,7 +467,7 @@ class RouteService(context: Context) {
             // the unpacked size (tileBytes), not the zip: counting the zip let a long ride start packs a full phone could not hold.
             fun fetch(pack: RoutingPack, active: () -> Boolean) {
                 synchronized(reservedBytes) {
-                    if (!StorageFull.hasRoom(dir.usableSpace, reservedBytes.get() + pack.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+                    checkRoom(reservedBytes.get() + pack.tileBytes)
                     reservedBytes.addAndGet(pack.tileBytes)
                 }
                 try {
@@ -885,7 +891,7 @@ class RouteService(context: Context) {
      * the SHA-256 of the published file. If anything goes wrong nothing half-done is left.
      */
     fun download(region: RoutingRegion, isActive: () -> Boolean, progress: (Long) -> Unit) {
-        if (!StorageFull.hasRoom(dir.usableSpace, region.tarBytes)) throw RouteException(RouteError.NO_SPACE)
+        checkRoom(region.tarBytes)
         val part = File(dir, region.id + ".tar.part")
         try {
             get(BuildConfig.ROUTING_DATA_URL + region.file).use { raw ->

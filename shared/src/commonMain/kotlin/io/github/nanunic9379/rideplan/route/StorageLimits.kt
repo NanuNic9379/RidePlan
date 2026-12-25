@@ -21,6 +21,18 @@ object StorageFull {
     fun hasRoom(freeBytes: Long, expectedBytes: Long): Boolean =
         freeBytes < 0 || freeBytes >= expectedBytes + HEADROOM_BYTES
 
+    /** The detail of a NO_SPACE [RouteException] that knows the numbers (#951). */
+    fun noSpaceDetail(neededBytes: Long, freeBytes: Long): String? =
+        if (neededBytes > 0 && freeBytes >= 0) "need=$neededBytes free=$freeBytes" else null
+
+    /** (needed, free) bytes read back from [noSpaceDetail]; null when the detail has no numbers. */
+    fun numbersOf(detail: String?): Pair<Long, Long>? {
+        val match = Regex("^need=(\\d+) free=(\\d+)$").find(detail.orEmpty()) ?: return null
+        val needed = match.groupValues[1].toLongOrNull() ?: return null
+        val free = match.groupValues[2].toLongOrNull() ?: return null
+        return needed to free
+    }
+
     /** How deep the chain of causes is followed; a cycle or a very long chain stops there. */
     private const val MAX_CAUSES = 8
 

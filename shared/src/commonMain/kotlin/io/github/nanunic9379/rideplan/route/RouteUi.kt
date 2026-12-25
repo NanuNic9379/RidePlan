@@ -84,6 +84,7 @@ import io.github.nanunic9379.rideplan.resources.route_mobile_wait
 import io.github.nanunic9379.rideplan.resources.route_err_network
 import io.github.nanunic9379.rideplan.resources.route_err_no_route
 import io.github.nanunic9379.rideplan.resources.route_err_no_space
+import io.github.nanunic9379.rideplan.resources.route_err_no_space_numbers
 import io.github.nanunic9379.rideplan.resources.route_needs_data
 import io.github.nanunic9379.rideplan.resources.route_curves_max
 import io.github.nanunic9379.rideplan.resources.route_curves_more
@@ -544,7 +545,9 @@ fun durationText(seconds: Double): String = durationFormatter()((seconds / 60).r
 internal fun failureText(state: RouteState.Failed): String = when (state.error) {
     RouteError.NETWORK -> stringResource(Res.string.route_err_network)
     RouteError.CHECKSUM -> stringResource(Res.string.route_err_checksum)
-    RouteError.NO_SPACE -> stringResource(Res.string.route_err_no_space)
+    RouteError.NO_SPACE -> StorageFull.numbersOf(state.detail)
+        ?.let { (needed, free) -> stringResource(Res.string.route_err_no_space_numbers, formatBytes(needed), formatBytes(free)) }
+        ?: stringResource(Res.string.route_err_no_space)
     RouteError.NO_ROUTE -> stringResource(Res.string.route_err_no_route)
     // The engine's own text (state.detail) is for logs only, never shown (#843).
     RouteError.ENGINE -> when (EngineFailure.of(state.detail)) {
