@@ -289,6 +289,13 @@ class UpdateChannelsTest {
     }
 
     @Test
+    fun `a dismissed notice is not queued again when the channel is resolved again`() {
+        val r = UpdateChannels.resolve(null, InstallOrigin.EXISTING, stableExists = true, noticeSeen = true)
+        assertEquals(UpdateChannel.BETA, r.channel)
+        assertFalse(r.showMigrationNotice)
+    }
+
+    @Test
     fun `a new install is on beta until a stable version exists`() {
         val before = UpdateChannels.resolve(null, InstallOrigin.NEW, stableExists = false)
         assertEquals(UpdateChannel.BETA, before.channel)

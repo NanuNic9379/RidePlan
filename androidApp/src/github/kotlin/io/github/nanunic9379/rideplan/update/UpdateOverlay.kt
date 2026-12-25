@@ -138,6 +138,9 @@ object UpdateStore {
      * arrived stays on Beta and is told once; a new install follows Beta until a Stable version
      * has been seen, then Stable.
      */
+    // Synchronized: the worker threads and the screen resolve at the same time on the first launch,
+    // and an interleaved migration could lose the stored channel and queue the notice again (#943).
+    @Synchronized
     fun channel(context: Context): UpdateChannel {
         // Channels off: the Release marked "latest", unless the rider turned on the Beta switch.
         if (!UpdateChannels.ENABLED) {
@@ -157,7 +160,7 @@ object UpdateStore {
             (if (fresh) InstallOrigin.NEW else InstallOrigin.EXISTING).also { prefs.edit().putString("origin", it.name).apply() }
         }
         val resolved = UpdateChannels.resolve(
-            stored, origin, prefs.getInt("stable_code", 0) > 0,
+            stored, origin, prefs.getInt("stable_code", 0) > 0, noticeSeen = prefs.getBoolean("migration_notice_seen", false),
         )
         if (resolved.persist) {
             val editor = prefs.edit().putString("channel", resolved.channel.name)
@@ -211,7 +214,7 @@ object UpdateStore {
     fun migrationNoticePending(context: Context): Boolean = preferences(context).getBoolean("migration_notice", false)
 
     fun clearMigrationNotice(context: Context) {
-        preferences(context).edit().remove("migration_notice").apply()
+        preferences(context).edit().remove("migration_notice").putBoolean("migration_notice_seen", true).apply()
     }
 
     fun markDismissed(context: Context, version: String) {

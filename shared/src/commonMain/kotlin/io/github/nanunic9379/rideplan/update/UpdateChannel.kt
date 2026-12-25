@@ -54,10 +54,12 @@ object UpdateChannels {
      * The channel to use now. A stored choice always wins. An install that already had the app
      * (it followed the betas of the time) stays on Beta and is told once. A new install starts on
      * Stable only once a Stable version exists; until then it follows Beta without storing it.
+     * [noticeSeen]: the rider already dismissed the notice; it is never queued a second time, even
+     * if the stored channel was lost and resolved again (#943).
      */
-    fun resolve(stored: UpdateChannel?, origin: InstallOrigin, stableExists: Boolean): Resolution = when {
+    fun resolve(stored: UpdateChannel?, origin: InstallOrigin, stableExists: Boolean, noticeSeen: Boolean = false): Resolution = when {
         stored != null -> Resolution(stored, persist = false, showMigrationNotice = false)
-        origin == InstallOrigin.EXISTING -> Resolution(UpdateChannel.BETA, persist = true, showMigrationNotice = true)
+        origin == InstallOrigin.EXISTING -> Resolution(UpdateChannel.BETA, persist = true, showMigrationNotice = !noticeSeen)
         stableExists -> Resolution(UpdateChannel.STABLE, persist = true, showMigrationNotice = false)
         else -> Resolution(UpdateChannel.BETA, persist = false, showMigrationNotice = false)
     }
