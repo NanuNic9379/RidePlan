@@ -467,7 +467,8 @@ fun NavigationScreen(
         if (goThereDone || session.update == null || shareHub == null) return@LaunchedEffect
         goThereDone = true
         shareHub.startSharing(g.groupId)
-        session.goToRider(g.memberId, g.nickname, g.target)
+        // The trip already leads to the member: no second road, but the "riding to you" link is set (#974).
+        session.ridingToMember(g.memberId, g.nickname)
     }
     val latestMarkDone by rememberUpdatedState(onMarkDone)
     val latestUnsaved by rememberUpdatedState(onRecordedUnsaved)

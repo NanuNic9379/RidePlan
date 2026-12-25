@@ -568,6 +568,18 @@ fun App(
                 // first look would see "not navigating" and drop the sharing before the navigation starts.
                 LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
                 LaunchedEffect(rides.ride == null) { if (rides.ride == null) rides.goThere = null }
+                // Group members riding to you (#967): a notification and a chip, on any screen (#974). Only the groups
+                // already listened to for the map (all with the Groups switch on, else the ride's own), only with the switch on.
+                val rideToYouOn = store?.data?.settings?.rideToYouNotify != false && platform?.roomShare != null
+                val rideToYouGroups = when {
+                    !rideToYouOn || platform?.nostr?.groups == null -> emptyList()
+                    settings?.groupsOn == true -> platform.nostr.groups.all().map { it.groupId }
+                    else -> listOfNotNull(rides.savedId?.let { platform.nostr.groups.groupFor(it)?.groupId })
+                }
+                val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
+                    io.github.nanunic9379.rideplan.live.rememberGroupMembers(platform?.roomShare?.hub, rideToYouGroups),
+                    rideToYouOn, platform?.roomShare?.ridingNotices,
+                )
                 val screen = when {
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
                     store == null || rides.ride != null -> AppScreen.RIDE_MAP
@@ -723,10 +735,10 @@ fun App(
                         } else null,
                     )
                     }
-                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }, roadConditions)
@@ -831,6 +843,8 @@ private fun MapScreen(
      * the Explore map once left it out and so never listened to the groups' members (#856).
      */
     roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions?,
+    /** Group members riding to you (#967): held by the app, so it works on every screen (#974). */
+    rideToYou: io.github.nanunic9379.rideplan.live.RidingToYouState,
     /** Fuel prices and toll rates for the estimates (#436). */
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */
@@ -916,15 +930,7 @@ private fun MapScreen(
     ) { me ?: lastKnownPosition() }
     // Group members riding to you (#967): a notification and a chip. Only the groups already listened to for the map
     // (all of them with the Groups switch on, else the ride's own), and only with the switch on.
-    val rideToYouOn = store?.data?.settings?.rideToYouNotify != false && roomShare != null
-    val rideToYouGroups = when {
-        !rideToYouOn || rideGroups == null -> emptyList()
-        groupsOn -> rideGroups.all().map { it.groupId }
-        else -> listOfNotNull(rideGroupId)
-    }
-    val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
-        io.github.nanunic9379.rideplan.live.rememberGroupMembers(roomShare?.hub, rideToYouGroups), rideToYouOn, roomShare?.ridingNotices,
-    )
+    // Held by the app, so the notice arrives on any screen, not only on the map (#974).
     var ridingFocus by remember { mutableStateOf<String?>(null) }
     var groupsOpen by remember { mutableStateOf(false) }
     // The groups-on-map sheet counts who is sharing in every group, also those switched off on the map: those are
