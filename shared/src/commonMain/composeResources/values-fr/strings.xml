@@ -3688,6 +3688,17 @@
     <string name="groups_ride_group">Groupe : %1$s</string>
     <string name="groups_ride_in_link">%1$s · dans le QR code et le lien de ce trajet</string>
     <string name="groups_ride_existing">Utiliser un groupe existant</string>
+    <string name="group_new_option">Nouveau groupe</string>
+    <string name="group_pick_which">Partager avec quel groupe ?</string>
+    <string name="group_share_with">Partager avec %1$s</string>
+    <string name="group_change">Changer</string>
+    <string name="group_change_title">Changer de groupe</string>
+    <string name="group_change_linked_now">lié actuellement</string>
+    <string name="group_change_note">%1$s ne verra plus ce trajet. Ceux qui partagent déjà avec eux continuent jusqu’à Stop.</string>
+    <string name="group_change_use">Utiliser %1$s</string>
+    <string name="group_offer_existing_title">Proposer les groupes existants</string>
+    <string name="group_offer_existing_help">Dans Rouler ensemble, affiche vos groupes à côté de Nouveau groupe.</string>
+    <string name="settings_syn_group_offer_existing">groupes existants, rouler ensemble, partager, changer de groupe, choisir un groupe, amis</string>
     <string name="groups_map_title">Groupes sur la carte</string>
     <string name="groups_map_sharing">%1$d partagent</string>
     <string name="groups_map_nobody">Personne ne partage</string>
@@ -3999,4 +4010,5 @@
     <string name="settings_syn_keep_sharing">continuer, partage, après navigation, groupe, position, fin</string>
     <string name="keep_sharing_snackbar">Partage toujours actif avec %1$s jusqu’à %2$s</string>
     <string name="whats_new_1546_keep_sharing">Quand la navigation se termine, votre groupe continue de vous voir pendant la durée choisie, et vous pouvez arrêter à tout moment : notification, pastille en haut et Arrêter restent visibles. Commutateur dans Réglages, Groupes et partage.</string>
+    <string name="whats_new_1548_existing_groups">« Rouler ensemble » liste maintenant les groupes que vous avez déjà à côté de « Nouveau groupe », pour partager un autre trajet avec les mêmes amis. Sur un trajet qui a déjà un groupe, Changer le passe à un autre. Un commutateur dans Réglages, Groupes et partage, « Proposer les groupes existants », le désactive.</string>
 </resources>

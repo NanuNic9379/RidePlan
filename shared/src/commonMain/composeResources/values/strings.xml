@@ -3670,6 +3670,17 @@
     <string name="groups_ride_group">Group: %1$s</string>
     <string name="groups_ride_in_link">%1$s · in this ride’s QR and link</string>
     <string name="groups_ride_existing">Use an existing group</string>
+    <string name="group_new_option">New group</string>
+    <string name="group_pick_which">Share with which group?</string>
+    <string name="group_share_with">Share with %1$s</string>
+    <string name="group_change">Change</string>
+    <string name="group_change_title">Change group</string>
+    <string name="group_change_linked_now">linked now</string>
+    <string name="group_change_note">%1$s will no longer see this ride. Anyone already sharing with them keeps going until Stop.</string>
+    <string name="group_change_use">Use %1$s</string>
+    <string name="group_offer_existing_title">Offer existing groups</string>
+    <string name="group_offer_existing_help">In Ride together, show your groups next to New group.</string>
+    <string name="settings_syn_group_offer_existing">existing groups, ride together, share, change group, pick group, friends</string>
     <string name="groups_map_title">Groups on the map</string>
     <string name="groups_map_sharing">%1$d sharing</string>
     <string name="groups_map_nobody">Nobody sharing</string>
@@ -3981,4 +3992,5 @@
     <string name="settings_syn_keep_sharing">keep, continue, sharing, after navigation, group, position, end</string>
     <string name="keep_sharing_snackbar">Still sharing with %1$s until %2$s</string>
     <string name="whats_new_1546_keep_sharing">When navigation ends, your group keeps seeing you for the time you chose, and you can stop any time: a notification, a chip on top and Stop stay visible. Switch in Settings, Groups and sharing.</string>
+    <string name="whats_new_1548_existing_groups">“Ride together” now lists the groups you already have next to “New group”, so you can share another ride with the same friends. On a ride that already has a group, Change moves it to another one. A switch in Settings, Groups and sharing, “Offer existing groups”, turns it off.</string>
 </resources>

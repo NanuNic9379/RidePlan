@@ -107,6 +107,7 @@ import io.github.nanunic9379.rideplan.resources.groups_ride_in_link
 import io.github.nanunic9379.rideplan.resources.groups_section
 import io.github.nanunic9379.rideplan.resources.groups_title
 import io.github.nanunic9379.rideplan.resources.groups_unnamed
+import io.github.nanunic9379.rideplan.resources.group_change
 import io.github.nanunic9379.rideplan.resources.groups_use_ride
 import io.github.nanunic9379.rideplan.resources.groups_use_ride_sub
 import io.github.nanunic9379.rideplan.resources.groups_use_ride_text
@@ -510,7 +511,7 @@ fun PickGroupSheet(groups: List<GroupPick>, onPick: (String) -> Unit, onDismiss:
 
 /** On a ride that carries a standalone group: the group, how many are in it, and Detach. */
 @Composable
-fun RideGroupRow(groupId: String, name: String, people: Int, onOpen: () -> Unit, onDetach: () -> Unit) {
+fun RideGroupRow(groupId: String, name: String, people: Int, onOpen: () -> Unit, onDetach: () -> Unit, onChange: (() -> Unit)? = null) {
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
@@ -526,6 +527,7 @@ fun RideGroupRow(groupId: String, name: String, people: Int, onOpen: () -> Unit,
                     )
                 }
             }
+            if (onChange != null) TextButton(onClick = onChange, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.group_change)) }
             TextButton(onClick = onDetach, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.groups_detach)) }
         }
     }

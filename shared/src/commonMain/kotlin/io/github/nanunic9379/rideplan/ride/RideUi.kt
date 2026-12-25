@@ -134,6 +134,7 @@ import io.github.nanunic9379.rideplan.resources.gpx_mode_track_hint
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.share_privacy_note
 import io.github.nanunic9379.rideplan.resources.share_qr
+import io.github.nanunic9379.rideplan.resources.group_share_with
 import io.github.nanunic9379.rideplan.resources.share_qr_for
 import io.github.nanunic9379.rideplan.resources.share_qr_deviation
 import io.github.nanunic9379.rideplan.resources.share_qr_deviation_far
@@ -799,6 +800,10 @@ fun RideSheet(
     /** What the GPX file carries (#93), and where the choice is remembered. */
     gpxMode: GpxMode = GpxMode.BOTH,
     onGpxMode: (GpxMode) -> Unit = {},
+    /** "Offer existing groups" (#973): "Ride together" lists the rider's groups; [lastGroupId] is the one shared with last. */
+    offerExistingGroups: Boolean = false,
+    lastGroupId: String = "",
+    onGroupUsed: (String) -> Unit = {},
     /** Warn when a ride received by link computes differently from the sender's (#105); [onRouteDiffWarning] null = no "Don't warn again". */
     routeDiffWarning: Boolean = true,
     onRouteDiffWarning: ((Boolean) -> Unit)? = null,
@@ -903,10 +908,17 @@ fun RideSheet(
                         inGroup = savedId != null && groups?.groupFor(savedId) != null,
                         gpxMode = gpxMode,
                         identity = identity,
-                    ) { shown, asLink, together, mode ->
+                        groupOptions = groupOptionsOf(groups, offerExistingGroups),
+                        attachedGroupId = savedId?.let { groups?.groupFor(it)?.groupId },
+                        lastGroupId = lastGroupId.ifEmpty { null },
+                    ) { shown, asLink, together, mode, choice ->
                         asking = false
                         val out = shown.stampedFor(identity)
-                        if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname, title))
+                        if (asLink) {
+                            val key = groupKeyToShare(groups, savedId, together, nickname, title, choice)
+                            if (key != null && savedId != null) groups?.groupFor(savedId)?.let { onGroupUsed(it.groupId) }
+                            qr = RideLink.encode(out, ride.ownOptions ?: state.options, key)
+                        }
                         else { onGpxMode(mode); share(out, title, mode) }
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }
@@ -1082,12 +1094,19 @@ internal fun ShareDialog(
     gpxMode: GpxMode = GpxMode.BOTH,
     /** The nickname that goes with the ride (#847), told before anything leaves; null = nothing to say. */
     identity: ShareIdentity? = null,
-    onShare: (out: Ride, asLink: Boolean, together: Boolean, mode: GpxMode) -> Unit,
+    /** The groups the rider already has, to pick in "Ride together" (#973); empty = only a new group is made. */
+    groupOptions: List<GroupOption> = emptyList(),
+    /** The ride's own group, if any, and the group shared with last: where the choice starts. */
+    attachedGroupId: String? = null,
+    lastGroupId: String? = null,
+    onShare: (out: Ride, asLink: Boolean, together: Boolean, mode: GpxMode, choice: GroupChoice?) -> Unit,
 ) {
     var trim by remember { mutableStateOf(true) }
     var mode by remember { mutableStateOf(gpxMode) }
     var hideZones by remember { mutableStateOf(true) }
     var together by remember { mutableStateOf(inGroup) }
+    val offered = canRideTogether && groupOptions.isNotEmpty()
+    var choice by remember { mutableStateOf(preselectedGroup(groupOptions.map { it.id }, attachedGroupId, lastGroupId)) }
     val preview = remember(ride, zones, trim, hideZones) { SharePreview.of(ride, zones, trim, hideZones) }
     // A long GPX track is squeezed into the QR (#92): say how far it can stray, and when it is
     // far, the GPX file becomes the main action.
@@ -1104,6 +1123,9 @@ internal fun ShareDialog(
                 identity?.let { NicknameNote(it) }
                 ShareOption(stringResource(Res.string.share_trim_ends), trim) { trim = it }
                 if (canRideTogether) RideTogetherOption(together) { together = it }
+                if (offered && together) {
+                    ExistingGroupChoice(groupOptions, choice, attachedGroupId, groupOptions.firstOrNull { it.id == attachedGroupId }?.name) { choice = it }
+                }
                 SharePreviewText(preview)
                 if (deviation >= SHOWN_DEVIATION_M && !preview.empty) {
                     Text(
@@ -1115,15 +1137,16 @@ internal fun ShareDialog(
                 }
                 // The QR and link for those who have RidePlan (#6); the GPX file for navigators and other apps.
                 val qr: @Composable () -> Unit = {
-                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true, canRideTogether && together, mode) }) {
+                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true, canRideTogether && together, mode, if (offered) choice else null) }) {
                         Icon(AppIcons.Qr, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(Res.string.share_qr))
+                        val withGroup = if (offered && together) chosenGroupName(groupOptions, choice) else null
+                        Text(if (withGroup != null) stringResource(Res.string.group_share_with, withGroup) else stringResource(Res.string.share_qr))
                     }
                 }
                 val gpx: @Composable () -> Unit = {
                     GpxModeChoice(mode, hasTrack = !preview.ride.straightLines) { mode = it }
-                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false, false, mode) }) {
+                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false, false, mode, null) }) {
                         Icon(AppIcons.File, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.share_confirm))

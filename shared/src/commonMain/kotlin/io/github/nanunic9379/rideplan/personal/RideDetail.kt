@@ -111,6 +111,8 @@ import io.github.nanunic9379.rideplan.ride.ShareDialog
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.ride.groupKeyToShare
+import io.github.nanunic9379.rideplan.ride.ChangeGroupSheet
+import io.github.nanunic9379.rideplan.ride.groupOptionsOf
 import io.github.nanunic9379.rideplan.live.GroupPick
 import io.github.nanunic9379.rideplan.live.PickGroupSheet
 import io.github.nanunic9379.rideplan.live.RideGroupRow
@@ -218,10 +220,17 @@ internal fun RideShareHost(
             inGroup = groups?.groupFor(id) != null,
             gpxMode = store.data.settings.gpxMode,
             identity = identity,
-        ) { shown, asLink, together, mode ->
+            groupOptions = groupOptionsOf(groups, store.data.settings.offerExistingGroups),
+            attachedGroupId = groups?.groupFor(id)?.groupId,
+            lastGroupId = store.data.settings.lastShareGroupId.ifEmpty { null },
+        ) { shown, asLink, together, mode, choice ->
             onDismiss()
             val out = identity.stamp(shown)
-            if (asLink) qr = savedRideLink(store, rides, saved, out, groupKeyToShare(groups, id, together, store.data.profile.name, name))
+            if (asLink) {
+                val key = groupKeyToShare(groups, id, together, store.data.profile.name, name, choice)
+                if (key != null) groups?.groupFor(id)?.let { g -> store.editSettings { copy(lastShareGroupId = g.groupId) } }
+                qr = savedRideLink(store, rides, saved, out, key)
+            }
             else {
                 store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
                 share(out, name, mode)
@@ -416,6 +425,7 @@ fun RideDetailPage(
         }
         RideUpdateCard(store, saved)
         val attached = groups?.groupFor(id)
+        var changing by remember { mutableStateOf(false) }
         val groupsOn = store.data.settings.groupsOn
         if (attached != null && groupsOn && groups != null) {
             // A group of its own is attached (#835): the sharing card names it, and Detach only drops the link.
@@ -429,6 +439,12 @@ fun RideDetailPage(
                 attached.groupId, groupName, peopleIn(groups, attached.groupId),
                 onOpen = { rides.open(Dest.GroupDetail(attached.groupId)) },
                 onDetach = { groups.detach(id) },
+                onChange = if (store.data.settings.offerExistingGroups && groups.all().size > 1) ({ changing = true }) else null,
+            )
+            if (changing) ChangeGroupSheet(
+                groupOptionsOf(groups, true), attached.groupId,
+                onUse = { gid -> groups.attach(id, gid); changing = false },
+                onDismiss = { changing = false },
             )
         } else if (attached != null && groups != null) {
             RideGroupCard(
