@@ -55,14 +55,15 @@ class FillUpCostTest {
     }
 
     @Test
-    fun riderStationPriceIsTheLastTier() {
+    fun riderStationPriceComesRightAfterTheStationsOwn() {
         val typed = listOf(RiderStationPrice(7, 1.6, "2026-12-01"))
         val stale = near.copy(date = "2026-11-01")
         val e = assertNotNull(FillUpCost.estimate(input(stations = listOf(stale), rider = typed)))
         assertEquals(FillUpPriceTier.RIDER_STATION, e.tier)
         assertEquals(16.0, e.cost)
-        // an average comes before it
-        assertEquals(FillUpPriceTier.AVERAGE, FillUpCost.estimate(input(stations = listOf(stale), rider = typed, avg = 1.7))!!.tier)
+        // it beats an average and the rider's own price, but not a fresh published price
+        assertEquals(FillUpPriceTier.RIDER_STATION, FillUpCost.estimate(input(stations = listOf(stale), rider = typed, avg = 1.7, own = 1.8))!!.tier)
+        assertEquals(FillUpPriceTier.STATION, FillUpCost.estimate(input(rider = typed, avg = 1.7))!!.tier)
     }
 
     @Test

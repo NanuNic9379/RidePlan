@@ -70,11 +70,10 @@ object FillUpCost {
      * Litres: the typed ones (partial fill), else the tank minus the litres left before (full tank), never negative;
      * with neither known there is nothing to multiply, so null: litres are never guessed.
      *
-     * Tier order follows the wording of #933: the station's own (fresh) price; else the rider's own fuel price when
-     * set (it comes before an average); else the country/region average; else the price the rider typed for that
-     * station before (needs a station within [RADIUS_M]). The last tier is deliberately last, as the issue lists it,
-     * even though it is more local than an average: the rider's price is only a fallback "so the next fill-up there
-     * is right even in countries with no open data", where no average is expected either.
+     * Tier order: the station's own (fresh) price; else the price the rider typed for that station before (needs a
+     * station within [RADIUS_M]); else the rider's own fuel price when set (it comes before an average); else the
+     * country/region average. The rider's station price sits right after the published one because it is the real
+     * price at that pump: after an average it would almost never be used, and #933 wants "the next fill-up there" right.
      * The station (id, name = brand, null when unknown) is the nearest within [RADIUS_M]; the own/average tiers
      * work without one.
      */
@@ -89,9 +88,9 @@ object FillUpCost {
         val typed = station?.let { s -> i.riderStationPrices.firstOrNull { it.stationId == s.id } }
         val (price, tier) = when {
             stationFresh != null -> stationFresh.perLitre to FillUpPriceTier.STATION
+            typed != null -> typed.perLitre to FillUpPriceTier.RIDER_STATION
             i.riderOwnPrice != null && i.riderOwnPrice > 0 -> i.riderOwnPrice to FillUpPriceTier.RIDER_OWN
             i.averagePrice != null && i.averagePrice > 0 -> i.averagePrice to FillUpPriceTier.AVERAGE
-            typed != null -> typed.perLitre to FillUpPriceTier.RIDER_STATION
             else -> return null
         }
         return FillUpEstimate(
