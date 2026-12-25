@@ -617,6 +617,7 @@ fun NavigationScreen(
         route = session.plannedRoute.line,
         warnings = warningPrefs,
         onWarning = { session.voice.say(friendWarningSpeech(it, units), VoiceKind.GROUP) },
+        groupKey = liveShare?.groupFor(savedId)?.groupId,
     )
     // Ride Display (#638): the data layer is built only while it is on and the app is not in the small window.
     val groupActive = shareHub != null || friends != null

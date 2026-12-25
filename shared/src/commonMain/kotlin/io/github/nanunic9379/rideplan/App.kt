@@ -880,6 +880,8 @@ private fun MapScreen(
     val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(
         friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
         me = friendsFrom, myAlongM = null, route = null,
+        // The group of the ride can change while this screen is kept (#975): listen to the current one.
+        groupKey = rides.savedId?.let { id -> runCatching { rideGroups?.groupFor(id) }.getOrNull() }?.groupId,
     )
     // Members of the groups on their own that are sharing now (#835), one colour per group: only with
     // the Groups switch on, only the groups shown on the map, and never twice the group of the ride on screen.
