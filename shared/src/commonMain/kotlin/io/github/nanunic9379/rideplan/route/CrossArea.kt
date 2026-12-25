@@ -269,10 +269,15 @@ object CrossArea {
     }
 
     /** How far from a junction that failed ([AcrossRoute]) another one is looked for. */
-    const val ALTERNATIVE_RADIUS_KM = 80.0
+    const val ALTERNATIVE_RADIUS_KM = 250.0
 
-    /** Alternatives are at least this far from each other and from the ones that failed: the same bay would fail again. */
-    const val ALTERNATIVE_SPACING_KM = 8.0
+    /**
+     * Alternatives are at least this far from each other and from the ones that failed: the same bay
+     * would fail again (#937: the sea off the Riviera is wider than 8 km). Where the overlap is too
+     * thin to hold enough places so far apart, the ones left are taken [ALTERNATIVE_MIN_SPACING_KM] apart.
+     */
+    const val ALTERNATIVE_SPACING_KM = 25.0
+    const val ALTERNATIVE_MIN_SPACING_KM = 8.0
 
     /**
      * Other places for the junction between [a] and [b] when the engine could not place [around]
@@ -284,14 +289,18 @@ object CrossArea {
         val ringA = a.ringOf(around)
         val ringB = b.ringOf(around)
         val picked = ArrayList<LatLon>()
-        deepOf(a, b)
+        val candidates = deepOf(a, b)
             .filter { it.ringA == ringA && it.ringB == ringB }
             .map { it.at to distanceKm(around, it.at) }
             .filter { (_, d) -> d <= ALTERNATIVE_RADIUS_KM }
             .sortedBy { it.second }
-            .forEach { (p, _) ->
-                if (picked.size < max && (rejected + picked).none { distanceKm(it, p) < ALTERNATIVE_SPACING_KM }) picked += p
+            .map { it.first }
+        // Far apart first, so that a few tries leave a wide bay behind; then closer ones where the overlap is thin.
+        for (spacing in listOf(ALTERNATIVE_SPACING_KM, ALTERNATIVE_MIN_SPACING_KM)) {
+            for (p in candidates) {
+                if (picked.size < max && (rejected + picked).none { distanceKm(it, p) < spacing }) picked += p
             }
+        }
         return picked
     }
 

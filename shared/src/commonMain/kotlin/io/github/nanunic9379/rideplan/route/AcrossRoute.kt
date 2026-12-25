@@ -19,7 +19,7 @@ object AcrossRoute {
     const val MAX_SNAP_KM = 3.0
 
     /** Junctions tried for one change of area before the best one so far is kept. */
-    const val MAX_JUNCTIONS = 5
+    const val MAX_JUNCTIONS = 8
 
     /** Legs routed in all, retries included: a ride must not search for ever. */
     const val MAX_ROUTINGS = 40
