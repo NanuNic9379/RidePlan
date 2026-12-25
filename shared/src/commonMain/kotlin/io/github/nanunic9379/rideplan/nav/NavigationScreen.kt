@@ -310,6 +310,8 @@ fun NavigationScreen(
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
     onMarkDone: ((Bike?, String?, RoadSurface?, RecordedRide) -> Unit)? = null,
+    /** The navigation of a ride that is not saved is over (#978): hands over what was recorded; unused when [onMarkDone] is set. */
+    onRecordedUnsaved: ((RecordedRide) -> Unit)? = null,
     /** Arrived at the start of a saved ride (#402): offers to start that ride; null = a normal arrival. */
     continueWith: Pair<String, () -> Unit>? = null,
     /** The finish was reached (not a stop before it): the road data fetched for the ride can go (#418). */
@@ -436,6 +438,8 @@ fun NavigationScreen(
     val units = LocalUnits.current
     val comma = decimalComma()
     val latestExit by rememberUpdatedState(onExit)
+    // The end of the ride, set once the session exists (#978): a voice command ends it too.
+    val finishRef = remember { arrayOfNulls<() -> Unit>(1) }
     val session = remember(ride) {
         NavigationSession(
             ride, platform, scope,
@@ -450,7 +454,7 @@ fun NavigationScreen(
             rangeBike = defaultBike ?: bikes.firstOrNull(),
             voiceSay = { voiceText(it, units) },
             voiceLanguage = Locale.current.language,
-            onVoiceEnd = { latestExit() },
+            onVoiceEnd = { (finishRef[0] ?: latestExit)() },
             sharing = shareHub,
             shareId = savedId,
             batterySaver = batterySaver,
@@ -465,6 +469,18 @@ fun NavigationScreen(
         shareHub.startSharing(g.groupId)
         session.goToRider(g.memberId, g.nickname, g.target)
     }
+    val latestMarkDone by rememberUpdatedState(onMarkDone)
+    val latestUnsaved by rememberUpdatedState(onRecordedUnsaved)
+    var recordingHandedOver by remember(session) { mutableStateOf(false) }
+    // The ride is over without being marked done: a ride that is not saved hands over its recording once (#978).
+    val finishRide: () -> Unit = {
+        if (shouldHandOverUnsavedRecording(latestMarkDone != null, recordingHandedOver)) {
+            recordingHandedOver = true
+            latestUnsaved?.invoke(session.recorded())
+        }
+        latestExit()
+    }
+    SideEffect { finishRef[0] = finishRide }
     val latestArrived by rememberUpdatedState(onArrived)
     LaunchedEffect(session.arrived) { if (session.arrived) latestArrived() }
     val update = session.update
@@ -628,6 +644,7 @@ fun NavigationScreen(
         route = session.plannedRoute.line,
         warnings = warningPrefs,
         onWarning = { session.voice.say(friendWarningSpeech(it, units), VoiceKind.GROUP) },
+        groupKey = liveShare?.groupFor(savedId)?.groupId,
     )
     // Ride Display (#638): the data layer is built only while it is on and the app is not in the small window.
     val groupActive = shareHub != null || friends != null
@@ -797,7 +814,7 @@ fun NavigationScreen(
             SideEffect { navWarnings.motion = rideMotion }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
-                Box(Modifier.onSizeChanged { bannerPx = it.height }.rideZone(rideZones, "banner")) { Banner(session, onExit, compact = landscape) }
+                Box(Modifier.onSizeChanged { bannerPx = it.height }.rideZone(rideZones, "banner")) { Banner(session, finishRide, compact = landscape) }
                 // The end of a day of a multi-day ride (#821): one line to read, shown once, never a control.
                 if (dayByDay && session.arrived && daySlice != null) DayDoneCard(daySlice, Modifier.padding(top = 8.dp))
                 // Landscape (design): the banner spans the screen, what comes under it sits in the middle
@@ -1108,7 +1125,7 @@ fun NavigationScreen(
     // One dialog only (#300): when the ride can still be marked as done, it is offered here
     // next to "End" instead of in a second dialog right after.
     if (exitAsked) EndNavigationDialog(
-        onEnd = { onAskExit(false); onExit() },
+        onEnd = { onAskExit(false); finishRide() },
         onKeep = { onAskExit(false) },
         onEndDone = if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) ({ surface ->
             onAskExit(false)
@@ -1151,7 +1168,7 @@ fun NavigationScreen(
             daySlice, dayMarked,
             onMark = { dayMarked = true; onDayDone?.invoke(daySlice.day) },
             onNextDay = { session.dismissArrival(); onNextDay?.invoke() },
-            onExit = { session.dismissArrival(); onExit() },
+            onExit = { session.dismissArrival(); finishRide() },
         )
     } else if (session.arrived && continueWith != null) {
         AlertDialog(
@@ -1164,7 +1181,7 @@ fun NavigationScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { session.dismissArrival(); onExit() }, Modifier.heightIn(min = ButtonHeight)) {
+                TextButton(onClick = { session.dismissArrival(); finishRide() }, Modifier.heightIn(min = ButtonHeight)) {
                     Text(stringResource(Res.string.nav_exit))
                 }
             },
@@ -1214,7 +1231,7 @@ fun NavigationScreen(
                         Text(stringResource(Res.string.nav_mark_done))
                     }
                 } else {
-                    Button(onClick = { session.dismissArrival(); onExit() }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Button(onClick = { session.dismissArrival(); finishRide() }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
                         Text(stringResource(Res.string.nav_exit))
                     }
                 }

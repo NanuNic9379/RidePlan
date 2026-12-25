@@ -249,6 +249,7 @@
     <string name="nav_battery_settings">Apri impostazioni batteria</string>
     <string name="nav_battery_help">Consigli per il tuo telefono</string>
     <string name="nav_exit">Esci</string>
+    <string name="auto_ride_name">Giro registrato %1$s</string>
     <string name="nav_ride_held">Hai aperto un percorso durante la navigazione. Lo vedrai al termine della navigazione.</string>
     <string name="nav_mute">Silenzia</string>
     <string name="nav_overview">Percorso</string>
@@ -3668,6 +3669,17 @@
     <string name="groups_ride_group">Gruppo: %1$s</string>
     <string name="groups_ride_in_link">%1$s · nel QR e nel link di questo giro</string>
     <string name="groups_ride_existing">Usa un gruppo esistente</string>
+    <string name="group_new_option">Nuovo gruppo</string>
+    <string name="group_pick_which">Con quale gruppo condividere?</string>
+    <string name="group_share_with">Condividi con %1$s</string>
+    <string name="group_change">Cambia</string>
+    <string name="group_change_title">Cambia gruppo</string>
+    <string name="group_change_linked_now">collegato ora</string>
+    <string name="group_change_note">%1$s non vedrà più questo giro. Chi sta già condividendo con loro continua fino a Stop.</string>
+    <string name="group_change_use">Usa %1$s</string>
+    <string name="group_offer_existing_title">Proponi i gruppi esistenti</string>
+    <string name="group_offer_existing_help">In Giro insieme, mostra i tuoi gruppi accanto a Nuovo gruppo.</string>
+    <string name="settings_syn_group_offer_existing">gruppi esistenti, pedala insieme, condividi, cambia gruppo, scegli gruppo, amici</string>
     <string name="groups_map_title">Gruppi sulla mappa</string>
     <string name="groups_map_sharing">%1$d condividono</string>
     <string name="groups_map_nobody">Nessuno condivide</string>
@@ -3979,4 +3991,10 @@
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Nascondi per questo giro</string>
     <string name="whats_new_1545_riding_to_you">Quando un membro del gruppo naviga verso di te, il telefono te lo dice: una notifica e un chip sulla mappa con il suo nome e il tempo che gli serve, aggiornati mentre si avvicina. Lui sa che sei stato avvisato. Due interruttori in Impostazioni, Gruppi e condivisione.</string>
+    <string name="keep_sharing_title">Continua a condividere dopo la navigazione</string>
+    <string name="keep_sharing_help">Quando la navigazione finisce, la condivisione con il gruppo prosegue per il tempo scelto (1 ora se non l'hai scelto), entro il massimo.</string>
+    <string name="settings_syn_keep_sharing">continua, condividere, condivisione, dopo navigazione, gruppo, posizione, fine</string>
+    <string name="keep_sharing_snackbar">Condivisione con %1$s ancora attiva fino alle %2$s</string>
+    <string name="whats_new_1546_keep_sharing">Quando la navigazione finisce, il gruppo continua a vederti per il tempo scelto e puoi fermarti quando vuoi: notifica, chip in alto e Stop restano visibili. Interruttore in Impostazioni, Gruppi e condivisione.</string>
+    <string name="whats_new_1548_existing_groups">“Giro insieme” ora elenca i gruppi che hai già accanto a “Nuovo gruppo”, così puoi condividere un altro giro con gli stessi amici. Su un giro che ha già un gruppo, Cambia lo sposta su un altro. Un interruttore in Impostazioni, Gruppi e condivisione, “Proponi i gruppi esistenti”, lo spegne.</string>
 </resources>

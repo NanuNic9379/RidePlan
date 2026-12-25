@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.personal.keepUnsavedNavigation
 import io.github.nanunic9379.rideplan.personal.shareKey
 import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
@@ -95,6 +96,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
+import io.github.nanunic9379.rideplan.personal.editSettings
 import io.github.nanunic9379.rideplan.ride.JoinGroupDialog
 import io.github.nanunic9379.rideplan.ride.RideLayers
 import io.github.nanunic9379.rideplan.ride.RoadConditionDetailSheet
@@ -171,7 +173,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.keep_sharing_snackbar
 import io.github.nanunic9379.rideplan.resources.room_share_ended
+import io.github.nanunic9379.rideplan.resources.room_share_stop
 import io.github.nanunic9379.rideplan.resources.plan_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
@@ -229,6 +233,8 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.profile.countsOdometer
+import io.github.nanunic9379.rideplan.resources.auto_ride_name
 import io.github.nanunic9379.rideplan.resources.err_destination_busy
 import io.github.nanunic9379.rideplan.resources.nav_ride_held
 import io.github.nanunic9379.rideplan.resources.crash_report_title
@@ -289,7 +295,21 @@ fun App(
     onOpeningIntroDone: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    // Sharing never outlives the navigation (#199).
+    // Sharing never outlives the navigation (#199), unless it goes on as a timed room sharing (#972).
+    if (liveShare != null) {
+        val keep = store?.data?.settings?.keepSharingAfterNavigation != false
+        val duration = store?.data?.settings?.roomShareDuration ?: io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR
+        // The ride being navigated names the sharing when its group has no name of its own.
+        val navigatedId = rides.savedId
+        val navigatedTitle = store?.data?.rides?.firstOrNull { it.id == navigatedId }?.let { io.github.nanunic9379.rideplan.profile.title(it) }
+        SideEffect {
+            liveShare.keepAfterNavigation = duration.takeIf { keep }
+            liveShare.roomNameOf = { id ->
+                platform?.nostr?.groups?.groupFor(id)?.name?.takeIf { it.isNotBlank() }
+                    ?: navigatedTitle.takeIf { id == navigatedId }
+            }
+        }
+    }
     LaunchedEffect(liveShare, rides.navigating) {
         if (!rides.navigating && liveShare != null) {
             liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
@@ -339,6 +359,19 @@ fun App(
                 if (!groupsOn && (!roomShareOn || !onRide)) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.DISABLED)
             }
             val roomEnded = stringResource(Res.string.room_share_ended)
+            // Sharing went on after navigation (#972): say until when, with a way to stop.
+            val continued = liveShare.continued
+            val continuedText = continued?.let {
+                stringResource(Res.string.keep_sharing_snackbar, it.roomName.orEmpty(), it.endsAtWallMs?.let { wall -> io.github.nanunic9379.rideplan.live.clockText(wall) }.orEmpty())
+            }
+            val stopLabel = stringResource(Res.string.room_share_stop)
+            LaunchedEffect(continued) {
+                if (continued != null && continuedText != null) {
+                    val result = snackbar.showSnackbar(continuedText, actionLabel = stopLabel, duration = androidx.compose.material3.SnackbarDuration.Long)
+                    liveShare.continued = null
+                    if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER)
+                }
+            }
             val stop = liveShare.lastStop
             LaunchedEffect(stop) {
                 if (stop != null && liveShare.lastStopWasRoom) {
@@ -669,6 +702,20 @@ fun App(
                                 ) pendingReport = io.github.nanunic9379.rideplan.personal.PendingReport(id, day, track)
                             }
                         } } else null,
+                        // A quick trip or an unsaved route: the background detection rests while navigating, so its recording is kept here (#978).
+                        onRecordedUnsaved = if (store != null && rides.savedId == null) { recorded ->
+                            val detection = platform?.rideDetection
+                            val recordRides = detection?.active == true
+                            val odometer = detection?.consented == true && store.data.countsOdometer
+                            if (recordRides || odometer) notices.launch {
+                                val now = store.time()
+                                val track = runCatching { recorded.build(now) }.getOrNull() ?: return@launch
+                                val name = getString(Res.string.auto_ride_name, io.github.nanunic9379.rideplan.personal.localRideStamp(track.startedAt))
+                                store.update(durable = true) { data ->
+                                    data.keepUnsavedNavigation(track, name, recordRides, odometer, data.settings.keepBackgroundRoute, now)
+                                }
+                            }
+                        } else null,
                     )
                     }
                     AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
@@ -853,6 +900,8 @@ private fun MapScreen(
     val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(
         friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
         me = friendsFrom, myAlongM = null, route = null,
+        // The group of the ride can change while this screen is kept (#975): listen to the current one.
+        groupKey = rides.savedId?.let { id -> runCatching { rideGroups?.groupFor(id) }.getOrNull() }?.groupId,
     )
     // Members of the groups on their own that are sharing now (#835), one colour per group: only with
     // the Groups switch on, only the groups shown on the map, and never twice the group of the ride on screen.
@@ -1537,6 +1586,9 @@ private fun MapScreen(
                         zones = store?.data?.privateZones.orEmpty(),
                         gpxMode = store?.data?.settings?.gpxMode ?: io.github.nanunic9379.rideplan.ride.GpxMode.BOTH,
                         onGpxMode = { mode -> store?.update { it.copy(settings = it.settings.copy(gpxMode = mode)) } },
+                        offerExistingGroups = store?.data?.settings?.offerExistingGroups == true,
+                        lastGroupId = store?.data?.settings?.lastShareGroupId.orEmpty(),
+                        onGroupUsed = { id -> store?.editSettings { copy(lastShareGroupId = id) } },
                     )
                 }
             },

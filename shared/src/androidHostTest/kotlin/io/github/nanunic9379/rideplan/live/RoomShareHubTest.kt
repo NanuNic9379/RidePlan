@@ -287,6 +287,82 @@ class RoomShareHubTest {
         assertEquals(2, relays.events())
     }
 
+    @Test
+    fun navigationEndKeepsAGroupSharingAsATimedRoomSharing() {
+        hub.keepAfterNavigation = RoomShareDuration.ONE_HOUR
+        hub.roomNameOf = { "Saturday ride" }
+        val seen = mutableListOf<ShareStatus?>()
+        hub.onRoomChange = { seen += it }
+        assertTrue(hub.startSharing("ride-1"))
+        settle()
+        assertFalse(hub.status!!.room)
+        hub.stopSharing(ShareStop.NAVIGATION_ENDED, remember = false)
+        val s = hub.status!!
+        assertTrue(s.room)
+        assertEquals(HOUR, s.endsAtMs)
+        assertEquals("Saturday ride", s.roomName)
+        assertEquals(SharePrecision.EXACT, s.precision)
+        assertEquals(s, hub.continued)
+        assertEquals(listOf<ShareStatus?>(s), seen)
+        advance(HOUR)
+        assertNull(hub.status)
+        assertEquals(ShareStop.EXPIRED, hub.lastStop)
+    }
+
+    @Test
+    fun theFinishAlsoKeepsIt() {
+        hub.keepAfterNavigation = RoomShareDuration.HALF_HOUR
+        hub.startSharing("ride-1")
+        hub.arrived()
+        assertEquals(30 * MIN, hub.status!!.endsAtMs)
+    }
+
+    @Test
+    fun withTheSwitchOffNavigationEndStopsIt() {
+        hub.keepAfterNavigation = null
+        hub.startSharing("ride-1")
+        hub.stopSharing(ShareStop.NAVIGATION_ENDED, remember = false)
+        assertNull(hub.status)
+        assertNull(hub.continued)
+    }
+
+    @Test
+    fun aPrivateZoneStillBlocksAfterTheNavigation() {
+        hub.keepAfterNavigation = RoomShareDuration.ONE_HOUR
+        hub.startSharing("ride-1")
+        settle()
+        hub.stopSharing(ShareStop.NAVIGATION_ENDED, remember = false)
+        hub.onFix(fix(lat = 45.0))
+        settle()
+        assertEquals(0, relays.events(), "nothing leaves a private zone")
+        assertTrue(hub.status!!.inPrivateZone)
+    }
+
+    @Test
+    fun theRiderCanStopItAndTheMaximumStillCaps() {
+        hub.keepAfterNavigation = RoomShareDuration.TONIGHT
+        dayEndMs = 40 * HOUR
+        hub.startSharing("ride-1")
+        hub.stopSharing(ShareStop.NAVIGATION_ENDED, remember = false)
+        assertEquals(RoomSharePolicy.MAX_DURATION_MS, hub.status!!.endsAtMs)
+        hub.stopRoomSharing(ShareStop.BY_RIDER)
+        assertNull(hub.status)
+    }
+
+    @Test
+    fun theDecisionOnNavigationEnd() {
+        for (reason in listOf(ShareStop.NAVIGATION_ENDED, ShareStop.ARRIVED)) {
+            assertEquals(AfterNavigation.CONVERT, SharePolicy.afterNavigation(reason, room = false, keep = true))
+            assertEquals(AfterNavigation.STOP, SharePolicy.afterNavigation(reason, room = false, keep = false))
+            assertEquals(AfterNavigation.UNTOUCHED, SharePolicy.afterNavigation(reason, room = true, keep = true))
+            assertEquals(AfterNavigation.UNTOUCHED, SharePolicy.afterNavigation(reason, room = true, keep = false))
+        }
+        for (reason in listOf(ShareStop.BY_RIDER, ShareStop.MAX_TIME, ShareStop.EXPIRED, ShareStop.DISABLED)) {
+            assertEquals(AfterNavigation.STOP, SharePolicy.afterNavigation(reason, room = false, keep = true))
+            assertEquals(AfterNavigation.STOP, SharePolicy.afterNavigation(reason, room = true, keep = true))
+        }
+    }
+
     private companion object {
         const val MIN = 60_000L
         const val HOUR = 60 * MIN

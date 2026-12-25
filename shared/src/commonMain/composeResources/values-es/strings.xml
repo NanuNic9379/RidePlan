@@ -250,6 +250,7 @@
     <string name="nav_battery_settings">Abrir ajustes de batería</string>
     <string name="nav_battery_help">Consejos para tu móvil</string>
     <string name="nav_exit">Salir</string>
+    <string name="auto_ride_name">Ruta grabada %1$s</string>
     <string name="nav_ride_held">Se abrió una ruta durante la navegación. Se mostrará cuando termine la navegación.</string>
     <string name="nav_mute">Silenciar</string>
     <string name="nav_overview">Ruta</string>
@@ -3687,6 +3688,17 @@
     <string name="groups_ride_group">Grupo: %1$s</string>
     <string name="groups_ride_in_link">%1$s · en el QR y el enlace de esta ruta</string>
     <string name="groups_ride_existing">Usar un grupo existente</string>
+    <string name="group_new_option">Grupo nuevo</string>
+    <string name="group_pick_which">¿Con qué grupo compartir?</string>
+    <string name="group_share_with">Compartir con %1$s</string>
+    <string name="group_change">Cambiar</string>
+    <string name="group_change_title">Cambiar de grupo</string>
+    <string name="group_change_linked_now">vinculado ahora</string>
+    <string name="group_change_note">%1$s ya no verá esta ruta. Quien ya comparte con ellos sigue hasta Parar.</string>
+    <string name="group_change_use">Usar %1$s</string>
+    <string name="group_offer_existing_title">Ofrecer los grupos existentes</string>
+    <string name="group_offer_existing_help">En Rodar juntos, muestra tus grupos junto a Grupo nuevo.</string>
+    <string name="settings_syn_group_offer_existing">grupos existentes, rodar juntos, compartir, cambiar de grupo, elegir grupo, amigos</string>
     <string name="groups_map_title">Grupos en el mapa</string>
     <string name="groups_map_sharing">%1$d comparten</string>
     <string name="groups_map_nobody">Nadie comparte</string>
@@ -3998,4 +4010,10 @@
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Ocultar en esta ruta</string>
     <string name="whats_new_1545_riding_to_you">Cuando un miembro del grupo navega hacia ti, el móvil te lo dice: una notificación y una ficha en el mapa con su nombre y lo que tarda, actualizadas a medida que se acerca. Él sabe que te avisan. Dos interruptores en Ajustes, Grupos y compartir.</string>
+    <string name="keep_sharing_title">Seguir compartiendo tras la navegación</string>
+    <string name="keep_sharing_help">Cuando termina la navegación, compartir con el grupo continúa durante el tiempo elegido (1 hora si no elegiste), dentro del máximo.</string>
+    <string name="settings_syn_keep_sharing">seguir, continuar, compartir, tras navegación, grupo, posición, fin</string>
+    <string name="keep_sharing_snackbar">Sigues compartiendo con %1$s hasta las %2$s</string>
+    <string name="whats_new_1546_keep_sharing">Cuando termina la navegación, tu grupo sigue viéndote el tiempo elegido y puedes parar cuando quieras: notificación, ficha arriba y Parar siguen visibles. Interruptor en Ajustes, Grupos y compartir.</string>
+    <string name="whats_new_1548_existing_groups">Rodar juntos ahora lista los grupos que ya tienes junto a «Grupo nuevo», para compartir otra ruta con los mismos amigos. En una ruta que ya tiene grupo, Cambiar la pasa a otro. Un interruptor en Ajustes, Grupos y compartir, «Ofrecer los grupos existentes», lo desactiva.</string>
 </resources>

@@ -600,6 +600,8 @@ data class AppSettings(
     val goThereSharesWithGroup: Boolean = true,
     /** Let the rider know I am coming when I navigate to a group member (#967). */
     val rideToYouTell: Boolean = true,
+    /** When navigation ends, sharing with the group goes on as a timed room sharing instead of stopping (#972). */
+    val keepSharingAfterNavigation: Boolean = true,
     /** How long a new sharing in a room lasts unless the rider picks another (#617). */
     val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
     /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */
@@ -611,6 +613,10 @@ data class AppSettings(
     val groupLinkRenewal: Boolean = false,
     /** With [groupLinkRenewal]: after a group ride the rider organised, ask whether to make a new link. Off by default. */
     val groupLinkAskAfterRide: Boolean = false,
+    /** "Ride together" lists the groups the rider already has next to "New group", and a ride's group can be changed (#973). Off = only a new group. */
+    val offerExistingGroups: Boolean = true,
+    /** The group a ride was last shared with (#973): where the list in "Ride together" starts. */
+    val lastShareGroupId: String = "",
     /** The rider read the explanation shown before the first sharing in a room (#617). */
     val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */

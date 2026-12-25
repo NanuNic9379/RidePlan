@@ -23,6 +23,16 @@ enum class ShareStop {
     DISABLED,
 }
 
+/** What a sharing in progress does when navigation ends or the finish is reached (#972). */
+enum class AfterNavigation {
+    /** A room sharing (#617): it is not tied to navigation. */
+    UNTOUCHED,
+    /** A sharing started in navigation goes on as a timed room sharing. */
+    CONVERT,
+    /** The sharing ends. */
+    STOP,
+}
+
 /**
  * The rules of live position sharing (#16, #199), without any I/O: how often a position goes out,
  * when sharing stops by itself, and where nothing may be sent.
@@ -62,6 +72,18 @@ object SharePolicy {
         arrived -> ShareStop.ARRIVED
         nowMs - startedAtMs >= MAX_DURATION_MS -> ShareStop.MAX_TIME
         else -> null
+    }
+
+    /**
+     * What to do with a sharing ([room]: a room sharing, #617) when it is asked to stop for [reason]:
+     * only the end of navigation or the finish are special. A sharing started in navigation goes on
+     * as a timed room sharing when [keep] ("Keep sharing after navigation", #972) is on.
+     */
+    fun afterNavigation(reason: ShareStop, room: Boolean, keep: Boolean): AfterNavigation = when {
+        reason != ShareStop.NAVIGATION_ENDED && reason != ShareStop.ARRIVED -> AfterNavigation.STOP
+        room -> AfterNavigation.UNTOUCHED
+        keep -> AfterNavigation.CONVERT
+        else -> AfterNavigation.STOP
     }
 
     /** False when [p] is inside one of the rider's private zones (#6): such a position never leaves the phone. */

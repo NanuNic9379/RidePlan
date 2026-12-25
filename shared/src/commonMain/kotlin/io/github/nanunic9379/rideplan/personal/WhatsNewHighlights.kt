@@ -99,7 +99,9 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1483_elevation
 import io.github.nanunic9379.rideplan.resources.whats_new_1535_settings_pages
 import io.github.nanunic9379.rideplan.resources.whats_new_1545_riding_to_you
+import io.github.nanunic9379.rideplan.resources.whats_new_1546_keep_sharing
 import io.github.nanunic9379.rideplan.resources.whats_new_1547_go_there_shares
+import io.github.nanunic9379.rideplan.resources.whats_new_1548_existing_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -626,10 +628,20 @@ object WhatsNewHighlights {
             1545,
             listOf(Highlight(AppIcons.Person, Res.string.whats_new_1545_riding_to_you)),
         ),
+        // Sharing with the group goes on for a set time when navigation ends, with a switch (#972).
+        WhatsNewRelease(
+            1546,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_1546_keep_sharing)),
+        ),
         // "Go there" on a member's card on the map shares with their group and follows them, behind a switch (#974).
         WhatsNewRelease(
             1547,
             listOf(Highlight(AppIcons.Person, Res.string.whats_new_1547_go_there_shares)),
+        ),
+        // "Ride together" lists the groups you already have next to New group, and a ride's group can be changed, behind a switch (#973).
+        WhatsNewRelease(
+            1548,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_1548_existing_groups)),
         ),
     )
 

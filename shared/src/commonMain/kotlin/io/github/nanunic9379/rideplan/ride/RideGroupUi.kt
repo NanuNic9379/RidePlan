@@ -54,6 +54,17 @@ import io.github.nanunic9379.rideplan.resources.group_link_title
 import io.github.nanunic9379.rideplan.resources.group_link_ask
 import io.github.nanunic9379.rideplan.resources.group_join_text
 import io.github.nanunic9379.rideplan.resources.group_join_title
+import io.github.nanunic9379.rideplan.resources.group_change_linked_now
+import io.github.nanunic9379.rideplan.resources.group_change_note
+import io.github.nanunic9379.rideplan.resources.group_change_title
+import io.github.nanunic9379.rideplan.resources.group_change_use
+import io.github.nanunic9379.rideplan.resources.group_new_option
+import io.github.nanunic9379.rideplan.resources.group_pick_which
+import io.github.nanunic9379.rideplan.resources.groups_people
+import io.github.nanunic9379.rideplan.live.GroupBadge
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.RadioButton
+import org.jetbrains.compose.resources.pluralStringResource
 import io.github.nanunic9379.rideplan.resources.group_leave
 import io.github.nanunic9379.rideplan.resources.group_leave_text
 import io.github.nanunic9379.rideplan.resources.group_leave_title
@@ -72,9 +83,25 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The group key to put in a shared link (#197): the ride's group, created on the first
  * "Ride together"; null when the rider did not choose it or groups are not available here.
+ * With a [choice] (#973) the ride is attached to that group, or to a new one, replacing its earlier link.
  */
-internal fun groupKeyToShare(groups: RideGroups?, savedId: String?, together: Boolean, nickname: String, rideName: String = ""): RideGroupKey? {
+internal fun groupKeyToShare(
+    groups: RideGroups?, savedId: String?, together: Boolean, nickname: String, rideName: String = "",
+    choice: GroupChoice? = null,
+): RideGroupKey? {
     if (!together || groups == null || savedId == null) return null
+    when (choice) {
+        is GroupChoice.Existing -> if (groups.byId(choice.groupId) != null) {
+            groups.attach(savedId, choice.groupId)
+            return groups.byId(choice.groupId)?.groupKey
+        }
+        GroupChoice.New -> {
+            val group = groups.create(rideName, nickname)
+            groups.attach(savedId, group.groupId)
+            return group.groupKey
+        }
+        null -> {}
+    }
     return groups.createOrGet(savedId, nickname, rideName).groupKey
 }
 
@@ -251,4 +278,105 @@ fun GroupLinkRenewalPreview() {
             RenewLinkSheetContent(onMake = {}, onKeep = {})
         }
     }
+}
+
+/**
+ * "Ride together" with groups the rider already has (#973): one row per group (name, how many are in
+ * it) and "New group", single choice. The note says what the ride's earlier group loses.
+ */
+@Composable
+internal fun ExistingGroupChoice(
+    options: List<GroupOption>,
+    choice: GroupChoice,
+    attachedId: String?,
+    attachedName: String?,
+    onChoice: (GroupChoice) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(Res.string.group_pick_which), style = MaterialTheme.typography.titleSmall)
+        options.forEach { o ->
+            GroupChoiceRow(o.name, pluralStringResource(Res.plurals.groups_people, o.people, o.people), choice == GroupChoice.Existing(o.id)) {
+                onChoice(GroupChoice.Existing(o.id))
+            }
+        }
+        GroupChoiceRow(stringResource(Res.string.group_new_option), null, choice == GroupChoice.New) { onChoice(GroupChoice.New) }
+        if (attachedName != null && leavesGroup(attachedId, choice)) {
+            Text(
+                stringResource(Res.string.group_change_note, attachedName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupChoiceRow(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = Touch.Min).clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * "Change group" on a ride that has one (#973): the groups to pick from, the current one marked, what
+ * the old group loses, and the way to go on. Uses the same attach as Groups, "Link a ride".
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ChangeGroupSheet(options: List<GroupOption>, currentId: String, onUse: (String) -> Unit, onDismiss: () -> Unit) {
+    val current = options.firstOrNull { it.id == currentId }
+    var picked by remember { mutableStateOf(currentId) }
+    val pickedName = options.firstOrNull { it.id == picked }?.name.orEmpty()
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(Res.string.group_change_title), style = MaterialTheme.typography.titleLarge)
+            options.forEach { o ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable { picked = o.id },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    RadioButton(selected = picked == o.id, onClick = null)
+                    GroupBadge(o.id, o.name, 36.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(o.name, style = MaterialTheme.typography.bodyLarge)
+                        val people = pluralStringResource(Res.plurals.groups_people, o.people, o.people)
+                        Text(
+                            if (o.id == currentId) people + " · " + stringResource(Res.string.group_change_linked_now) else people,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (current != null) Text(stringResource(Res.string.group_change_note, current.name), style = MaterialTheme.typography.bodyMedium)
+            Button(
+                onClick = { onUse(picked) },
+                enabled = picked != currentId,
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                shape = Radius.Control,
+            ) { Text(stringResource(Res.string.group_change_use, pickedName)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.route_cancel))
+            }
+        }
+    }
+}
+
+/** The groups the rider already has as options (#973), newest first; empty when the switch is off or there are none. */
+@Composable
+internal fun groupOptionsOf(groups: RideGroups?, offer: Boolean): List<GroupOption> {
+    if (!offer || groups == null) return emptyList()
+    return groups.all().map { GroupOption(it.groupId, io.github.nanunic9379.rideplan.live.groupTitle(it), io.github.nanunic9379.rideplan.personal.peopleIn(groups, it.groupId)) }
 }
