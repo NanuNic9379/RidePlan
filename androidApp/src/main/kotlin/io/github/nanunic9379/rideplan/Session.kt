@@ -114,6 +114,8 @@ class Session(app: Application) : AndroidViewModel(app) {
     val prices by lazy { PriceDownloads(app, { store?.data?.settings }, ::metered) }
     /** Per-station petrol prices of the tiles a ride crosses (#743), under the same rules. */
     val stationPrices by lazy { StationPriceDownloads(app, { store?.data?.settings }, ::metered) }
+    /** Elevation tiles for gain and highest point (#84), fetched in the background during navigation. */
+    val elevation by lazy { ElevationDownloads(app, { store?.data?.settings }, ::metered) }
     /** The watch of [watchAutoData] already runs. */
     private var autoDataWatched = false
 

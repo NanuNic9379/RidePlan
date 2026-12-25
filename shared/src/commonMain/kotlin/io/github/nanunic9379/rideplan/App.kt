@@ -609,6 +609,7 @@ fun App(
                         fuelStations = routeActions?.fuelStations,
                         stationPrices = routeActions?.stationPrices,
                         cheapFuel = settings?.cheapFuel == true && settings.autoPrices,
+                        elevationPrefetch = platform?.elevation?.takeIf { settings?.elevationDownload != false }?.prefetch,
                         suggestFuelStops = settings?.suggestFuelStops != false,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         nowPlayingDockPortrait = settings?.nowPlayingDockPortrait.orEmpty(),

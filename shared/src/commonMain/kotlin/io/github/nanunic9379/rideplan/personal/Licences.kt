@@ -49,6 +49,7 @@ object Licences {
         Entry("Ministère de l'Économie, prix des carburants en France (fuel prices in France, per station; compacted and split into tiles by RidePlan)", "Licence Ouverte 2.0", "https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree"),
         Entry("Vosk speech models (downloaded on request)", "Apache-2.0", "https://alphacephei.com/vosk/models"),
         Entry("Weather data by Open-Meteo.com (fetched on request)", "CC BY 4.0", "https://open-meteo.com"),
+        Entry("Terrain data for elevation gain and altitude (Terrain Tiles on AWS: SRTM and other open elevation models; downloaded along a ride, compacted by RidePlan). SRTM and 3DEP courtesy of the U.S. Geological Survey; Copernicus data and information funded by the European Union (EU-DEM); other national sources as listed by Mapzen", "Public domain and open licences per source", "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"),
     )
 }
 

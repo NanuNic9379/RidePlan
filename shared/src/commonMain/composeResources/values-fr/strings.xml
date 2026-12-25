@@ -3937,4 +3937,15 @@
         <item quantity="one">%1$d trajet a été laissé de côté : trop nombreux dans un partage, ou illisible.</item>
         <item quantity="other">%1$d trajets ont été laissés de côté : trop nombreux dans un partage, ou illisibles.</item>
     </plurals>
+    <string name="elevation_download_title">Télécharger les données d’altitude</string>
+    <string name="elevation_download_text">Seulement pendant la navigation, en arrière-plan, le long du trajet : l’app télécharge de petits fichiers publics du relief, un par carré de 1°, sans demande ni barre de progression. Seul le nom du carré est demandé, jamais votre itinéraire. Le dénivelé s’affiche quand les données de la zone sont sur le téléphone.</string>
+    <string name="elevation_show_title">Afficher le dénivelé et l’altitude</string>
+    <string name="elevation_show_text">Dénivelé et point le plus haut sur la fiche du trajet, quand les données du relief de tout l’itinéraire sont sur le téléphone.</string>
+    <string name="elevation_text_title">Inclure dans le texte partagé</string>
+    <string name="elevation_text_text">Ajoute au texte du trajet que vous partagez une ligne avec le dénivelé et le point le plus haut.</string>
+    <string name="settings_syn_elevation">altitude, hauteur, dénivelé, montée, ascension, MNT, relief, pieds</string>
+    <string name="elevation_gain_label">Dénivelé</string>
+    <string name="elevation_max_label">Altitude max.</string>
+    <string name="sheet_elevation">Dénivelé %1$s · Altitude max. %2$s</string>
+    <string name="whats_new_1483_elevation">Le dénivelé et l’altitude max. s’affichent maintenant à côté de la distance et de la durée du trajet, et dans le texte partagé. Les données du relief arrivent en arrière-plan pendant la navigation : sans demande ni barre de progression. Trois réglages dans Réglages, Carte et données.</string>
 </resources>

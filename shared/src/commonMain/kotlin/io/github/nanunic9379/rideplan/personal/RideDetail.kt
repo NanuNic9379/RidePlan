@@ -309,6 +309,7 @@ fun RideDetailPage(
     var sharing by remember { mutableStateOf(false) }
     var renewing by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<DetailSheet?>(null) }
+    val elevation = rememberRideElevation(store.data.settings, saved, platform)
     if (rename) RenameDialog(saved.name.orEmpty(), onDismiss = { rename = false }, onSave = { n -> rename = false; store.update { it.rename(id, n) } })
     if (pickDay) DayPicker(onDismiss = { pickDay = false }, onPick = { day ->
         pickDay = false
@@ -353,7 +354,7 @@ fun RideDetailPage(
             ) {
                 when (open) {
                     DetailSheet.STOPS -> Stops(saved)
-                    DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather, onStopsReplaced = {
+                    DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather, elevation = elevation, onStopsReplaced = {
                         // The ride open on the map takes the new stops, or its next save would bring the old ones back.
                         if (rides.savedId == saved.id) store.data.rides.firstOrNull { it.id == saved.id }?.let { actions?.openRide?.invoke(it.toRide()) }
                     })
@@ -479,6 +480,8 @@ fun RideDetailPage(
                 )
             }
         }
+        // Gain and highest point (#84): only where the terrain data of the whole route is on the phone.
+        elevation?.let { ElevationTiles(it) }
         if (received != null) {
             Button(
                 onClick = { store.update { it.keep(id) } },

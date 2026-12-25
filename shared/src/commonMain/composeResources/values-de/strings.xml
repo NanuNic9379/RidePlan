@@ -3918,4 +3918,15 @@
         <item quantity="one">%1$d Tour wurde weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
         <item quantity="other">%1$d Touren wurden weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
     </plurals>
+    <string name="elevation_download_title">Höhendaten herunterladen</string>
+    <string name="elevation_download_text">Nur während der Navigation, im Hintergrund, entlang der Tour: Die App lädt kleine öffentliche Geländedateien herunter, eine pro 1°-Quadrat, ohne Rückfrage und ohne Fortschrittsbalken. Angefragt wird nur der Name eines Quadrats, nie deine Route. Der Höhenunterschied erscheint, sobald die Daten des Gebiets auf dem Handy sind.</string>
+    <string name="elevation_show_title">Höhenmeter und Höhe anzeigen</string>
+    <string name="elevation_show_text">Höhenmeter und höchster Punkt im Tourenblatt, wenn die Geländedaten der ganzen Route auf dem Handy sind.</string>
+    <string name="elevation_text_title">Im geteilten Text anzeigen</string>
+    <string name="elevation_text_text">Fügt dem geteilten Tourentext eine Zeile mit den Höhenmetern und dem höchsten Punkt hinzu.</string>
+    <string name="settings_syn_elevation">Höhe, Höhenmeter, Anstieg, Steigung, Höhenunterschied, DEM, Gelände, Fuß</string>
+    <string name="elevation_gain_label">Höhenmeter</string>
+    <string name="elevation_max_label">Höchster Punkt</string>
+    <string name="sheet_elevation">Höhenmeter %1$s · Höchster Punkt %2$s</string>
+    <string name="whats_new_1483_elevation">Höhenmeter und höchster Punkt erscheinen jetzt neben Entfernung und Zeit einer Tour und im geteilten Text. Die Geländedaten kommen im Hintergrund, während du navigierst: ohne Rückfrage, ohne Fortschrittsbalken. Drei Schalter unter Einstellungen, Karte und Daten.</string>
 </resources>

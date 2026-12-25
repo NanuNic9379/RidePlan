@@ -42,6 +42,13 @@ import io.github.nanunic9379.rideplan.resources.defer_details_text
 import io.github.nanunic9379.rideplan.resources.defer_details_wifi_text
 import io.github.nanunic9379.rideplan.resources.defer_details_wifi_title
 import io.github.nanunic9379.rideplan.resources.defer_details_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_elevation
+import io.github.nanunic9379.rideplan.resources.elevation_text_text
+import io.github.nanunic9379.rideplan.resources.elevation_text_title
+import io.github.nanunic9379.rideplan.resources.elevation_show_text
+import io.github.nanunic9379.rideplan.resources.elevation_show_title
+import io.github.nanunic9379.rideplan.resources.elevation_download_text
+import io.github.nanunic9379.rideplan.resources.elevation_download_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_defer_details
 import io.github.nanunic9379.rideplan.resources.settings_syn_defer_details_wifi
 import io.github.nanunic9379.rideplan.resources.background_data_title
@@ -404,6 +411,18 @@ object SettingEntries {
         "wifi_only", SettingsSection.MAPS, Res.string.wifi_only, Res.string.wifi_only_text, Res.string.settings_syn_wifi_only,
         toggle = switchOf({ it.wifiOnly }) { copy(wifiOnly = it) },
     )
+    val ElevationDownload = SettingEntry(
+        "elevation_download", SettingsSection.MAPS, Res.string.elevation_download_title, Res.string.elevation_download_text, Res.string.settings_syn_elevation,
+        toggle = switchOf({ it.elevationDownload }) { copy(elevationDownload = it) },
+    )
+    val ElevationShow = SettingEntry(
+        "elevation_show", SettingsSection.MAPS, Res.string.elevation_show_title, Res.string.elevation_show_text, Res.string.settings_syn_elevation,
+        toggle = switchOf({ it.elevationOnSheet }) { copy(elevationOnSheet = it) },
+    )
+    val ElevationText = SettingEntry(
+        "elevation_text", SettingsSection.MAPS, Res.string.elevation_text_title, Res.string.elevation_text_text, Res.string.settings_syn_elevation,
+        toggle = switchOf({ it.elevationInText }) { copy(elevationInText = it) },
+    )
     val DeferDetails = SettingEntry(
         "defer_details", SettingsSection.MAPS, Res.string.defer_details_title, Res.string.defer_details_text, Res.string.settings_syn_defer_details,
         toggle = switchOf({ it.deferNavigationDetails }) { copy(deferNavigationDetails = it) },
@@ -496,7 +515,7 @@ object SettingEntries {
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
-        MapData, WifiOnly, DeferDetails, DeferDetailsWifi, AutoData, BackgroundData, PhotoSpots,
+        MapData, WifiOnly, ElevationDownload, ElevationShow, ElevationText, DeferDetails, DeferDetailsWifi, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
         ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, Nostr, Moderation,

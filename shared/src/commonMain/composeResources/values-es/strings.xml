@@ -3937,4 +3937,15 @@
         <item quantity="one">%1$d ruta se dejó fuera: demasiadas en un envío o no se pudo leer.</item>
         <item quantity="other">%1$d rutas se dejaron fuera: demasiadas en un envío o no se pudieron leer.</item>
     </plurals>
+    <string name="elevation_download_title">Descargar datos de altitud</string>
+    <string name="elevation_download_text">Solo durante la navegación, en segundo plano, a lo largo de la ruta: la app descarga pequeños archivos públicos del terreno, uno por cada cuadrado de 1°, sin avisos ni barra de progreso. Solo se pide el nombre del cuadrado, nunca tu ruta. El desnivel aparece cuando los datos de la zona están en el teléfono.</string>
+    <string name="elevation_show_title">Mostrar desnivel y altitud</string>
+    <string name="elevation_show_text">Desnivel y punto más alto en la ficha de la ruta, cuando los datos del terreno de toda la ruta están en el teléfono.</string>
+    <string name="elevation_text_title">Incluir en el texto compartido</string>
+    <string name="elevation_text_text">Añade al texto de la ruta que compartes una línea con el desnivel y el punto más alto.</string>
+    <string name="settings_syn_elevation">altitud, altura, desnivel, subida, ascenso, DEM, terreno, pies</string>
+    <string name="elevation_gain_label">Desnivel</string>
+    <string name="elevation_max_label">Altitud máxima</string>
+    <string name="sheet_elevation">Desnivel %1$s · Altitud máxima %2$s</string>
+    <string name="whats_new_1483_elevation">El desnivel y la altitud máxima ahora aparecen junto a la distancia y el tiempo de la ruta, y en el texto que compartes. Los datos del terreno llegan en segundo plano mientras navegas: sin avisos ni barra de progreso. Tres interruptores en Ajustes, Mapa y datos.</string>
 </resources>

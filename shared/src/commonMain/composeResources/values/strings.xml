@@ -3919,4 +3919,15 @@
         <item quantity="one">%1$d ride was left out: too many in one share, or not readable.</item>
         <item quantity="other">%1$d rides were left out: too many in one share, or not readable.</item>
     </plurals>
+    <string name="elevation_download_title">Download elevation data</string>
+    <string name="elevation_download_text">Only during navigation, in the background, along the ride: the app downloads small public terrain files, one per 1° square, with no prompt and no progress bar. Only the name of a square is requested, never your route. The gain shows once the area's data is on the phone.</string>
+    <string name="elevation_show_title">Show elevation gain and altitude</string>
+    <string name="elevation_show_text">Elevation gain and highest point on the ride sheet, when the terrain data of the whole route is on the phone.</string>
+    <string name="elevation_text_title">Include in shared text</string>
+    <string name="elevation_text_text">Adds one line with the elevation gain and the highest point to the ride text you share.</string>
+    <string name="settings_syn_elevation">elevation, altitude, climb, gain, ascent, height, DEM, terrain, feet</string>
+    <string name="elevation_gain_label">Elevation gain</string>
+    <string name="elevation_max_label">Max altitude</string>
+    <string name="sheet_elevation">Elevation gain %1$s · Max altitude %2$s</string>
+    <string name="whats_new_1483_elevation">Elevation gain and max altitude now show next to the distance and time of a ride, and in the text you share. The terrain data comes in the background while you navigate: no prompts, no progress bar. Three switches in Settings, Map and data.</string>
 </resources>

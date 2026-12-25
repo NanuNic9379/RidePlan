@@ -290,6 +290,8 @@ object RideSheet {
         /** "The route avoids Passo X." (#79), the road's name or [unnamedRoad]; null leaves the lines out. */
         val avoiding: ((road: String) -> String)? = null,
         val unnamedRoad: String = "",
+        /** "Elevation gain +1,240 m · Max altitude 2,757 m" (#84), the figures already written; null leaves the line out. */
+        val elevation: ((ElevationStats) -> String)? = null,
     )
 
     /**
@@ -314,6 +316,8 @@ object RideSheet {
         unpavedKm: Double? = ride.route?.unpavedKm,
         /** The ride day already written ("Sunday, Nov 30, 2026", #79); null when it has none. */
         day: String? = null,
+        /** The elevation gain and highest point (#84); null (not known, or the rider turned it off) leaves the line out. */
+        elevation: ElevationStats? = null,
     ): String {
         val table = Timetable.of(ride, km, seconds, legs)
         val sb = StringBuilder()
@@ -327,6 +331,7 @@ object RideSheet {
             .append(labels.totals(labels.duration(table.ridingSeconds), labels.duration(table.totalSeconds)))
             .append('\n')
         roadsLine(labels, km, tollKm, unpavedKm)?.let { sb.append(it).append('\n') }
+        elevation?.let { e -> labels.elevation?.invoke(e) }?.let { sb.append(it).append('\n') }
         // Like a stop's name, a road avoided inside a private zone (#6) is not written.
         val avoided = ride.avoid.filterNot { a -> a.area.any { p -> zones.any { it.contains(p) } } }
         labels.avoiding?.let { line -> avoided.forEach { sb.append(line(it.name ?: labels.unnamedRoad)).append('\n') } }

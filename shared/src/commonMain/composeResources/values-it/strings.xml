@@ -3918,4 +3918,15 @@
         <item quantity="one">%1$d giro è stato lasciato fuori: troppi in una condivisione, o non leggibile.</item>
         <item quantity="other">%1$d giri sono stati lasciati fuori: troppi in una condivisione, o non leggibili.</item>
     </plurals>
+    <string name="elevation_download_title">Scarica i dati di altitudine</string>
+    <string name="elevation_download_text">Solo durante la navigazione, in background, lungo il giro: l'app scarica piccoli file pubblici del terreno, uno per ogni quadrato di 1°, senza richieste né barre di avanzamento. Viene richiesto solo il nome del quadrato, mai il tuo percorso. Il dislivello compare quando i dati della zona sono sul telefono.</string>
+    <string name="elevation_show_title">Mostra dislivello e altitudine</string>
+    <string name="elevation_show_text">Dislivello e punto più alto nella scheda del giro, quando i dati del terreno di tutto il percorso sono sul telefono.</string>
+    <string name="elevation_text_title">Includi nel testo condiviso</string>
+    <string name="elevation_text_text">Aggiunge al testo del giro che condividi una riga con il dislivello e il punto più alto.</string>
+    <string name="settings_syn_elevation">altitudine, quota, dislivello, salita, altezza, DEM, terreno, piedi</string>
+    <string name="elevation_gain_label">Dislivello</string>
+    <string name="elevation_max_label">Quota massima</string>
+    <string name="sheet_elevation">Dislivello %1$s · Quota massima %2$s</string>
+    <string name="whats_new_1483_elevation">Dislivello e quota massima ora compaiono accanto a distanza e tempo del giro e nel testo che condividi. I dati del terreno arrivano in background mentre navighi: nessuna richiesta, nessuna barra. Tre interruttori in Impostazioni, Mappa e dati.</string>
 </resources>

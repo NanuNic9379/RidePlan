@@ -96,6 +96,8 @@ class PlatformActions(
      * offline or on an error. Null = not offered on this platform.
      */
     val fetchWeather: (suspend (String) -> String)? = null,
+    /** Elevation gain and highest point from DEM tiles on the phone (#84); null = not offered on this platform. */
+    val elevation: ElevationActions? = null,
     /**
      * Track mode (#476): one plain GET of an Overpass URL built by
      * [io.github.nanunic9379.rideplan.log.CircuitCheck.url], returning the body; throws when
@@ -487,4 +489,15 @@ class PickedFile(val name: String, val text: String)
 class RoadReportFileActions(
     val save: (name: String, text: String, done: (Boolean) -> Unit) -> Unit,
     val pick: (done: (PickedFile?) -> Unit) -> Unit,
+)
+
+/**
+ * Elevation data (#84). [stats] reads only the tiles already on the phone and returns null unless
+ * every point of the route is covered. [prefetch] starts the silent background download of the tiles a
+ * route needs (only their names are requested), at most one run at a time; it never throws, shows
+ * nothing and does nothing when the rider's switch is off or the network is not allowed.
+ */
+class ElevationActions(
+    val stats: suspend (List<io.github.nanunic9379.rideplan.ride.LatLon>) -> io.github.nanunic9379.rideplan.ride.ElevationStats?,
+    val prefetch: suspend (List<io.github.nanunic9379.rideplan.ride.LatLon>) -> Unit,
 )
