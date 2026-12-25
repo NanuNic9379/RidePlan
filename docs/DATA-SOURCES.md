@@ -240,7 +240,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   Not used: Austria (E-Control's Spritpreisrechner FAQ says its data may not be reused by third-party
   apps or sites, and there is no official API or terms), Germany (Tankerkoenig needs a key) and
   Slovenia (goriva.si allows reuse with credit, but its API needs an account and key from the ministry,
-  and its station prices carry no date,
+  and its station prices carry no date),
   Croatia (the ministry's price finder mzoe-gor.hr serves a public `data.gz` with coordinates, but it
   has no date on any price, no stated terms of reuse and no data.gov.hr dataset), Greece (only daily
   PDF averages, no per-station data), Denmark (no national register: each brand runs its own API with
