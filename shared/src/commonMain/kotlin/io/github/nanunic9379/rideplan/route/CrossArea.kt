@@ -309,8 +309,9 @@ object CrossArea {
         val ringA = a.ringOf(around)
         val ringB = b.ringOf(around)
         val picked = ArrayList<LatLon>()
-        val candidates = listOf(LAND_FAR_KM, LAND_MARGIN_KM, 0.0).firstNotNullOfOrNull { m -> deepOf(a, b, m).takeIf { it.isNotEmpty() } }.orEmpty()
-            .filter { it.ringA == ringA && it.ringB == ringB }
+        // The ring filter comes before the choice of margin: places far from the coast on another piece do not count.
+        val candidates = listOf(LAND_FAR_KM, LAND_MARGIN_KM, 0.0)
+            .firstNotNullOfOrNull { m -> deepOf(a, b, m).filter { it.ringA == ringA && it.ringB == ringB }.takeIf { it.isNotEmpty() } }.orEmpty()
             .map { it.at to distanceKm(around, it.at) }
             .filter { (_, d) -> d <= ALTERNATIVE_RADIUS_KM }
             .sortedBy { it.second }
