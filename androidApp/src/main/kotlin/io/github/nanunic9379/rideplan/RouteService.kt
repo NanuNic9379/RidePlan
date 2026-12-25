@@ -155,6 +155,8 @@ class RouteService(context: Context) {
 
     /** Guards the ledger and each area's installed.txt between a download and a cleanup. */
     private val packLock = Any()
+    /** One download of an area at a time (#906): they share its staging folder, tile lists and installed.txt. */
+    private val areaLocks = AreaLocks<String>()
 
     /** Packs a download is installing right now: no cleanup touches them (#418). */
     private val installing = java.util.concurrent.ConcurrentHashMap.newKeySet<PackRef>()
@@ -372,7 +374,10 @@ class RouteService(context: Context) {
      * [releaseAndClean] once nothing needs them. Null: the rider asked, they stay (#266 aside).
      * Progress counts the bytes of all packs together and never goes back.
      */
-    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
+    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) =
+        areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
+
+    private fun downloadLocked(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
         if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
