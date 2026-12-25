@@ -412,6 +412,7 @@ class RouteService(context: Context) {
                     val hashed = DigestInputStream(RouteStream.CountingStream(raw) { n -> synchronized(tally) { tally.update(pack.id, n) } }, digest)
                     // Do not close the zip stream: it would close the source before the hash is complete.
                     val zip = ZipInputStream(hashed)
+                    var unpacked = 0L
                     while (true) {
                         if (!active()) throw CancellationException()
                         val entry = zip.nextEntry ?: break
@@ -420,7 +421,7 @@ class RouteService(context: Context) {
                         if (!TILE.matches(entry.name)) throw RouteException(RouteError.CHECKSUM, entry.name.take(40))
                         val out = File(packStaging, entry.name)
                         out.parentFile?.mkdirs()
-                        out.outputStream().buffered(1 shl 16).use { zip.copyTo(it, 1 shl 16) }
+                        unpacked += out.outputStream().buffered(1 shl 16).use { RouteStream.copyCapped(zip, it, alreadyWritten = unpacked) }
                     }
                     val buf = ByteArray(1 shl 16)
                     while (hashed.read(buf) >= 0) Unit
@@ -666,7 +667,7 @@ class RouteService(context: Context) {
 
     /**
      * Closures and speed cameras (#13) of one area, from its Release ([base]), checked with the
-     * manifest's SHA-256 when it lists one, otherwise kept only if the file reads correctly. Never
+     * manifest's SHA-256: a manifest that lists none gets no road notes. Never
      * fatal: without it the ride routes the same and nothing is said about closures or cameras.
      */
     private fun downloadRoadNotes(area: AreaFiles, base: String, cells: RoutingCells?) {
@@ -674,12 +675,11 @@ class RouteService(context: Context) {
         val part = File(area.root, RoadNotes.FILE + ".part")
         try {
             area.root.mkdirs()
-            val listed = cells?.roadNotes
-            val bytes = get(base + (listed?.file ?: RoadNotes.FILE)).use { RouteStream.readCapped(it, RoadNotes.MAX_BYTES) }
-            if (listed != null) {
-                val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-                if (!listed.accepts(bytes.size.toLong(), sha)) return
-            }
+            // No checksum in the manifest, no file: an unverified download is never installed.
+            val listed = cells?.roadNotes ?: return
+            val bytes = get(base + listed.file).use { RouteStream.readCapped(it, RoadNotes.MAX_BYTES) }
+            val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            if (!listed.accepts(bytes.size.toLong(), sha)) return
             RoadNotes.parse(bytes.decodeToString())
             part.writeBytes(bytes)
             area.notes.delete()
