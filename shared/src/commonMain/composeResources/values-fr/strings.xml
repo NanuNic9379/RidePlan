@@ -490,8 +490,12 @@
     <string name="wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
     <string name="defer_details_title">Télécharger les détails de navigation plus tard</string>
-    <string name="defer_details_text">Les données routières pour calculer l’itinéraire viennent d’abord ; les routes locales le long de l’itinéraire suivent en arrière-plan pendant que vous roulez. Désactivé : tout est téléchargé avant l’affichage de l’itinéraire.</string>
+    <string name="defer_details_text">L’itinéraire et les zones autour des étapes d’abord, pour partir tout de suite. Le reste arrive en arrière-plan.</string>
     <string name="settings_syn_defer_details">détails de navigation, routes locales, itinéraire d’abord, téléchargement, plus tard, plus rapide</string>
+    <string name="defer_details_wifi_title">Wi-Fi uniquement</string>
+    <string name="defer_details_wifi_text">Le téléchargement en arrière-plan attend un réseau Wi-Fi.</string>
+    <string name="defer_details_off_note">Désactivé : le trajet est entièrement téléchargé avant de pouvoir partir, comme avant.</string>
+    <string name="settings_syn_defer_details_wifi">wifi, wi-fi, wifi uniquement, données mobiles, réseau cellulaire, détails de navigation, arrière-plan</string>
     <string name="route_auto_fetching">Récupération des données routières pour %1$s… %2$s sur %3$s</string>
     <string name="auto_data_title">Données routières automatiques</string>
     <string name="auto_data_text">Ce dont la balade a besoin est téléchargé pendant le calcul de l’itinéraire, et supprimé à la fermeture de la balade</string>
@@ -2824,6 +2828,12 @@
     <string name="road_data_download_now">Télécharger maintenant</string>
     <string name="road_data_downloading_bg">Téléchargement des données routières · %1$s</string>
     <string name="road_data_ready">Données routières prêtes. Ce trajet fonctionne hors ligne.</string>
+    <string name="route_first_ready_title">Itinéraire prêt</string>
+    <string name="route_first_ready_text">Vous pouvez déjà partir : la route et les étapes sont sur le téléphone.</string>
+    <string name="route_first_details_title">Détails de navigation en cours de chargement</string>
+    <string name="route_first_details_progress">Se poursuit en arrière-plan · %1$s sur %2$s</string>
+    <string name="route_first_done_title">Prêt même sans signal</string>
+    <string name="route_first_done_text">Itinéraire, zones autour des étapes et détails de navigation · %1$s</string>
     <string name="road_data_missing_title">Les données routières ne sont pas prêtes</string>
     <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur votre téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
     <string name="road_data_missing_later">Pas maintenant</string>

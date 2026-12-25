@@ -10,6 +10,14 @@ sealed interface RoadDataStatus {
         val percent: Int get() = if (total <= 0) 0 else (done * 100 / total).toInt().coerceIn(0, 100)
     }
 
+    /** The route and the stops' surroundings are on the phone; the navigation details (#898) load in the background. */
+    data class Details(val done: Long, val total: Long) : RoadDataStatus {
+        val percent: Int get() = if (total <= 0) 0 else (done * 100 / total).toInt().coerceIn(0, 100)
+    }
+
+    /** Route, surroundings and navigation details (#898, [bytes] of details) are all on the phone. */
+    data class DetailsReady(val bytes: Long) : RoadDataStatus
+
     /** Too big for mobile data: it starts on Wi-Fi. */
     data class WaitingForWifi(val bytes: Long) : RoadDataStatus
 

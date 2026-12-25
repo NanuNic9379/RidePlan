@@ -368,6 +368,11 @@ data class AppSettings(
      * the automatic road data: see [routeFirst].
      */
     val deferNavigationDetails: Boolean = true,
+    /**
+     * The background download of the navigation details (#898) waits for a network that is not
+     * metered. Only matters while [deferNavigationDetails] is on.
+     */
+    val deferDetailsWifiOnly: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
     /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */

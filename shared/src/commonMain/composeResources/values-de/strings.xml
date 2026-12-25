@@ -489,8 +489,12 @@
     <string name="wifi_only">Nur über WLAN laden</string>
     <string name="wifi_only_text">Straßendaten können Dutzende MB groß sein: im Mobilfunknetz fragt die App vorher</string>
     <string name="defer_details_title">Navigationsdetails später laden</string>
-    <string name="defer_details_text">Zuerst kommen die Straßendaten zur Routenberechnung; die Nebenstraßen entlang der Route folgen im Hintergrund während der Fahrt. Aus: alles wird geladen, bevor die Route erscheint.</string>
+    <string name="defer_details_text">Zuerst kommen die Strecke und die Gebiete um deine Stopps, damit du sofort losfahren kannst. Der Rest folgt im Hintergrund.</string>
     <string name="settings_syn_defer_details">Navigationsdetails, Nebenstraßen, Route zuerst, Download, später, schneller</string>
+    <string name="defer_details_wifi_title">Nur über WLAN</string>
+    <string name="defer_details_wifi_text">Der Hintergrund-Download wartet auf ein WLAN.</string>
+    <string name="defer_details_off_note">Aus: die Tour wird vollständig geladen, bevor du losfahren kannst, wie bisher.</string>
+    <string name="settings_syn_defer_details_wifi">wlan, wifi, wi-fi, nur wlan, mobile daten, mobilfunk, navigationsdetails, hintergrund</string>
     <string name="route_auto_fetching">Hole Straßendaten für %1$s… %2$s von %3$s</string>
     <string name="auto_data_title">Straßendaten automatisch holen</string>
     <string name="auto_data_text">Was eine Tour braucht, wird beim Berechnen der Route geladen und beim Schließen der Tour entfernt</string>
@@ -2813,6 +2817,12 @@
     <string name="road_data_download_now">Jetzt herunterladen</string>
     <string name="road_data_downloading_bg">Straßendaten werden geladen · %1$s</string>
     <string name="road_data_ready">Straßendaten bereit. Diese Tour funktioniert offline.</string>
+    <string name="route_first_ready_title">Route bereit</string>
+    <string name="route_first_ready_text">Du kannst schon losfahren: Straße und Stopps sind auf dem Handy.</string>
+    <string name="route_first_details_title">Navigationsdetails werden geladen</string>
+    <string name="route_first_details_progress">Läuft im Hintergrund weiter · %1$s von %2$s</string>
+    <string name="route_first_done_title">Auch ohne Empfang bereit</string>
+    <string name="route_first_done_text">Route, Gebiete um die Stopps und Navigationsdetails · %1$s</string>
     <string name="road_data_missing_title">Straßendaten sind noch nicht bereit</string>
     <string name="road_data_missing_text">Diese Tour braucht Straßendaten, die noch nicht auf deinem Handy sind. Ohne sie kann die Navigation nicht starten. Jetzt herunterladen?</string>
     <string name="road_data_missing_later">Jetzt nicht</string>

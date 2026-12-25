@@ -59,6 +59,12 @@ import io.github.nanunic9379.rideplan.resources.route_detour_long
 import io.github.nanunic9379.rideplan.resources.road_data_download_now
 import io.github.nanunic9379.rideplan.resources.road_data_downloading_bg
 import io.github.nanunic9379.rideplan.resources.road_data_ready
+import io.github.nanunic9379.rideplan.resources.route_first_details_progress
+import io.github.nanunic9379.rideplan.resources.route_first_details_title
+import io.github.nanunic9379.rideplan.resources.route_first_done_text
+import io.github.nanunic9379.rideplan.resources.route_first_done_title
+import io.github.nanunic9379.rideplan.resources.route_first_ready_text
+import io.github.nanunic9379.rideplan.resources.route_first_ready_title
 import io.github.nanunic9379.rideplan.resources.road_data_waiting_wifi
 import io.github.nanunic9379.rideplan.resources.route_download
 import io.github.nanunic9379.rideplan.resources.route_downloading
@@ -237,8 +243,11 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null, 
         label = "route",
     ) { shown ->
         when (shown) {
-            RouteState.Idle -> if (background is RoadDataStatus.Ready) {
-                Text(stringResource(Res.string.road_data_ready), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            RouteState.Idle -> when (background) {
+                is RoadDataStatus.Ready ->
+                    Text(stringResource(Res.string.road_data_ready), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                is RoadDataStatus.Details, is RoadDataStatus.DetailsReady -> RouteFirstStatus(background)
+                else -> Unit
             }
             RouteState.Checking -> Waiting(stringResource(Res.string.route_checking))
             RouteState.Computing -> Waiting(stringResource(Res.string.route_computing))
@@ -364,6 +373,42 @@ fun RoadDataStatesPreview() {
         WifiWaitCard(212_000_000, onDownloadNow = {})
         BackgroundDownload(RoadDataStatus.Downloading(89_000_000, 212_000_000))
         Text(stringResource(Res.string.road_data_ready), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RouteFirstStatus(RoadDataStatus.Details(38_000_000, 91_000_000))
+        RouteFirstStatus(RoadDataStatus.DetailsReady(91_000_000))
+    }
+}
+
+/**
+ * Route first (#898): the route is ready and the navigation details load in the background
+ * ([RoadDataStatus.Details]), then everything is on the phone ([RoadDataStatus.DetailsReady]).
+ */
+@Composable
+internal fun RouteFirstStatus(status: RoadDataStatus) {
+    val loading = status as? RoadDataStatus.Details
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(if (loading != null) Res.string.route_first_ready_title else Res.string.route_first_done_title),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        if (loading != null) {
+            Text(stringResource(Res.string.route_first_ready_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.route_first_details_title), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text("${loading.percent}%", style = MaterialTheme.typography.bodyMedium)
+            }
+            LinearProgressIndicator(progress = { loading.percent / 100f }, modifier = Modifier.fillMaxWidth())
+            Text(
+                stringResource(Res.string.route_first_details_progress, formatBytes(loading.done), formatBytes(loading.total)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (status is RoadDataStatus.DetailsReady) {
+            Text(
+                stringResource(Res.string.route_first_done_text, formatBytes(status.bytes)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

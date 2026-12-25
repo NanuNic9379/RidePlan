@@ -24,6 +24,7 @@ import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.RideMap
+import io.github.nanunic9379.rideplan.route.RoadDataStatus
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import kotlinx.coroutines.CancellationException
@@ -304,6 +305,10 @@ class Session(app: Application) : AndroidViewModel(app) {
         var published: List<PublishedArea>? = null
         val whole = AutoData.sample(ride.track)
         fun width() = PackProgress.width(store?.data?.settings?.parallelDownloads != false)
+        // The details of the whole route (#898): bytes to fetch at the start and fetched so far, for the card of the saved ride.
+        val boardId = rides.savedId
+        var detailsTotal: Long? = null
+        var detailsDone = 0L
         return { stretch ->
             withContext(Dispatchers.IO) {
                 val defer = store?.data?.settings?.routeFirst != false
@@ -325,15 +330,30 @@ class Session(app: Application) : AndroidViewModel(app) {
                 if (!routeData()) return@withContext false
                 if (!defer) return@withContext true
                 // The local roads along the stretch, for rerouting after a wrong turn; none to fetch in the old data format.
+                // The card of the saved ride says how far they are (#898): the total is counted over the whole route, once.
+                val total = detailsTotal ?: router.detailsAlong(ride.track).sumOf { it.bytes }.also { detailsTotal = it }
+                if (total > 0 && detailsDone < total) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.Details(detailsDone, total)) }
+                // On a metered network they wait when the rider wants Wi-Fi for them.
+                if (!AutoData.detailsAllowed(store?.data?.settings?.deferDetailsWifiOnly != false, metered())) return@withContext false
                 for (plan in router.detailsAlong(stretch.points)) {
                     if (autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
                     // A build replaced since the phone got it has no Release any more: skip it, the update brings the new one.
                     try {
-                        router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = width())
+                        val before = detailsDone
+                        var last = -1
+                        router.download(plan, isActive = { isActive }, progress = { done ->
+                            val status = RoadDataStatus.Details(before + done, total)
+                            if (status.percent != last) {
+                                last = status.percent
+                                boardId?.let { RoadDataBoard.set(it, status) }
+                            }
+                        }, holder = AutoData.NAVIGATION, parallel = width())
+                        detailsDone = before + plan.bytes
                     } catch (e: RouteException) {
                         if (e.cause !is RouteService.NotFound) throw e
                     }
                 }
+                if (total > 0 && router.detailsAlong(ride.track).isEmpty()) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.DetailsReady(total)) }
                 true
             }
         }
