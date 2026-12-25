@@ -48,7 +48,6 @@ object RidingToYou {
     fun arrived(distanceM: Int, etaSeconds: Int?): Boolean =
         distanceM <= ARRIVED_M || (etaSeconds != null && etaSeconds < ARRIVED_ETA_S)
 
-    /** The nearest in time first, the ones without an estimate by distance after them. */
     /** The zoom at which both points fit on a phone-wide map with some air around them, 4..16. */
     fun fitZoom(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
         val midLat = (aLat + bLat) / 2
@@ -57,6 +56,7 @@ object RidingToYou {
         return (kotlin.math.ln(360.0 / span) / kotlin.math.ln(2.0)).coerceIn(4.0, 16.0)
     }
 
+    /** The nearest in time first, the ones without an estimate by distance after them. */
     internal fun nearestFirst(): Comparator<RidingNotice> =
         compareBy<RidingNotice> { it.etaSeconds ?: Int.MAX_VALUE }.thenBy { it.distanceM }
 }
