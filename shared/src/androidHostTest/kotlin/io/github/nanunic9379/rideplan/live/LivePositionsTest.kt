@@ -178,6 +178,57 @@ class LivePositionsTest {
     private val milan = LiveFix(lat = 45.464211, lon = 9.190123, speedKmh = 63.4, headingDeg = 92.0)
 
     @Test
+    fun aRidingToNoticeReachesOnlyTheTargetAndIsClearedAfterwards() = runBlocking {
+        val fake = FakeRelays()
+        val anna = member(fake, "Anna")
+        val marco = member(fake, "Marco")
+        val luca = member(fake, "Luca")
+        val marcoInbox = marco.inbox()
+        val lucaInbox = luca.inbox()
+        listOf(anna, marco, luca).forEach { it.awaitConnected() }
+
+        anna.send(milan)
+        assertNull(marcoInbox.next().ridingToMe, "a position says nothing about who it rides to")
+        assertNull(lucaInbox.next().ridingToMe)
+
+        assertEquals(2, anna.sendRidingTo(marco.rider, RidingToMe(725, 8400)))
+        val told = marcoInbox.next()
+        assertEquals(anna.rider, told.rider)
+        assertEquals(RidingToMe(725, 8400), told.ridingToMe)
+        // Luca, with the same group key, hears nothing of it: the next thing he gets is the marker.
+        lucaInbox.nothingBefore(anna)
+        // What the relays carry names nobody: not Marco, not in a tag, not in the clear.
+        val notice = fake.publishedEvents().first { it.kind == RidingToCodec.KIND }
+        assertFalse(marco.rider in notice.toJson())
+
+        assertEquals(2, anna.sendRidingTo(marco.rider, null))
+        marcoInbox.next() // the marker position
+        assertNull(marcoInbox.next().ridingToMe, "cleared")
+    }
+
+    @Test
+    fun aRidingToNoticeDoesNotFreshenThePosition() = runBlocking {
+        val fake = FakeRelays()
+        val anna = member(fake, "Anna")
+        val marco = member(fake, "Marco")
+        val feed = Channel<FriendPosition>(Channel.UNLIMITED)
+        val before = marco.relayCollectors.value
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var t = 1_000L
+            marco.friendPositions { t.also { t += 5_000 } }.collect { feed.send(it) }
+        }
+        withTimeout(20_000) { marco.relayCollectors.first { it > before } }
+        listOf(anna, marco).forEach { it.awaitConnected() }
+        anna.send(milan)
+        val first = withTimeout(20_000) { feed.receive() }
+        anna.sendRidingTo(marco.rider, RidingToMe(60, 900))
+        val again = withTimeout(20_000) { feed.receive() }
+        assertEquals(first.sequence, again.sequence)
+        assertEquals(first.receivedAtMs, again.receivedAtMs)
+        assertEquals(RidingToMe(60, 900), again.ridingToMe)
+    }
+
+    @Test
     fun positionsReachTheGroupAndRelaysSeeOnlyCiphertext() = runBlocking {
         val fake = FakeRelays()
         val alice = member(fake, "Alice")
