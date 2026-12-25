@@ -185,8 +185,9 @@ Attribution: the app's Licences page credits "Ministere de l'Economie, prix des 
 flux instantane" (Licence Ouverte 2.0) and states the changes above; `index.json` repeats the source,
 licence and changes.
 - Attribution: the app's Licences page credits MIMIT (IODL 2.0) and states the changes listed above;
-  `index.json` repeats them in `sources` and `attribution`. Italy and France
-  only: Spain, Germany and Austria are not used until their licences are clear.
+  `index.json` repeats them in `sources` and `attribution`. Italy, France,
+  Spain and Portugal only: Germany is not used (Tankerkoenig needs a key) and Austria forbids reuse
+  (E-Control's Spritpreisrechner FAQ).
 
 ## Running it locally
 

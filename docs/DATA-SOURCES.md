@@ -237,8 +237,8 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   relying on it. Published as 1-degree tiles under `stations/pt/`. Changes made: 95 petrol only,
   brand tidied, coordinates rounded to 1e-5 degrees, rows with an implausible price or position,
   older than 14 days or far from the national median dropped, tiled. Read by `data/prices.py`.
-  Not used: Austria (E-Control answers
-  only per query with the cheapest stations, no bulk data) and Germany (Tankerkoenig needs a key).
+  Not used: Austria (E-Control's Spritpreisrechner FAQ says its data may not be reused by third-party
+  apps or sites, and there is no official API or terms) and Germany (Tankerkoenig needs a key).
 * **Toll rates**: `data/toll-rates.json`, kept by hand. No operator publishes motorcycle rates as
   open data; every row carries its date and a source note, most are marked "approximate"
   (`data/PRICES.md`). Rates are facts, but see the gaps below.
