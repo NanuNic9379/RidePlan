@@ -51,6 +51,8 @@ class LiveShareHubTest {
 
         /** Distinct events: each goes to every relay of the group (the rider's own plus the defaults, #966). */
         fun events() = synchronized(sent) { sent.filter { it.startsWith("[\"EVENT\"") }.distinct().size }
+        /** Distinct "riding to you" notices (#893) sent. */
+        fun notices() = synchronized(sent) { sent.filter { it.startsWith("[\"EVENT\"") && "\"kind\":${RidingToCodec.KIND}" in it }.distinct().size }
         fun reqs() = sent.count { it.startsWith("[\"REQ\"") }
     }
 
@@ -189,6 +191,75 @@ class LiveShareHubTest {
         settle()
         assertEquals(1, relays.events(), "sent once out of the zone")
         assertFalse(hub.status!!.inPrivateZone)
+    }
+
+    private val target = ThrowawayKey().pubkey
+    private fun riding(m: Int = 5000) = RidingTo(target, 600, m)
+
+    @Test
+    fun aRidingToNoticeGoesAtOnceThenAtABoundedRateAndIsClearedWhenItEnds() {
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        assertEquals(1, relays.notices(), "told at once")
+        now += 1_000
+        hub.onFix(fix(45.1001), ridingTo = riding(4900))
+        settle()
+        assertEquals(1, relays.notices(), "not again within the refresh time")
+        now += RidingToSender.REFRESH_MS
+        hub.onFix(fix(45.1002), ridingTo = riding(4000))
+        settle()
+        assertEquals(2, relays.notices(), "refreshed")
+        hub.onFix(fix(45.1003), ridingTo = null)
+        settle()
+        assertEquals(3, relays.notices(), "the detour ended: cleared")
+        now += RidingToSender.REFRESH_MS * 2
+        hub.onFix(fix(45.1004), ridingTo = null)
+        settle()
+        assertEquals(3, relays.notices(), "nothing more once cleared")
+    }
+
+    @Test
+    fun noRidingToNoticeWithTheSwitchOffAndOneClearWhenItIsTurnedOffMidWay() {
+        hub.tellRiding = { false }
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        assertEquals(0, relays.notices(), "the rider does not let them know")
+        hub.tellRiding = { true }
+        now += SharePolicy.MIN_INTERVAL_MS
+        hub.onFix(fix(45.1001), ridingTo = riding())
+        settle()
+        assertEquals(1, relays.notices())
+        hub.tellRiding = { false }
+        now += 1_000
+        hub.onFix(fix(45.1002), ridingTo = riding())
+        settle()
+        assertEquals(2, relays.notices(), "turned off: a clear, nothing else")
+        now += RidingToSender.REFRESH_MS * 2
+        hub.onFix(fix(45.1003), ridingTo = riding())
+        settle()
+        assertEquals(2, relays.notices())
+    }
+
+    @Test
+    fun noRidingToNoticeInAPrivateZoneOrWhenTheZonesCannotBeRead() {
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.0), ridingTo = riding())
+        settle()
+        assertEquals(0, relays.notices(), "inside the zone: nothing, whatever the zone setting")
+        hub.source = LiveShareSource(
+            groupFor = { id -> group.takeIf { id == it.savedId } },
+            relays = { listOf("wss://relay.test") },
+            zones = { error("zones file unreadable") },
+        )
+        now += RidingToSender.REFRESH_MS
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        assertEquals(0, relays.notices(), "unknown zones: fail closed")
     }
 
     @Test

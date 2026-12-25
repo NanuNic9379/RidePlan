@@ -74,6 +74,8 @@ class LivePositions(
     private val renewedCodec = RenewedNoticeCodec(keys, key)
     private val renewedHeard = MutableStateFlow(false)
     private val presenceCodec = PresenceRequestCodec(keys, key)
+    private val ridingCodec = RidingToCodec(keys, key)
+    private var ridingSequence = 0L
     private val announcer = PictureAnnouncer()
     private var pictureSequence = 0L
     private val ownPicture = MutableStateFlow<RiderPicture?>(null)
@@ -171,6 +173,10 @@ class LivePositions(
     val received: Flow<ReceivedPosition> = flow {
         val guard = ReplayGuard()
         val heard = LinkedHashSet<String>()
+        // "Riding to you" notices (#893) arrive apart from the positions: the newest of each rider, and the last position of each to carry it.
+        val ridingGuard = ReplayGuard()
+        val riding = HashMap<String, Pair<RidingToMe, Long>>()
+        val lastPosition = LinkedHashMap<String, ReceivedPosition>()
         val nearbyFrames = combine(radio, nearbyIds) { r, ids -> r to ids }
             .flatMapLatest { (r, ids) -> r?.listen(ids) ?: emptyFlow() }
         merge(relay.events, nearbyFrames).collect { item ->
@@ -182,6 +188,14 @@ class LivePositions(
                         null
                     }
                     item.kind == PresenceRequestCodec.KIND -> null
+                    item.kind == RidingToCodec.KIND -> {
+                        ridingCodec.open(item, clock(), ridingGuard, verifier)?.let { h ->
+                            if (h.riding == null) riding.remove(h.sender) else riding[h.sender] = h.riding to clock()
+                            // Said again to the map at once, with the position it already has: a notice does not wait for the next one.
+                            lastPosition[h.sender]?.let { last -> emit(last.copy(ridingToMe = h.riding)) }
+                        }
+                        null
+                    }
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r ->
                             heardRiders.update { hearNow(it, r.rider) }
@@ -209,7 +223,11 @@ class LivePositions(
                 if (position != null) heardPositions++
                 if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
             }
-            position?.let { p ->
+            position?.let { stamped ->
+                val p = stamped.copy(ridingToMe = riding[stamped.rider]?.takeIf { clock() - it.second <= RidingToSender.HOLD_MS / 1000 }?.first)
+                lastPosition.remove(p.rider)
+                lastPosition[p.rider] = p
+                while (lastPosition.size > MAX_RIDERS) lastPosition.remove(lastPosition.keys.first())
                 heardRiders.update { hearNow(it, p.rider) }
                 ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 emit(p)
@@ -271,7 +289,14 @@ class LivePositions(
 
     /** [received] in the map's form ([FriendPosition]), stamped with this phone's clock ([nowMs]) on arrival. */
     fun friendPositions(nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() }): Flow<FriendPosition> =
-        received.map { it.toFriendPosition(nowMs()) }
+        flow {
+            // A position said again with a notice (#893) keeps the time it was first heard: the notice does not make it fresher.
+            val firstHeard = HashMap<String, Pair<Long, Long>>()
+            received.collect { p ->
+                val at = firstHeard[p.rider]?.takeIf { it.first == p.sequence }?.second ?: nowMs().also { firstHeard[p.rider] = p.sequence to it }
+                emit(p.toFriendPosition(at))
+            }
+        }
 
     init {
         scope.launch(relay.job) {
@@ -293,6 +318,16 @@ class LivePositions(
             if (it > 0) sentPositions++ else sentToNobody++
             sendPictureIfDue(now)
         }
+    }
+
+    /**
+     * Tells [target] (a member's throwaway key) that this rider is on the way, or, with [riding] null, that they no
+     * longer are (#893). Encrypted for [target] only; relays only, never Bluetooth. How many relays took it.
+     */
+    suspend fun sendRidingTo(target: String, riding: RidingToMe?): Int = sendLock.withLock {
+        val seq = if (slot.isEmpty()) ++ridingSequence else ownKeys.nextSequence("$slot#ride")
+        val event = ridingCodec.seal(target, riding, seq, clock()) ?: return@withLock 0
+        runCatching { relay.publish(event) }.getOrDefault(0)
     }
 
     /**
@@ -378,5 +413,5 @@ class LivePositions(
         const val RENEWAL_GAP_MS = 1_500L
     }
 
-    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND, PresenceRequestCodec.KIND), t = keys.listeningTopics(now)))
+    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND, PresenceRequestCodec.KIND, RidingToCodec.KIND), t = keys.listeningTopics(now)))
 }

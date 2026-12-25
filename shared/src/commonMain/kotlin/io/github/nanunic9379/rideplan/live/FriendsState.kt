@@ -117,6 +117,8 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     fun receive(positions: Collection<FriendPosition>) {
         for (p in positions) {
             val old = latest[p.id]
+            // A notice (#893) said the same position again: only the notice changes, nothing else is counted twice.
+            if (old != null && p.sameFixAs(old)) { if (p.ridingToMe != old.ridingToMe) latest[p.id] = p; continue }
             if (old != null && (old == p || !p.newerThan(old))) continue
             latest[p.id] = p
             cruise.getOrPut(p.id) { CruisingSpeed() }.add(p.speedKmh, p.stopped, p.receivedAtMs)
