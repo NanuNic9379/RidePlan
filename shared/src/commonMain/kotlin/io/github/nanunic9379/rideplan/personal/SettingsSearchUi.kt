@@ -46,6 +46,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.settings_advanced
+import io.github.nanunic9379.rideplan.ride.SettingsSection
 import io.github.nanunic9379.rideplan.resources.settings_search_clear
 import io.github.nanunic9379.rideplan.resources.settings_search_count
 import io.github.nanunic9379.rideplan.resources.settings_search_empty_text
@@ -114,11 +116,12 @@ fun SettingsSearchField(query: String, onQuery: (String) -> Unit, modifier: Modi
  */
 @Composable
 fun SettingsSearchResults(query: String, store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+    val advancedLabel = stringResource(Res.string.settings_advanced)
     val rows = SettingEntries.all.filter { it.available(platform) }.map { e ->
         SettingsSearch.rowOf(
             e,
             title = stringResource(e.title),
-            group = stringResource(e.section.title),
+            group = SettingsSearch.groupLabel(stringResource(e.section.title), e.advanced, advancedLabel),
             help = e.help?.let { stringResource(it) },
             synonyms = e.synonyms?.let { stringResource(it) },
         )
@@ -158,10 +161,14 @@ fun SettingsSearchResults(query: String, store: ProfileStore, rides: RideScreenS
                     trailing = { Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     modifier = Modifier.clickable(role = Role.Button) {
                         val page = entry.page
+                        // An Advanced row opens its group first; a row that is an option of another row scrolls to that one.
+                        val target = entry.scrollTo ?: entry.key
                         if (page != null) {
+                            // The page of About and updates holds rows of its own (#896).
+                            if (entry.section == SettingsSection.ABOUT) rides.settingFocus = target
                             rides.open(page)
                         } else {
-                            rides.settingFocus = entry.key
+                            rides.settingFocus = target
                             rides.open(Dest.SettingsGroup(entry.section))
                         }
                     },

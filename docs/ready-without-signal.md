@@ -41,7 +41,7 @@ A ride the rider saves gets its road data in the background too, so it is ready 
 - Road data follows `AutoData.decide`: "Get road data automatically" and, on mobile data, the
   choice Never / Up to 50 MB / Always, applied to the size of each stretch.
 - Everything in this page has one more switch, "Fetch ahead on mobile data" (Settings, Maps and
-  routes, next to the two above). On: on mobile data only the stretches within 120 km ahead of the
+  data, Advanced). On: on mobile data only the stretches within 120 km ahead of the
   rider are fetched, the next ones when the rider has moved on; Wi-Fi fetches the whole road.
   Off: only on Wi-Fi.
 

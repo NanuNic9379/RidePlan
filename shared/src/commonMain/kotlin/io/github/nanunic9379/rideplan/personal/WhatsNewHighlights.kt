@@ -97,6 +97,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
 import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1483_elevation
+import io.github.nanunic9379.rideplan.resources.whats_new_1529_settings_pages
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -612,6 +613,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1483,
             listOf(Highlight(AppIcons.Landscape, Res.string.whats_new_1483_elevation)),
+        ),
+        // Settings reorganised into seven pages with titled sections and a collapsed Advanced group; every row is searchable (#896).
+        WhatsNewRelease(
+            1529,
+            listOf(Highlight(AppIcons.Settings, Res.string.whats_new_1529_settings_pages)),
         ),
     )
 

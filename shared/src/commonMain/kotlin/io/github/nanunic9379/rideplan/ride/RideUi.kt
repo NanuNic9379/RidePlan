@@ -183,8 +183,11 @@ import kotlin.math.roundToInt
 /** Where the user is in the app (#41, #21): the three tabs. The map is also shown when a ride is open. */
 enum class Page { HOME, MAP, YOU }
 
-/** The groups of the settings (#516): each is its own screen. */
-enum class SettingsSection { RIDING, PLANNING, MAPS, STATS, LOOK, PEOPLE }
+/**
+ * The pages of the settings (#516, #896), in the order the list shows them. [ABOUT] is the page of
+ * About and updates: it is listed apart, but its rows are searchable like the others.
+ */
+enum class SettingsSection { RIDING, PLANNING, MAPS, RIDES, GROUPS, PRIVACY, LOOK, ABOUT }
 
 /** A page opened on top of a tab (#21); back closes it. */
 sealed interface Dest {

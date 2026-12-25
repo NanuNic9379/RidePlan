@@ -97,7 +97,7 @@ multipolygon and one a `type=site` (no area: ignored). About 40 carry `vehicle` 
   restricted road) opens what the mapped rules say now, the tags as written and "check the
   signs"; a long press still adds a stop there. The zones come from the file already on the
   phone: showing them asks nothing of any server.
-- Navigation (`nav/ZtlAlerts.kt`): within the distance set in Settings, "ZTL warnings" (off,
+- Navigation (`nav/ZtlAlerts.kt`): within the distance set in Settings, Maps and data, "ZTL warnings" (off,
   300 m, 500 m by default, 1 km), of a zone whose mapped rules are active or not readable (the
   current phone time is used) a banner "Possible ZTL in 300 m: check the signs" and the voice
   once; "You may be inside a ZTL" while inside. Zones mapped as open to motorcycles or outside
@@ -140,7 +140,7 @@ Approved on the design canvas of #287 (five decisions).
 - **Honesty.** The sheet "How much can you trust this?" opens once at the first ZTL warning and
   from the data line of every ZTL surface and from Settings. "No warning does not mean no zone"
   must never be removed.
-- **Switches.** Settings, Riding, Restricted zones: show zones on the map, warn in route planning,
+- **Switches.** Settings, Maps and data, Restricted zones: show zones on the map, warn in route planning,
   avoid zones in new routes, warn while riding (distance), show low-emission zones. The map layers
   sheet carries the zone and low-emission switches and the key to the outlines.
 - **Map look.** A soft fill and an outline that says whether the zone applies at the time of

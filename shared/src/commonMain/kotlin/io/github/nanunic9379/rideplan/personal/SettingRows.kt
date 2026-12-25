@@ -11,6 +11,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import io.github.nanunic9379.rideplan.resources.settings_advanced
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -243,6 +245,39 @@ fun SettingGroup(title: String? = null, content: @Composable ColumnScope.() -> U
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (title != null) SectionLabel(title, Modifier.padding(start = 4.dp))
         RowGroup(content = content)
+    }
+}
+
+/**
+ * The collapsed "Advanced" group at the end of a settings page (#896): one row that opens the rows
+ * in [content] under it. It starts closed on every visit (nothing is saved), and opens by itself
+ * when the search sent the rider to a row whose key is in [keys], so the row can scroll into view.
+ */
+@Composable
+fun SettingAdvanced(keys: Set<String>, content: @Composable ColumnScope.() -> Unit) {
+    val focusKey = LocalSettingFocus.current?.key
+    var open by remember { mutableStateOf(focusKey != null && focusKey in keys) }
+    LaunchedEffect(focusKey) { if (focusKey != null && focusKey in keys) open = true }
+    RowGroup {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+                .clickable(role = Role.Button) { open = !open }
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(Res.string.settings_advanced), Modifier.weight(1f), style = rowTitleStyle())
+            Icon(
+                AppIcons.Chevron,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(if (open) -90f else 90f),
+            )
+        }
+        if (open) {
+            SettingDivider()
+            content()
+        }
     }
 }
 

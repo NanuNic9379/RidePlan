@@ -61,9 +61,9 @@ Flows in detail: [Data flows](data-flows.md).
 | Automatic ride detection | Opt-in foreground service and optional home-screen shortcut; detects rides without starting navigation, pauses while navigation is active, and saves outings for history, statistics and reports | [Riding telemetry](riding-telemetry.md#automatic-recording-without-navigation-391), [Privacy](../PRIVACY.md) |
 | Voice commands | Repeat, next stop, how far, nearest fuel, skip the stop, mute, unmute, end navigation, share my position / stop sharing (group rides); recognized on the phone only, microphone (the intercom's when connected) opened only after a tap or a headset button press | [PRIVACY.md](../PRIVACY.md) |
 | Surface and bans | Unpaved stretches and roads banned to motorcycles flagged on the ride; map layer of unpaved and closed roads | [surface-and-bans.md](../surface-and-bans.md) |
-| ZTL zones | Restricted traffic zones mapped on OpenStreetMap: soft fill and an outline (solid, dashed or dotted) on the map, a tap sheet with the checked motorcycle rule, its source and date, a warning on the ride for the departure time, "Restricted zones (ZTL)" in Route options (off by default) that routes around the zones that matter, an alert on the Ride Display (distance set in Settings, also off the route; "Reroute around" only below 20 km/h; silent where the bike class is exempt), low-emission zones (ZBE) as an information-only layer, a "50 cc moped" choice in the Garage, and the honest sheet "How much can you trust this?". Switches in Settings, Riding, Restricted zones | [ztl.md](../ztl.md) |
+| ZTL zones | Restricted traffic zones mapped on OpenStreetMap: soft fill and an outline (solid, dashed or dotted) on the map, a tap sheet with the checked motorcycle rule, its source and date, a warning on the ride for the departure time, "Restricted zones (ZTL)" in Route options (off by default) that routes around the zones that matter, an alert on the Ride Display (distance set in Settings, also off the route; "Reroute around" only below 20 km/h; silent where the bike class is exempt), low-emission zones (ZBE) as an information-only layer, a "50 cc moped" choice in the Garage, and the honest sheet "How much can you trust this?". Switches in Settings, Maps and data, Restricted zones | [ztl.md](../ztl.md) |
 | Road condition reports | Manual and offline, no account or backend: a Report button on the Ride Display saves a pothole, oil, gravel or roadworks with one tap; details can be added later. Reports stay on the phone, show source, confidence and expiry, appear on the map and in the ride sheet, and warn (on screen, voice optional) when you ride the same road again. Switches in Settings, Riding | [Data model](data-model.md#road-conditions) |
-| Ride report files | Settings, Ride report, with **Always**: next to the PDF the app can save the ride's GPX (on when Always is turned on) and a ZIP with both (off). One flat folder, the PDF's name with .gpx or .zip. The GPX always has the private zones cut out and keeps the first and last km; the manual export is the one that trims them. Writes are checked and retried once; if the folder is refused or fails, a clear message appears and the Report ready dialog opens for that ride. The notification lists the files (Open the PDF, Share all). Google Drive and Dropbox cannot be picked as a folder: use Share; Syncthing or FolderSync can sync the chosen folder. No account, no upload by the app | [Privacy](../PRIVACY.md) |
+| Ride report files | Settings, Rides and bike, Ride report, with **Always**: next to the PDF the app can save the ride's GPX (on when Always is turned on) and a ZIP with both (off). One flat folder, the PDF's name with .gpx or .zip. The GPX always has the private zones cut out and keeps the first and last km; the manual export is the one that trims them. Writes are checked and retried once; if the folder is refused or fails, a clear message appears and the Report ready dialog opens for that ride. The notification lists the files (Open the PDF, Share all). Google Drive and Dropbox cannot be picked as a folder: use Share; Syncthing or FolderSync can sync the chosen folder. No account, no upload by the app | [Privacy](../PRIVACY.md) |
 | Average-speed (Tutor) sections | Italy only: start and end warning while navigating, with the limit when mapped, and the stretch on the map; from OSM `enforcement=average_speed` relations (`data/road_notes.py`); switch in Settings, Riding | [SPEED-CAMERAS.md](../SPEED-CAMERAS.md) |
 | Country rules | Warnings (vignettes, tolls, rules) for the countries a ride crosses | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
 | Seasonal closures, speed cameras | Closures from road notes; fixed speed cameras only where the law allows it (Italy) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
@@ -79,7 +79,7 @@ Flows in detail: [Data flows](data-flows.md).
 
 Stored in the profile file ([Data model](data-model.md)); defaults are those in code.
 
-In the app every setting is one line (`SettingRow`): its name and a switch or its current value. Tapping the row or its "i" opens a sheet with the explanation, a few key facts, the sub-options and the same switch. Rows are grouped into cards: Riding, Planning, Map and data, Ride statistics, Look and language, People and privacy, then the app itself.
+In the app every setting is one line (`SettingRow`): its name and a switch or its current value. Tapping the row or its "i" opens a sheet with the explanation, a few key facts, the sub-options and the same switch. Settings has seven pages: Riding, Planning, Maps and data, Rides and bike, Groups and sharing, Privacy and backup, Look and language, then About and updates. Each page has titled cards (Safety, Routes, Restricted zones, Recording...) and, where it has rarely changed rows, a collapsed "Advanced" group at the end (closed on every visit, not saved). Every row is found by the settings search, which says "Page › Advanced" for the ones in an Advanced group.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -189,10 +189,10 @@ strip of the quick trip host. The reserve notice is off by default and has no fi
 Navigation shows the map at full size with a few large figures at the edges. Four profiles choose the
 data: Essential (turn, speed, arrival), Touring (adds next stop and range), Sport (big speed and
 limit) and Group (speed and the riders; offered only during a group ride). The default profile is in
-Settings, Riding, Ride Display; it can also be switched while riding without stopping navigation or
+Settings, Riding, Navigation screen, Ride Display; it can also be switched while riding without stopping navigation or
 recording. Mute, voice, skip stop, group and end are in the menu button.
 
-**Ride screens** (Settings, Riding, Ride screens) lets the rider choose, for each screen, which data
+**Ride screens** (Settings, Riding, Advanced, Ride screens) lets the rider choose, for each screen, which data
 sits in each of the four slots (two at the top, two at the bottom) and its size: Compact (value only),
 Standard (name and value) or Extended (also takes the slot beside it), starting from a preset such as
 City. The defaults never change: a customised screen is a copy, and **Use default screen** or Reset
@@ -271,7 +271,7 @@ there is something to choose. Place names stay on the phone. The decision logic 
 
 ## Road report data: export and import (#739)
 
-Settings, Riding, under "Road condition reports" (only while they are on): a "Road report data" page with the
+Settings, Riding, Advanced, "Road report data" (only while Road condition reports are on): a page with the
 counts (live, finished, imported) and two buttons, laid out like Backup. It is not part of the profile backup.
 
 - **Export** opens a sheet. Default: live reports the rider made. Finished reports, reports imported from others

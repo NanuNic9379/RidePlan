@@ -22,7 +22,7 @@ as with any web page, the phone's IP address and the time of the request.
 | Place search while planning downloads the world place index | GitHub (`raw.githubusercontent.com`, the `places-data` branch: `world.json` and `places-world.tsv.gz`) | Nothing typed: two plain GETs of public files, the search itself runs on the phone |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository; the list of areas from `raw.githubusercontent.com`, the `routing-index-data` branch, `areas.json`) | The file name of the area; the list of areas is the same public file for everyone |
 | Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and `stations/fr/index.json` and the price tiles `stations/it/<lat>_<lon>.json` and `stations/fr/<lat>_<lon>.json`, Italy and France) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
-| You navigate a ride (Settings > Map and data > "Download elevation data" turns it off): in the background, without a prompt, the 1 degree terrain tiles the ride crosses are fetched once and kept on the phone, to show elevation gain and highest point, at most once an hour per tile and only on Wi-Fi when "road data only on Wi-Fi" is on | Amazon S3 (`s3.amazonaws.com`, the public Terrain Tiles dataset) | The name of a tile such as `N46E010` (a square of about 110 km) and the app version in the User-Agent: no route, no position, no identifier. The host sees your IP address like any web server |
+| You navigate a ride (Settings > Maps and data > "Download elevation data" turns it off): in the background, without a prompt, the 1 degree terrain tiles the ride crosses are fetched once and kept on the phone, to show elevation gain and highest point, at most once an hour per tile and only on Wi-Fi when "road data only on Wi-Fi" is on | Amazon S3 (`s3.amazonaws.com`, the public Terrain Tiles dataset) | The name of a tile such as `N46E010` (a square of about 110 km) and the app version in the User-Agent: no route, no position, no identifier. The host sees your IP address like any web server |
 | You open a ride that has a day: the forecast loads by itself on the ride sheet, with a Retry button if it fails (Settings > "Weather along the ride" turns it off) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km; a stop inside a private zone is not sent, so the start area is not revealed), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days Since the weather along the route, up to 24 more points evenly along the road between the stops are asked in the same request, rounded to the same 0.05-degree grid and left out inside a private zone; the hourly forecast of each is kept on the phone with the ride, without coordinates. The cold warnings (#231) are worked out from this same forecast, and the cold hint in navigation reads the forecast kept on the phone, so they send nothing more; sunset is computed on the phone |
 | You tap Download for an offline voice model in the voice settings (voice commands are off by default) | Vosk models server (`alphacephei.com`, `/vosk/models/`) | The file name of the model of your language: a plain download of a public file, with no identifier, location or audio. The app checks its size and SHA-256 |
 | You add a circuit in Track mode (off by default) | Overpass API (`overpass-api.de`, OpenStreetMap data) | Once per circuit, the place where you set its start/finish line rounded to 0.001 degrees (about 100 m), to check that OpenStreetMap has a race track there: no name, no ride, no identifier. Sessions and lap times stay on the phone and are never sent |
@@ -33,7 +33,7 @@ as with any web page, the phone's IP address and the time of the request.
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
 | You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id). The picture link of an imported spot is never loaded by itself; only "Open the original link" opens it |
 | You send a report from the ⋮ menu of something shared | The Nostr relays in your list | A NIP-56 report (kind 1984) naming the item, its author, the reason and your Nostr public key: **public** |
-| Hiding what people you follow reported (on by default; Settings, Publish on Nostr, Moderation) | The Nostr relays in your list | Your own contact list and the reports of the people in it are read; nothing of yours is sent. Muting, and hiding one item, happen only on the phone and are never published |
+| Hiding what people you follow reported (on by default; Settings, Groups and sharing, Publish on Nostr, Moderation) | The Nostr relays in your list | Your own contact list and the reports of the people in it are read; nothing of yours is sent. Muting, and hiding one item, happen only on the phone and are never published |
 | You open or navigate a ride that has a ride group and relays configured | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
 | You turn on "Share my position with the group" during navigation (off by default) | The Nostr relays in your list | Your position about every 15-60 s, **end-to-end encrypted** with the group key: relays see only an unreadable message, its time and size, a throwaway key and the topic tag |
 
@@ -137,7 +137,7 @@ you make. It is deleted when navigation ends: at **Mark as done**, or when you l
 it. The temporary file is deleted after analysis. If the app is killed during a ride, the file left
 behind is deleted the next time RidePlan starts.
 
-**Keep raw data of the last ride** (Settings, under **Curves and lean**; off by default) keeps that file
+**Keep raw data of the last ride** (Settings, Rides and bike, Advanced, under **Curves and lean**; off by default) keeps that file
 after **Mark as done**, for checking the lean estimate or attaching to a bug report. There is only one
 kept file, replaced by the next ride you mark as done. It stays in the app's private storage, outside
 every backup, and leaves the phone only if you tap **Share raw data of the last ride** and choose where
@@ -145,7 +145,7 @@ to send it. **Delete raw data**, turning the setting off, or **Delete all data**
 readings are never used for anything else and never sent by the app on its own.
 
 **Ride report (PDF).** With curves and lean on, at the end of a ride the app can make a PDF with the
-summary, the track and the numbered curves (Settings, **Ride report**: Ask, Always or Never). The PDF is made on the phone. It is a temporary private file until you save it with the system
+summary, the track and the numbered curves (Settings, Rides and bike, **Ride report**: Ask, Always or Never). The PDF is made on the phone. It is a temporary private file until you save it with the system
 file picker or share it with the app you choose; the temporary copy is deleted the next time RidePlan
 starts. With **Always** you pick a folder once and the reports are saved there; they are
 your files, and RidePlan never sends them anywhere. In that folder it can also save the ride's GPX
@@ -231,7 +231,7 @@ make one); they are never shared.
 profile nickname and, only if Nostr is switched on and has a key, your Nostr public key, in the QR and
 link and in the GPX file (a `rideplan:origin` entry). They are unsigned: anyone can write any name there, so
 RidePlan shows them as not verified. They are never published on Nostr and nothing else about you goes with
-a ride. Settings, People and privacy, "Share my nickname with rides I create or send" (on by default) turns
+a ride. Settings, Privacy and backup, "Share my nickname with rides I create or send" (on by default) turns
 this off: the ride then goes out as unknown, on rides you forward too. The share sheet says what goes before
 anything leaves. The ride you receive keeps the names it came with, in the ride's file on your phone.
 
@@ -244,7 +244,7 @@ that name are kept only on the phone, in the same file as the Nostr settings, an
 backup. Leaving the group, or deleting the ride, deletes the key. Joining a group sends nothing
 by itself.
 
-**Renewing the group link (off by default).** If you organise a group, Settings, People and privacy
+**Renewing the group link (off by default).** If you organise a group, Settings, Groups and sharing, Advanced
 has "Renew the group link". With it on, the group's card on the ride page has a "Group link" section
 with a "Make new link" button. After you confirm, the app makes a new random group key on the phone and
 forgets the old one, and shows the new QR and link at once. The old link, its QR and every follow link
@@ -320,7 +320,7 @@ ride, and only then does your position leave the phone.
   version do not sign their positions; for one release members still accept unsigned positions, so
   until that is switched off a holder could still forge one. Send it only to people you trust.)
 
-**Nostr (off by default).** In Settings, Publish on Nostr you can turn on public sharing. What you
+**Nostr (off by default).** In Settings, Groups and sharing, Publish on Nostr you can turn on public sharing. What you
 publish is **public**, copied to several servers (relays) run by others, and cannot be really
 deleted; the app says so before publishing. Your Nostr key stays in a separate signer app (such as
 Amber): RidePlan never sees it and only stores your public key. Relays see your IP address, the time
@@ -333,7 +333,7 @@ or hosts the linked photos. Sharing an `naddr` lets another rider import the spo
 **Checking followed rides, and a proxy for relays.** When you check your followed rides, RidePlan
 opens one connection to each relay and sends one request that names all of them (not one request per
 ride), so a relay learns your rides together and not when you opened each one. The optional daily
-check (Settings, Publish on Nostr; off by default) does the same once a day, only on Wi-Fi, at a random
+check (Settings, Groups and sharing, Publish on Nostr; off by default) does the same once a day, only on Wi-Fi, at a random
 time and never while you navigate; it asks for the notification permission, changes nothing on its own,
 and posts a notification when a followed ride has a new version. It uses WorkManager, which may add
 the `RECEIVE_BOOT_COMPLETED` permission to the app so it can keep its schedule after a reboot. Under

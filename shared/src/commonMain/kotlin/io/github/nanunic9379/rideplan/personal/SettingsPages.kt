@@ -1,6 +1,25 @@
 package io.github.nanunic9379.rideplan.personal
 
 
+import io.github.nanunic9379.rideplan.resources.settings_group_rides
+import io.github.nanunic9379.rideplan.resources.settings_group_groups
+import io.github.nanunic9379.rideplan.resources.settings_group_privacy
+import io.github.nanunic9379.rideplan.resources.settings_h_safety
+import io.github.nanunic9379.rideplan.resources.settings_h_nav_screen
+import io.github.nanunic9379.rideplan.resources.settings_h_warnings
+import io.github.nanunic9379.rideplan.resources.settings_h_voice_sound
+import io.github.nanunic9379.rideplan.resources.settings_h_light_weather
+import io.github.nanunic9379.rideplan.resources.settings_h_long_rides
+import io.github.nanunic9379.rideplan.resources.settings_h_tolls
+import io.github.nanunic9379.rideplan.resources.settings_h_downloads
+import io.github.nanunic9379.rideplan.resources.settings_h_recording
+import io.github.nanunic9379.rideplan.resources.settings_h_statistics
+import io.github.nanunic9379.rideplan.resources.settings_h_bike
+import io.github.nanunic9379.rideplan.resources.settings_h_rides_list
+import io.github.nanunic9379.rideplan.resources.groups_title
+import io.github.nanunic9379.rideplan.resources.nostr_title
+import io.github.nanunic9379.rideplan.resources.settings_h_widgets
+import io.github.nanunic9379.rideplan.resources.photo_spots_title
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -78,10 +97,7 @@ import io.github.nanunic9379.rideplan.resources.track_session_running
 import io.github.nanunic9379.rideplan.resources.track_sessions_title
 import io.github.nanunic9379.rideplan.resources.update_auto_title
 import io.github.nanunic9379.rideplan.resources.ride_plan_title
-import io.github.nanunic9379.rideplan.resources.settings_planning_costs
 import io.github.nanunic9379.rideplan.resources.settings_planning_routes
-import io.github.nanunic9379.rideplan.resources.settings_riding_screen
-import io.github.nanunic9379.rideplan.resources.settings_riding_during
 import io.github.nanunic9379.rideplan.resources.backup_failed
 import io.github.nanunic9379.rideplan.resources.backup_last
 import io.github.nanunic9379.rideplan.resources.backup_restore
@@ -246,10 +262,8 @@ import io.github.nanunic9379.rideplan.resources.route_mobile_ask
 import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
 import io.github.nanunic9379.rideplan.resources.settings_group_look
 import io.github.nanunic9379.rideplan.resources.settings_group_maps
-import io.github.nanunic9379.rideplan.resources.settings_group_people
 import io.github.nanunic9379.rideplan.resources.settings_group_planning
 import io.github.nanunic9379.rideplan.resources.settings_group_riding
-import io.github.nanunic9379.rideplan.resources.settings_group_stats
 import io.github.nanunic9379.rideplan.resources.settings_title
 import io.github.nanunic9379.rideplan.resources.theme_dark
 import io.github.nanunic9379.rideplan.resources.theme_light
@@ -481,7 +495,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             return@SubPage
         }
         SettingGroup {
-            SettingsSection.entries.forEachIndexed { i, section ->
+            SettingsSection.entries.filter { it != SettingsSection.ABOUT }.forEachIndexed { i, section ->
                 if (i > 0) SettingDivider()
                 SettingRow(
                     stringResource(section.title),
@@ -506,9 +520,11 @@ internal val SettingsSection.title: StringResource
         SettingsSection.RIDING -> Res.string.settings_group_riding
         SettingsSection.PLANNING -> Res.string.settings_group_planning
         SettingsSection.MAPS -> Res.string.settings_group_maps
-        SettingsSection.STATS -> Res.string.settings_group_stats
+        SettingsSection.RIDES -> Res.string.settings_group_rides
+        SettingsSection.GROUPS -> Res.string.settings_group_groups
+        SettingsSection.PRIVACY -> Res.string.settings_group_privacy
         SettingsSection.LOOK -> Res.string.settings_group_look
-        SettingsSection.PEOPLE -> Res.string.settings_group_people
+        SettingsSection.ABOUT -> Res.string.info_title
     }
 
 private val SettingsSection.icon: ImageVector
@@ -516,9 +532,11 @@ private val SettingsSection.icon: ImageVector
         SettingsSection.RIDING -> AppIcons.Moto
         SettingsSection.PLANNING -> AppIcons.Route
         SettingsSection.MAPS -> AppIcons.Map
-        SettingsSection.STATS -> AppIcons.Chart
+        SettingsSection.RIDES -> AppIcons.Chart
+        SettingsSection.GROUPS -> AppIcons.Group
+        SettingsSection.PRIVACY -> AppIcons.Shield
         SettingsSection.LOOK -> AppIcons.Sun
-        SettingsSection.PEOPLE -> AppIcons.Shield
+        SettingsSection.ABOUT -> AppIcons.Info
     }
 
 /**
@@ -534,27 +552,42 @@ fun SettingsGroupPage(
     platform: PlatformActions?,
     roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
 ) {
-    // A row the search pointed at (#559) scrolls into view and flashes; whatever is left over is dropped on leaving.
-    val focusKey = rides.settingFocus
-    val focus = remember(focusKey) { focusKey?.let { k -> SettingFocus(k) { rides.settingFocus = null } } }
-    DisposableEffect(Unit) { onDispose { rides.settingFocus = null } }
-    CompositionLocalProvider(LocalSettingFocus provides focus) {
+    SettingsFocusScope(rides) {
         SubPage(stringResource(section.title), onBack = { rides.back() }) {
             when (section) {
                 SettingsSection.RIDING -> RidingSettings(store, rides, platform, roadConditions)
                 SettingsSection.PLANNING -> PlanningSettings(store)
                 SettingsSection.MAPS -> MapSettings(store, rides, platform)
-                SettingsSection.STATS -> StatsSettings(store, platform)
+                SettingsSection.RIDES -> RidesSettings(store, rides, platform)
+                SettingsSection.GROUPS -> GroupsSettings(store, rides, platform)
+                SettingsSection.PRIVACY -> PrivacySettings(store, rides, platform)
                 SettingsSection.LOOK -> LookSettings(store, rides, platform)
-                SettingsSection.PEOPLE -> PeopleSettings(store, rides, platform)
+                // About and updates has its own page, opened from the list under the groups.
+                SettingsSection.ABOUT -> {}
             }
         }
     }
 }
 
+/**
+ * A row the search pointed at (#559) scrolls into view and flashes; whatever is left over is dropped
+ * on leaving. A collapsed Advanced group holding that row opens first (#896).
+ */
+@Composable
+internal fun SettingsFocusScope(rides: RideScreenState, content: @Composable () -> Unit) {
+    val focusKey = rides.settingFocus
+    val focus = remember(focusKey) { focusKey?.let { k -> SettingFocus(k) { rides.settingFocus = null } } }
+    DisposableEffect(Unit) { onDispose { rides.settingFocus = null } }
+    CompositionLocalProvider(LocalSettingFocus provides focus, content = content)
+}
+
 internal fun ProfileStore.editSettings(change: AppSettings.() -> AppSettings) = update { it.copy(settings = it.settings.change()) }
 
-/** Riding: what the app does while you ride and warns you about, then the screen and sounds. */
+/** The keys of the rows in the collapsed Advanced group of a page, so a search hit can open it. */
+private fun advancedKeys(section: SettingsSection): Set<String> =
+    SettingEntries.all.filter { it.section == section && it.advanced }.map { it.key }.toSet()
+
+/** Riding: safety, the navigation screen, the warnings and the voice and sounds (#896). */
 @Composable
 private fun RidingSettings(
     store: ProfileStore,
@@ -564,44 +597,7 @@ private fun RidingSettings(
 ) {
     val s = store.data.settings
     var showMediaDisclosure by remember { mutableStateOf(false) }
-    SettingGroup(stringResource(Res.string.settings_riding_during)) {
-        // Automatic ride detection (#391): its own switch, separate from the crash detection of Emergency.
-        platform?.rideDetection?.let { detection ->
-            RideDetectionSetting(
-                detection,
-                keepRoute = s.keepBackgroundRoute,
-                onKeepRoute = { v -> store.editSettings { copy(keepBackgroundRoute = v) } },
-                recogniseRides = s.recogniseRides,
-                // Turned back on: the rides recorded meanwhile are looked at again (#577).
-                onRecogniseRides = { v -> store.editSettings { copy(recogniseRides = v, outingsRecognised = if (v) false else outingsRecognised) } },
-            )
-            SettingDivider()
-            // The odometer of the default bike counts on its own, also with the rides not saved (#610).
-            if (store.data.defaultBike != null) {
-                OdometerCountSetting(
-                    detection,
-                    on = store.data.countsOdometer,
-                    onChange = { v -> store.update { it.withOdometerCounting(v) } },
-                )
-                SettingDivider()
-            }
-        }
-        // Notices of the maintenance list (#611): off until turned on; the permission is asked then.
-        SettingRow(
-            stringResource(Res.string.mnt_notifications_title),
-            checked = s.maintenanceNotifications,
-            onChecked = { v -> store.editSettings { copy(maintenanceNotifications = v) } },
-            explanation = stringResource(Res.string.mnt_notifications_text),
-        )
-        SettingDivider()
-        // The bike history page of the Garage: on unless the rider turns it off.
-        SettingRow(
-            stringResource(Res.string.bh_title),
-            checked = s.bikeHistory,
-            onChecked = { v -> store.editSettings { copy(bikeHistory = v) } },
-            explanation = stringResource(Res.string.bh_setting_text),
-        )
-        SettingDivider()
+    SettingGroup(stringResource(Res.string.settings_h_safety)) {
         SettingRow(
             SettingEntries.Emergency,
             value = stringResource(if (s.emergency.active) Res.string.emergency_state_on else Res.string.emergency_state_off),
@@ -619,7 +615,41 @@ private fun RidingSettings(
             ),
             breakChoices.indexOf(s.breakReminderMinutes).takeIf { it >= 0 } ?: 2,
         ) { i -> store.editSettings { copy(breakReminderMinutes = breakChoices[i]) } }
+    }
+
+    SettingGroup(stringResource(Res.string.settings_h_nav_screen)) {
+        SettingRow(
+            SettingEntries.AutoRecenter,
+            checked = s.autoRecenter,
+            onChecked = { v -> store.editSettings { copy(autoRecenter = v) } },
+        )
         SettingDivider()
+        val saverChoices = BatterySaverMode.entries
+        ChoiceSettingRow(
+            SettingEntries.BatterySaver,
+            listOf(
+                stringResource(Res.string.battery_saver_off),
+                stringResource(Res.string.battery_saver_auto),
+                stringResource(Res.string.battery_saver_on),
+            ),
+            saverChoices.indexOf(s.batterySaver).coerceAtLeast(0),
+        ) { i -> store.editSettings { copy(batterySaver = saverChoices[i]) } }
+        SettingDivider()
+        val rideProfiles = listOf(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.TOURING, RideDisplayProfile.SPORT)
+        ChoiceSettingRow(
+            SettingEntries.RideDisplay,
+            rideProfiles.map { rideDisplayProfileName(it) },
+            rideProfiles.indexOf(RideDisplayProfile.fromId(s.rideDisplayProfile)).coerceAtLeast(0),
+        ) { i -> store.editSettings { copy(rideDisplayProfile = rideProfiles[i].id) } }
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RideMaintenance,
+            checked = s.maintenanceOnRideDisplay,
+            onChecked = { v -> store.editSettings { copy(maintenanceOnRideDisplay = v) } },
+        )
+    }
+
+    SettingGroup(stringResource(Res.string.settings_h_warnings)) {
         val hairpinChoices = HairpinWarningMode.entries
         ChoiceSettingRow(
             SettingEntries.Hairpin,
@@ -642,6 +672,86 @@ private fun RidingSettings(
             checked = s.roadConditionReports,
             onChecked = { v -> store.editSettings { copy(roadConditionReports = v) } },
         )
+    }
+
+    if (platform != null) {
+        SettingGroup(stringResource(Res.string.settings_h_voice_sound)) {
+            // Without the phone's own recognizer the offline model can still be downloaded (#227).
+            val voiceOk = platform.voiceCommandsAvailable || platform.offlineVoice != null
+            val voiceOn = s.voiceCommands && voiceOk
+            SettingRow(
+                SettingEntries.Voice,
+                checked = voiceOn,
+                onChecked = { v -> store.editSettings { copy(voiceCommands = v) } },
+                enabled = voiceOk,
+                explanation = stringResource(if (voiceOk) Res.string.voice_commands_text else Res.string.voice_commands_unavailable),
+                facts = if (voiceOn) listOf(stringResource(Res.string.voice_button_note)) else emptyList(),
+                options = if (voiceOn) {
+                    {
+                        // Which press of the headset media button opens the microphone (#227).
+                        val buttonChoices = VoiceButton.entries
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
+                            ChoiceGrid(
+                                listOf(
+                                    stringResource(Res.string.voice_button_off),
+                                    stringResource(Res.string.voice_button_double),
+                                    stringResource(Res.string.voice_button_single),
+                                ),
+                                buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
+                            ) { i: Int -> store.editSettings { copy(voiceButton = buttonChoices[i]) } }
+                        }
+                        platform.offlineVoice?.let { offline ->
+                            VoiceModelSection(offline, androidx.compose.ui.text.intl.Locale.current.language, s.voiceOfflineModel) { v ->
+                                store.editSettings { copy(voiceOfflineModel = v) }
+                            }
+                        }
+                    }
+                } else null,
+            )
+            platform.mediaAccess?.let { media ->
+                SettingDivider()
+                SettingRow(
+                    SettingEntries.NowPlaying,
+                    checked = s.nowPlayingBubble,
+                    onChecked = { enabled ->
+                        if (enabled) showMediaDisclosure = true
+                        else store.editSettings { copy(nowPlayingBubble = false) }
+                    },
+                    facts = if (s.nowPlayingBubble && !media.granted.value) listOf(stringResource(Res.string.now_playing_access_hint)) else emptyList(),
+                )
+                if (s.nowPlayingBubble) {
+                    // The bubble can be dragged on the Ride Display (#836): one row to bring it back to its default spot.
+                    var positionReset by remember { mutableStateOf(false) }
+                    LaunchedEffect(positionReset) {
+                        if (!positionReset) return@LaunchedEffect
+                        delay(3_000)
+                        positionReset = false
+                    }
+                    SettingDivider()
+                    SettingRow(
+                        title = stringResource(if (positionReset) Res.string.now_playing_position_reset_done else Res.string.now_playing_position_reset),
+                        onClick = {
+                            store.editSettings { copy(nowPlayingDockPortrait = "", nowPlayingDockLandscape = "") }
+                            positionReset = true
+                        },
+                        key = SettingEntries.NowPlayingReset.key,
+                    )
+                }
+            }
+        }
+    }
+
+    SettingAdvanced(advancedKeys(SettingsSection.RIDING)) {
+        SettingRow(SettingEntries.RideLayouts, onClick = { rides.open(Dest.RideLayouts) })
+        if (platform?.pictureInPictureAvailable == true) {
+            SettingDivider()
+            SettingRow(
+                SettingEntries.Pip,
+                checked = s.pictureInPicture,
+                onChecked = { v -> store.editSettings { copy(pictureInPicture = v) } },
+            )
+        }
         // The voice only makes sense while the reports are on.
         if (s.roadConditionReports) {
             SettingDivider()
@@ -661,33 +771,233 @@ private fun RidingSettings(
                 )
             }
         }
-        SettingDivider()
-        // Track mode (#476): off by default; while it is on, You shows the track sessions.
-        SettingRow(
-            SettingEntries.TrackMode,
-            checked = s.trackMode,
-            onChecked = { on ->
-                if (!on) rides.circuitSession?.finish()
-                store.editSettings { copy(trackMode = on) }
+    }
+    if (showMediaDisclosure) {
+        val media = platform?.mediaAccess
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showMediaDisclosure = false },
+            title = { Text(stringResource(Res.string.now_playing_privacy_title)) },
+            text = { Text(stringResource(Res.string.now_playing_privacy_text)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showMediaDisclosure = false
+                        store.editSettings { copy(nowPlayingBubble = true) }
+                        if (media?.granted?.value != true) media?.openSettings?.invoke()
+                    },
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                    shape = Radius.Control,
+                ) { Text(stringResource(Res.string.now_playing_privacy_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMediaDisclosure = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.route_cancel))
+                }
             },
         )
-        // While it is on, its own page (circuits and sessions) opens from right under the switch.
-        if (s.trackMode) {
-            SettingDivider()
-            val running = rides.circuitSession?.active == true
-            val circuits = store.data.circuits.size
-            SettingRow(
-                stringResource(Res.string.track_sessions_title),
-                icon = AppIcons.Timer,
-                value = if (running) stringResource(Res.string.track_session_running)
-                else pluralStringResource(Res.plurals.track_circuits_count, circuits, circuits),
-                onClick = { rides.open(Dest.TrackMode) },
-            )
-        }
     }
-    // What keeps the ride detection from working, once, under its switch, only when there is a problem.
-    platform?.rideDetection?.takeIf { it.active }?.let { DetectionNoticeCard(it) }
+}
 
+/**
+ * Planning: the routes, the light and weather, the long rides and their fuel, the tolls. These are
+ * the only switches of the toll estimate and the route difference warning (#517): the ride sheet
+ * keeps a "Don't show again".
+ */
+@Composable
+private fun PlanningSettings(store: ProfileStore) {
+    val s = store.data.settings
+    SettingGroup(stringResource(Res.string.settings_planning_routes)) {
+        // The loop generator (#168) on the plan sheet: off hides "Loop from here".
+        SettingRow(
+            SettingEntries.Loop,
+            checked = s.loopRides,
+            onChecked = { v -> store.editSettings { copy(loopRides = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ShareMany,
+            checked = s.shareMany,
+            onChecked = { v -> store.editSettings { copy(shareMany = v) } },
+        )
+        SettingDivider()
+        val paceResult = remember(store.data.rides, store.data.tracks) {
+            io.github.nanunic9379.rideplan.ride.RiderPace.ofOutings(io.github.nanunic9379.rideplan.profile.RideStats.outings(store.data))
+        }
+        SettingRow(
+            SettingEntries.RiderPace,
+            checked = s.riderPace,
+            onChecked = { v -> store.editSettings { copy(riderPace = v) } },
+            value = paceResult?.let { r -> pacePercentText(r.percent) },
+            facts = listOf(
+                paceResult?.let { r -> stringResource(Res.string.rider_pace_from, r.outings, distanceText(r.km)) }
+                    ?: stringResource(Res.string.rider_pace_not_enough, io.github.nanunic9379.rideplan.ride.RiderPace.MIN_KM.toInt()),
+            ),
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RideHints,
+            checked = s.rideHints,
+            onChecked = { v -> store.editSettings { copy(rideHints = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RideHintsVoice,
+            checked = s.rideHintsVoice,
+            enabled = s.rideHints,
+            onChecked = { v -> store.editSettings { copy(rideHintsVoice = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.SheetRoads,
+            checked = s.roadMixOnSheet,
+            onChecked = { v -> store.editSettings { copy(roadMixOnSheet = v) } },
+        )
+    }
+    SettingGroup(stringResource(Res.string.settings_h_light_weather)) {
+        SettingRow(
+            SettingEntries.Weather,
+            checked = s.weatherForecast,
+            onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },
+        )
+        SettingDivider()
+        // Sunset and cold (#231): each has its own switch; the thresholds are presets, not free numbers.
+        val dark = io.github.nanunic9379.rideplan.ride.WarnThresholds.DARK_PRESETS
+        val cold = io.github.nanunic9379.rideplan.ride.WarnThresholds.COLD_PRESETS
+        val th = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(s.coldThresholdC, s.darkLeadMinutes)
+        SettingRow(
+            SettingEntries.Sunset,
+            checked = s.sunsetWarnings,
+            onChecked = { v -> store.editSettings { copy(sunsetWarnings = v) } },
+            options = {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.dark_at_title), style = MaterialTheme.typography.titleSmall)
+                    ChoiceGrid(
+                        listOf(stringResource(Res.string.dark_at_sunset), stringResource(Res.string.dark_at_15), stringResource(Res.string.dark_at_30)),
+                        dark.indexOf(th.darkLeadMinutes), enabled = s.sunsetWarnings,
+                    ) { i: Int -> store.editSettings { copy(darkLeadMinutes = dark[i]) } }
+                    Text(stringResource(Res.string.dark_at_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.Cold,
+            checked = s.coldWarnings,
+            onChecked = { v -> store.editSettings { copy(coldWarnings = v) } },
+            options = {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.cold_at_title), style = MaterialTheme.typography.titleSmall)
+                    ChoiceGrid(
+                        cold.map { temperatureText(it.toDouble()) },
+                        cold.indexOf(th.coldC), enabled = s.coldWarnings,
+                    ) { i: Int -> store.editSettings { copy(coldThresholdC = cold[i]) } }
+                    Text(
+                        stringResource(Res.string.cold_at_note, temperatureText(io.github.nanunic9379.rideplan.ride.RideWeather.ICE_C)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+        )
+    }
+    // Long rides (#886): the days and the fuel stops suggested when a ride is longer than a day or the range.
+    SettingGroup(stringResource(Res.string.settings_h_long_rides)) {
+        SettingRow(
+            SettingEntries.SuggestDays,
+            checked = s.suggestSplit,
+            onChecked = { v -> store.editSettings { copy(suggestSplit = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.DayByDay,
+            checked = s.dayByDay,
+            onChecked = { v -> store.editSettings { copy(dayByDay = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.SuggestFuelStops,
+            checked = s.suggestFuelStops,
+            onChecked = { v -> store.editSettings { copy(suggestFuelStops = v) } },
+        )
+        SettingDivider()
+        // The cheapest fuel stops (#743): one switch, it shares the download of the prices below.
+        SettingRow(
+            SettingEntries.CheapFuel,
+            checked = s.cheapFuel && s.suggestFuelStops,
+            onChecked = { v -> store.editSettings { copy(cheapFuel = v) } },
+            // It only picks among the suggested fuel stops: greyed out while those are off (#945).
+            enabled = s.suggestFuelStops,
+        )
+        SettingDivider()
+        // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.
+        SettingRow(
+            SettingEntries.Prices,
+            checked = s.autoPrices,
+            onChecked = { v -> store.editSettings { copy(autoPrices = v) } },
+        )
+    }
+    SettingGroup(stringResource(Res.string.settings_h_tolls)) {
+        SettingRow(
+            SettingEntries.Toll,
+            checked = s.tollEstimate,
+            onChecked = { v -> store.editSettings { copy(tollEstimate = v) } },
+        )
+    }
+    SettingAdvanced(advancedKeys(SettingsSection.PLANNING)) {
+        // The phone's online place search, used for an address opened from another app (#90).
+        SettingRow(
+            SettingEntries.PlaceSearch,
+            checked = s.onlinePlaceSearch,
+            onChecked = { v -> store.editSettings { copy(onlinePlaceSearch = v) } },
+        )
+        SettingDivider()
+        // Details and a photo of a tapped viewpoint (#589): the switch lives only here, not in the sheet.
+        SettingRow(
+            SettingEntries.PlaceDetails,
+            checked = s.placeDetailsOnline,
+            onChecked = { v -> store.editSettings { copy(placeDetailsOnline = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ExternalLinks,
+            checked = s.openExternalLinks,
+            onChecked = { v -> store.editSettings { copy(openExternalLinks = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ShorterVariant,
+            checked = s.shorterVariant,
+            onChecked = { v -> store.editSettings { copy(shorterVariant = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ShowAllStations,
+            checked = s.showAllStations,
+            onChecked = { v -> store.editSettings { copy(showAllStations = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RouteDiff,
+            checked = s.routeDiffWarning,
+            onChecked = { v -> store.editSettings { copy(routeDiffWarning = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.OldRoute,
+            checked = s.showOldRoute,
+            onChecked = { v -> store.editSettings { copy(showOldRoute = v) } },
+        )
+    }
+}
+
+/**
+ * Maps and data: the restricted zones, the road data and elevation downloaded to the phone, the
+ * photo spots, and in Advanced the fetching on mobile data and the three map notices. What shows
+ * on the map (fuel, photo spots, speed cameras, saved places) is switched in the Map layers sheet
+ * only (#517).
+ */
+@Composable
+private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+    val s = store.data.settings
     // Restricted zones (#287): one group, a switch for each part, so the map layer can stay while the alerts go, or the reverse.
     var trustOpen by remember { mutableStateOf(false) }
     if (trustOpen) io.github.nanunic9379.rideplan.ride.ZtlTrustSheet { trustOpen = false }
@@ -726,341 +1036,7 @@ private fun RidingSettings(
         SettingDivider()
         SettingRow(SettingEntries.ZtlTrust, onClick = { trustOpen = true })
     }
-
-    SettingGroup(stringResource(Res.string.settings_riding_screen)) {
-        SettingRow(
-            SettingEntries.AutoRecenter,
-            checked = s.autoRecenter,
-            onChecked = { v -> store.editSettings { copy(autoRecenter = v) } },
-        )
-        SettingDivider()
-        val saverChoices = BatterySaverMode.entries
-        ChoiceSettingRow(
-            SettingEntries.BatterySaver,
-            listOf(
-                stringResource(Res.string.battery_saver_off),
-                stringResource(Res.string.battery_saver_auto),
-                stringResource(Res.string.battery_saver_on),
-            ),
-            saverChoices.indexOf(s.batterySaver).coerceAtLeast(0),
-        ) { i -> store.editSettings { copy(batterySaver = saverChoices[i]) } }
-        SettingDivider()
-        val rideProfiles = listOf(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.TOURING, RideDisplayProfile.SPORT)
-        ChoiceSettingRow(
-            SettingEntries.RideDisplay,
-            rideProfiles.map { rideDisplayProfileName(it) },
-            rideProfiles.indexOf(RideDisplayProfile.fromId(s.rideDisplayProfile)).coerceAtLeast(0),
-        ) { i -> store.editSettings { copy(rideDisplayProfile = rideProfiles[i].id) } }
-        SettingDivider()
-        SettingRow(
-            SettingEntries.RideMaintenance,
-            checked = s.maintenanceOnRideDisplay,
-            onChecked = { v -> store.editSettings { copy(maintenanceOnRideDisplay = v) } },
-        )
-        SettingDivider()
-        SettingRow(SettingEntries.RideLayouts, onClick = { rides.open(Dest.RideLayouts) })
-        if (platform?.pictureInPictureAvailable == true) {
-            SettingDivider()
-            SettingRow(
-                SettingEntries.Pip,
-                checked = s.pictureInPicture,
-                onChecked = { v -> store.editSettings { copy(pictureInPicture = v) } },
-            )
-        }
-        if (platform != null) {
-            SettingDivider()
-            // Without the phone's own recognizer the offline model can still be downloaded (#227).
-            val voiceOk = platform.voiceCommandsAvailable || platform.offlineVoice != null
-            val voiceOn = s.voiceCommands && voiceOk
-            SettingRow(
-                SettingEntries.Voice,
-                checked = voiceOn,
-                onChecked = { v -> store.editSettings { copy(voiceCommands = v) } },
-                enabled = voiceOk,
-                explanation = stringResource(if (voiceOk) Res.string.voice_commands_text else Res.string.voice_commands_unavailable),
-                facts = if (voiceOn) listOf(stringResource(Res.string.voice_button_note)) else emptyList(),
-                options = if (voiceOn) {
-                    {
-                        // Which press of the headset media button opens the microphone (#227).
-                        val buttonChoices = VoiceButton.entries
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
-                            ChoiceGrid(
-                                listOf(
-                                    stringResource(Res.string.voice_button_off),
-                                    stringResource(Res.string.voice_button_double),
-                                    stringResource(Res.string.voice_button_single),
-                                ),
-                                buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
-                            ) { i: Int -> store.editSettings { copy(voiceButton = buttonChoices[i]) } }
-                        }
-                        platform.offlineVoice?.let { offline ->
-                            VoiceModelSection(offline, androidx.compose.ui.text.intl.Locale.current.language, s.voiceOfflineModel) { v ->
-                                store.editSettings { copy(voiceOfflineModel = v) }
-                            }
-                        }
-                    }
-                } else null,
-            )
-        }
-        platform?.mediaAccess?.let { media ->
-            SettingDivider()
-            SettingRow(
-                SettingEntries.NowPlaying,
-                checked = s.nowPlayingBubble,
-                onChecked = { enabled ->
-                    if (enabled) showMediaDisclosure = true
-                    else store.editSettings { copy(nowPlayingBubble = false) }
-                },
-                facts = if (s.nowPlayingBubble && !media.granted.value) listOf(stringResource(Res.string.now_playing_access_hint)) else emptyList(),
-            )
-            if (s.nowPlayingBubble) {
-                // The bubble can be dragged on the Ride Display (#836): one row to bring it back to its default spot.
-                var positionReset by remember { mutableStateOf(false) }
-                LaunchedEffect(positionReset) {
-                    if (!positionReset) return@LaunchedEffect
-                    delay(3_000)
-                    positionReset = false
-                }
-                SettingDivider()
-                SettingRow(
-                    title = stringResource(if (positionReset) Res.string.now_playing_position_reset_done else Res.string.now_playing_position_reset),
-                    onClick = {
-                        store.editSettings { copy(nowPlayingDockPortrait = "", nowPlayingDockLandscape = "") }
-                        positionReset = true
-                    },
-                )
-            }
-        }
-    }
-    if (showMediaDisclosure) {
-        val media = platform?.mediaAccess
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showMediaDisclosure = false },
-            title = { Text(stringResource(Res.string.now_playing_privacy_title)) },
-            text = { Text(stringResource(Res.string.now_playing_privacy_text)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showMediaDisclosure = false
-                        store.editSettings { copy(nowPlayingBubble = true) }
-                        if (media?.granted?.value != true) media?.openSettings?.invoke()
-                    },
-                    modifier = Modifier.heightIn(min = Touch.Min),
-                    shape = Radius.Control,
-                ) { Text(stringResource(Res.string.now_playing_privacy_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showMediaDisclosure = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
-                    Text(stringResource(Res.string.route_cancel))
-                }
-            },
-        )
-    }
-}
-
-/**
- * Planning: the routes, then what the ride sheet adds up. These are the only switches of the
- * toll estimate and the route difference warning (#517): the ride sheet keeps a "Don't show again".
- */
-@Composable
-private fun PlanningSettings(store: ProfileStore) {
-    val s = store.data.settings
-    SettingGroup(stringResource(Res.string.settings_planning_routes)) {
-        // The loop generator (#168) on the plan sheet: off hides "Loop from here".
-        SettingRow(
-            SettingEntries.Loop,
-            checked = s.loopRides,
-            onChecked = { v -> store.editSettings { copy(loopRides = v) } },
-        )
-        SettingDivider()
-        // The phone's online place search, used for an address opened from another app (#90).
-        SettingRow(
-            SettingEntries.PlaceSearch,
-            checked = s.onlinePlaceSearch,
-            onChecked = { v -> store.editSettings { copy(onlinePlaceSearch = v) } },
-        )
-        SettingDivider()
-        // Details and a photo of a tapped viewpoint (#589): the switch lives only here, not in the sheet.
-        SettingRow(
-            SettingEntries.PlaceDetails,
-            checked = s.placeDetailsOnline,
-            onChecked = { v -> store.editSettings { copy(placeDetailsOnline = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.ExternalLinks,
-            checked = s.openExternalLinks,
-            onChecked = { v -> store.editSettings { copy(openExternalLinks = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.ShareMany,
-            checked = s.shareMany,
-            onChecked = { v -> store.editSettings { copy(shareMany = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.Weather,
-            checked = s.weatherForecast,
-            onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },
-        )
-        SettingDivider()
-        // Sunset and cold (#231): each has its own switch; the thresholds are presets, not free numbers.
-        val dark = io.github.nanunic9379.rideplan.ride.WarnThresholds.DARK_PRESETS
-        val cold = io.github.nanunic9379.rideplan.ride.WarnThresholds.COLD_PRESETS
-        val th = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(s.coldThresholdC, s.darkLeadMinutes)
-        SettingRow(
-            SettingEntries.Sunset,
-            checked = s.sunsetWarnings,
-            onChecked = { v -> store.editSettings { copy(sunsetWarnings = v) } },
-            options = {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.dark_at_title), style = MaterialTheme.typography.titleSmall)
-                    ChoiceGrid(
-                        listOf(stringResource(Res.string.dark_at_sunset), stringResource(Res.string.dark_at_15), stringResource(Res.string.dark_at_30)),
-                        dark.indexOf(th.darkLeadMinutes), enabled = s.sunsetWarnings,
-                    ) { i: Int -> store.editSettings { copy(darkLeadMinutes = dark[i]) } }
-                    Text(stringResource(Res.string.dark_at_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.ShorterVariant,
-            checked = s.shorterVariant,
-            onChecked = { v -> store.editSettings { copy(shorterVariant = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.Cold,
-            checked = s.coldWarnings,
-            onChecked = { v -> store.editSettings { copy(coldWarnings = v) } },
-            options = {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.cold_at_title), style = MaterialTheme.typography.titleSmall)
-                    ChoiceGrid(
-                        cold.map { temperatureText(it.toDouble()) },
-                        cold.indexOf(th.coldC), enabled = s.coldWarnings,
-                    ) { i: Int -> store.editSettings { copy(coldThresholdC = cold[i]) } }
-                    Text(
-                        stringResource(Res.string.cold_at_note, temperatureText(io.github.nanunic9379.rideplan.ride.RideWeather.ICE_C)),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-        )
-        SettingDivider()
-        val paceResult = remember(store.data.rides, store.data.tracks) {
-            io.github.nanunic9379.rideplan.ride.RiderPace.ofOutings(io.github.nanunic9379.rideplan.profile.RideStats.outings(store.data))
-        }
-        SettingRow(
-            SettingEntries.RiderPace,
-            checked = s.riderPace,
-            onChecked = { v -> store.editSettings { copy(riderPace = v) } },
-            value = paceResult?.let { r -> pacePercentText(r.percent) },
-            facts = listOf(
-                paceResult?.let { r -> stringResource(Res.string.rider_pace_from, r.outings, distanceText(r.km)) }
-                    ?: stringResource(Res.string.rider_pace_not_enough, io.github.nanunic9379.rideplan.ride.RiderPace.MIN_KM.toInt()),
-            ),
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.DayByDay,
-            checked = s.dayByDay,
-            onChecked = { v -> store.editSettings { copy(dayByDay = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.RideHints,
-            checked = s.rideHints,
-            onChecked = { v -> store.editSettings { copy(rideHints = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.RideHintsVoice,
-            checked = s.rideHintsVoice,
-            enabled = s.rideHints,
-            onChecked = { v -> store.editSettings { copy(rideHintsVoice = v) } },
-        )
-    }
-    // The Ride plan (fuel part): stops suggested when a ride is longer than the range, and the old price chips.
-    SettingGroup(stringResource(Res.string.ride_plan_title)) {
-        SettingRow(
-            SettingEntries.SuggestDays,
-            checked = s.suggestSplit,
-            onChecked = { v -> store.editSettings { copy(suggestSplit = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.SuggestFuelStops,
-            checked = s.suggestFuelStops,
-            onChecked = { v -> store.editSettings { copy(suggestFuelStops = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.ShowAllStations,
-            checked = s.showAllStations,
-            onChecked = { v -> store.editSettings { copy(showAllStations = v) } },
-        )
-    }
-    SettingGroup(stringResource(Res.string.settings_planning_costs)) {
-        SettingRow(
-            SettingEntries.Toll,
-            checked = s.tollEstimate,
-            onChecked = { v -> store.editSettings { copy(tollEstimate = v) } },
-        )
-        SettingDivider()
-        // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.
-        SettingRow(
-            SettingEntries.Prices,
-            checked = s.autoPrices,
-            onChecked = { v -> store.editSettings { copy(autoPrices = v) } },
-        )
-        SettingDivider()
-        // The cheapest fuel stops (#743): one switch, it shares the download of the prices above.
-        SettingRow(
-            SettingEntries.CheapFuel,
-            checked = s.cheapFuel && s.suggestFuelStops,
-            onChecked = { v -> store.editSettings { copy(cheapFuel = v) } },
-            // It only picks among the suggested fuel stops: greyed out while those are off (#945).
-            enabled = s.suggestFuelStops,
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.SheetRoads,
-            checked = s.roadMixOnSheet,
-            onChecked = { v -> store.editSettings { copy(roadMixOnSheet = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.RouteDiff,
-            checked = s.routeDiffWarning,
-            onChecked = { v -> store.editSettings { copy(routeDiffWarning = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.OldRoute,
-            checked = s.showOldRoute,
-            onChecked = { v -> store.editSettings { copy(showOldRoute = v) } },
-        )
-        SettingDivider()
-        SettingRow(
-            SettingEntries.RidesFilters,
-            checked = s.ridesFilters,
-            onChecked = { v -> store.editSettings { copy(ridesFilters = v) } },
-        )
-    }
-}
-
-/**
- * Map and data: road data on the phone and what is downloaded. What shows on the map (fuel,
- * photo spots, speed cameras, saved places) is switched in the Map layers sheet only (#517).
- */
-@Composable
-private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
-    val s = store.data.settings
-    SettingGroup {
+    SettingGroup(stringResource(Res.string.settings_h_downloads)) {
         if (platform?.mapData != null) {
             SettingRow(SettingEntries.MapData, onClick = { rides.open(Dest.MapData) })
             SettingDivider()
@@ -1145,38 +1121,104 @@ private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: P
                 }
             } else null,
         )
-        SettingDivider()
-        // Fetched while navigating (#521): the switch for mobile data is next to the choices above.
-        SettingRow(
-            SettingEntries.BackgroundData,
-            checked = s.backgroundOnMobile,
-            onChecked = { v -> store.editSettings { copy(backgroundOnMobile = v) } },
-        )
-        SettingDivider()
-        // The rider's own photo spots (#292): their page; showing them on the map is a layer.
+    }
+    // The rider's own photo spots (#292): their page; showing them on the map is a layer.
+    SettingGroup(stringResource(Res.string.photo_spots_title)) {
         SettingRow(
             SettingEntries.PhotoSpots,
             value = stringResource(Res.string.photo_spots_count, store.data.photoSpots.size),
             onClick = { rides.open(Dest.PhotoSpots) },
         )
     }
+    SettingAdvanced(advancedKeys(SettingsSection.MAPS)) {
+        // Fetched while navigating (#521): the switch for mobile data is next to the choices above.
+        SettingRow(
+            SettingEntries.BackgroundData,
+            checked = s.backgroundOnMobile,
+            onChecked = { v -> store.editSettings { copy(backgroundOnMobile = v) } },
+        )
+        // The notices of the map, moved here from the layers sheet (#896).
+        SettingDivider()
+        SettingRow(
+            SettingEntries.PhotoHint,
+            checked = s.photoLayerHint,
+            onChecked = { v -> store.editSettings { copy(photoLayerHint = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.OfflineNotice,
+            checked = s.offlineMapNotice,
+            onChecked = { v -> store.editSettings { copy(offlineMapNotice = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.AskLocation,
+            checked = s.askToTurnOnLocation,
+            onChecked = { v -> store.editSettings { copy(askToTurnOnLocation = v) } },
+        )
+    }
 }
 
-/** Ride statistics: opt-in recordings of curves and lean, and what is made of them. */
+/** Rides and bike: recording, the statistics, the bike, the rides list, and in Advanced the raw data. */
 @Composable
-private fun StatsSettings(store: ProfileStore, platform: PlatformActions?) {
+private fun RidesSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
     val s = store.data.settings
-    SettingGroup {
+    SettingGroup(stringResource(Res.string.settings_h_recording)) {
+        // Automatic ride detection (#391): its own switch, separate from the crash detection of Emergency.
+        platform?.rideDetection?.let { detection ->
+            RideDetectionSetting(
+                detection,
+                keepRoute = s.keepBackgroundRoute,
+                onKeepRoute = { v -> store.editSettings { copy(keepBackgroundRoute = v) } },
+                recogniseRides = s.recogniseRides,
+                // Turned back on: the rides recorded meanwhile are looked at again (#577).
+                onRecogniseRides = { v -> store.editSettings { copy(recogniseRides = v, outingsRecognised = if (v) false else outingsRecognised) } },
+            )
+            SettingDivider()
+            // The odometer of the default bike counts on its own, also with the rides not saved (#610).
+            if (store.data.defaultBike != null) {
+                OdometerCountSetting(
+                    detection,
+                    on = store.data.countsOdometer,
+                    onChange = { v -> store.update { it.withOdometerCounting(v) } },
+                )
+                SettingDivider()
+            }
+        }
+        // Track mode (#476): off by default; while it is on, You shows the track sessions.
+        SettingRow(
+            SettingEntries.TrackMode,
+            checked = s.trackMode,
+            onChecked = { on ->
+                if (!on) rides.circuitSession?.finish()
+                store.editSettings { copy(trackMode = on) }
+            },
+        )
+        // While it is on, its own page (circuits and sessions) opens from right under the switch.
+        if (s.trackMode) {
+            SettingDivider()
+            val running = rides.circuitSession?.active == true
+            val circuits = store.data.circuits.size
+            SettingRow(
+                SettingEntries.TrackSessions,
+                icon = AppIcons.Timer,
+                value = if (running) stringResource(Res.string.track_session_running)
+                else pluralStringResource(Res.plurals.track_circuits_count, circuits, circuits),
+                onClick = { rides.open(Dest.TrackMode) },
+            )
+        }
+    }
+    // What keeps the ride detection from working, once, under its switch, only when there is a problem.
+    platform?.rideDetection?.takeIf { it.active }?.let { DetectionNoticeCard(it) }
+
+    // Ride statistics: opt-in recordings of curves and lean, and what is made of them.
+    SettingGroup(stringResource(Res.string.settings_h_statistics)) {
         SettingRow(
             SettingEntries.Lean,
             checked = s.leanStats,
             onChecked = { v -> store.editSettings { copy(leanStats = v) } },
             facts = listOf(stringResource(Res.string.lean_settings_note)),
         )
-        platform?.rawRide?.let { raw ->
-            SettingDivider()
-            RawRideSetting(raw, s.leanStats, s.keepRawRide) { v -> store.editSettings { copy(keepRawRide = v) } }
-        }
         // Riding trends over many outings (#296): by default as curves and lean.
         SettingDivider()
         SettingRow(
@@ -1187,6 +1229,33 @@ private fun StatsSettings(store: ProfileStore, platform: PlatformActions?) {
         platform?.rideReport?.let { report ->
             SettingDivider()
             RideReportSettingRow(store, report, s.leanStats)
+        }
+    }
+    SettingGroup(stringResource(Res.string.settings_h_bike)) {
+        // Notices of the maintenance list (#611): off until turned on; the permission is asked then.
+        SettingRow(
+            SettingEntries.MaintenanceNotices,
+            checked = s.maintenanceNotifications,
+            onChecked = { v -> store.editSettings { copy(maintenanceNotifications = v) } },
+        )
+        SettingDivider()
+        // The bike history page of the Garage: on unless the rider turns it off.
+        SettingRow(
+            SettingEntries.BikeHistory,
+            checked = s.bikeHistory,
+            onChecked = { v -> store.editSettings { copy(bikeHistory = v) } },
+        )
+    }
+    SettingGroup(stringResource(Res.string.settings_h_rides_list)) {
+        SettingRow(
+            SettingEntries.RidesFilters,
+            checked = s.ridesFilters,
+            onChecked = { v -> store.editSettings { copy(ridesFilters = v) } },
+        )
+    }
+    platform?.rawRide?.let { raw ->
+        SettingAdvanced(advancedKeys(SettingsSection.RIDES)) {
+            RawRideSetting(raw, s.leanStats, s.keepRawRide) { v -> store.editSettings { copy(keepRawRide = v) } }
         }
     }
 }
@@ -1247,20 +1316,13 @@ private fun LookSettings(store: ProfileStore, rides: RideScreenState, platform: 
     }
 }
 
-/** People and privacy: the one home of the data and privacy page (#517). */
+/** Groups and sharing: the groups, publishing on Nostr, and in Advanced the group link. */
 @Composable
-private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+private fun GroupsSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
     val s = store.data.settings
-    SettingGroup {
-        // The nickname of the profile goes with the rides this rider creates or sends (#847): on, and off sends "Unknown".
-        SettingRow(
-            SettingEntries.ShareNickname,
-            checked = s.shareNickname,
-            onChecked = { v -> store.editSettings { copy(shareNickname = v) } },
-        )
-        SettingDivider()
-        // Sharing the position with a ride group outside a ride (#617): off, and always for a time.
-        if (platform?.roomShare != null) {
+    if (platform?.roomShare != null) {
+        SettingGroup(stringResource(Res.string.groups_title)) {
+            // Sharing the position with a ride group outside a ride (#617): off, and always for a time.
             val durations = io.github.nanunic9379.rideplan.live.RoomShareDuration.entries
             val precisions = io.github.nanunic9379.rideplan.live.SharePrecision.entries
             SettingRow(
@@ -1284,10 +1346,8 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
                     }
                 },
             )
+            // Groups on their own, outside any ride (#835): off on a new install; off hides them and stops any sharing.
             SettingDivider()
-        }
-        // Groups on their own, outside any ride (#835): off on a new install; off hides them and stops any sharing.
-        if (platform?.roomShare != null) {
             SettingRow(
                 SettingEntries.Groups,
                 checked = s.groupsOn,
@@ -1299,10 +1359,14 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
                 checked = s.memberDetails,
                 onChecked = { v -> store.editSettings { copy(memberDetails = v) } },
             )
-            SettingDivider()
+        }
+    }
+    platform?.nostr?.let {
+        SettingGroup(stringResource(Res.string.nostr_title)) {
+            io.github.nanunic9379.rideplan.social.NostrSettingsRow(it, rides)
         }
         // Renewing the link of a group the rider organises: off by default; the prompt after a ride is a second switch.
-        if (platform?.nostr != null) {
+        SettingAdvanced(advancedKeys(SettingsSection.GROUPS)) {
             SettingRow(
                 SettingEntries.GroupLink,
                 checked = s.groupLinkRenewal,
@@ -1315,43 +1379,59 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
                 enabled = s.groupLinkRenewal,
                 onChecked = { v -> store.editSettings { copy(groupLinkAskAfterRide = v) } },
             )
-            SettingDivider()
         }
-        // Launcher widgets (#643): the summary they read is saved only when this is on; "hide" blanks their values.
-        if (platform?.homeWidgets != null) {
-            SettingRow(
-                SettingEntries.WidgetSummary,
-                checked = s.widgetSummary,
-                onChecked = { v -> store.editSettings { copy(widgetSummary = v) } },
-            )
-            SettingDivider()
-            SettingRow(
-                SettingEntries.WidgetHide,
-                checked = s.widgetHideSensitive,
-                onChecked = { v -> store.editSettings { copy(widgetHideSensitive = v) } },
-            )
-            SettingDivider()
-            SettingRow(
-                SettingEntries.WidgetFuelHints,
-                checked = s.widgetFuelHints,
-                onChecked = { v -> store.editSettings { copy(widgetFuelHints = v) } },
-            )
-            SettingDivider()
+    }
+}
+
+/** Privacy and backup: the nickname, the widgets and shortcuts, the data and privacy page and deleting everything (#896). */
+@Composable
+private fun PrivacySettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+    val s = store.data.settings
+    SettingGroup {
+        // The nickname of the profile goes with the rides this rider creates or sends (#847): on, and off sends "Unknown".
+        SettingRow(
+            SettingEntries.ShareNickname,
+            checked = s.shareNickname,
+            onChecked = { v -> store.editSettings { copy(shareNickname = v) } },
+        )
+    }
+    if (platform?.homeWidgets != null || platform?.placeShortcuts != null) {
+        SettingGroup(stringResource(Res.string.settings_h_widgets)) {
+            // Launcher widgets (#643): the summary they read is saved only when this is on; "hide" blanks their values.
+            if (platform.homeWidgets != null) {
+                SettingRow(
+                    SettingEntries.WidgetSummary,
+                    checked = s.widgetSummary,
+                    onChecked = { v -> store.editSettings { copy(widgetSummary = v) } },
+                )
+                SettingDivider()
+                SettingRow(
+                    SettingEntries.WidgetHide,
+                    checked = s.widgetHideSensitive,
+                    onChecked = { v -> store.editSettings { copy(widgetHideSensitive = v) } },
+                )
+                SettingDivider()
+                SettingRow(
+                    SettingEntries.WidgetFuelHints,
+                    checked = s.widgetFuelHints,
+                    onChecked = { v -> store.editSettings { copy(widgetFuelHints = v) } },
+                )
+            }
+            // Launcher shortcuts to the first saved places (#755): off until turned on, since some launchers index their names.
+            if (platform.placeShortcuts != null) {
+                if (platform.homeWidgets != null) SettingDivider()
+                SettingRow(
+                    SettingEntries.LauncherShortcuts,
+                    checked = s.launcherShortcuts,
+                    onChecked = { v -> store.editSettings { copy(launcherShortcuts = v) } },
+                )
+            }
         }
-        // Launcher shortcuts to the first saved places (#755): off until turned on, since some launchers index their names.
-        if (platform?.placeShortcuts != null) {
-            SettingRow(
-                SettingEntries.LauncherShortcuts,
-                checked = s.launcherShortcuts,
-                onChecked = { v -> store.editSettings { copy(launcherShortcuts = v) } },
-            )
-            SettingDivider()
-        }
+    }
+    SettingGroup {
         SettingRow(SettingEntries.Privacy, onClick = { rides.open(Dest.Privacy) })
-        platform?.nostr?.let {
-            SettingDivider()
-            io.github.nanunic9379.rideplan.social.NostrSettingsRow(it, rides)
-        }
+        SettingDivider()
+        SettingRow(SettingEntries.DeleteAll, icon = AppIcons.Delete, onClick = { rides.open(Dest.DeleteAll) })
     }
 }
 
@@ -1607,6 +1687,7 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
     if (choosingTour) {
         TourChapterDialog(onPick = { chapter -> choosingTour = false; rides.openTour(chapter) }, onDismiss = { choosingTour = false })
     }
+    SettingsFocusScope(rides) {
     SubPage(stringResource(Res.string.info_title), onBack = { rides.back() }) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -1665,31 +1746,31 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
         }
         val report = platform?.reportProblem
         val crash = platform?.crashReport
-        if (report != null || crash != null) {
+        if (report != null) {
             SettingGroup {
-                if (report != null) {
-                    SettingRow(
-                        stringResource(Res.string.info_report),
-                        icon = AppIcons.Mail,
-                        onClick = { platform?.let { p -> report(ProblemReport.subject(p.versionName), ProblemReport.body(p.versionName, p.deviceInfo)) } },
-                    )
-                }
-                if (crash != null) {
-                    if (report != null) SettingDivider()
-                    SettingRow(
-                        stringResource(Res.string.crash_report_switch),
-                        icon = AppIcons.Warning,
-                        checked = crash.enabled,
-                        onChecked = { crash.switchTo(it) },
-                        explanation = stringResource(Res.string.crash_report_switch_text),
-                    )
-                    if (crash.pending) {
-                        SettingDivider()
-                        SettingRow(stringResource(Res.string.crash_report_share_row), icon = AppIcons.Mail, onClick = { crash.share() })
-                    }
+                SettingRow(
+                    stringResource(Res.string.info_report),
+                    icon = AppIcons.Mail,
+                    onClick = { platform?.let { p -> report(ProblemReport.subject(p.versionName), ProblemReport.body(p.versionName, p.deviceInfo)) } },
+                )
+            }
+        }
+        // The crash report switches are rarely changed: collapsed under Advanced (#896).
+        if (crash != null) {
+            SettingAdvanced(advancedKeys(SettingsSection.ABOUT)) {
+                SettingRow(
+                    SettingEntries.CrashReports,
+                    icon = AppIcons.Warning,
+                    checked = crash.enabled,
+                    onChecked = { crash.switchTo(it) },
+                )
+                if (crash.pending) {
+                    SettingDivider()
+                    SettingRow(stringResource(Res.string.crash_report_share_row), icon = AppIcons.Mail, onClick = { crash.share() })
                 }
             }
         }
+    }
     }
 }
 
