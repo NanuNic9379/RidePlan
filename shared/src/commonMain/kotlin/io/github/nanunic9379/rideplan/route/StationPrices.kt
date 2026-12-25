@@ -29,7 +29,7 @@ data class StationPrice(
      * stations apart. Empty = unknown (France publishes none): no name is shown for it.
      */
     val brand: String,
-    /** The country of the tile ("IT", "FR", "ES"). */
+    /** The country of the tile ("IT", "FR", "ES", "PT"). */
     val country: String = "IT",
 )
 
@@ -75,16 +75,18 @@ object StationPrices {
 
     private const val E5 = 100_000.0
     private const val SPAIN_ID_SHIFT = 1_000_000_000
+    private const val PORTUGAL_ID_SHIFT = 2_000_000_000
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The countries with station tiles, as their folder under stations/ on the prices-data branch (lower case). */
-    val COUNTRIES = listOf("it", "fr", "es")
+    val COUNTRIES = listOf("it", "fr", "es", "pt")
 
     /** Who to credit for the prices of [countries] (data/PRICES.md). */
     fun sourceNames(countries: Collection<String>): String = COUNTRIES.map { it.uppercase() }.filter { it in countries }.joinToString(", ") {
         when (it) {
             "FR" -> "data.gouv.fr, prix des carburants (Licence Ouverte 2.0)"
             "ES" -> "MITECO, Geoportal de gasolineras (reutilizacion de informacion publica)"
+            "PT" -> "DGEG, Precos dos Combustiveis"
             else -> "MIMIT (IODL 2.0)"
         }
     }
@@ -127,9 +129,9 @@ object StationPrices {
             if (price !in PETROL_RANGE || age !in 0..STALE_DAYS || brand !in brands.indices) continue
             if (!seen.add(id)) continue
             out += StationPrice(
-                // French ids are negated and Spanish ones too, shifted past the French range (8 digits):
+                // French ids are negated and Spanish and Portuguese ones too, shifted past the French range (8 digits) and each other:
                 // the same number can be an Italian station in the same ride.
-                when (country) { "FR" -> -id; "ES" -> -(id + SPAIN_ID_SHIFT); else -> id }, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
+                when (country) { "FR" -> -id; "ES" -> -(id + SPAIN_ID_SHIFT); "PT" -> -(id + PORTUGAL_ID_SHIFT); else -> id }, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
                 IsoDay.format(day - age), brands[brand], country,
             )
         }

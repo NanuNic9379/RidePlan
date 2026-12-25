@@ -2,6 +2,7 @@
 
     python3 data/prices.py build OUT.json [--previous=PREVIOUS.json] [--mimit=FILE] [--bulletin=FILE]
                                           [--registry=FILE] [--stations=DIR] [--prix-carburants=FILE] [--miteco=FILE]
+                                          [--dgeg=FILE]
 
 Builds the small prices.json the app downloads at most once a day from the "prices-data" branch:
 - Petrol (Euro-super 95) per litre, in EUR, for each EU country from the EU Weekly Oil Bulletin
@@ -15,7 +16,8 @@ per-station Italy price tiles of #743 into DIR/it/ (format in data/PRICES.md); t
 publishes them next to prices.json on the same branch. With --prix-carburants=FILE (the ZIP of
 the French instant feed, or downloaded) it writes the France tiles into DIR/fr/ in the same
 format (#750). With --miteco=FILE (the Geoportal JSON, or downloaded) it writes the Spain tiles into
-DIR/es/ (#934). Tiles are optional: if they cannot be built, prices.json is still published.
+DIR/es/ (#934). With --dgeg=FILE (the DGEG JSON, or downloaded) it writes the Portugal tiles into
+DIR/pt/ (#934). Tiles are optional: if they cannot be built, prices.json is still published.
 
 A source that cannot be read leaves its countries to --previous (the file published last time),
 so one bad day does not drop prices. Without any fuel price the build fails and nothing is
@@ -41,6 +43,10 @@ MIMIT_REGISTRY_URL = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impia
 FR_URL = "https://donnees.roulez-eco.fr/opendata/instantane"
 # Official Spanish service of the Geoportal (MITECO), JSON of every land station, no key.
 ES_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+# Official Portuguese DGEG price search (JSON, every station selling "Gasolina simples 95"), no key.
+# The page size is large enough for all of them (about 2900 stations), so one request is enough.
+PT_URL = ("https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?idsTiposComb=3201&idMarca="
+          "&idTipoPosto=&idDistrito=&idsMunicipios=&qtdPorPagina=100000&pagina=1")
 # "Prices with taxes, latest prices": the document id stays, the file name changes every week.
 BULLETIN_URL = "https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en"
 
@@ -64,6 +70,11 @@ SOURCES = {
         "name": "Ministerio para la Transicion Ecologica y el Reto Demografico, Geoportal de gasolineras (precios de carburantes)",
         "url": "https://geoportalgasolineras.es",
         "licence": "Spanish public sector information reuse (Ley 37/2007, RD 1495/2011): attribution, keep the date",
+    },
+    "dgeg-precos": {
+        "name": "Direcao-Geral de Energia e Geologia (DGEG), Precos dos Combustiveis",
+        "url": "https://precoscombustiveis.dgeg.gov.pt",
+        "licence": "DGEG site terms: free reuse, identify DGEG, state the date and time of the last price update, reproduce faithfully",
     },
     "approximate": {
         "name": "RidePlan maintainers: approximate per-km rates, not verified against the operators",
@@ -100,10 +111,14 @@ ITALY_BOX = (35.3, 47.2, 6.4, 18.9)  # min lat, max lat, min lon, max lon
 FRANCE_BOX = (41.0, 51.5, -5.6, 10.0)
 # Spain with the Balearics, the Canaries, Ceuta and Melilla, and a margin.
 SPAIN_BOX = (27.4, 44.0, -18.4, 4.6)
+# Portugal with Madeira and the Azores, and a margin.
+PORTUGAL_BOX = (32.0, 42.3, -31.6, -6.0)
 # A price outside this band around the median is a typing error of the station.
 OUTLIER_BAND = (0.6, 1.6)
 # Fewer priced stations than this means a broken or partial export.
 STATIONS_MIN = 5000
+# Portugal has only about 2900 stations in all.
+STATIONS_MIN_PT = 2000
 BRAND_MAX_LEN = 40
 # What differs between the countries of the station tiles: folder, source, attribution.
 COUNTRIES = {
@@ -124,6 +139,13 @@ COUNTRIES = {
                        "(reutilizacion de informacion del sector publico). Modificados por RidePlan: gasolina 95 E10 "
                        "(a falta de ella 95 E5, la mas barata de las dos), solo venta al publico, coordenadas redondeadas "
                        "a 1e-5 grados, divididos en teselas de 1 grado.",
+    },
+    "PT": {
+        "source": "dgeg-precos",
+        "attribution": "Precos: Direcao-Geral de Energia e Geologia (DGEG), Precos dos Combustiveis; os precos sao da "
+                       "responsabilidade dos titulares dos postos. Modificados por RidePlan: gasolina simples 95, "
+                       "coordenadas arredondadas a 1e-5 graus, divididos em tesselas de 1 grau; cada posto indica a "
+                       "data e hora da sua ultima atualizacao.",
     },
 }
 
@@ -419,6 +441,54 @@ def build_stations_es(data, source_date=None, min_stations=STATIONS_MIN):
     return _tiles("ES", extracted, joined, source_date)
 
 
+def parse_dgeg(data):
+    """(latest update day, {station id: ((lat, lon, brand), (price, date))}) of the DGEG JSON.
+
+    One row per station with the price of "Gasolina simples 95", in EUR with a decimal comma
+    ("1,638 EUR"), and the day and time it was last updated ("DataAtualizacao"). [data] is the
+    bytes or text of the JSON. Raises ValueError.
+    """
+    try:
+        doc = json.loads(data)
+    except (ValueError, UnicodeDecodeError) as e:
+        raise ValueError("dgeg: bad JSON (%s)" % e)
+    if not isinstance(doc, dict) or doc.get("status") is not True or not isinstance(doc.get("resultado"), list):
+        raise ValueError("dgeg: unexpected document")
+    stations = {}
+    latest = None
+    for row in doc["resultado"]:
+        if not isinstance(row, dict) or row.get("Combustivel") != "Gasolina simples 95":
+            continue
+        try:
+            sid = int(row["Id"])
+            la, lo = float(row["Latitude"]), float(row["Longitude"])
+            p = round(float(str(row["Preco"]).replace("\u20ac", "").replace(",", ".").strip()), 3)
+            when = datetime.date.fromisoformat(str(row["DataAtualizacao"])[:10])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if sid <= 0 or not (PORTUGAL_BOX[0] <= la <= PORTUGAL_BOX[1] and PORTUGAL_BOX[2] <= lo <= PORTUGAL_BOX[3]):
+            continue
+        if not PETROL_RANGE[0] <= p <= PETROL_RANGE[1]:
+            continue
+        if latest is None or when > latest:
+            latest = when
+        brand = " ".join(str(row.get("Marca") or "").split()).title()[:BRAND_MAX_LEN]
+        stations[sid] = ((la, lo, brand), (p, when))
+    if latest is None:
+        raise ValueError("dgeg: no petrol price")
+    return latest, stations
+
+
+def build_stations_pt(data, source_date=None, min_stations=STATIONS_MIN_PT):
+    """({tile key: tile document}, index document) of the Portugal price tiles. Raises ValueError."""
+    extracted, joined = parse_dgeg(data)
+    joined = {sid: v for sid, v in joined.items()
+              if v[1][1] <= extracted and (extracted - v[1][1]).days <= MAX_PRICE_AGE_DAYS}
+    if len(joined) < min_stations:
+        raise ValueError("dgeg: only %d priced stations" % len(joined))
+    return _tiles("PT", extracted, joined, source_date)
+
+
 def validate_station_tile(doc):
     """What is wrong with a station tile: empty when it can be published."""
     problems = []
@@ -679,6 +749,13 @@ def main(argv):
             print("Stations ES: %s, %d tiles, %d stations" % (index["extracted"], len(docs), sum(index["tiles"].values())))
         except Exception as e:  # noqa: BLE001
             print("Spain station tiles not built: %s" % e, file=sys.stderr)
+        try:
+            raw = _read(opts["dgeg"]) if "dgeg" in opts else fetch(PT_URL)
+            docs, index = build_stations_pt(raw, datetime.date.today().isoformat())
+            write_stations(opts["stations"], docs, index)
+            print("Stations PT: %s, %d tiles, %d stations" % (index["extracted"], len(docs), sum(index["tiles"].values())))
+        except Exception as e:  # noqa: BLE001
+            print("Portugal station tiles not built: %s" % e, file=sys.stderr)
     try:
         raw = _read(opts["bulletin"]) if "bulletin" in opts else fetch(BULLETIN_URL)
         bulletin = parse_bulletin(raw)
