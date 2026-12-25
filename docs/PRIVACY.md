@@ -298,9 +298,12 @@ ride, and only then does your position leave the phone.
   holding a follow link could decrypt it. Without a picture, friends see your initials.
 - **Private zones.** No position is sent while you are inside one of your private zones: the screen
   says so, and sending resumes when you leave the zone.
-- **It stops by itself** at the finish, when navigation ends (Exit, Stop in the notification, the app
-  swiped away), and after 8 hours at most. **Stop sharing** is always on the navigation screen and in
-  the navigation notification while sharing is on.
+- **It stops by itself** at the finish and when navigation ends (Exit, Stop in the notification, the app
+  swiped away), unless "Keep sharing after navigation" is on (the default): then sharing with the
+  group goes on only as a timed group sharing, for the time you chose (1 hour if you did not choose;
+  never more than the maximum), with its notification, the chip on top and **Stop sharing** visible,
+  and ends by itself at the time shown. Without it, sharing lasts 8 hours at most. **Stop sharing**
+  is always on the navigation screen and in the navigation notification while sharing is on.
 - **Screen off.** Sharing runs inside the navigation's foreground service, with its visible
   notification, so it goes on with the screen off. It needs no extra permission: there is no
   background location outside navigation.

@@ -128,6 +128,18 @@ class LiveShareHub(
     /** The last sharing that ended was a room sharing (#617): the app tells the rider once. */
     var lastStopWasRoom = false
 
+    /**
+     * "Keep sharing after navigation" (#972): how long a sharing started in navigation goes on as a
+     * room sharing when navigation ends; null = it stops (#199). Set from Settings.
+     */
+    var keepAfterNavigation: RoomShareDuration? = null
+
+    /** The name shown for the group of a saved ride while a sharing goes on after navigation (#972). */
+    var roomNameOf: (String) -> String? = { null }
+
+    /** Set when a sharing started in navigation went on as a room sharing (#972); the screen tells the rider, then clears it. */
+    var continued by mutableStateOf<ShareStatus?>(null)
+
     /** Battery saver during navigation (#172): one position at the longest interval. */
     var batterySaver = false
 
@@ -341,7 +353,11 @@ class LiveShareHub(
     fun stopSharing(reason: ShareStop, remember: Boolean = true) {
         val ending = status ?: return
         // A room sharing is not tied to a navigation (#617): only its own end stops it.
-        if (ending.room && (reason == ShareStop.NAVIGATION_ENDED || reason == ShareStop.ARRIVED)) return
+        when (SharePolicy.afterNavigation(reason, ending.room, keepAfterNavigation != null)) {
+            AfterNavigation.UNTOUCHED -> return
+            AfterNavigation.CONVERT -> { continueAsRoom(ending, keepAfterNavigation ?: return); return }
+            AfterNavigation.STOP -> {}
+        }
         timer?.cancel()
         timer = null
         reminder?.cancel()
@@ -362,6 +378,22 @@ class LiveShareHub(
         if (id != null) release(id)
         onChange?.invoke()
         if (ending.room) onRoomChange?.invoke(null)
+    }
+
+    /** A sharing started in navigation goes on as a room sharing with the same group and precision (#972). */
+    private fun continueAsRoom(ending: ShareStatus, duration: RoomShareDuration) {
+        val length = RoomSharePolicy.continueDurationMs(duration, msToDayEnd(wallClock()))
+        val started = clock()
+        val next = ending.copy(
+            room = true, endsAtMs = started + length, endsAtWallMs = wallClock() + length,
+            roomName = roomNameOf(ending.savedId), groupId = groupFor(ending.savedId)?.groupId,
+        )
+        status = next
+        lastStop = null
+        armExpiry(length)
+        continued = next
+        onChange?.invoke()
+        onRoomChange?.invoke(next)
     }
 
     /** The finish of the ride was reached. */
