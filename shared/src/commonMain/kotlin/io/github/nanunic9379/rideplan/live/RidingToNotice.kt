@@ -88,8 +88,8 @@ internal class RidingToCodec(private val keys: LiveGroupKeys, private val key: T
         /** Ephemeral like [PositionCodec.KIND]; 24711 positions, 24712 pictures, 24713 renewals, 24714 presence requests. */
         const val KIND = 24715
 
-        /** A notice is news for about this long; a stale one is dropped. */
-        const val MAX_AGE_SECONDS = 120L
+        /** As old as a position may be (and the same clock skew is tolerated); the receiver's [RidingToSender.HOLD_MS] decides when it stops counting and the replay guard stops a replay. */
+        const val MAX_AGE_SECONDS = 600L
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     }

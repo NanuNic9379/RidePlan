@@ -221,6 +221,52 @@ class LiveShareHubTest {
     }
 
     @Test
+    fun stoppingAsTheLastUserStillDeliversTheClearBeforeTheConnectionCloses() {
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        assertEquals(1, relays.notices())
+        hub.stopSharing(ShareStop.BY_RIDER)
+        settle()
+        assertEquals(2, relays.notices(), "the clear went out")
+        assertEquals(0, relays.openSockets, "and then the connection closed")
+    }
+
+    @Test
+    fun restartingWhileTheClearIsPendingKeepsTheConnectionAndBalancesUsers() {
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        hub.stopSharing(ShareStop.BY_RIDER)
+        assertTrue(hub.startSharing("ride-1"))
+        settle()
+        assertTrue(relays.openSockets > 0, "still open for the new sharing")
+        hub.stopSharing(ShareStop.BY_RIDER)
+        settle()
+        assertEquals(0, relays.openSockets, "closed once the last user is gone")
+    }
+
+    @Test
+    fun aChangeOfTargetSendsTheClearBeforeTheNewNotice() {
+        val acts = RidingToSender().run {
+            next(target to RidingToMe(600, 5000), 0)
+            next(ThrowawayKey().pubkey to RidingToMe(500, 4000), 1_000)
+        }
+        assertTrue(acts[0] is RidingToSender.Act.Clear && acts[1] is RidingToSender.Act.Notify)
+        assertTrue(acts.size == 2)
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.1), ridingTo = riding())
+        settle()
+        now += 1_000
+        hub.onFix(fix(45.1001), ridingTo = RidingTo(ThrowawayKey().pubkey, 500, 4000))
+        settle()
+        assertEquals(3, relays.notices(), "notice, clear of the old target, notice of the new one")
+    }
+
+    @Test
     fun noRidingToNoticeWithTheSwitchOffAndOneClearWhenItIsTurnedOffMidWay() {
         hub.tellRiding = { false }
         assertTrue(hub.startSharing("ride-1"))
