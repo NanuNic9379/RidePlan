@@ -534,6 +534,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         lastRefuelAt = old?.lastRefuelAt,
         litresAfterRefuel = old?.litresAfterRefuel,
         previousRefuel = old?.previousRefuel,
+        lastFillUp = old?.lastFillUp,
+        previousFillUp = old?.previousFillUp,
         reserveNotifiedFor = old?.reserveNotifiedFor,
         fuelEstimate = fuelEstimate,
         reserveOnWidget = reserveOnWidget,

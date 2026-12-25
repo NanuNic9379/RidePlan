@@ -1,6 +1,11 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.route.FillUpCost
+import io.github.nanunic9379.rideplan.route.FillUpEstimate
+import io.github.nanunic9379.rideplan.route.FillUpInput
 import io.github.nanunic9379.rideplan.route.FuelRange
+import io.github.nanunic9379.rideplan.route.StationPrice
 import io.github.nanunic9379.rideplan.route.TankEstimate
 import kotlinx.serialization.Serializable
 
@@ -22,7 +27,7 @@ const val RESERVE_SHARE = 0.15
  * next km count into the whole odometer; the time and the litres are saved anyway and the estimate says "–".
  * What the bike held before is kept in [Bike.previousRefuel] for [undoRefuel].
  */
-fun ProfileData.markRefuelled(bikeId: String?, now: Long, addedLitres: Double? = null): ProfileData =
+fun ProfileData.markRefuelled(bikeId: String?, now: Long, addedLitres: Double? = null, estimate: FillUpEstimate? = null): ProfileData =
     withBike(bikeId) { bike ->
         val tank = bike.tankLitresOrNull
         val litres = when {
@@ -30,8 +35,46 @@ fun ProfileData.markRefuelled(bikeId: String?, now: Long, addedLitres: Double? =
             tank == null || addedLitres <= 0 -> null
             else -> bike.tankEstimate?.let { (it.litresLeft + addedLitres).coerceAtMost(tank) }
         }
-        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres))
+        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres), estimate)
     }
+
+/**
+ * "Refuelled" with the cost estimate of #933: when [ProfileData.settings] has it on and [position] (the current fix,
+ * null = none; it is only used here, never stored or sent) and the prices give one, the estimate is saved on the fill-up.
+ * Otherwise it saves exactly as [markRefuelled]. [stations] are the priced stations loaded on the phone, [averagePrice]
+ * the country or region average, [today] YYYY-MM-DD. The litres before the fill come from the bike's own estimate.
+ */
+fun ProfileData.markRefuelledEstimating(
+    bikeId: String?, now: Long, position: LatLon?, stations: List<StationPrice>, averagePrice: Double?, today: String,
+    addedLitres: Double? = null,
+): ProfileData {
+    val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike
+    val estimate = if (!settings.estimateFillUpCost || bike == null) null else FillUpCost.estimate(
+        FillUpInput(
+            fix = position, stations = stations, tankLitres = bike.tankLitresOrNull,
+            litresBefore = bike.tankEstimate?.litresLeft, typedLitres = addedLitres,
+            riderOwnPrice = settings.fuelPricePerLitre, averagePrice = averagePrice,
+            riderStationPrices = riderStationPrices, today = today,
+        ),
+    )
+    return markRefuelled(bikeId, now, addedLitres, estimate)
+}
+
+/**
+ * The rider typed what they paid for the last fill-up (#933): the estimate is corrected to that amount and, when it has
+ * a station, [amountPaid] / litres becomes that station's rider price for next time.
+ */
+fun ProfileData.recordFillUpPaid(bikeId: String?, amountPaid: Double, today: String): ProfileData {
+    val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike ?: return this
+    val last = bike.lastFillUp ?: return this
+    val litres = last.litres ?: return this
+    if (amountPaid <= 0 || !amountPaid.isFinite()) return this
+    val prices = last.stationId?.let { FillUpCost.recordRiderPrice(riderStationPrices, it, amountPaid, litres, today) } ?: riderStationPrices
+    return copy(
+        riderStationPrices = prices,
+        bikes = bikes.map { if (it.id == bike.id) it.copy(lastFillUp = last.copy(cost = amountPaid, perLitre = amountPaid / litres)) else it },
+    )
+}
 
 /**
  * The rider fixes the estimate in the app: [litres] are in the tank now (0 up to the tank). The estimate counts
@@ -40,7 +83,8 @@ fun ProfileData.markRefuelled(bikeId: String?, now: Long, addedLitres: Double? =
 fun ProfileData.correctFuel(bikeId: String?, now: Long, litres: Double): ProfileData =
     withBike(bikeId) { bike ->
         val tank = bike.tankLitresOrNull ?: return@withBike bike
-        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres.coerceIn(0.0, tank)))
+        // A correction is not a fill-up: the last fill-up's cost stays.
+        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres.coerceIn(0.0, tank)), bike.lastFillUp)
     }
 
 /** Undoes the last fill-up when it was saved less than [REFUEL_UNDO_MS] ago; otherwise nothing changes. */
@@ -48,7 +92,7 @@ fun ProfileData.undoRefuel(bikeId: String?, now: Long): ProfileData =
     withBike(bikeId) { bike ->
         val before = bike.previousRefuel
         if (before == null || !bike.canUndoRefuel(now)) bike
-        else bike.copy(lastRefuelKm = before.km, lastRefuelAt = before.at, litresAfterRefuel = before.litres, previousRefuel = null)
+        else bike.copy(lastRefuelKm = before.km, lastRefuelAt = before.at, litresAfterRefuel = before.litres, previousRefuel = null, lastFillUp = bike.previousFillUp, previousFillUp = null)
     }
 
 private fun ProfileData.withBike(bikeId: String?, change: (Bike) -> Bike): ProfileData {
@@ -56,9 +100,10 @@ private fun ProfileData.withBike(bikeId: String?, change: (Bike) -> Bike): Profi
     return copy(bikes = bikes.map { if (it.id == bike.id) change(it) else it })
 }
 
-private fun Bike.replaceFill(mark: RefuelMark): Bike =
+private fun Bike.replaceFill(mark: RefuelMark, estimate: FillUpEstimate? = null): Bike =
     copy(
         lastRefuelKm = mark.km, lastRefuelAt = mark.at, litresAfterRefuel = mark.litres,
+        lastFillUp = estimate, previousFillUp = lastFillUp,
         previousRefuel = RefuelMark(lastRefuelKm, lastRefuelAt, litresAfterRefuel),
     )
 
