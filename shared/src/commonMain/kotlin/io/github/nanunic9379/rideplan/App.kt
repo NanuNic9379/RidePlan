@@ -67,6 +67,7 @@ import io.github.nanunic9379.rideplan.profile.PhotoSpot
 import io.github.nanunic9379.rideplan.profile.SavedRow
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.WelcomeScreen
+import io.github.nanunic9379.rideplan.personal.withTankLitres
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.resources.pin_fuel
 import io.github.nanunic9379.rideplan.resources.pin_charging
@@ -1799,6 +1800,16 @@ private fun MapScreen(
                         onToggle = { id, on -> rideGroups.setOnMap(id, on) },
                         onOpenGroups = { groupsOpen = false; rides.tab(Page.YOU); rides.open(io.github.nanunic9379.rideplan.ride.Dest.Groups) },
                         onDismiss = { groupsOpen = false },
+                    )
+                }
+                if (rides.tankSheet && store != null) {
+                    io.github.nanunic9379.rideplan.personal.TankSheet(
+                        initial = store.data.defaultBike?.tankLitres,
+                        onSave = { litres ->
+                            store.update(durable = true) { it.withTankLitres(litres) }
+                            rides.tankSheet = false
+                        },
+                        onDismiss = { rides.tankSheet = false },
                     )
                 }
                 if (layersOpen && ride == null && store != null) {

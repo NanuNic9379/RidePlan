@@ -352,6 +352,8 @@ data class AppSettings(
     val widgetSummary: Boolean = false,
     /** Blank the values of every launcher widget (#643): the widget shows "••" instead. */
     val widgetHideSensitive: Boolean = false,
+    /** The fuel widget says why the fuel left is unknown and offers the fix (#920). On by default. */
+    val widgetFuelHints: Boolean = true,
     /** Map colours: by default they follow daylight where you are, not the app theme. */
     val mapColors: MapColors = MapColors.DAYLIGHT,
     /** Road data only on Wi-Fi: it can weigh tens of MB. */

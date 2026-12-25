@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.widget
 
+import io.github.nanunic9379.rideplan.profile.FuelUnknownReason
 import android.content.Context
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import org.junit.Assert.assertEquals
@@ -597,6 +598,43 @@ class WidgetModelTest {
     private fun fuelCells(node: WidgetNode): List<WidgetNode.Cell> = cells(node).filterIsInstance<WidgetNode.Cell>()
 
     private fun targets(model: WidgetModel) = taps(model.root).map { it.target }
+
+    private fun unknownSummary(reason: FuelUnknownReason?, tank: Double? = null) = WidgetSummary(
+        bike = WidgetBike(12_000, name = "Guzzi", safeRangeKm = 272, tankLitres = tank, fuelUnknown = reason),
+        updatedAt = nowMs,
+    )
+
+    @Test
+    fun `a fuel widget with no tank says so and offers the tank size sheet`() {
+        for (size in WidgetSize.entries) {
+            val model = fuel(unknownSummary(FuelUnknownReason.NO_TANK_CAPACITY_AND_FILL_UP), size)
+            assertEquals(size.name, listOf<WidgetTarget>(WidgetTarget.TankSize), targets(model))
+            assertTrue(size.name, texts(model.root).any { it == "Set tank size" })
+        }
+        assertTrue(texts(fuel(unknownSummary(FuelUnknownReason.NO_TANK_CAPACITY_AND_FILL_UP), WidgetSize.S4X2).root).contains("The last fill-up and the tank size are missing."))
+    }
+
+    @Test
+    fun `a fuel widget with only the fill-up missing logs it on the widget`() {
+        val model = fuel(unknownSummary(FuelUnknownReason.NO_FILL_UP, tank = 17.0), WidgetSize.S4X2)
+        assertEquals(listOf<WidgetTarget>(WidgetTarget.FilledUp), targets(model))
+        assertTrue(texts(model.root).contains("Range unknown"))
+    }
+
+    @Test
+    fun `the other missing facts open the Garage`() {
+        for (reason in listOf(FuelUnknownReason.NO_CONSUMPTION, FuelUnknownReason.ODOMETER_NOT_FROM_RIDES, FuelUnknownReason.ODOMETER_UNKNOWN)) {
+            assertEquals(reason.name, listOf<WidgetTarget>(WidgetTarget.Garage), targets(fuel(unknownSummary(reason, tank = 17.0), WidgetSize.S4X2)))
+        }
+    }
+
+    @Test
+    fun `no reason, hidden values or another preset keep the usual widget`() {
+        assertTrue(texts(fuel(unknownSummary(null, tank = 17.0), WidgetSize.S4X2).root).none { it == "Range unknown" })
+        assertTrue(texts(fuel(unknownSummary(FuelUnknownReason.NO_FILL_UP, tank = 17.0), WidgetSize.S4X2, hide = true).root).none { it == "Range unknown" })
+        val bike = build(WidgetConfig.of(WidgetPreset.BIKE), unknownSummary(FuelUnknownReason.NO_FILL_UP, tank = 17.0))
+        assertTrue(texts(bike.root).none { it == "Range unknown" })
+    }
 
     @Test
     fun `fuel left is the first value of the Fuel preset with a bar and a unit after a no-break space`() {

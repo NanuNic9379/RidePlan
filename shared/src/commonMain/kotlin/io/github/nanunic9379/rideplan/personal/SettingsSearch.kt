@@ -128,6 +128,7 @@ import io.github.nanunic9379.rideplan.resources.share_nickname_text
 import io.github.nanunic9379.rideplan.resources.share_nickname_title
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_text
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_widget_fuel_hints
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_hide
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_summary
 import io.github.nanunic9379.rideplan.resources.room_share_setting_help
@@ -180,6 +181,8 @@ import io.github.nanunic9379.rideplan.resources.weather_help
 import io.github.nanunic9379.rideplan.resources.weather_switch
 import io.github.nanunic9379.rideplan.resources.wifi_only
 import io.github.nanunic9379.rideplan.resources.wifi_only_text
+import io.github.nanunic9379.rideplan.resources.widget_fuel_hints_text
+import io.github.nanunic9379.rideplan.resources.widget_fuel_hints_title
 import io.github.nanunic9379.rideplan.resources.widget_hide_text
 import io.github.nanunic9379.rideplan.resources.widget_hide_title
 import io.github.nanunic9379.rideplan.resources.widget_summary_text
@@ -433,6 +436,11 @@ object SettingEntries {
         toggle = switchOf({ it.widgetHideSensitive }) { copy(widgetHideSensitive = it) },
         available = { it?.homeWidgets != null },
     )
+    val WidgetFuelHints = SettingEntry(
+        "widget_fuel_hints", SettingsSection.PEOPLE, Res.string.widget_fuel_hints_title, Res.string.widget_fuel_hints_text, Res.string.settings_syn_widget_fuel_hints,
+        toggle = switchOf({ it.widgetFuelHints }) { copy(widgetFuelHints = it) },
+        available = { it?.homeWidgets != null },
+    )
     val LauncherShortcuts = SettingEntry(
         "launcher_shortcuts", SettingsSection.PEOPLE, Res.string.launcher_shortcuts_title, Res.string.launcher_shortcuts_text, Res.string.settings_syn_launcher_shortcuts,
         toggle = switchOf({ it.launcherShortcuts }) { copy(launcherShortcuts = it) },
@@ -477,7 +485,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
+        ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 

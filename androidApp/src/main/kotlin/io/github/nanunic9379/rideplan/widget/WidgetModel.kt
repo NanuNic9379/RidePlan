@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.widget
 
 import androidx.annotation.DrawableRes
 import io.github.nanunic9379.rideplan.R
+import io.github.nanunic9379.rideplan.profile.FuelUnknownReason
 import io.github.nanunic9379.rideplan.profile.PlaceIcon
 import io.github.nanunic9379.rideplan.profile.ServiceLimit
 
@@ -70,6 +71,9 @@ sealed interface WidgetTarget {
 
     /** Opens the Garage (the empty-state action of the bike and fuel facts). */
     data object Garage : WidgetTarget
+
+    /** Opens the map with the tank size sheet (#920): the fix of a fuel widget with no tank size. */
+    data object TankSize : WidgetTarget
 }
 
 /** The layout of a widget as a small tree: two renderers (Glance and Compose) draw the same tree. */
@@ -193,6 +197,12 @@ object WidgetModels {
             val body = if (preset == WidgetPreset.START) WidgetNode.Col(listOf(WidgetNode.Button(startLabel, WidgetIcon.PLAY), WidgetNode.Gap(4), note(message)))
             else note(message)
             return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, null, text, context, hidden, today), "", false), body, size.tall), theme)
+        }
+        // A fuel widget that cannot tell the fuel left says why and offers the one tap that fixes it (#920); not when the values are hidden.
+        val unknown = summary.bike?.fuelUnknown
+        if (preset == WidgetPreset.FUEL && !hidden && unknown != null) {
+            val trailing = if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) "" else time(summary, text, false, locked = false)
+            return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, summary, text, context, false, today), trailing, false), fuelUnknownBody(context, unknown, size), size.tall), theme)
         }
         // A fuel widget with no tank or consumption says what to add, with the way to the Garage.
         if (preset == WidgetPreset.FUEL && summary.bike?.safeRangeKm == null) {
@@ -410,12 +420,53 @@ object WidgetModels {
     }
 
     /**
-     * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
-     * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
+     * Why the fuel left is unknown and the one button that fixes it (#920): the title, the reason, the button. A 2x1 widget has
+     * room for the action only, a 2x2 for a quiet link instead of the button; a 4x1 puts the reason next to the button.
      */
+    internal fun fuelUnknownBody(context: android.content.Context, reason: FuelUnknownReason, size: WidgetSize): WidgetNode {
+        val fix = reason.fixes.first()
+        val label = context.getString(
+            when (fix) {
+                FuelUnknownFix.LOG_FILL_UP -> R.string.widget_fuel_fix_fill_up
+                FuelUnknownFix.SET_TANK -> R.string.widget_fuel_fix_tank
+                FuelUnknownFix.OPEN_GARAGE -> R.string.widget_fuel_fix_garage
+            },
+        )
+        val target = when (fix) {
+            FuelUnknownFix.LOG_FILL_UP -> WidgetTarget.FilledUp
+            FuelUnknownFix.SET_TANK -> WidgetTarget.TankSize
+            FuelUnknownFix.OPEN_GARAGE -> WidgetTarget.Garage
+        }
+        val icon = if (fix == FuelUnknownFix.LOG_FILL_UP) WidgetIcon.REFUEL else if (fix == FuelUnknownFix.SET_TANK) WidgetIcon.PUMP else WidgetIcon.PLUS
+        val title = WidgetNode.Text(context.getString(R.string.widget_fuel_unknown_title), WidgetRole.VALUE)
+        val why = note(
+            context.getString(
+                when (reason) {
+                    FuelUnknownReason.NO_TANK_CAPACITY -> R.string.widget_fuel_unknown_no_tank
+                    FuelUnknownReason.NO_FILL_UP -> R.string.widget_fuel_unknown_no_fill_up
+                    FuelUnknownReason.NO_TANK_CAPACITY_AND_FILL_UP -> R.string.widget_fuel_unknown_no_tank_and_fill_up
+                    FuelUnknownReason.NO_CONSUMPTION -> R.string.widget_fuel_unknown_no_consumption
+                    FuelUnknownReason.ODOMETER_NOT_FROM_RIDES -> R.string.widget_fuel_unknown_odometer_not_from_rides
+                    FuelUnknownReason.ODOMETER_UNKNOWN -> R.string.widget_fuel_unknown_odometer_unknown
+                },
+            ),
+        )
+        fun tap(child: WidgetNode) = WidgetNode.Tap(target, child, label)
+        return when (size) {
+            WidgetSize.S2X1 -> tap(WidgetNode.Link(label, icon))
+            WidgetSize.S4X1 -> WidgetNode.Row(listOf(tap(WidgetNode.Button(label, icon)), why))
+            WidgetSize.S2X2 -> WidgetNode.Col(listOf(why, WidgetNode.Gap(6), tap(WidgetNode.Link(label, icon))))
+            else -> WidgetNode.Col(listOf(title, why, WidgetNode.Gap(8), tap(WidgetNode.Button(label, icon))))
+        }
+    }
+
     /** The height of the fuel buttons row, with its gap, in dp at font scale 1. */
     private const val BUTTON_ROW_DP = 44
 
+    /**
+     * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
+     * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
+     */
     internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int, insets: WidgetInsets = WidgetInsets.DEFAULT): Int {
         val f = fontScale.coerceAtLeast(1f)
         val header = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * f)

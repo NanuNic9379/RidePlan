@@ -2813,6 +2813,14 @@
     <string name="widget_hide_title">Ocultar datos en los widgets</string>
     <string name="widget_hide_text">Muestra •• en lugar de tus números en cada widget, por si otras personas ven tu pantalla de inicio.</string>
     <string name="settings_syn_widget_hide">widget, ocultar, privado, inicio, pantalla</string>
+    <string name="widget_fuel_hints_title">Consejos del widget de combustible</string>
+    <string name="widget_fuel_hints_text">Cuando el widget de combustible no sabe cuánto queda, dice por qué y ofrece un toque para arreglarlo: registrar un repostaje, indicar la capacidad del depósito o abrir el garaje. Desactívalo para mantenerlo callado.</string>
+    <string name="tank_sheet_title">Capacidad del depósito</string>
+    <string name="tank_sheet_text">Hace falta para estimar cuántos km puedes recorrer. La encuentras en el manual de la moto.</string>
+    <string name="tank_sheet_litres">Litros</string>
+    <string name="tank_sheet_gallons">Galones</string>
+    <string name="tank_sheet_cancel">Cancelar</string>
+    <string name="settings_syn_widget_fuel_hints">widget, combustible, consejo, pista, desconocido, depósito, repostaje, autonomía</string>
     <string name="whats_new_838_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>
     <string name="friend_approximate">posición aproximada</string>
     <string name="whats_new_863_room_share_followups">Compartir tu posición con un grupo tiene tres novedades: un botón en el mapa de la ruta para iniciarlo o detenerlo, una notificación 5 minutos antes del final con la acción «+1 hora», y quienes comparten solo la zona aparecen ahora como un círculo discontinuo de unos 5 km, marcado como aproximado.</string>

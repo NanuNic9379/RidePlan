@@ -279,6 +279,8 @@ enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
 @Stable
 class RideScreenState {
+    /** The tank size sheet, opened by the fuel widget when the tank size is missing (#920). */
+    var tankSheet by mutableStateOf(false)
     /** The Rides list needed scrolling when last measured with nothing narrowing it (#845): the magnifier shows. */
     var listOverflows by mutableStateOf(false)
     var ride by mutableStateOf<Ride?>(null)

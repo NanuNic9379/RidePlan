@@ -1202,6 +1202,10 @@ class MainActivity : ComponentActivity() {
                 rides.tab(Page.YOU)
                 rides.open(Dest.Garage)
             }
+            WidgetIntents.TARGET_TANK -> {
+                rides.tab(Page.MAP)
+                rides.tankSheet = true
+            }
             WidgetIntents.TARGET_PLACES -> {
                 rides.tab(Page.YOU)
                 rides.open(Dest.Places)

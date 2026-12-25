@@ -2803,6 +2803,14 @@
     <string name="widget_hide_title">Hide data on home screen widgets</string>
     <string name="widget_hide_text">Shows •• instead of your numbers on every widget, in case others can see your home screen.</string>
     <string name="settings_syn_widget_hide">widget, hide, private, blank, home screen</string>
+    <string name="widget_fuel_hints_title">Fuel widget hints</string>
+    <string name="widget_fuel_hints_text">When the fuel widget cannot tell how much fuel is left, it says why and offers one tap to fix it: log a fill-up, set the tank size or open the Garage. Turn off to keep the widget quiet.</string>
+    <string name="tank_sheet_title">Tank size</string>
+    <string name="tank_sheet_text">Needed to estimate how far you can ride. You find it in the bike's manual.</string>
+    <string name="tank_sheet_litres">Litres</string>
+    <string name="tank_sheet_gallons">Gallons</string>
+    <string name="tank_sheet_cancel">Cancel</string>
+    <string name="settings_syn_widget_fuel_hints">widget, fuel, hint, tip, unknown, tank, fill-up, range</string>
     <string name="whats_new_838_widgets">A RidePlan widget for your home screen. Add it from the launcher, pick what it shows (last ride, kilometres this week or month, next planned ride, bike odometer and service) and change it any time with a long press, Reconfigure. It only shows numbers and dates saved on your phone, never a place, and it is off until you turn on “Home screen widgets” in Settings, under “People and privacy”.</string>
     <string name="friend_approximate">approximate position</string>
     <string name="whats_new_863_room_share_followups">Sharing your position with a ride group got three additions: a button on the ride map to start or stop it, a notification 5 minutes before it ends with a “+1 hour” action, and members who share only the area now appear as a dashed circle of about 5 km, labelled as approximate.</string>
