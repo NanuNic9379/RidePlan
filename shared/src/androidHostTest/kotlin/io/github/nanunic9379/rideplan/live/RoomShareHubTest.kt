@@ -34,7 +34,8 @@ class RoomShareHubTest {
                 override fun close() {}
             }
         }
-        fun events() = sent.count { it.startsWith("[\"EVENT\"") }
+        /** Distinct events: each goes to every relay of the group (the rider's own plus the defaults, #966). */
+        fun events() = synchronized(sent) { sent.filter { it.startsWith("[\"EVENT\"") }.distinct().size }
     }
 
     private val scheduler = TestCoroutineScheduler()

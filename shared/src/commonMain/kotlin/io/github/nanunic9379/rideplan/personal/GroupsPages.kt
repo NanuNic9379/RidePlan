@@ -290,7 +290,8 @@ fun GroupDetailPage(
         }
     }
     SubPage(name, onBack = { rides.back() }) {
-        if (joined) {
+        // "Nothing is shared until you turn it on" is false once this rider shares with the group (#966).
+        if (joined && hub?.status?.groupId != groupId) {
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = io.github.nanunic9379.rideplan.ui.Radius.Control) {
                 Text(
                     stringResource(Res.string.groups_joined, name, group.nickname),

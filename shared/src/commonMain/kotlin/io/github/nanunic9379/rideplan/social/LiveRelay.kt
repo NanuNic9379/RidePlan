@@ -70,6 +70,31 @@ class LiveRelay(
     /** How many collectors [events] has right now: the flow is hot, so tests wait for this before sending. */
     internal val eventCollectors: StateFlow<Int> get() = incoming.subscriptionCount
 
+    /**
+     * What each relay did so far, in the order the relays were given (no address: the position in the list
+     * is enough for the diagnostics, #966). Counts only.
+     */
+    val stats: StateFlow<List<RelayStat>> get() = statState.asStateFlow()
+    private val statState = MutableStateFlow(relays.distinct().map { RelayStat() })
+    private val order = relays.distinct()
+
+    private fun stat(url: String, change: (RelayStat) -> RelayStat) {
+        val i = order.indexOf(url)
+        if (i >= 0) statState.update { list -> list.mapIndexed { j, s -> if (j == i) change(s) else s } }
+    }
+
+    /** What one relay did: sockets opened, subscriptions sent, subscriptions it closed itself, events it sent us (before dedupe). */
+    data class RelayStat(
+        val connects: Int = 0,
+        val subscribed: Int = 0,
+        val closedByRelay: Int = 0,
+        val events: Int = 0,
+        /** Currently connected and subscribed. */
+        val up: Boolean = false,
+    ) {
+        override fun toString(): String = "${if (up) "up" else "down"}/c$connects/s$subscribed/x$closedByRelay/e$events"
+    }
+
     /** Relays with an open socket and the current subscription sent. */
     val connected: StateFlow<Set<String>> get() = connectedUrls.asStateFlow()
     private val connectedUrls = MutableStateFlow<Set<String>>(emptySet())
@@ -118,6 +143,7 @@ class LiveRelay(
                 } finally {
                     connectedUrls.update { it - url }
                     open.update { it - url }
+                    stat(url) { it.copy(up = false) }
                     runCatching { socket.close() }
                     signals.close()
                 }
@@ -136,18 +162,19 @@ class LiveRelay(
 
         suspend fun resubscribe(filters: List<NostrFilter>, force: Boolean = false): Boolean = lock.withLock {
             if (!force && filters == sentFilters) return@withLock true
-            current?.let { socket.send(ClientMessage.close(it)) }
-            current = null
+            // The new subscription goes first and the old one is closed after it: with no gap at a window rotation (#966).
+            val old = current
+            var took = true
             if (filters.isNotEmpty()) {
                 val id = counterLock.withLock { "live${++subscriptionCounter}" }
-                val took = socket.send(ClientMessage.req(id, *filters.toTypedArray()))
+                took = socket.send(ClientMessage.req(id, *filters.toTypedArray()))
                 current = id
                 mine = mine + id
-                sentFilters = filters
-                return@withLock took
-            }
+                if (took) stat(url) { it.copy(subscribed = it.subscribed + 1) }
+            } else current = null
             sentFilters = filters
-            true
+            old?.let { runCatching { socket.send(ClientMessage.close(it)) } }
+            took
         }
 
         var watcher: Job? = null
@@ -160,6 +187,7 @@ class LiveRelay(
                         resubscribe(filterState.value)
                         open.update { it + (url to socket) }
                         connectedUrls.update { it + url }
+                        stat(url) { it.copy(connects = it.connects + 1, up = true) }
                         watcher = launch { filterState.collect { resubscribe(it) } }
                         // A relay may stop forwarding on a long-lived subscription without saying so (rate limit, restart
                         // behind a proxy): asking again now and then costs one small message and heals it (#856).
@@ -172,9 +200,9 @@ class LiveRelay(
                         }
                     }
                     is Signal.Text -> when (val m = RelayMessage.parse(signal.text)) {
-                        is RelayMessage.Event -> if (m.subscription in lock.withLock { mine }) m.event?.let { accept(it) }
+                        is RelayMessage.Event -> if (m.subscription in lock.withLock { mine }) m.event?.let { stat(url) { s -> s.copy(events = s.events + 1) }; accept(it) }
                         // The relay dropped our subscription (rate limit, restart...): reconnect.
-                        is RelayMessage.Closed -> if (m.subscription == lock.withLock { current }) break
+                        is RelayMessage.Closed -> if (m.subscription == lock.withLock { current }) { stat(url) { it.copy(closedByRelay = it.closedByRelay + 1) }; break }
                         else -> Unit
                     }
                     Signal.Closed -> break

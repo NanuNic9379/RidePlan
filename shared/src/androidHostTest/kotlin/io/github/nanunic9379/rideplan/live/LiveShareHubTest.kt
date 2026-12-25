@@ -49,7 +49,8 @@ class LiveShareHubTest {
             }
         }
 
-        fun events() = sent.count { it.startsWith("[\"EVENT\"") }
+        /** Distinct events: each goes to every relay of the group (the rider's own plus the defaults, #966). */
+        fun events() = synchronized(sent) { sent.filter { it.startsWith("[\"EVENT\"") }.distinct().size }
         fun reqs() = sent.count { it.startsWith("[\"REQ\"") }
     }
 
@@ -239,8 +240,8 @@ class LiveShareHubTest {
         assertTrue(hub.startSharing("ride-1"))
         hub.stopSharing(ShareStop.BY_RIDER)
         settle()
-        assertEquals(1, relays.connections)
-        assertEquals(1, relays.openSockets, "the friends stay on the map")
+        assertEquals(GroupRelays.forGroup(listOf("wss://relay.test")).size, relays.connections)
+        assertEquals(relays.connections, relays.openSockets, "the friends stay on the map")
         collecting.cancel()
         settle()
         assertEquals(0, relays.openSockets, "closed with the last user")
