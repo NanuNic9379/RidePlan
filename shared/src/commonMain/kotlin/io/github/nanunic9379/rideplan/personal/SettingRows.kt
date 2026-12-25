@@ -192,8 +192,9 @@ private fun SettingRowContent(
             Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
                 .then(
                     when {
-                        hasDetails -> Modifier.clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
+                        // A row with its own page or action opens it, even when it has help text (#938).
                         onClick != null && enabled -> Modifier.clickable(role = Role.Button, onClick = onClick)
+                        hasDetails -> Modifier.clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
                         else -> Modifier
                     },
                 )
@@ -363,7 +364,8 @@ private fun SettingSheet(
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
             // Scrolls on its own, so a large font never pushes "Done" off the screen.
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                // Bottom padding: the last card must not touch "Done" or be cut by the scroll edge (#945).
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -388,12 +390,8 @@ private fun SettingSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         facts.forEach { fact ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(
-                                    AppIcons.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(top = 2.dp).size(20.dp),
-                                )
+                                // A plain bullet: the lines are information, not things that were ticked off (#945).
+                                Text("\u2022", Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                                 Text(fact, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                             }
                         }

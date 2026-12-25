@@ -136,7 +136,16 @@ data class SharePreview(
     /** Nothing is left to share: the whole ride is inside private zones. */
     val empty: Boolean get() = ride.line.size < 2
 
-    val km: Double get() = ride.line.zipWithNext { a, b -> distanceKm(a, b) }.sum()
+    /**
+     * Length of what goes out. A planned ride leaves as its stops only, and the stops in a row are
+     * a crow-fly line (205 km for a 331 km road, #939): the road length of the original is used,
+     * less the stretches cut from its ends.
+     */
+    val km: Double get() {
+        val road = original.route?.km
+        if (ride.straightLines && road != null) return (road - startMovedKm - finishMovedKm).coerceAtLeast(0.0)
+        return ride.line.zipWithNext { a, b -> distanceKm(a, b) }.sum()
+    }
 
     /** Stops of the original that do not go out (snapped ends do not count as hidden). */
     val hiddenStops: Int get() = (original.stops.size - ride.stops.size).coerceAtLeast(0)

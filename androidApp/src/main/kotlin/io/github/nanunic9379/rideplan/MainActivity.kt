@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.widget.HomeWidgets
 import io.github.nanunic9379.rideplan.widget.WidgetIntents
 import io.github.nanunic9379.rideplan.personal.RideShortcutActions
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
@@ -814,6 +815,11 @@ class MainActivity : ComponentActivity() {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                // Set again from the app theme: a dark app theme on a light phone must not keep dark icons (#945).
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
                 onDispose {}
             }
             App(
