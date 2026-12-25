@@ -187,7 +187,7 @@ licence and changes.
 - Attribution: the app's Licences page credits MIMIT (IODL 2.0) and states the changes listed above;
   `index.json` repeats them in `sources` and `attribution`. Italy, France,
   Spain and Portugal only: Germany is not used (Tankerkoenig needs a key) and Austria forbids reuse
-  (E-Control's Spritpreisrechner FAQ).
+  (E-Control's Spritpreisrechner FAQ). Slovenia's goriva.si needs a ministry API key.
 
 ## Running it locally
 
