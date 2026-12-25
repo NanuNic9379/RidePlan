@@ -119,6 +119,8 @@ OUTLIER_BAND = (0.6, 1.6)
 STATIONS_MIN = 5000
 # Portugal has only about 2900 stations in all.
 STATIONS_MIN_PT = 2000
+# The app keeps a Portuguese id as -(id + 2_000_000_000) in a 32-bit Int: larger DGEG ids would overflow it.
+PT_ID_MAX = 100_000_000
 BRAND_MAX_LEN = 40
 # What differs between the countries of the station tiles: folder, source, attribution.
 COUNTRIES = {
@@ -466,7 +468,7 @@ def parse_dgeg(data):
             when = datetime.date.fromisoformat(str(row["DataAtualizacao"])[:10])
         except (KeyError, TypeError, ValueError):
             continue
-        if sid <= 0 or not (PORTUGAL_BOX[0] <= la <= PORTUGAL_BOX[1] and PORTUGAL_BOX[2] <= lo <= PORTUGAL_BOX[3]):
+        if not 0 < sid < PT_ID_MAX or not (PORTUGAL_BOX[0] <= la <= PORTUGAL_BOX[1] and PORTUGAL_BOX[2] <= lo <= PORTUGAL_BOX[3]):
             continue
         if not PETROL_RANGE[0] <= p <= PETROL_RANGE[1]:
             continue

@@ -345,6 +345,13 @@ class PortugalTest(unittest.TestCase):
         _, index = self.build()
         self.assertEqual(3, sum(index["tiles"].values()))
 
+    def test_id_too_large_for_the_app_is_left_out(self):
+        row = {"Id": 100_000_000, "Combustivel": "Gasolina simples 95", "Latitude": 38.7, "Longitude": -9.1,
+               "Preco": "1,700 \u20ac", "DataAtualizacao": "2026-12-25 08:00", "Marca": "X"}
+        ok = dict(row, Id=99_999_999)
+        _, stations = prices.parse_dgeg(json.dumps({"status": True, "resultado": [row, ok]}))
+        self.assertEqual({99_999_999}, set(stations))
+
     def test_format_and_attribution(self):
         docs, index = self.build()
         self.assertEqual("PT", index["country"])
