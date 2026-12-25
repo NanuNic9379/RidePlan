@@ -685,6 +685,8 @@
     <string name="plan_search_next">Buscar parada o tocar el mapa</string>
     <string name="plan_search">Buscar</string>
     <string name="plan_search_empty">No se encontraron lugares</string>
+    <string name="plan_searching">Buscando…</string>
+    <string name="plan_searching_offline">Buscando en datos sin conexión…</string>
     <string name="plan_locating">Buscando tu posición…</string>
     <string name="plan_here_failed">Posición no encontrada. Comprueba que la ubicación esté activada, o toca el mapa.</string>
     <string name="plan_round_trip">Ida y vuelta</string>
@@ -1986,6 +1988,7 @@
     <string name="ride_summary_no_motorways">sin autopistas</string>
     <string name="ride_summary_no_tolls">sin peajes</string>
     <string name="ride_summary_no_unpaved">sin caminos sin asfaltar</string>
+    <string name="ride_summary_unpaved_remains">caminos sin asfaltar no del todo evitados</string>
     <string name="ride_summary_no_ferries">sin ferris</string>
     <string name="ride_summary_no_towns">sin pasar por pueblos</string>
     <string name="know_row">Conviene saber</string>
@@ -2851,6 +2854,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">Estado de la carretera</string>
     <string name="road_condition_none_note">Sin avisos no significa carretera perfecta: significa que no lo sabemos.</string>
+    <string name="road_condition_unpaved_not_avoided">No se pudieron evitar todos los caminos sin asfaltar en este recorrido</string>
     <string name="road_condition_cat_unspecified">Por completar</string>
     <string name="road_condition_cat_pothole">Bache</string>
     <string name="road_condition_cat_loose">Material suelto</string>

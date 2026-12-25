@@ -950,7 +950,7 @@ fun RideSheet(
             }
             if (recorded == null) {
                 RideSummaryCard(
-                    optionsLine = if (canRoute) optionsSummary(state.options) else null,
+                    optionsLine = if (canRoute) optionsSummary(state.options, unpavedRemains = state.ride?.surfaces?.stretches?.isNotEmpty() == true) else null,
                     knowCount = know.count,
                     onOptions = { state.sheetPage = RidePage.OPTIONS },
                     onKnow = { state.sheetPage = RidePage.KNOW },

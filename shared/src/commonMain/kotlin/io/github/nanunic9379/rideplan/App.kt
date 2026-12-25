@@ -795,6 +795,8 @@ private fun MapScreen(
         rememberNotesOnRide(ride.line, ride.lengthKm, routeActions?.roadNotes)
     } else null
     var selectedCamera by remember { mutableStateOf<SpeedCamera?>(null) }
+    // A place search is running in the planning bar: a map tap must not add a stop under the list about to appear (#944).
+    var placeSearching by remember { mutableStateOf(false) }
     // A fuel, charger, viewpoint or camera pin tapped on the map (#401).
     var selectedPin by remember { mutableStateOf<MapPin?>(null) }
     var selectedMember by remember { mutableStateOf<String?>(null) }
@@ -1137,7 +1139,7 @@ private fun MapScreen(
             rides.choosingPhotoSpot -> null
             !editable -> null
             plan != null && rides.loop != null -> ({ point -> selected = null; if (rides.loop?.searching != true) replan { it.withStart(point) } })
-            plan != null -> ({ point -> selected = null; replan { it.withTap(point) } })
+            plan != null -> ({ point -> selected = null; if (!placeSearching) replan { it.withTap(point) } })
             else -> ({ point -> selected = null; edit { it.withStopAdded(point) } })
     }
     val interactions = rememberStopInteractions(
@@ -1161,7 +1163,7 @@ private fun MapScreen(
                 }
                 // Setting up a loop (#168): a tap moves its start.
                 rides.plan != null && rides.loop != null && point != null -> { if (rides.loop?.searching != true) replan { it.withStart(point) }; true }
-                rides.plan != null && point != null && routeActions != null -> { replan { it.withTap(point) }; true }
+                rides.plan != null && point != null && routeActions != null -> { if (!placeSearching) replan { it.withTap(point) }; true }
                 else -> false
             }
         },
@@ -1571,6 +1573,7 @@ private fun MapScreen(
                             plan,
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
                             onUndo = { selected = null; replan { it.undone() } },
+                            onSearching = { placeSearching = it },
                             // Online only on tap, and only while the rider leaves it on (#90).
                             searchPlaces = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
                             onPlaceSelected = { place ->

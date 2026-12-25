@@ -685,6 +685,8 @@
     <string name="plan_search_next">Search next stop or tap map</string>
     <string name="plan_search">Search</string>
     <string name="plan_search_empty">No places found</string>
+    <string name="plan_searching">Searching…</string>
+    <string name="plan_searching_offline">Searching offline data…</string>
     <string name="plan_locating">Finding your position…</string>
     <string name="plan_here_failed">Position not found. Check that location is on, or tap the map.</string>
     <string name="plan_round_trip">Round trip</string>
@@ -1986,6 +1988,7 @@
     <string name="ride_summary_no_motorways">no motorways</string>
     <string name="ride_summary_no_tolls">no tolls</string>
     <string name="ride_summary_no_unpaved">no unpaved roads</string>
+    <string name="ride_summary_unpaved_remains">some unpaved roads left</string>
     <string name="ride_summary_no_ferries">no ferries</string>
     <string name="ride_summary_no_towns">no towns</string>
     <string name="know_row">Things to know</string>
@@ -2841,6 +2844,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">Road condition</string>
     <string name="road_condition_none_note">No report doesn't mean a perfect road: it means we don't know.</string>
+    <string name="road_condition_unpaved_not_avoided">Couldn't avoid all unpaved roads on this ride</string>
     <string name="road_condition_cat_unspecified">To complete</string>
     <string name="road_condition_cat_pothole">Pothole</string>
     <string name="road_condition_cat_loose">Loose material</string>

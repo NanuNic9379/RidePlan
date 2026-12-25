@@ -615,6 +615,13 @@ class WidgetModelTest {
     }
 
     @Test
+    fun `a 2x1 fuel widget with no fill-up shows a hint above the action`() {
+        val model = fuel(unknownSummary(FuelUnknownReason.NO_FILL_UP, tank = 17.0), WidgetSize.S2X1)
+        assertTrue(texts(model.root).contains("Log a fill-up to see fuel left"))
+        assertEquals(listOf<WidgetTarget>(WidgetTarget.FilledUp), targets(model))
+    }
+
+    @Test
     fun `a fuel widget with only the fill-up missing logs it on the widget`() {
         val model = fuel(unknownSummary(FuelUnknownReason.NO_FILL_UP, tank = 17.0), WidgetSize.S4X2)
         assertEquals(listOf<WidgetTarget>(WidgetTarget.FilledUp), targets(model))

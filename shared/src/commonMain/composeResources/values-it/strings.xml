@@ -684,6 +684,8 @@
     <string name="plan_search_next">Cerca una tappa o tocca la mappa</string>
     <string name="plan_search">Cerca</string>
     <string name="plan_search_empty">Nessun luogo trovato</string>
+    <string name="plan_searching">Ricerca in corso…</string>
+    <string name="plan_searching_offline">Ricerca nei dati offline…</string>
     <string name="plan_locating">Cerco la tua posizione…</string>
     <string name="plan_here_failed">Posizione non trovata. Controlla che la localizzazione sia attiva, oppure tocca la mappa.</string>
     <string name="plan_round_trip">Ad anello</string>
@@ -1985,6 +1987,7 @@
     <string name="ride_summary_no_motorways">niente autostrade</string>
     <string name="ride_summary_no_tolls">niente pedaggi</string>
     <string name="ride_summary_no_unpaved">niente sterrato</string>
+    <string name="ride_summary_unpaved_remains">strade sterrate non del tutto evitate</string>
     <string name="ride_summary_no_ferries">niente traghetti</string>
     <string name="ride_summary_no_towns">fuori dai paesi</string>
     <string name="know_row">Da sapere</string>
@@ -2840,6 +2843,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">Stato della strada</string>
     <string name="road_condition_none_note">Nessuna segnalazione = non sappiamo, non «strada perfetta».</string>
+    <string name="road_condition_unpaved_not_avoided">Non è stato possibile evitare tutte le strade sterrate in questo giro</string>
     <string name="road_condition_cat_unspecified">Da completare</string>
     <string name="road_condition_cat_pothole">Buca</string>
     <string name="road_condition_cat_loose">Materiale sciolto</string>

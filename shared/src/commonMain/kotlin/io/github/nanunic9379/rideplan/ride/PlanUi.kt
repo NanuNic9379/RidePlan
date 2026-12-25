@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,8 @@ import io.github.nanunic9379.rideplan.resources.plan_search_empty
 import io.github.nanunic9379.rideplan.resources.plan_search_start
 import io.github.nanunic9379.rideplan.resources.plan_search_next
 import io.github.nanunic9379.rideplan.resources.plan_search_offline_none
+import io.github.nanunic9379.rideplan.resources.plan_searching
+import io.github.nanunic9379.rideplan.resources.plan_searching_offline
 import io.github.nanunic9379.rideplan.resources.place_kind_castle
 import io.github.nanunic9379.rideplan.resources.place_kind_city
 import io.github.nanunic9379.rideplan.resources.place_kind_country
@@ -142,6 +145,8 @@ fun PlanTopBar(
     onPlaceSelected: (PlaceResult) -> Unit = {},
     modifier: Modifier = Modifier,
     searchOffline: (suspend (String) -> OfflinePlaces)? = null,
+    /** Tells the caller while a search runs, so a map tap does not add a stop meanwhile (#944). */
+    onSearching: (Boolean) -> Unit = {},
 ) {
     var placeQuery by remember { mutableStateOf("") }
     var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
@@ -176,6 +181,9 @@ fun PlanTopBar(
         }
     }
 
+    val searchingNow by rememberUpdatedState(onSearching)
+    LaunchedEffect(searching) { searchingNow(searching) }
+    DisposableEffect(Unit) { onDispose { searchingNow(false) } }
     val canSearchOffline = searchOffline != null
     LaunchedEffect(placeQuery, canSearchOffline) {
         val query = placeQuery.trim()
@@ -275,7 +283,7 @@ fun PlanTopBar(
             }
         }
         val source = searchedWith
-        Reveal(places.isNotEmpty() || (source != null && !searching)) {
+        Reveal(places.isNotEmpty() || searching || source != null) {
             Surface(
                 shape = Radius.Card,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -304,7 +312,15 @@ fun PlanTopBar(
                             }
                         }
                     }
-                    if (places.isEmpty() && source != null && !searching) {
+                    if (searching) {
+                        // The first results take seconds, longer offline: say so, and the row catches a tap meant for the list (#944).
+                        Text(
+                            stringResource(if (searchOffline != null) Res.string.plan_searching_offline else Res.string.plan_searching),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                        )
+                    } else if (places.isEmpty() && source != null) {
                         Text(
                             stringResource(
                                 // Offline search finds any place of the world file: not ready means no file yet.

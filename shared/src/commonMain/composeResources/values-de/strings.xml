@@ -684,6 +684,8 @@
     <string name="plan_search_next">Stopp suchen oder Karte antippen</string>
     <string name="plan_search">Suchen</string>
     <string name="plan_search_empty">Keine Orte gefunden</string>
+    <string name="plan_searching">Suche läuft …</string>
+    <string name="plan_searching_offline">Suche in Offline-Daten …</string>
     <string name="plan_locating">Standort wird gesucht…</string>
     <string name="plan_here_failed">Standort nicht gefunden. Prüfe, ob die Standortermittlung an ist, oder tippe auf die Karte.</string>
     <string name="plan_round_trip">Rundtour</string>
@@ -1985,6 +1987,7 @@
     <string name="ride_summary_no_motorways">keine Autobahnen</string>
     <string name="ride_summary_no_tolls">keine Maut</string>
     <string name="ride_summary_no_unpaved">keine unbefestigten Wege</string>
+    <string name="ride_summary_unpaved_remains">Schotterstrecken nicht ganz vermieden</string>
     <string name="ride_summary_no_ferries">keine Fähren</string>
     <string name="ride_summary_no_towns">nicht durch Ortschaften</string>
     <string name="know_row">Gut zu wissen</string>
@@ -2840,6 +2843,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">Straßenzustand</string>
     <string name="road_condition_none_note">Keine Meldung heißt nicht „perfekte Straße“, sondern: wir wissen es nicht.</string>
+    <string name="road_condition_unpaved_not_avoided">Unbefestigte Straßen ließen sich auf dieser Fahrt nicht ganz vermeiden</string>
     <string name="road_condition_cat_unspecified">Noch zu ergänzen</string>
     <string name="road_condition_cat_pothole">Schlagloch</string>
     <string name="road_condition_cat_loose">Lose Steine oder Sand</string>

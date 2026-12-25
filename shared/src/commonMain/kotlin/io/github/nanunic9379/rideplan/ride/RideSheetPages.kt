@@ -92,6 +92,7 @@ import io.github.nanunic9379.rideplan.resources.ride_summary_no_motorways
 import io.github.nanunic9379.rideplan.resources.ride_summary_no_tolls
 import io.github.nanunic9379.rideplan.resources.ride_summary_no_towns
 import io.github.nanunic9379.rideplan.resources.ride_summary_no_unpaved
+import io.github.nanunic9379.rideplan.resources.ride_summary_unpaved_remains
 import io.github.nanunic9379.rideplan.resources.route_avoid
 import io.github.nanunic9379.rideplan.resources.route_avoid_ferries
 import io.github.nanunic9379.rideplan.resources.route_avoid_motorways
@@ -173,13 +174,16 @@ internal class RideSheetEnv(
 // ---- what the ride sheet itself shows -------------------------------------------------------
 
 /** What a ride avoids, in the order the one-line summary names it. */
-internal enum class AvoidKind { MOTORWAYS, TOLLS, UNPAVED, FERRIES, TOWNS, ZTL }
+internal enum class AvoidKind { MOTORWAYS, TOLLS, UNPAVED, UNPAVED_REMAINS, FERRIES, TOWNS, ZTL }
 
-/** The "avoid" choices that are on in [options]: a bike under 150 cc has motorways off by law. */
-internal fun avoidedKinds(options: RouteOptions): List<AvoidKind> = buildList {
+/**
+ * The "avoid" choices that are on in [options]: a bike under 150 cc has motorways off by law. The engine cannot exclude unpaved
+ * roads yet (#151): with [unpavedRemains] (the route still has unpaved stretches) "unpaved" says so instead of claiming none (#941).
+ */
+internal fun avoidedKinds(options: RouteOptions, unpavedRemains: Boolean = false): List<AvoidKind> = buildList {
     if (options.avoidHighways || options.noMotorways) add(AvoidKind.MOTORWAYS)
     if (options.avoidTolls) add(AvoidKind.TOLLS)
-    if (options.unpaved == Unpaved.AVOID) add(AvoidKind.UNPAVED)
+    if (options.unpaved == Unpaved.AVOID) add(if (unpavedRemains) AvoidKind.UNPAVED_REMAINS else AvoidKind.UNPAVED)
     if (options.avoidFerries) add(AvoidKind.FERRIES)
     if (options.avoidTowns) add(AvoidKind.TOWNS)
     if (options.avoidZtl) add(AvoidKind.ZTL)
@@ -187,8 +191,8 @@ internal fun avoidedKinds(options: RouteOptions): List<AvoidKind> = buildList {
 
 /** "No motorways · no unpaved": the active avoid choices on one line. */
 @Composable
-internal fun optionsSummary(options: RouteOptions): String {
-    val kinds = avoidedKinds(options)
+internal fun optionsSummary(options: RouteOptions, unpavedRemains: Boolean = false): String {
+    val kinds = avoidedKinds(options, unpavedRemains)
     if (kinds.isEmpty()) return stringResource(Res.string.ride_options_none)
     val parts = kinds.map { kind ->
         stringResource(
@@ -196,6 +200,7 @@ internal fun optionsSummary(options: RouteOptions): String {
                 AvoidKind.MOTORWAYS -> Res.string.ride_summary_no_motorways
                 AvoidKind.TOLLS -> Res.string.ride_summary_no_tolls
                 AvoidKind.UNPAVED -> Res.string.ride_summary_no_unpaved
+                AvoidKind.UNPAVED_REMAINS -> Res.string.ride_summary_unpaved_remains
                 AvoidKind.FERRIES -> Res.string.ride_summary_no_ferries
                 AvoidKind.TOWNS -> Res.string.ride_summary_no_towns
                 AvoidKind.ZTL -> Res.string.ride_summary_no_ztl
@@ -430,7 +435,7 @@ private fun OptionsPage(env: RideSheetEnv, onCustom: () -> Unit) {
                         note = stringResource(Res.string.route_avoid_ztl_sub),
                         last = isLast,
                     ) { applyOptions(options.copy(avoidZtl = it)) }
-                    AvoidKind.TOWNS -> Unit
+                    AvoidKind.TOWNS, AvoidKind.UNPAVED_REMAINS -> Unit
                 }
             }
             Text(
