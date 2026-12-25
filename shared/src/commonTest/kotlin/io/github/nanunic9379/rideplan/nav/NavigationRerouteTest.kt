@@ -186,6 +186,22 @@ class NavigationRerouteTest {
         assertEquals(1, p.calls.size)
     }
 
+    @Test
+    fun aCancelledRerouteIsNotAFailure() {
+        val p = FakePlatform()
+        val cancelling = object : NavigationPlatform by p {
+            override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
+                p.calls += now
+                throw kotlinx.coroutines.CancellationException("reset")
+            }
+        }
+        val s = NavigationSession(ride, cancelling, scope, say = { null }, clock = { now }).also { it.start() }
+        ridingToTheMiddle(p)
+        stay(p, away, 7)
+        assertEquals(1, p.calls.size)
+        assertFalse(s.rerouteFailed)
+    }
+
     // --- GPS gaps ---
 
     @Test

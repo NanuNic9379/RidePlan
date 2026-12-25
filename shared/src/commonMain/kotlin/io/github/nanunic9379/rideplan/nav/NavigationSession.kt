@@ -1094,7 +1094,10 @@ class NavigationSession(
         rerouting = true
         publishNotice()
         rerouteJob = scope.launch {
-            val fresh = runCatching { platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, to, options) }.getOrNull()
+            val fresh = runCatching { platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, to, options) }
+                // A cancelled reroute (reset, new fix) is not a failure: leave without touching the state.
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+                .getOrNull()
             rerouting = false
             if (fresh == null || fresh.straightLines) {
                 rerouteFailed = true
