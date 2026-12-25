@@ -250,6 +250,7 @@
     <string name="nav_battery_settings">Abrir ajustes de batería</string>
     <string name="nav_battery_help">Consejos para tu móvil</string>
     <string name="nav_exit">Salir</string>
+    <string name="auto_ride_name">Ruta grabada %1$s</string>
     <string name="nav_ride_held">Se abrió una ruta durante la navegación. Se mostrará cuando termine la navegación.</string>
     <string name="nav_mute">Silenciar</string>
     <string name="nav_overview">Ruta</string>
