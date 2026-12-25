@@ -237,6 +237,9 @@
     <string name="widget_fuel_fix_fill_up">Enregistrer un plein</string>
     <string name="widget_fuel_fix_tank">Régler la capacité du réservoir</string>
     <string name="widget_fuel_fix_garage">Ouvrir le garage</string>
+    <string name="widget_fuel_hint_fill_up">Ajoutez un plein pour voir le carburant</string>
+    <string name="widget_fuel_hint_tank">Réglez le réservoir pour voir le carburant</string>
+    <string name="widget_fuel_hint_garage">Complétez les données carburant de la moto</string>
     <string name="widget_filled_today">Plein fait aujourd’hui</string>
     <string name="widget_filled_yesterday">Plein fait hier</string>
     <string name="widget_filled_days">Plein fait il y a %1$d jours</string>

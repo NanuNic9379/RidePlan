@@ -451,9 +451,19 @@ object WidgetModels {
                 },
             ),
         )
+        val hint = note(
+            context.getString(
+                when (fix) {
+                    FuelUnknownFix.LOG_FILL_UP -> R.string.widget_fuel_hint_fill_up
+                    FuelUnknownFix.SET_TANK -> R.string.widget_fuel_hint_tank
+                    FuelUnknownFix.OPEN_GARAGE -> R.string.widget_fuel_hint_garage
+                },
+            ),
+        )
         fun tap(child: WidgetNode) = WidgetNode.Tap(target, child, label)
         return when (size) {
-            WidgetSize.S2X1 -> tap(WidgetNode.Link(label, icon))
+            // A 2x1 widget has one short hint above the action, so the body is never just a link (#942).
+            WidgetSize.S2X1 -> WidgetNode.Col(listOf(hint, tap(WidgetNode.Link(label, icon))))
             WidgetSize.S4X1 -> WidgetNode.Row(listOf(tap(WidgetNode.Button(label, icon)), why))
             WidgetSize.S2X2 -> WidgetNode.Col(listOf(why, WidgetNode.Gap(6), tap(WidgetNode.Link(label, icon))))
             else -> WidgetNode.Col(listOf(title, why, WidgetNode.Gap(8), tap(WidgetNode.Button(label, icon))))

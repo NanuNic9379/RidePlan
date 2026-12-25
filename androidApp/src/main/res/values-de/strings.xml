@@ -237,6 +237,9 @@
     <string name="widget_fuel_fix_fill_up">Tankstopp eintragen</string>
     <string name="widget_fuel_fix_tank">Tankgröße festlegen</string>
     <string name="widget_fuel_fix_garage">Garage öffnen</string>
+    <string name="widget_fuel_hint_fill_up">Tankfüllung eintragen, um den Tankinhalt zu sehen</string>
+    <string name="widget_fuel_hint_tank">Tankgröße angeben, um den Tankinhalt zu sehen</string>
+    <string name="widget_fuel_hint_garage">Kraftstoffdaten des Motorrads ergänzen</string>
     <string name="widget_filled_today">Heute getankt</string>
     <string name="widget_filled_yesterday">Gestern getankt</string>
     <string name="widget_filled_days">Vor %1$d Tagen getankt</string>

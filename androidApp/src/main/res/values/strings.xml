@@ -238,6 +238,9 @@
     <string name="widget_fuel_fix_fill_up">Log fill-up</string>
     <string name="widget_fuel_fix_tank">Set tank size</string>
     <string name="widget_fuel_fix_garage">Open Garage</string>
+    <string name="widget_fuel_hint_fill_up">Log a fill-up to see fuel left</string>
+    <string name="widget_fuel_hint_tank">Set the tank size to see fuel left</string>
+    <string name="widget_fuel_hint_garage">Add your bike\'s fuel facts to see fuel left</string>
     <string name="widget_filled_today">Filled up today</string>
     <string name="widget_filled_yesterday">Filled up yesterday</string>
     <string name="widget_filled_days">Filled up %1$d days ago</string>

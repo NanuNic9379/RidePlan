@@ -237,6 +237,9 @@
     <string name="widget_fuel_fix_fill_up">Registrar repostaje</string>
     <string name="widget_fuel_fix_tank">Indicar capacidad del depósito</string>
     <string name="widget_fuel_fix_garage">Abrir el garaje</string>
+    <string name="widget_fuel_hint_fill_up">Registra un repostaje para ver el combustible</string>
+    <string name="widget_fuel_hint_tank">Indica el depósito para ver el combustible</string>
+    <string name="widget_fuel_hint_garage">Completa los datos de combustible de la moto</string>
     <string name="widget_filled_today">Repostado hoy</string>
     <string name="widget_filled_yesterday">Repostado ayer</string>
     <string name="widget_filled_days">Repostado hace %1$d días</string>
