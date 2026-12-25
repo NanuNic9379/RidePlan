@@ -469,6 +469,12 @@ class NavigationSession(
     /** The last detour could not be computed (no road data here): the planned route goes on. */
     var detourFailed by mutableStateOf(false)
         private set
+    /**
+     * The member this ride is going to by "Go there" (#974), whose trip already leads to them: no second road is
+     * computed, so the "riding to you" link must not depend on one. Cleared when navigation ends.
+     */
+    var ridingTo by mutableStateOf<RideTarget?>(null)
+        private set
     /** The planned route, on hold while a [detour] is followed. */
     private var held: Navigator? = null
     private var detourJob: Job? = null
@@ -530,6 +536,7 @@ class NavigationSession(
     }
 
     fun stop() {
+        ridingTo = null
         rerouteJob?.cancel()
         detourJob?.cancel()
         idleJob?.cancel()
@@ -645,6 +652,7 @@ class NavigationSession(
                 }
                 arrived = true
                 finished = true
+                ridingTo = null
             }
             speak(a)
         }
@@ -995,6 +1003,11 @@ class NavigationSession(
      */
     fun goToRider(id: String, nickname: String, target: LatLon) = startDetour(Detour.ToRider(id, nickname, target))
 
+    /** "Go there" (#974): the trip already leads to this member, so only the "riding to you" link is set. */
+    fun ridingToMember(id: String, nickname: String) {
+        ridingTo = RideTarget(id, nickname)
+    }
+
     /** "Take the fastest way" (#407): the planned route is put on hold, the fastest road leads to the finish. */
     fun takeFastestWay() = startDetour(Detour.Fastest)
 
@@ -1037,7 +1050,7 @@ class NavigationSession(
         detourJob?.cancel()
         detourFailed = false
         if (fix == null) {
-            detourFailed = true
+            detourFailed = !(next is Detour.ToRider && ridingTo?.id == next.id)
             return
         }
         rerouteJob?.cancel()
@@ -1047,7 +1060,8 @@ class NavigationSession(
             val fresh = routeDetour(fix, next)
             rerouting = false
             if (fresh == null) {
-                detourFailed = true
+                // Go there (#974): the trip already leads to the member, so no road for the detour is no failure.
+                detourFailed = !(next is Detour.ToRider && ridingTo?.id == next.id)
                 publishNotice()
                 return@launch
             }
@@ -1074,9 +1088,9 @@ class NavigationSession(
     }
 
     /** The member this rider is going to by "Go to this rider" (#967), with the time and distance left on that road; null otherwise. */
-    private fun ridingToMember(u: NavUpdate): io.github.nanunic9379.rideplan.live.RidingTo? {
-        val d = detour as? Detour.ToRider ?: return null
-        val id = io.github.nanunic9379.rideplan.live.RidingToYou.memberOf(d.id)
+    internal fun ridingToMember(u: NavUpdate): io.github.nanunic9379.rideplan.live.RidingTo? {
+        val raw = ridingTo?.id ?: (detour as? Detour.ToRider)?.id ?: return null
+        val id = io.github.nanunic9379.rideplan.live.RidingToYou.memberOf(raw)
         return io.github.nanunic9379.rideplan.live.RidingTo(
             memberId = id,
             etaSeconds = navigator.etaSecondsToFinish(u.alongM)?.takeIf { it.isFinite() && it >= 0 }?.roundToInt(),
@@ -1130,3 +1144,6 @@ class NavigationSession(
         const val CONFIRM_MS = 20_000L
     }
 }
+
+/** The member a "Go there" ride is going to (#974). */
+data class RideTarget(val id: String, val nickname: String)

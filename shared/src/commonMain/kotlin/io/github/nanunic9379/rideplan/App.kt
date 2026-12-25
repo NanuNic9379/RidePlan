@@ -563,6 +563,23 @@ fun App(
                   (if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize())
                       .then(if (liveRow) Modifier.background(MaterialTheme.colorScheme.background).padding(top = liveRowTop).consumeWindowInsets(WindowInsets.statusBars) else Modifier),
               ) {
+                // "Go there" to a member (#974) is over with the navigation it started, or when planning is left with
+                // no ride. Watched here, not in the map screen: planning switches to the ride map, a new screen whose
+                // first look would see "not navigating" and drop the sharing before the navigation starts.
+                LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
+                LaunchedEffect(rides.ride == null) { if (rides.ride == null) rides.goThere = null }
+                // Group members riding to you (#967): a notification and a chip, on any screen (#974). Only the groups
+                // already listened to for the map (all with the Groups switch on, else the ride's own), only with the switch on.
+                val rideToYouOn = store?.data?.settings?.rideToYouNotify != false && platform?.roomShare != null
+                val rideToYouGroups = when {
+                    !rideToYouOn || platform?.nostr?.groups == null -> emptyList()
+                    settings?.groupsOn == true -> platform.nostr.groups.all().map { it.groupId }
+                    else -> listOfNotNull(rides.savedId?.let { platform.nostr.groups.groupFor(it)?.groupId })
+                }
+                val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
+                    io.github.nanunic9379.rideplan.live.rememberGroupMembers(platform?.roomShare?.hub, rideToYouGroups),
+                    rideToYouOn, platform?.roomShare?.ridingNotices,
+                )
                 val screen = when {
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
                     store == null || rides.ride != null -> AppScreen.RIDE_MAP
@@ -718,10 +735,10 @@ fun App(
                         } else null,
                     )
                     }
-                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }, roadConditions)
@@ -826,6 +843,8 @@ private fun MapScreen(
      * the Explore map once left it out and so never listened to the groups' members (#856).
      */
     roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions?,
+    /** Group members riding to you (#967): held by the app, so it works on every screen (#974). */
+    rideToYou: io.github.nanunic9379.rideplan.live.RidingToYouState,
     /** Fuel prices and toll rates for the estimates (#436). */
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */
@@ -849,8 +868,6 @@ private fun MapScreen(
     // A fuel, charger, viewpoint or camera pin tapped on the map (#401).
     var selectedPin by remember { mutableStateOf<MapPin?>(null) }
     var selectedMember by remember { mutableStateOf<String?>(null) }
-    // "Take me there" waits for the road to the pin, then starts navigating (#401).
-    var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val roadZones = rememberRoadZones(routeActions?.roadNotes)
     val allZtl = roadZones.ztl
@@ -913,15 +930,7 @@ private fun MapScreen(
     ) { me ?: lastKnownPosition() }
     // Group members riding to you (#967): a notification and a chip. Only the groups already listened to for the map
     // (all of them with the Groups switch on, else the ride's own), and only with the switch on.
-    val rideToYouOn = store?.data?.settings?.rideToYouNotify != false && roomShare != null
-    val rideToYouGroups = when {
-        !rideToYouOn || rideGroups == null -> emptyList()
-        groupsOn -> rideGroups.all().map { it.groupId }
-        else -> listOfNotNull(rideGroupId)
-    }
-    val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
-        io.github.nanunic9379.rideplan.live.rememberGroupMembers(roomShare?.hub, rideToYouGroups), rideToYouOn, roomShare?.ridingNotices,
-    )
+    // Held by the app, so the notice arrives on any screen, not only on the map (#974).
     var ridingFocus by remember { mutableStateOf<String?>(null) }
     var groupsOpen by remember { mutableStateOf(false) }
     // The groups-on-map sheet counts who is sharing in every group, also those switched off on the map: those are
@@ -1432,20 +1441,30 @@ private fun MapScreen(
     // What the road needs without signal is fetched by itself once navigation starts (#521).
     val navigate = { rides.navDay = null; rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
-    LaunchedEffect(ride, rides.route, rides.plan) {
-        val name = pendingPinName ?: return@LaunchedEffect
-        val r = ride ?: return@LaunchedEffect
-        if (rides.plan == null) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
-        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
-        if (!r.straightLines && rides.route == RouteState.Idle) {
-            pendingPinName = null
-            rides.finishPlan(name)
-            navigate()
+    LaunchedEffect(ride, rides.route, rides.plan, rides.pendingTripName) {
+        val name = rides.pendingTripName ?: return@LaunchedEffect
+        val step = io.github.nanunic9379.rideplan.live.PendingTrip.step(
+            pending = true,
+            hasPlan = rides.plan != null,
+            hasRide = rides.ride != null,
+            straightLines = rides.ride?.straightLines ?: true,
+            route = rides.route,
+        )
+        when (step) {
+            io.github.nanunic9379.rideplan.live.PendingTrip.Step.NAVIGATE -> {
+                rides.pendingTripName = null
+                rides.finishPlan(name)
+                navigate()
+            }
+            io.github.nanunic9379.rideplan.live.PendingTrip.Step.WAIT, io.github.nanunic9379.rideplan.live.PendingTrip.Step.NONE -> Unit
+            else -> {
+                rides.pendingTripName = null
+                rides.quickTrip = false
+                // Done pressed by hand keeps "Go there" sharing for the navigation that follows (#974).
+                if (io.github.nanunic9379.rideplan.live.PendingTrip.dropsSharing(step)) rides.goThere = null
+            }
         }
     }
-
-    // "Go there" to a member (#974) is over with the navigation it started.
-    LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
 
     // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
     LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
@@ -2067,7 +2086,7 @@ private fun MapScreen(
                 }) else null,
                 onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                     selectedPin = null
-                    pendingPinName = pin.title ?: kindName
+                    rides.pendingTripName = pin.title ?: kindName
                     rides.startPlan(here)
                     replan { it.withTap(pin.point) }
                 }) else null,
@@ -2087,7 +2106,7 @@ private fun MapScreen(
                 if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) {
                     androidx.compose.material3.TextButton(onClick = {
                         selectedPin = null
-                        pendingPinName = pin.title ?: kindName
+                        rides.pendingTripName = pin.title ?: kindName
                         rides.startPlan(here)
                         replan { it.withTap(pin.point) }
                     }) { Text(stringResource(Res.string.pin_take_me_there)) }
@@ -2112,7 +2131,7 @@ private fun MapScreen(
             info = memberInfo,
             onGoThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                 selectedMember = null
-                pendingPinName = memberInfo.view.nickname
+                rides.pendingTripName = memberInfo.view.nickname
                 rides.startPlan(here)
                 rides.goThere = goThere
                 replan { it.withTap(target) }
@@ -2144,7 +2163,7 @@ private fun MapScreen(
             }) else null,
             onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                 selectedPhotoSpot = null
-                pendingPinName = spot.name
+                rides.pendingTripName = spot.name
                 rides.startPlan(here)
                 replan { it.withTap(point) }
             }) else null,

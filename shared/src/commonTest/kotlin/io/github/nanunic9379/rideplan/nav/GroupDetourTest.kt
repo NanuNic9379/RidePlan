@@ -24,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -181,6 +182,45 @@ class GroupDetourTest {
         assertSame(ride, s.ride)
         s.dismissDetourFailed()
         assertFalse(s.detourFailed)
+        s.close()
+    }
+
+    @Test
+    fun goThereKeepsRidingToWithoutAnySecondRoad() {
+        val p = DetourPlatform().apply { fail = true }
+        val s = session(p)
+        along(p, (0..20).map { at(it * 25.0) })
+        s.ridingToMember("g:m", "Alex")
+        assertEquals(RideTarget("g:m", "Alex"), s.ridingTo)
+        assertTrue(p.calls.isEmpty())
+        assertFalse(s.detourFailed)
+        assertNull(s.detour)
+        val u = s.update!!
+        assertEquals(io.github.nanunic9379.rideplan.live.RidingToYou.memberOf("g:m"), s.ridingToMember(u)?.memberId)
+        s.close()
+    }
+
+    @Test
+    fun ridingToSurvivesAFailedDetourRoute() {
+        val p = DetourPlatform().apply { fail = true }
+        val s = session(p)
+        along(p, (0..20).map { at(it * 25.0) })
+        s.ridingToMember("g:m", "Alex")
+        s.goToRider("g:m", "Alex", at(500.0, 600.0))
+        assertNull(s.detour)
+        assertFalse(s.detourFailed)
+        assertNotNull(s.ridingToMember(s.update!!))
+        s.close()
+    }
+
+    @Test
+    fun ridingToEndsWithTheNavigation() {
+        val p = DetourPlatform()
+        val s = session(p)
+        along(p, (0..20).map { at(it * 25.0) })
+        s.ridingToMember("g:m", "Alex")
+        s.stop()
+        assertNull(s.ridingTo)
         s.close()
     }
 

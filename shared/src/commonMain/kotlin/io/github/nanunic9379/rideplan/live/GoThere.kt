@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.route.RouteState
 
 /**
  * "Go there" on a member's card on the map (#974), when it also shares with the member's group:
@@ -25,5 +26,36 @@ object GoThere {
         val group = shareGroup(switchOn, info) ?: return null
         return GoThereTarget(group, memberKey(info.view.id, group), info.view.nickname, MemberCard.routeTarget(info.view))
     }
+}
 
+/**
+ * What a pending "Take me there" / "Go there" (#401, #974) does on each change of the plan, the ride and
+ * the route. Pure, so the order of events is tested instead of watched on a phone.
+ */
+object PendingTrip {
+    enum class Step {
+        /** Nothing pending: leave everything as it is. */
+        NONE,
+        /** The road is not ready yet. */
+        WAIT,
+        /** The road is ready: keep the ride and start navigation. */
+        NAVIGATE,
+        /** Routing failed: the trip is over, the rider stays in the plan. */
+        ABANDON,
+        /** The rider pressed Done before the road was ready: navigation is theirs to start, sharing stays. */
+        FINISHED_BY_HAND,
+        /** The rider left planning: the trip is over. */
+        CANCELLED,
+    }
+
+    fun step(pending: Boolean, hasPlan: Boolean, hasRide: Boolean, straightLines: Boolean, route: RouteState): Step = when {
+        !pending -> Step.NONE
+        !hasPlan -> if (hasRide) Step.FINISHED_BY_HAND else Step.CANCELLED
+        route is RouteState.Failed || route is RouteState.NotCovered -> Step.ABANDON
+        hasRide && !straightLines && route == RouteState.Idle -> Step.NAVIGATE
+        else -> Step.WAIT
+    }
+
+    /** Whether "Go there" sharing must be dropped: only when the trip is really over, not when Done was pressed. */
+    fun dropsSharing(step: Step): Boolean = step == Step.ABANDON || step == Step.CANCELLED
 }
