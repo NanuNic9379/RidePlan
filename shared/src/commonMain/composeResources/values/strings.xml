@@ -685,6 +685,8 @@
     <string name="plan_search_next">Search next stop or tap map</string>
     <string name="plan_search">Search</string>
     <string name="plan_search_empty">No places found</string>
+    <string name="plan_searching">Searching…</string>
+    <string name="plan_searching_offline">Searching offline data…</string>
     <string name="plan_locating">Finding your position…</string>
     <string name="plan_here_failed">Position not found. Check that location is on, or tap the map.</string>
     <string name="plan_round_trip">Round trip</string>

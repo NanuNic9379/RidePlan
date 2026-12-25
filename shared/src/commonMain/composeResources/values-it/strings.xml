@@ -684,6 +684,8 @@
     <string name="plan_search_next">Cerca una tappa o tocca la mappa</string>
     <string name="plan_search">Cerca</string>
     <string name="plan_search_empty">Nessun luogo trovato</string>
+    <string name="plan_searching">Ricerca in corso…</string>
+    <string name="plan_searching_offline">Ricerca nei dati offline…</string>
     <string name="plan_locating">Cerco la tua posizione…</string>
     <string name="plan_here_failed">Posizione non trovata. Controlla che la localizzazione sia attiva, oppure tocca la mappa.</string>
     <string name="plan_round_trip">Ad anello</string>

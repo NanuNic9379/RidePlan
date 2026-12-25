@@ -684,6 +684,8 @@
     <string name="plan_search_next">Stopp suchen oder Karte antippen</string>
     <string name="plan_search">Suchen</string>
     <string name="plan_search_empty">Keine Orte gefunden</string>
+    <string name="plan_searching">Suche läuft …</string>
+    <string name="plan_searching_offline">Suche in Offline-Daten …</string>
     <string name="plan_locating">Standort wird gesucht…</string>
     <string name="plan_here_failed">Standort nicht gefunden. Prüfe, ob die Standortermittlung an ist, oder tippe auf die Karte.</string>
     <string name="plan_round_trip">Rundtour</string>
