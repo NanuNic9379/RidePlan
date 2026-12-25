@@ -563,6 +563,11 @@ fun App(
                   (if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize())
                       .then(if (liveRow) Modifier.background(MaterialTheme.colorScheme.background).padding(top = liveRowTop).consumeWindowInsets(WindowInsets.statusBars) else Modifier),
               ) {
+                // "Go there" to a member (#974) is over with the navigation it started, or when planning is left with
+                // no ride. Watched here, not in the map screen: planning switches to the ride map, a new screen whose
+                // first look would see "not navigating" and drop the sharing before the navigation starts.
+                LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
+                LaunchedEffect(rides.ride == null) { if (rides.ride == null) rides.goThere = null }
                 val screen = when {
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
                     store == null || rides.ride != null -> AppScreen.RIDE_MAP
@@ -1454,10 +1459,6 @@ private fun MapScreen(
             }
         }
     }
-
-    // "Go there" to a member (#974) is over with the navigation it started, or when planning is left with no ride.
-    LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
-    LaunchedEffect(rides.ride == null) { if (rides.ride == null) rides.goThere = null }
 
     // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
     LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
