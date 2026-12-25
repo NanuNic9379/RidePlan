@@ -497,6 +497,12 @@
     <string name="defer_details_wifi_text">Background download waits for a Wi-Fi network.</string>
     <string name="defer_details_off_note">Off: the ride downloads completely before you can leave, as now.</string>
     <string name="settings_syn_defer_details_wifi">wifi, wi-fi, only wifi, mobile data, cellular, navigation details, background</string>
+    <string name="lazy_pieces_title">Download navigation one piece at a time</string>
+    <string name="lazy_pieces_text">Before you leave only the first stretch between stops comes; the rest downloads along the way, at least 150 km ahead.</string>
+    <string name="settings_syn_lazy_pieces">navigation, details, local roads, piece, stretch, download, along the way, lazy, space</string>
+    <string name="free_ridden_title">Free space of pieces already ridden</string>
+    <string name="free_ridden_text">Navigation details of stretches you rode are deleted once you are well past them or the ride ends, unless another ride, the way back or an offline area needs them.</string>
+    <string name="settings_syn_free_ridden">free space, delete, ridden, navigation details, storage, clean up</string>
     <string name="route_auto_fetching">Getting road data for %1$s… %2$s of %3$s</string>
     <string name="auto_data_title">Get road data automatically</string>
     <string name="auto_data_text">What a ride needs is fetched while the route is calculated, and removed when you close the ride</string>

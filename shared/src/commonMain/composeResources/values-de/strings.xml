@@ -496,6 +496,12 @@
     <string name="defer_details_wifi_text">Der Hintergrund-Download wartet auf ein WLAN.</string>
     <string name="defer_details_off_note">Aus: die Tour wird vollständig geladen, bevor du losfahren kannst, wie bisher.</string>
     <string name="settings_syn_defer_details_wifi">wlan, wifi, wi-fi, nur wlan, mobile daten, mobilfunk, navigationsdetails, hintergrund</string>
+    <string name="lazy_pieces_title">Navigation Stück für Stück laden</string>
+    <string name="lazy_pieces_text">Vor der Abfahrt kommt nur die erste Etappe; der Rest wird unterwegs geladen, mindestens 150 km voraus.</string>
+    <string name="settings_syn_lazy_pieces">Navigation, Details, Nebenstraßen, Etappe, Download, unterwegs, Speicher</string>
+    <string name="free_ridden_title">Speicher bereits gefahrener Stücke freigeben</string>
+    <string name="free_ridden_text">Navigationsdetails gefahrener Abschnitte werden gelöscht, wenn du weit darüber hinaus bist oder die Fahrt endet, außer eine andere Tour, der Rückweg oder ein Offline-Gebiet braucht sie.</string>
+    <string name="settings_syn_free_ridden">Speicher freigeben, löschen, gefahren, Navigationsdetails, aufräumen</string>
     <string name="route_auto_fetching">Hole Straßendaten für %1$s… %2$s von %3$s</string>
     <string name="auto_data_title">Straßendaten automatisch holen</string>
     <string name="auto_data_text">Was eine Tour braucht, wird beim Berechnen der Route geladen und beim Schließen der Tour entfernt</string>

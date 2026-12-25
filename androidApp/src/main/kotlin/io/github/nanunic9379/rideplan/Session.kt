@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.routeFirst
+import io.github.nanunic9379.rideplan.route.LazyPieces
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -122,6 +123,13 @@ class Session(app: Application) : AndroidViewModel(app) {
     /** Mobile data, or any network the phone counts as metered. */
     fun metered(): Boolean =
         getApplication<Application>().getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+
+    /** The phone is charging: with an unmetered network, the next stretch of the ride is fetched in full (#955). */
+    private fun charging(): Boolean {
+        val battery = getApplication<Application>().registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val status = battery?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+        return status == android.os.BatteryManager.BATTERY_STATUS_CHARGING || status == android.os.BatteryManager.BATTERY_STATUS_FULL
+    }
 
     /**
      * Road data a ride needs (#418): fetched by itself, or offered with a button as before, by the
@@ -248,9 +256,24 @@ class Session(app: Application) : AndroidViewModel(app) {
         val stretches = BackgroundData.stretches(ride.track)
         rideMaps.keepTemporary()
         navigationData = viewModelScope.launch(Dispatchers.IO) {
-            if (store?.data?.settings?.autoRoadData != false) launch { along(stretches, position, roadData(ride)) }
+            val settings = store?.data?.settings
+            // One piece at a time (#955): the details are wanted only up to a window ahead of the rider.
+            val lazy = settings?.lazyPieces != false && settings?.routeFirst != false
+            val ends = LazyPieces.pieceEnds(LazyPieces.stopKms(ride.track, ride.stops.map { it.point }), stretches.lastOrNull()?.toKm ?: 0.0)
+            val window: ((Double) -> Double)? = if (lazy) { progress -> LazyPieces.windowEndKm(progress, ends, prefetch = !metered() && charging()) } else null
+            val free: (suspend (Double) -> Unit)? = if (lazy && settings?.freeRiddenPieces != false) { progress -> freeRidden(ride, progress) } else null
+            if (settings?.autoRoadData != false) launch { along(stretches, position, roadData(ride), window, free) }
             launch { along(stretches, position, map(ride)) }
         }
+    }
+
+    /**
+     * The navigation details of the cells more than [LazyPieces.BEHIND_KM] behind the rider go (#955),
+     * except what another saved ride or the return leg still needs. Never the packs the rider downloaded.
+     */
+    private suspend fun freeRidden(ride: Ride, progressKm: Double) {
+        val others = store?.data?.rides.orEmpty().filter { it.id != rides.savedId }.map { ridePoints(it.toRide()) }
+        withContext(Dispatchers.IO) { runCatching { router.freeRidden(ride.track, progressKm, ended = false, keepRoutes = others) } }
     }
 
     /** Navigation ended: what was fetched for it goes (the maps after a short while, see [RideMapDownloads.clearTemporary]). */
@@ -268,14 +291,26 @@ class Session(app: Application) : AndroidViewModel(app) {
      * Calls [fetch] for the next stretch until none is left (see [BackgroundData.next]): true = the
      * stretch is done (or there is nothing to get there), false = try again later, e.g. no signal.
      */
-    private suspend fun along(stretches: List<BackgroundData.Stretch>, position: () -> LatLon?, fetch: suspend (BackgroundData.Stretch) -> Boolean) {
+    private suspend fun along(
+        stretches: List<BackgroundData.Stretch>,
+        position: () -> LatLon?,
+        fetch: suspend (BackgroundData.Stretch) -> Boolean,
+        window: ((Double) -> Double)? = null,
+        free: (suspend (Double) -> Unit)? = null,
+    ) {
         val done = HashSet<Int>()
         var progress = 0.0
         var failures = 0
+        var freedAt = 0.0
         while (true) {
             progress = BackgroundData.progressKm(stretches, position(), progress)
+            // Details of the cells left behind go from time to time, not at every look (#955).
+            if (free != null && progress - freedAt >= FREE_EVERY_KM) {
+                freedAt = progress
+                free(progress)
+            }
             if (BackgroundData.finished(stretches, done, progress)) return
-            val stretch = BackgroundData.next(stretches, done, progress, metered(), onMobile())
+            val stretch = BackgroundData.next(stretches, done, progress, metered(), onMobile(), window?.invoke(progress))
             if (stretch == null) {
                 delay(BackgroundData.IDLE_MS)
                 continue
@@ -382,6 +417,9 @@ class Session(app: Application) : AndroidViewModel(app) {
     private companion object {
         /** At most this many points of a stretch are used to find its road data cells. */
         const val STRETCH_POINTS = 12
+
+        /** The ridden cells are looked at again after this many km of progress. */
+        const val FREE_EVERY_KM = 10.0
     }
 }
 

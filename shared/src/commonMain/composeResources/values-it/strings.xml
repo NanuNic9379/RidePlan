@@ -496,6 +496,12 @@
     <string name="defer_details_wifi_text">Il download in background aspetta una rete Wi-Fi.</string>
     <string name="defer_details_off_note">Spento: il giro si scarica tutto prima di poter partire, come adesso.</string>
     <string name="settings_syn_defer_details_wifi">wifi, wi-fi, solo wifi, dati mobili, rete cellulare, dettagli di navigazione, background</string>
+    <string name="lazy_pieces_title">Scarica la navigazione un pezzo alla volta</string>
+    <string name="lazy_pieces_text">Prima di partire arriva solo la prima tappa; il resto si scarica lungo la strada, almeno 150 km avanti.</string>
+    <string name="settings_syn_lazy_pieces">navigazione, dettagli, strade locali, pezzo, tappa, download, lungo la strada, spazio</string>
+    <string name="free_ridden_title">Libera lo spazio dei pezzi già percorsi</string>
+    <string name="free_ridden_text">I dettagli di navigazione dei tratti già fatti si cancellano quando sei ben oltre o il giro finisce, salvo servano a un altro giro, al ritorno o a un'area offline.</string>
+    <string name="settings_syn_free_ridden">libera spazio, cancella, percorso, dettagli di navigazione, memoria, pulizia</string>
     <string name="route_auto_fetching">Prendo i dati stradali per %1$s… %2$s di %3$s</string>
     <string name="auto_data_title">Dati stradali automatici</string>
     <string name="auto_data_text">Quello che serve al giro viene scaricato mentre si calcola il percorso e rimosso quando chiudi il giro</string>

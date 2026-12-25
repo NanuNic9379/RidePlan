@@ -497,6 +497,12 @@
     <string name="defer_details_wifi_text">La descarga en segundo plano espera una red Wi-Fi.</string>
     <string name="defer_details_off_note">Desactivado: la ruta se descarga entera antes de poder salir, como ahora.</string>
     <string name="settings_syn_defer_details_wifi">wifi, wi-fi, solo wifi, datos móviles, red celular, detalles de navegación, segundo plano</string>
+    <string name="lazy_pieces_title">Descargar la navegación por tramos</string>
+    <string name="lazy_pieces_text">Antes de salir solo llega el primer tramo; el resto se descarga por el camino, al menos 150 km por delante.</string>
+    <string name="settings_syn_lazy_pieces">navegación, detalles, calles locales, tramo, descarga, por el camino, espacio</string>
+    <string name="free_ridden_title">Liberar el espacio de los tramos ya recorridos</string>
+    <string name="free_ridden_text">Los detalles de navegación de los tramos recorridos se borran cuando los dejas muy atrás o termina la ruta, salvo que otra ruta, la vuelta o una zona sin conexión los necesite.</string>
+    <string name="settings_syn_free_ridden">liberar espacio, borrar, recorrido, detalles de navegación, almacenamiento, limpieza</string>
     <string name="route_auto_fetching">Obteniendo datos de carreteras para %1$s… %2$s de %3$s</string>
     <string name="auto_data_title">Datos de carreteras automáticos</string>
     <string name="auto_data_text">Lo que necesita la ruta se descarga mientras se calcula y se borra al cerrarla</string>
