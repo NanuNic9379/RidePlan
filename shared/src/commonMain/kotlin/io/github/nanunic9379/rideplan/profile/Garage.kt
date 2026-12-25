@@ -217,6 +217,10 @@ data class Bike(
     val litresAfterRefuel: Double? = null,
     /** What the bike held before the last fill-up was saved, so a tap on the widget can be undone for a short while. */
     val previousRefuel: RefuelMark? = null,
+    /** The estimated cost of the last fill-up (#933); null when none was estimated. Phone and backup only. */
+    val lastFillUp: io.github.nanunic9379.rideplan.route.FillUpEstimate? = null,
+    /** [lastFillUp] as it was before the last fill-up, restored by Undo. */
+    val previousFillUp: io.github.nanunic9379.rideplan.route.FillUpEstimate? = null,
     /** The fuel left estimate (litres, km) of this bike is on. Off: the widget and the Ride Display count from a full tank as before. */
     val fuelEstimate: Boolean = true,
     /** The reserve level in litres; null = 15% of the tank ([Bike.reserveLevel]). */
@@ -430,6 +434,8 @@ data class AppSettings(
     val bikeHistory: Boolean = true,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
+    /** Estimate the cost of each fill-up from the nearest station's price (#933). No settings row yet: it waits for the canvas. */
+    val estimateFillUpCost: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */

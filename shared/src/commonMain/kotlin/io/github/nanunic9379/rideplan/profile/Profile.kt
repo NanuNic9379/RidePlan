@@ -407,6 +407,8 @@ data class ProfileData(
      * file ([io.github.nanunic9379.rideplan.route.RoadConditionStore]) and this stays empty.
      */
     val roadConditions: List<io.github.nanunic9379.rideplan.route.RoadCondition> = emptyList(),
+    /** Prices the rider typed per station (#933), one per station. Phone and backup only. */
+    val riderStationPrices: List<io.github.nanunic9379.rideplan.route.RiderStationPrice> = emptyList(),
 ) {
     val stats: Stats get() = Stats(
         saved = rides.size,
@@ -1042,6 +1044,8 @@ private fun Bike.mergedWith(other: Bike): Bike {
         lastRefuelAt = if (fuelFromBackup) other.lastRefuelAt else lastRefuelAt,
         litresAfterRefuel = if (fuelFromBackup) other.litresAfterRefuel else litresAfterRefuel,
         previousRefuel = if (fuelFromBackup) other.previousRefuel else previousRefuel,
+        lastFillUp = if (fuelFromBackup) other.lastFillUp else lastFillUp,
+        previousFillUp = if (fuelFromBackup) other.previousFillUp else previousFillUp,
         reserveNotifiedFor = if (fuelFromBackup) other.reserveNotifiedFor else reserveNotifiedFor,
     )
 }
