@@ -54,6 +54,13 @@ object RoomSharePolicy {
         RoomShareDuration.TONIGHT -> msToEndOfDay(wallNowMs, utcOffsetMin).coerceIn(MIN_TONIGHT_MS, MAX_DURATION_MS)
     }
 
+    /** How long a sharing that goes on after navigation (#972) lasts: [duration], never over [MAX_DURATION_MS]. */
+    fun continueDurationMs(duration: RoomShareDuration, msToDayEnd: Long): Long = when (duration) {
+        RoomShareDuration.HALF_HOUR -> HALF_HOUR_MS
+        RoomShareDuration.ONE_HOUR -> ONE_HOUR_MS
+        RoomShareDuration.TONIGHT -> msToDayEnd.coerceIn(MIN_TONIGHT_MS, MAX_DURATION_MS)
+    }
+
     /**
      * The end after "Prolong": [stepMs] from [nowMs] (it restarts from now, it does not pile up),
      * never earlier than [currentEndMs], never past the end of the day ([msToDayEnd] from now) and
