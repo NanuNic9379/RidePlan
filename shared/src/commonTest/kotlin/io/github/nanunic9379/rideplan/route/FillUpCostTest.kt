@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Profile
 import io.github.nanunic9379.rideplan.profile.ProfileData
+import io.github.nanunic9379.rideplan.profile.correctFuel
 import io.github.nanunic9379.rideplan.profile.markRefuelled
 import io.github.nanunic9379.rideplan.profile.markRefuelledEstimating
 import io.github.nanunic9379.rideplan.profile.recordFillUpPaid
@@ -150,5 +151,21 @@ class FillUpCostTest {
         assertNull(back.bikes[0].lastFillUp)
         assertEquals(true, back.settings.estimateFillUpCost)
         assertEquals(emptyList(), back.riderStationPrices)
+    }
+
+    @Test
+    fun correctingTheLitresKeepsTheLastFillUpCost() {
+        val d = save(data(), added = 10.0)
+        val cost = d.bikes[0].lastFillUp
+        assertNotNull(cost)
+        assertEquals(cost, d.correctFuel("b", 2L, 5.0).bikes[0].lastFillUp)
+    }
+
+    @Test
+    fun restoringABackupKeepsTheNewerRiderPricePerStation() {
+        val phone = data().copy(riderStationPrices = listOf(RiderStationPrice(7, 1.8, "2026-12-20"), RiderStationPrice(8, 1.7, "2026-12-01")))
+        val backup = data().copy(riderStationPrices = listOf(RiderStationPrice(7, 1.9, "2026-12-10"), RiderStationPrice(9, 1.6, "2026-12-05"), RiderStationPrice(8, 1.75, "2026-12-15")))
+        val merged = phone.merge(backup).first.riderStationPrices.sortedBy { it.stationId }
+        assertEquals(listOf(RiderStationPrice(7, 1.8, "2026-12-20"), RiderStationPrice(8, 1.75, "2026-12-15"), RiderStationPrice(9, 1.6, "2026-12-05")), merged)
     }
 }

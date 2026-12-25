@@ -83,7 +83,8 @@ fun ProfileData.recordFillUpPaid(bikeId: String?, amountPaid: Double, today: Str
 fun ProfileData.correctFuel(bikeId: String?, now: Long, litres: Double): ProfileData =
     withBike(bikeId) { bike ->
         val tank = bike.tankLitresOrNull ?: return@withBike bike
-        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres.coerceIn(0.0, tank)))
+        // A correction is not a fill-up: the last fill-up's cost stays.
+        bike.replaceFill(RefuelMark(bike.odometerKm.takeIf { it > 0 }, now, litres.coerceIn(0.0, tank)), bike.lastFillUp)
     }
 
 /** Undoes the last fill-up when it was saved less than [REFUEL_UNDO_MS] ago; otherwise nothing changes. */

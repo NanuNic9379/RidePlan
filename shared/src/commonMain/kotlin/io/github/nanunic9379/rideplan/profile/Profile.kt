@@ -886,6 +886,9 @@ data class ProfileData(
             photoSpots = (photoSpots + other.photoSpots).distinctBy { it.id },
             tracks = (tracks + other.tracks).distinctBy { it.rideId to it.day },
             circuits = (circuits + other.circuits).distinctBy { it.id },
+            // One price per station: the newer one wins (ISO dates compare as text), the phone's on a tie.
+            riderStationPrices = (riderStationPrices + other.riderStationPrices)
+                .groupBy { it.stationId }.values.map { same -> same.maxBy { it.date } },
             bikes = all,
             defaultBikeId = defaultBikeId?.takeIf { id -> all.any { it.id == id } }
                 ?: other.defaultBikeId?.takeIf { id -> all.any { it.id == id } },
