@@ -78,7 +78,48 @@ object PhotoLinks {
         if (!url.startsWith("https://") || url.length !in 9..MAX_URL_LENGTH) return false
         if (url.any { it <= ' ' || it == '\u007F' }) return false
         val host = url.removePrefix("https://").substringBefore('/').substringBefore('?').substringBefore('#')
-        return host.isNotEmpty() && '@' !in host
+        return host.isNotEmpty() && '@' !in host && !isLocalHost(host)
+    }
+
+    /**
+     * True for an address that only means something on the rider's own network or phone: localhost,
+     * *.local, loopback, private, link-local and unspecified IPv4/IPv6, and numeric spellings of
+     * those. Judged on the text of [authority] (host with an optional port), without any lookup.
+     */
+    fun isLocalHost(authority: String): Boolean {
+        val host = (if (authority.startsWith("[")) authority.substring(1).substringBefore(']') else authority.substringBefore(':'))
+            .lowercase().trimEnd('.')
+        if (host.isEmpty()) return true
+        if (':' in host) return isLocalIpv6(host)
+        if (host == "localhost" || host.endsWith(".localhost") || host == "local" || host.endsWith(".local") ||
+            host.endsWith(".internal") || host.endsWith(".lan") || host.endsWith(".home.arpa")
+        ) return true
+        val parts = host.split('.')
+        val last = parts.last()
+        // A numeric last label is an address, not a name; anything but a plain a.b.c.d is an odd spelling
+        // (2130706433, 0x7f.1, 127.1) that the network stack would still read as an address.
+        if (last.all { it.isDigit() } || last.startsWith("0x")) {
+            if (parts.size != 4 || parts.any { it.isEmpty() || it.length > 3 || !it.all { c -> c.isDigit() } }) return true
+            val o = parts.map { it.toInt() }
+            if (o.any { it > 255 }) return true
+            return o[0] == 0 || o[0] == 10 || o[0] == 127 ||
+                (o[0] == 169 && o[1] == 254) ||
+                (o[0] == 172 && o[1] in 16..31) ||
+                (o[0] == 192 && o[1] == 168) ||
+                (o[0] == 100 && o[1] in 64..127)
+        }
+        return false
+    }
+
+    private fun isLocalIpv6(host: String): Boolean {
+        val h = host.substringBefore('%')
+        if (h == "::" || h == "::1") return true
+        // IPv4-mapped or compatible forms hide an IPv4 address: not judged here, refused.
+        if (h.startsWith("::ffff:") || h.startsWith("0:0:0:0:0:ffff:") || h.startsWith("64:ff9b:")) return true
+        val first = h.substringBefore(':')
+        if (first.isEmpty()) return true
+        val w = first.toIntOrNull(16) ?: return true
+        return (w and 0xFE00) == 0xFC00 || (w and 0xFFC0) == 0xFE80
     }
 
     /** The host shown to the rider ("this loads from ..."), or null when the link is not allowed. */

@@ -126,4 +126,20 @@ class PhotoSpotTest {
         val saved = off.savePhotoSpotAndShow(spot("a", PhotoSpotKind.PHOTOGRAPHER).copy(enabled = false))
         assertFalse(saved.settings.photographerSpots)
     }
+
+    @Test
+    fun linksToLocalHostsAreRefused() {
+        val local = listOf(
+            "localhost", "LOCALHOST:8080", "printer.local", "nas.lan", "127.0.0.1", "127.1.2.3:81", "10.0.0.5", "172.16.0.1", "172.31.255.1",
+            "192.168.1.10", "169.254.169.254", "0.0.0.0", "100.64.0.1", "[::1]", "[::]", "[fc00::1]", "[fd12:3456::1]", "[fe80::1]",
+            "[::ffff:127.0.0.1]", "2130706433", "0x7f.0.0.1", "127.1", "300.1.1.1",
+        )
+        for (h in local) assertFalse(PhotoLinks.isAllowed("https://$h/a.jpg"), h)
+    }
+
+    @Test
+    fun linksToPublicHostsStayAllowed() {
+        val public = listOf("img.example.org", "172.15.0.1", "172.32.0.1", "192.169.1.1", "8.8.8.8", "[2001:db8::1]", "localhost.example.com", "cdn1.example.org:8443")
+        for (h in public) assertTrue(PhotoLinks.isAllowed("https://$h/a.jpg"), h)
+    }
 }
