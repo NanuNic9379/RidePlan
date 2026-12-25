@@ -372,6 +372,12 @@ class RideScreenState {
     var goThere by mutableStateOf<io.github.nanunic9379.rideplan.live.GoThereTarget?>(null)
     /** Navigation starts by itself as soon as the ride on screen has its road. */
     var navigateWhenRouted by mutableStateOf(false)
+    /**
+     * "Take me there" on a pin (#401), "Go there" on a member (#974) or a photo spot: the name of the trip that
+     * starts navigating once its road is ready. Kept here, not in the map screen, because planning switches
+     * from the Explore map to the ride map, a new screen that would forget it.
+     */
+    var pendingTripName by mutableStateOf<String?>(null)
     /** A place another app opened in RidePlan (#699), waiting for the map to plan the way to it. */
     var incoming by mutableStateOf<ExternalDestination?>(null)
     /**

@@ -849,8 +849,6 @@ private fun MapScreen(
     // A fuel, charger, viewpoint or camera pin tapped on the map (#401).
     var selectedPin by remember { mutableStateOf<MapPin?>(null) }
     var selectedMember by remember { mutableStateOf<String?>(null) }
-    // "Take me there" waits for the road to the pin, then starts navigating (#401).
-    var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val roadZones = rememberRoadZones(routeActions?.roadNotes)
     val allZtl = roadZones.ztl
@@ -1432,8 +1430,8 @@ private fun MapScreen(
     // What the road needs without signal is fetched by itself once navigation starts (#521).
     val navigate = { rides.navDay = null; rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
-    LaunchedEffect(ride, rides.route, rides.plan, pendingPinName) {
-        val name = pendingPinName ?: return@LaunchedEffect
+    LaunchedEffect(ride, rides.route, rides.plan, rides.pendingTripName) {
+        val name = rides.pendingTripName ?: return@LaunchedEffect
         val step = io.github.nanunic9379.rideplan.live.PendingTrip.step(
             pending = true,
             hasPlan = rides.plan != null,
@@ -1443,13 +1441,13 @@ private fun MapScreen(
         )
         when (step) {
             io.github.nanunic9379.rideplan.live.PendingTrip.Step.NAVIGATE -> {
-                pendingPinName = null
+                rides.pendingTripName = null
                 rides.finishPlan(name)
                 navigate()
             }
             io.github.nanunic9379.rideplan.live.PendingTrip.Step.WAIT, io.github.nanunic9379.rideplan.live.PendingTrip.Step.NONE -> Unit
             else -> {
-                pendingPinName = null
+                rides.pendingTripName = null
                 rides.quickTrip = false
                 // Done pressed by hand keeps "Go there" sharing for the navigation that follows (#974).
                 if (io.github.nanunic9379.rideplan.live.PendingTrip.dropsSharing(step)) rides.goThere = null
@@ -2081,7 +2079,7 @@ private fun MapScreen(
                 }) else null,
                 onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                     selectedPin = null
-                    pendingPinName = pin.title ?: kindName
+                    rides.pendingTripName = pin.title ?: kindName
                     rides.startPlan(here)
                     replan { it.withTap(pin.point) }
                 }) else null,
@@ -2101,7 +2099,7 @@ private fun MapScreen(
                 if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) {
                     androidx.compose.material3.TextButton(onClick = {
                         selectedPin = null
-                        pendingPinName = pin.title ?: kindName
+                        rides.pendingTripName = pin.title ?: kindName
                         rides.startPlan(here)
                         replan { it.withTap(pin.point) }
                     }) { Text(stringResource(Res.string.pin_take_me_there)) }
@@ -2126,7 +2124,7 @@ private fun MapScreen(
             info = memberInfo,
             onGoThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                 selectedMember = null
-                pendingPinName = memberInfo.view.nickname
+                rides.pendingTripName = memberInfo.view.nickname
                 rides.startPlan(here)
                 rides.goThere = goThere
                 replan { it.withTap(target) }
@@ -2158,7 +2156,7 @@ private fun MapScreen(
             }) else null,
             onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                 selectedPhotoSpot = null
-                pendingPinName = spot.name
+                rides.pendingTripName = spot.name
                 rides.startPlan(here)
                 replan { it.withTap(point) }
             }) else null,
