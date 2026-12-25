@@ -439,6 +439,18 @@ class NavigatorTest {
     }
 
     @Test
+    fun theEtaFromTheStartIsTheRideSheetsTimeWithStops() {
+        // #940: the sheet said "with stops 10 h 33" and the Arrival tile a much shorter time.
+        val ride = pausedRide()
+        val table = io.github.nanunic9379.rideplan.ride.Timetable.of(ride)
+        val nav = Navigator(NavRoute(ride))
+        val u = nav.update(fix(at(0.0), 0))
+        val chip = EtaInfo(assertNotNull(u.remainingSeconds), nav.pauseMinutesAhead())
+        near(table.totalSeconds, chip.totalSeconds, 1.0)
+        near(table.totalSeconds, assertNotNull(nav.etaSecondsToFinish(u.alongM)), 1.0)
+    }
+
+    @Test
     fun pausesAlreadyTakenLeaveTheEta() {
         val nav = Navigator(NavRoute(pausedRide()))
         nav.ride(::at, 0.0, 1500.0)

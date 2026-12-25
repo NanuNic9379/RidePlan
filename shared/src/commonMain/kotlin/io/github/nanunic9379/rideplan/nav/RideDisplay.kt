@@ -374,8 +374,9 @@ private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier
     val age = eta.ageMs(snapshot.atMs)
     val clock = arrivalClock(info.remainingSeconds, info.pauseMinutes, if (state == ChipState.STALE) age else 0L)
     val left = listOfNotNull(
-        durationText(info.remainingSeconds),
-        snapshot.remainingM.value?.let { distanceText(it) },
+        // Time with the stops and distance to the same place the clock is for (#940).
+        durationText(info.totalSeconds),
+        (info.distanceM ?: snapshot.remainingM.value)?.let { distanceText(it) },
     ).joinToString(" · ")
     RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = figure, compact = compact)
 }

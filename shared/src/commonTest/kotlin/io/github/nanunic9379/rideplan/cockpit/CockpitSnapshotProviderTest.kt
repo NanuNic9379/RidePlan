@@ -60,7 +60,9 @@ class CockpitSnapshotProviderTest {
     fun arrivalOfAMultiDayRideIsTonightsOvernightStop() {
         val night = io.github.nanunic9379.rideplan.nav.StopMark(2, io.github.nanunic9379.rideplan.ride.Stop("Hotel", LatLon(45.2, 9.0)), 9000.0, arrival = true, finish = false)
         val s = build(nav = nav().copy(dayEnd = io.github.nanunic9379.rideplan.nav.DayEnd(night, 3600.0, 5)))
-        assertEquals(EtaInfo(3600.0, 5), s.eta.value)
+        assertEquals(EtaInfo(3600.0, 5, 8000.0), s.eta.value)
+        // Time with the stops and the distance are both to the overnight stop, never to the finish (#940).
+        assertEquals(3600.0 + 5 * 60.0, s.eta.value?.totalSeconds)
     }
 
     @Test
@@ -92,7 +94,8 @@ class CockpitSnapshotProviderTest {
         // Time and arrival come from road data: estimates.
         assertEquals(1800.0, s.remainingSeconds.value)
         assertTrue(s.remainingSeconds.estimated)
-        assertEquals(EtaInfo(1800.0, 10), s.eta.value)
+        assertEquals(EtaInfo(1800.0, 10, 18_000.0), s.eta.value)
+        assertEquals(1800.0 + 10 * 60.0, s.eta.value?.totalSeconds)
         assertTrue(s.eta.estimated)
         assertEquals(140.0, s.rangeLeftKm.value)
         assertTrue(s.rangeLeftKm.estimated)

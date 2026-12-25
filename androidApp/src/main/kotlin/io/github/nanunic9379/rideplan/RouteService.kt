@@ -451,16 +451,17 @@ class RouteService(context: Context) {
                 packStaging.deleteRecursively()
             }
             // Space is checked again before each unpack: other downloads may have used it meanwhile,
-            // and so may the packs being unpacked at the same time, which are reserved here.
+            // and so may the packs being unpacked at the same time, which are reserved here. What is written is
+            // the unpacked size (tileBytes), not the zip: counting the zip let a long ride start packs a full phone could not hold.
             fun fetch(pack: RoutingPack, active: () -> Boolean) {
                 synchronized(reservedBytes) {
-                    if (!StorageFull.hasRoom(dir.usableSpace, reservedBytes.get() + pack.bytes)) throw RouteException(RouteError.NO_SPACE)
-                    reservedBytes.addAndGet(pack.bytes)
+                    if (!StorageFull.hasRoom(dir.usableSpace, reservedBytes.get() + pack.tileBytes)) throw RouteException(RouteError.NO_SPACE)
+                    reservedBytes.addAndGet(pack.tileBytes)
                 }
                 try {
                     fetchPack(pack, active)
                 } finally {
-                    reservedBytes.addAndGet(-pack.bytes)
+                    reservedBytes.addAndGet(-pack.tileBytes)
                 }
             }
             val width = minOf(parallel, plan.packs.size)

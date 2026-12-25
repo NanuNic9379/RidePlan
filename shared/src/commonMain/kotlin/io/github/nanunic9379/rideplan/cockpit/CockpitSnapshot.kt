@@ -9,8 +9,15 @@ data class NextTurnInfo(val sign: TurnSign, val distanceM: Double, val street: S
 /** [plannedMinutes]: the time of day planned for the stop (minutes since midnight), null without a plan. */
 data class NextStopInfo(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?, val plannedMinutes: Int? = null)
 
-/** Time to the finish: [seconds] of riding plus the pauses still planned. The clock is worked out by the screen. */
-data class EtaInfo(val remainingSeconds: Double, val pauseMinutes: Int)
+/**
+ * Time to where the Arrival points (the finish, or tonight's stop on a multi-day ride): [remainingSeconds] of
+ * riding plus the pauses still planned, and [distanceM] to that same place (null: the screen uses the distance
+ * to the finish). The clock is worked out by the screen.
+ */
+data class EtaInfo(val remainingSeconds: Double, val pauseMinutes: Int, val distanceM: Double? = null) {
+    /** Riding plus pauses: the figure the ride sheet calls "with stops" (#940). */
+    val totalSeconds: Double get() = remainingSeconds + pauseMinutes * 60.0
+}
 
 /**
  * The next maintenance to do (one source: Bike.nextService). [kmLeft] and [daysLeft] are negative once overdue and null when
