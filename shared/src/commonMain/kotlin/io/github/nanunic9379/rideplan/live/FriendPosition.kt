@@ -35,6 +35,9 @@ data class FriendPosition(
      * the Bluetooth one, or an older frame heard late, never moves the friend back. Otherwise the
      * one received last wins.
      */
+    /** The same position as [old] heard once more, as when a "riding to you" notice (#893) arrives after it. */
+    fun sameFixAs(old: FriendPosition): Boolean = sequence != null && sequence == old.sequence && receivedAtMs == old.receivedAtMs
+
     fun newerThan(old: FriendPosition): Boolean =
         if (sequence != null && old.sequence != null) sequence > old.sequence else receivedAtMs >= old.receivedAtMs
 }

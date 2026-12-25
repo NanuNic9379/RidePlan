@@ -301,6 +301,7 @@ as described below, so they see you are on the way. The card says so before you 
   kilobytes. Turning the switch off or removing the picture sends a removal. The pictures of the
   others are kept only in memory and forgotten when you close the ride. Like the positions, someone
   holding a follow link could decrypt it. Without a picture, friends see your initials.
+- **"I'm coming to you".** When you navigate to a group member with "Go to this rider" and **Let the rider know I'm coming** is on (the default), that rider gets a notification with your name and, if known, the time and distance left. It is a separate small message, encrypted for that rider only (NIP-44, from the throwaway key you sign positions with to theirs): the other members hold the group key but cannot read it, so they never learn who is riding to whom, and its outer part names nobody. It carries your throwaway key, the target's key, the time and distance left and a counter, only over the relays (never Bluetooth), about every 15 s while you ride to them, and once more when you arrive or cancel, or turn the switch off. It is not sent inside a private zone. Relays see one more small unreadable message from the same throwaway key. Phones on older versions ignore it, and a follow link cannot make one.
 - **Private zones.** No position is sent while you are inside one of your private zones: the screen
   says so, and sending resumes when you leave the zone.
 - **It stops by itself** at the finish and when navigation ends (Exit, Stop in the notification, the app

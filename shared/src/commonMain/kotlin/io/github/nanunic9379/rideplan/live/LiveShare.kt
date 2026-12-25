@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.TimeSource
 
@@ -363,6 +365,11 @@ class LiveShareHub(
         reminder?.cancel()
         reminder = null
         val id = sendingGroup
+        // Whoever was told that this rider comes to them is told that they do not any more (nothing in a private zone).
+        // The clear goes out before the connection may close (it is the last user), so release waits for it.
+        val closing = sending?.let { p ->
+            if (!schedule.inPrivateZone) ridingSender.end()?.let { p to it } else { ridingSender.forget(); null }
+        }
         sending?.stopNearby()
         // Not sent any more: the next sharing reads the switch again.
         sending?.picture = null
@@ -375,7 +382,9 @@ class LiveShareHub(
             lastStop = reason
             lastStopWasRoom = ending.room
         }
-        if (id != null) release(id)
+        if (id != null) {
+            if (closing != null) sendRiding(closing.first, listOf(closing.second)) { release(id) } else release(id)
+        }
         onChange?.invoke()
         if (ending.room) onRoomChange?.invoke(null)
     }
@@ -424,25 +433,55 @@ class LiveShareHub(
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, areaOnly = schedule.areaOnly, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
         lastFix = fix
-        lastRidingTo = ridingTo
-        if (out != null) {
-            val sent = withRidingTo(out, ridingTo)
-            scope.launch(sendContext) { runCatching { positions.send(sent) } }
-        }
+        tellRidingTo(positions, ridingTo, now)
+        if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
 
     private fun inZoneShare(): PrivateZoneShare = runCatching { source?.inZone?.invoke() }.getOrNull() ?: PrivateZoneShare.AREA
 
     private var lastFix: Fix? = null
 
-    /** The member the rider navigates to, as the last fix said (#967); sent along only when the rider lets them know. */
-    private var lastRidingTo: RidingTo? = null
+    /** What this rider told the member they navigate to (#893). */
+    private val ridingSender = RidingToSender()
 
-    /** Set by the app: false when the rider turned "Let the rider know I'm coming" off. Read at each position. */
+    /** Set by the app: false when the rider turned "Let the rider know I'm coming" off. Read at each fix. */
     var tellRiding: () -> Boolean = { true }
 
-    private fun withRidingTo(out: LiveFix, ridingTo: RidingTo?): LiveFix =
-        if (ridingTo != null && !schedule.inPrivateZone && runCatching { tellRiding() }.getOrDefault(true)) out.copy(ridingTo = ridingTo) else out
+    /**
+     * Tells the member the rider navigates to, in a message only that member can read (#893): at a bounded rate while
+     * the detour lasts, and once when it ends or the switch is turned off. In a private zone nothing is sent at all.
+     */
+    private fun tellRidingTo(positions: LivePositions, ridingTo: RidingTo?, now: Long) {
+        if (schedule.inPrivateZone) { ridingSender.forget(); return }
+        val allowed = ridingTo != null && runCatching { tellRiding() }.getOrDefault(true)
+        val to = if (allowed && ridingTo != null) ridingTo.memberId to RidingToMe(ridingTo.etaSeconds, ridingTo.distanceM) else null
+        ridingSender.next(to, now).takeIf { it.isNotEmpty() }?.let { sendRiding(positions, it) }
+    }
+
+    /** The last queued notice send: each batch waits for it, so notices leave in the order they were made (and get their sequence in that order). */
+    private var ridingTail: Job? = null
+
+    /** Sends [acts] one after the other, after every earlier batch; [then] runs once they are sent (or after a short timeout). */
+    private fun sendRiding(positions: LivePositions, acts: List<RidingToSender.Act>, then: (() -> Unit)? = null) {
+        val previous = ridingTail
+        ridingTail = scope.launch {
+            previous?.join()
+            try {
+                withContext(sendContext) {
+                    withTimeoutOrNull(RIDING_SEND_TIMEOUT_MS) {
+                        for (act in acts) runCatching {
+                            when (act) {
+                                is RidingToSender.Act.Notify -> positions.sendRidingTo(act.target, act.riding)
+                                is RidingToSender.Act.Clear -> positions.sendRidingTo(act.target, null)
+                            }
+                        }
+                    }
+                }
+            } finally {
+                then?.invoke()
+            }
+        }
+    }
     private var lastAnswerMs: Long? = null
 
     /**
@@ -458,7 +497,7 @@ class LiveShareHub(
         lastAnswerMs?.let { if (now - it < PRESENCE_ANSWER_GAP_MS) return }
         // Fail closed like onFix: unreadable zones send nothing.
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
-        val out = schedule.now(fix, now, zones, inZone = inZoneShare())?.let { withRidingTo(it, lastRidingTo) } ?: return
+        val out = schedule.now(fix, now, zones, inZone = inZoneShare()) ?: return
         lastAnswerMs = now
         // Read again: the switch may have been turned off or the picture removed since sharing started (#892).
         val picture = currentPicture()
@@ -539,6 +578,9 @@ class LiveShareHub(
     }
 
     private companion object {
+        /** How long a stopping sharing waits for its last notice before the connection may close. */
+        const val RIDING_SEND_TIMEOUT_MS = 5_000L
+
         /** Longer than any Undo of a leave. */
         const val PICTURE_PRUNE_DELAY_MS = 120_000L
         const val ACQUIRE_TRIES = 40

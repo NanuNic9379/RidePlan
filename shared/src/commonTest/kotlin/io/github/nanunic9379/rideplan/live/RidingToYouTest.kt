@@ -1,10 +1,5 @@
 package io.github.nanunic9379.rideplan.live
 
-import io.github.nanunic9379.rideplan.social.Nip44
-import io.github.nanunic9379.rideplan.social.Secp256k1Verifier
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,110 +7,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** "Riding to you" (#967): the message, who it is for, the notification states and the chip. */
+/** "Riding to you" (#967): who it is for, the notification states and the chip. */
 class RidingToYouTest {
-    private val now = 1_765_000_000L
-    private val secret = ByteArray(32) { (it * 5 + 1).toByte() }
-    private val keys = LiveGroupKeys(secret)
-    private val verify = Secp256k1Verifier
-    private val fix = LiveFix(lat = 10.1234, lon = 20.5678, speedKmh = 40.0, headingDeg = 90.0)
-
-    private val marco = ThrowawayKey()
-    private val anna = ThrowawayKey()
-
-    private fun open(codec: PositionCodec, event: io.github.nanunic9379.rideplan.social.NostrEvent) =
-        assertNotNull(codec.open(event, now, ReplayGuard(), verify))
-
-    // --- the message ---
-
-    /** What an older app knows of the message: no riding fields, and it ignores what it does not know. */
-    @Serializable
-    private data class OldPayload(
-        @SerialName("v") val version: Int,
-        @SerialName("pk") val pubkey: String,
-        @SerialName("n") val nickname: String,
-        @SerialName("q") val sequence: Long,
-        @SerialName("t") val sentAt: Long,
-        @SerialName("la") val lat: Int,
-        @SerialName("lo") val lon: Int,
-        @SerialName("s") val speedBucket: Int? = null,
-        @SerialName("h") val headingSector: Int? = null,
-        @SerialName("st") val stopped: Boolean = false,
-        @SerialName("g") val tag: String? = null,
-    ) {
-        fun mac(): ByteArray =
-            listOf("pos", version, pubkey, nickname, sequence, sentAt, lat, lon, speedBucket ?: "-", headingSector ?: "-", if (stopped) 1 else 0)
-                .joinToString("|").encodeToByteArray()
-    }
-
-    @Test
-    fun aPositionWithoutATargetCarriesNoRidingFieldsAndReadsAsBefore() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix, 1, now)
-        val text = assertNotNull(Nip44.decrypt(event.content, keys.conversationKey))
-        assertFalse("\"rt\"" in text || "\"rg\"" in text || "\"re\"" in text || "\"rd\"" in text)
-        assertNull(open(PositionCodec(keys, marco, "Marco"), event).ridingToMe)
-    }
-
-    @Test
-    fun theTargetIsOnlyInsideTheEncryptedPayload() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo(marco.pubkey, 720, 8400)), 1, now)
-        assertFalse(marco.pubkey in event.toJson(), "the target must not show in the event")
-        val text = assertNotNull(Nip44.decrypt(event.content, keys.conversationKey))
-        assertTrue(marco.pubkey in text)
-    }
-
-    @Test
-    fun theTargetReadsAsRidingToMeForTheTargetOnly() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo(marco.pubkey, 725, 8400)), 1, now)
-        val forMarco = open(PositionCodec(keys, marco, "Marco"), event)
-        assertEquals(RidingToMe(725, 8400), forMarco.ridingToMe)
-        // Someone else in the group hears the position, not the target.
-        val forLuca = open(PositionCodec(keys, ThrowawayKey(), "Luca"), event)
-        assertNull(forLuca.ridingToMe)
-        assertEquals(forMarco.lat, forLuca.lat)
-    }
-
-    @Test
-    fun anOlderAppReadsTheNewMessageAndItsTagStillChecks() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo(marco.pubkey, 725, 8400)), 1, now)
-        val text = assertNotNull(Nip44.decrypt(event.content, keys.conversationKey))
-        val old = Json { ignoreUnknownKeys = true }.decodeFromString(OldPayload.serializer(), text)
-        assertEquals("Anna", old.nickname)
-        assertTrue(keys.verifies(old.mac(), assertNotNull(old.tag)))
-    }
-
-    @Test
-    fun aTargetWithoutItsOwnTagIsNotBelieved() {
-        // Made by someone who has the read keys only: the position is heard, the target is not.
-        val signed = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo(marco.pubkey, 725, 8400)), 1, now)
-        val text = assertNotNull(Nip44.decrypt(signed.content, keys.conversationKey))
-        val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
-        val p = json.decodeFromString(PositionPayload.serializer(), text)
-        val tampered = p.copy(rideEtaS = 5, rideDistanceM = 1)
-        val event = anna.sign(
-            io.github.nanunic9379.rideplan.social.NostrDraft(PositionCodec.KIND, signed.tags, Nip44.encrypt(json.encodeToString(PositionPayload.serializer(), tampered), keys.conversationKey)),
-            now,
-        )
-        val heard = open(PositionCodec(keys, marco, "Marco"), event)
-        assertNull(heard.ridingToMe)
-    }
-
-    @Test
-    fun implausibleFiguresAreNotAnnounced() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo(marco.pubkey, -5, 100)), 1, now)
-        assertNull(open(PositionCodec(keys, marco, "Marco"), event).ridingToMe)
-        assertNull(RidingToYou.sane(60, -1))
-        assertNull(RidingToYou.sane(Int.MAX_VALUE, 100))
-        assertEquals(RidingToMe(null, 100), RidingToYou.sane(null, 100))
-    }
-
-    @Test
-    fun aMalformedTargetIsNotSent() {
-        val event = PositionCodec(keys, anna, "Anna").seal(fix.copy(ridingTo = RidingTo("not-a-key", 60, 100)), 1, now)
-        val text = assertNotNull(Nip44.decrypt(event.content, keys.conversationKey))
-        assertFalse("\"rt\"" in text)
-    }
-
     // --- who it is for ---
 
     @Test
