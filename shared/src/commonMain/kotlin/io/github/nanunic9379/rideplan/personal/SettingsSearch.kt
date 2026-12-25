@@ -1,5 +1,49 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route
+import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route_text
+import io.github.nanunic9379.rideplan.resources.auto_ride_recognise
+import io.github.nanunic9379.rideplan.resources.auto_ride_recognise_text
+import io.github.nanunic9379.rideplan.resources.odometer_count
+import io.github.nanunic9379.rideplan.resources.odometer_count_text
+import io.github.nanunic9379.rideplan.resources.settings_syn_odometer
+import io.github.nanunic9379.rideplan.resources.track_sessions_title
+import io.github.nanunic9379.rideplan.resources.mnt_notifications_title
+import io.github.nanunic9379.rideplan.resources.mnt_notifications_text
+import io.github.nanunic9379.rideplan.resources.settings_syn_maintenance
+import io.github.nanunic9379.rideplan.resources.bh_title
+import io.github.nanunic9379.rideplan.resources.bh_setting_text
+import io.github.nanunic9379.rideplan.resources.settings_syn_bike_history
+import io.github.nanunic9379.rideplan.resources.bike_fuel_estimate
+import io.github.nanunic9379.rideplan.resources.bike_fuel_estimate_text
+import io.github.nanunic9379.rideplan.resources.settings_syn_bike_fuel
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_widget
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_widget_text
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_notice
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_notice_text
+import io.github.nanunic9379.rideplan.resources.voice_button_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_voice_headset
+import io.github.nanunic9379.rideplan.resources.voice_models_title
+import io.github.nanunic9379.rideplan.resources.voice_model_note
+import io.github.nanunic9379.rideplan.resources.now_playing_position_reset
+import io.github.nanunic9379.rideplan.resources.layers_photo_hint
+import io.github.nanunic9379.rideplan.resources.layers_offline_notice
+import io.github.nanunic9379.rideplan.resources.layers_ask_location
+import io.github.nanunic9379.rideplan.resources.settings_syn_map_notices
+import io.github.nanunic9379.rideplan.resources.friend_speeds_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_moving_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_voice_switch
+import io.github.nanunic9379.rideplan.resources.detour_switch
+import io.github.nanunic9379.rideplan.resources.follow_switch
+import io.github.nanunic9379.rideplan.resources.nearby_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_group_menu
+import io.github.nanunic9379.rideplan.resources.wipe_open
+import io.github.nanunic9379.rideplan.resources.settings_syn_delete_all
+import io.github.nanunic9379.rideplan.resources.crash_report_switch
+import io.github.nanunic9379.rideplan.resources.crash_report_switch_text
+import io.github.nanunic9379.rideplan.resources.settings_syn_crash
+import io.github.nanunic9379.rideplan.resources.settings_syn_ztl
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.rider_pace_switch
@@ -243,6 +287,10 @@ class SettingToggle(val read: (AppSettings) -> Boolean, val write: (AppSettings,
  * - [page] set: the page of the row itself (Emergency, Map data...); null: the row sits on the
  *   page of its [section], which scrolls to it.
  * - [available]: false where the phone does not offer the setting, so it is not found either.
+ * - [advanced]: the row sits in the collapsed "Advanced" group of its page (#896); the search says
+ *   "Page › Advanced" and the page opens the group before scrolling to the row.
+ * - [scrollTo]: the key of the row to scroll to when the setting itself is no row of its own, but an
+ *   option in the sheet of another row (headset button, music bubble position...).
  */
 class SettingEntry(
     val key: String,
@@ -252,6 +300,8 @@ class SettingEntry(
     val synonyms: StringResource? = null,
     val toggle: SettingToggle? = null,
     val page: Dest? = null,
+    val advanced: Boolean = false,
+    val scrollTo: String? = null,
     val available: (PlatformActions?) -> Boolean = { true },
 )
 
@@ -259,25 +309,25 @@ private fun switchOf(read: (AppSettings) -> Boolean, write: AppSettings.(Boolean
 
 /** Every row of the settings pages that can be found by search, in the order the pages show them. */
 object SettingEntries {
-    val AutoRide = SettingEntry("auto_ride", SettingsSection.RIDING, Res.string.auto_ride_title, Res.string.auto_ride_body, Res.string.settings_syn_auto_ride) { it?.rideDetection != null }
+    val AutoRide = SettingEntry("auto_ride", SettingsSection.RIDES, Res.string.auto_ride_title, Res.string.auto_ride_body, Res.string.settings_syn_auto_ride) { it?.rideDetection != null }
     val Emergency = SettingEntry("emergency", SettingsSection.RIDING, Res.string.emergency_title, null, Res.string.settings_syn_emergency, page = Dest.Emergency)
     val BreakReminder = SettingEntry("break_reminder", SettingsSection.RIDING, Res.string.break_reminder_title, Res.string.break_reminder_note, Res.string.settings_syn_break_reminder)
     val Hairpin = SettingEntry("hairpin", SettingsSection.RIDING, Res.string.hairpin_warnings_title, Res.string.hairpin_warnings_note, Res.string.settings_syn_hairpin)
-    val Ztl = SettingEntry("ztl", SettingsSection.RIDING, Res.string.ztl_warning_title, Res.string.ztl_warning_note)
+    val Ztl = SettingEntry("ztl", SettingsSection.MAPS, Res.string.ztl_warning_title, Res.string.ztl_warning_note, Res.string.settings_syn_ztl)
     val ZtlMap = SettingEntry(
-        "ztl_map", SettingsSection.RIDING, Res.string.ztl_set_map, Res.string.ztl_set_map_sub,
+        "ztl_map", SettingsSection.MAPS, Res.string.ztl_set_map, Res.string.ztl_set_map_sub, Res.string.settings_syn_ztl,
         toggle = switchOf({ it.ztlOnMap }) { copy(ztlOnMap = it) },
     )
     val ZtlPlanning = SettingEntry(
-        "ztl_planning", SettingsSection.RIDING, Res.string.ztl_set_plan, Res.string.ztl_set_plan_sub,
+        "ztl_planning", SettingsSection.MAPS, Res.string.ztl_set_plan, Res.string.ztl_set_plan_sub, Res.string.settings_syn_ztl,
         toggle = switchOf({ it.ztlPlanning }) { copy(ztlPlanning = it) },
     )
-    val ZtlAvoid = SettingEntry("ztl_avoid", SettingsSection.RIDING, Res.string.ztl_set_avoid, Res.string.ztl_set_avoid_sub)
+    val ZtlAvoid = SettingEntry("ztl_avoid", SettingsSection.MAPS, Res.string.ztl_set_avoid, Res.string.ztl_set_avoid_sub, Res.string.settings_syn_ztl)
     val ZtlLez = SettingEntry(
-        "ztl_lez", SettingsSection.RIDING, Res.string.ztl_set_lez, Res.string.ztl_set_lez_sub,
+        "ztl_lez", SettingsSection.MAPS, Res.string.ztl_set_lez, Res.string.ztl_set_lez_sub, Res.string.settings_syn_ztl,
         toggle = switchOf({ it.lezOnMap }) { copy(lezOnMap = it) },
     )
-    val ZtlTrust = SettingEntry("ztl_trust", SettingsSection.RIDING, Res.string.ztl_trust_title, Res.string.ztl_trust_lead)
+    val ZtlTrust = SettingEntry("ztl_trust", SettingsSection.MAPS, Res.string.ztl_trust_title, Res.string.ztl_trust_lead, Res.string.settings_syn_ztl)
     val AverageSpeed = SettingEntry(
         "average_speed", SettingsSection.RIDING, Res.string.average_speed_warning_title, Res.string.average_speed_warning_note, Res.string.settings_syn_average_speed,
         toggle = switchOf({ it.averageSpeedWarnings }) { copy(averageSpeedWarnings = it) },
@@ -289,12 +339,14 @@ object SettingEntries {
     val RoadReportsVoice = SettingEntry(
         "road_reports_voice", SettingsSection.RIDING, Res.string.road_reports_voice_title, Res.string.road_reports_voice_note,
         toggle = switchOf({ it.roadConditionVoice }) { copy(roadConditionVoice = it) },
+        advanced = true,
     )
     val RoadReportData = SettingEntry(
         "road_report_data", SettingsSection.RIDING, Res.string.road_data_title, Res.string.road_data_help, Res.string.settings_syn_road_data,
         page = Dest.RoadReportData,
+        advanced = true,
     )
-    val TrackMode = SettingEntry("track_mode", SettingsSection.RIDING, Res.string.track_mode_title, Res.string.track_mode_switch_sub, Res.string.settings_syn_track_mode)
+    val TrackMode = SettingEntry("track_mode", SettingsSection.RIDES, Res.string.track_mode_title, Res.string.track_mode_switch_sub, Res.string.settings_syn_track_mode)
     val AutoRecenter = SettingEntry(
         "auto_recenter", SettingsSection.RIDING, Res.string.auto_recenter_title, Res.string.auto_recenter_text, Res.string.settings_syn_auto_recenter,
         toggle = switchOf({ it.autoRecenter }) { copy(autoRecenter = it) },
@@ -304,6 +356,7 @@ object SettingEntries {
         "pip", SettingsSection.RIDING, Res.string.pip_title, Res.string.pip_text, Res.string.settings_syn_pip,
         toggle = switchOf({ it.pictureInPicture }) { copy(pictureInPicture = it) },
         available = { it?.pictureInPictureAvailable == true },
+        advanced = true,
     )
     val RideDisplay = SettingEntry(
         "ride_display", SettingsSection.RIDING, Res.string.ride_display_title, Res.string.ride_display_note, Res.string.settings_syn_ride_display,
@@ -315,6 +368,7 @@ object SettingEntries {
     val RideLayouts = SettingEntry(
         "ride_layouts", SettingsSection.RIDING, Res.string.ride_layout_title, Res.string.ride_layout_entry_note, Res.string.ride_layout_syn,
         page = Dest.RideLayouts,
+        advanced = true,
     )
     val Voice = SettingEntry("voice", SettingsSection.RIDING, Res.string.voice_commands_title, Res.string.voice_commands_text, Res.string.settings_syn_voice) { it != null }
     val NowPlaying = SettingEntry("now_playing", SettingsSection.RIDING, Res.string.now_playing_title, Res.string.now_playing_text, Res.string.settings_syn_now_playing) { it?.mediaAccess != null }
@@ -326,14 +380,17 @@ object SettingEntries {
     val PlaceSearch = SettingEntry(
         "place_search", SettingsSection.PLANNING, Res.string.place_search_online_switch, Res.string.place_search_online_help, Res.string.settings_syn_place_search,
         toggle = switchOf({ it.onlinePlaceSearch }) { copy(onlinePlaceSearch = it) },
+        advanced = true,
     )
     val PlaceDetails = SettingEntry(
         "place_details", SettingsSection.PLANNING, Res.string.place_online_switch, Res.string.place_details_online_help, Res.string.settings_syn_place_details,
         toggle = switchOf({ it.placeDetailsOnline }) { copy(placeDetailsOnline = it) },
+        advanced = true,
     )
     val ExternalLinks = SettingEntry(
         "external_links", SettingsSection.PLANNING, Res.string.external_links_switch, Res.string.external_links_help, Res.string.settings_syn_external_links,
         toggle = switchOf({ it.openExternalLinks }) { copy(openExternalLinks = it) },
+        advanced = true,
     )
     val ShareMany = SettingEntry(
         "share_many", SettingsSection.PLANNING, Res.string.share_many_switch, Res.string.share_many_help, Res.string.settings_syn_share_many,
@@ -350,6 +407,7 @@ object SettingEntries {
     val ShorterVariant = SettingEntry(
         "shorter_variant", SettingsSection.PLANNING, Res.string.shorter_variant_switch, Res.string.shorter_variant_help, Res.string.settings_syn_shorter_variant,
         toggle = switchOf({ it.shorterVariant }) { copy(shorterVariant = it) },
+        advanced = true,
     )
     val Cold = SettingEntry(
         "cold", SettingsSection.PLANNING, Res.string.cold_switch, Res.string.cold_help, Res.string.settings_syn_cold,
@@ -394,6 +452,7 @@ object SettingEntries {
     val ShowAllStations = SettingEntry(
         "show_all_stations", SettingsSection.PLANNING, Res.string.ride_plan_stations_switch, Res.string.ride_plan_stations_help, Res.string.settings_syn_ride_plan,
         toggle = switchOf({ it.showAllStations }) { copy(showAllStations = it) },
+        advanced = true,
     )
     val SheetRoads = SettingEntry(
         "sheet_roads", SettingsSection.PLANNING, Res.string.sheet_roads_switch, Res.string.sheet_roads_help, Res.string.settings_syn_sheet_roads,
@@ -402,13 +461,15 @@ object SettingEntries {
     val OldRoute = SettingEntry(
         "old_route", SettingsSection.PLANNING, Res.string.old_route_switch, Res.string.old_route_help, Res.string.settings_syn_old_route,
         toggle = switchOf({ it.showOldRoute }) { copy(showOldRoute = it) },
+        advanced = true,
     )
     val RouteDiff = SettingEntry(
         "route_diff", SettingsSection.PLANNING, Res.string.route_diff_switch, Res.string.route_diff_help, Res.string.settings_syn_route_diff,
         toggle = switchOf({ it.routeDiffWarning }) { copy(routeDiffWarning = it) },
+        advanced = true,
     )
     val RidesFilters = SettingEntry(
-        "rides_filters", SettingsSection.PLANNING, Res.string.rides_filters_switch, Res.string.rides_filters_help, Res.string.settings_syn_rides_filters,
+        "rides_filters", SettingsSection.RIDES, Res.string.rides_filters_switch, Res.string.rides_filters_help, Res.string.settings_syn_rides_filters,
         toggle = switchOf({ it.ridesFilters }) { copy(ridesFilters = it) },
     )
 
@@ -449,16 +510,17 @@ object SettingEntries {
     val BackgroundData = SettingEntry(
         "background_data", SettingsSection.MAPS, Res.string.background_data_title, Res.string.background_data_text, Res.string.settings_syn_background_data,
         toggle = switchOf({ it.backgroundOnMobile }) { copy(backgroundOnMobile = it) },
+        advanced = true,
     )
     val PhotoSpots = SettingEntry("photo_spots", SettingsSection.MAPS, Res.string.photo_spots_manage, null, Res.string.settings_syn_photo_spots, page = Dest.PhotoSpots)
 
-    val Lean = SettingEntry("lean", SettingsSection.STATS, Res.string.lean_settings_toggle, Res.string.lean_settings_text, Res.string.settings_syn_lean)
-    val RawRide = SettingEntry("raw_ride", SettingsSection.STATS, Res.string.raw_ride_toggle, Res.string.raw_ride_text, Res.string.settings_syn_raw_ride) { it?.rawRide != null }
+    val Lean = SettingEntry("lean", SettingsSection.RIDES, Res.string.lean_settings_toggle, Res.string.lean_settings_text, Res.string.settings_syn_lean)
+    val RawRide = SettingEntry("raw_ride", SettingsSection.RIDES, Res.string.raw_ride_toggle, Res.string.raw_ride_text, Res.string.settings_syn_raw_ride, advanced = true) { it?.rawRide != null }
     val Trends = SettingEntry(
-        "trends", SettingsSection.STATS, Res.string.trends_switch, Res.string.trends_switch_text, Res.string.settings_syn_trends,
+        "trends", SettingsSection.RIDES, Res.string.trends_switch, Res.string.trends_switch_text, Res.string.settings_syn_trends,
         toggle = SettingToggle({ it.showRidingTrends }) { s, v -> s.copy(ridingTrends = v) },
     )
-    val Report = SettingEntry("report", SettingsSection.STATS, Res.string.report_settings_title, Res.string.report_settings_note, Res.string.settings_syn_report) { it?.rideReport != null }
+    val Report = SettingEntry("report", SettingsSection.RIDES, Res.string.report_settings_title, Res.string.report_settings_note, Res.string.settings_syn_report) { it?.rideReport != null }
 
     val Language = SettingEntry("language", SettingsSection.LOOK, Res.string.language_title, null, Res.string.settings_syn_language, page = Dest.Language) { it?.language != null }
     val Units = SettingEntry("units", SettingsSection.LOOK, Res.string.units_title, Res.string.units_note, Res.string.settings_syn_units)
@@ -474,65 +536,134 @@ object SettingEntries {
     )
 
     val WidgetSummary = SettingEntry(
-        "widget_summary", SettingsSection.PEOPLE, Res.string.widget_summary_title, Res.string.widget_summary_text, Res.string.settings_syn_widget_summary,
+        "widget_summary", SettingsSection.PRIVACY, Res.string.widget_summary_title, Res.string.widget_summary_text, Res.string.settings_syn_widget_summary,
         toggle = switchOf({ it.widgetSummary }) { copy(widgetSummary = it) },
         available = { it?.homeWidgets != null },
     )
     val WidgetHide = SettingEntry(
-        "widget_hide", SettingsSection.PEOPLE, Res.string.widget_hide_title, Res.string.widget_hide_text, Res.string.settings_syn_widget_hide,
+        "widget_hide", SettingsSection.PRIVACY, Res.string.widget_hide_title, Res.string.widget_hide_text, Res.string.settings_syn_widget_hide,
         toggle = switchOf({ it.widgetHideSensitive }) { copy(widgetHideSensitive = it) },
         available = { it?.homeWidgets != null },
     )
     val WidgetFuelHints = SettingEntry(
-        "widget_fuel_hints", SettingsSection.PEOPLE, Res.string.widget_fuel_hints_title, Res.string.widget_fuel_hints_text, Res.string.settings_syn_widget_fuel_hints,
+        "widget_fuel_hints", SettingsSection.PRIVACY, Res.string.widget_fuel_hints_title, Res.string.widget_fuel_hints_text, Res.string.settings_syn_widget_fuel_hints,
         toggle = switchOf({ it.widgetFuelHints }) { copy(widgetFuelHints = it) },
         available = { it?.homeWidgets != null },
     )
     val LauncherShortcuts = SettingEntry(
-        "launcher_shortcuts", SettingsSection.PEOPLE, Res.string.launcher_shortcuts_title, Res.string.launcher_shortcuts_text, Res.string.settings_syn_launcher_shortcuts,
+        "launcher_shortcuts", SettingsSection.PRIVACY, Res.string.launcher_shortcuts_title, Res.string.launcher_shortcuts_text, Res.string.settings_syn_launcher_shortcuts,
         toggle = switchOf({ it.launcherShortcuts }) { copy(launcherShortcuts = it) },
         available = { it?.placeShortcuts != null },
     )
     val ShareNickname = SettingEntry(
-        "share_nickname", SettingsSection.PEOPLE, Res.string.share_nickname_title, Res.string.share_nickname_text, Res.string.settings_syn_share_nickname,
+        "share_nickname", SettingsSection.PRIVACY, Res.string.share_nickname_title, Res.string.share_nickname_text, Res.string.settings_syn_share_nickname,
         toggle = switchOf({ it.shareNickname }) { copy(shareNickname = it) },
     )
     val RoomShare = SettingEntry(
-        "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
+        "room_share", SettingsSection.GROUPS, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
     )
     val Groups = SettingEntry(
-        "groups", SettingsSection.PEOPLE, Res.string.groups_setting_title, Res.string.groups_setting_help, Res.string.settings_syn_groups,
+        "groups", SettingsSection.GROUPS, Res.string.groups_setting_title, Res.string.groups_setting_help, Res.string.settings_syn_groups,
         toggle = switchOf({ it.groupsOn }) { copy(groupsOn = it) },
         available = { it?.roomShare != null },
     )
     val MemberDetails = SettingEntry(
-        "member_details", SettingsSection.PEOPLE, Res.string.member_details_setting_title, Res.string.member_details_setting_help, Res.string.settings_syn_member_details,
+        "member_details", SettingsSection.GROUPS, Res.string.member_details_setting_title, Res.string.member_details_setting_help, Res.string.settings_syn_member_details,
         toggle = switchOf({ it.memberDetails }) { copy(memberDetails = it) },
         available = { it?.roomShare != null },
     )
     val GroupLink = SettingEntry(
-        "group_link", SettingsSection.PEOPLE, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
+        "group_link", SettingsSection.GROUPS, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
         toggle = switchOf({ it.groupLinkRenewal }) { copy(groupLinkRenewal = it) },
         available = { it?.nostr != null },
+        advanced = true,
     )
     val GroupLinkAsk = SettingEntry(
-        "group_link_ask", SettingsSection.PEOPLE, Res.string.group_link_ask_title, Res.string.group_link_ask_help, Res.string.settings_syn_group_link_ask,
+        "group_link_ask", SettingsSection.GROUPS, Res.string.group_link_ask_title, Res.string.group_link_ask_help, Res.string.settings_syn_group_link_ask,
         toggle = switchOf({ it.groupLinkAskAfterRide }) { copy(groupLinkAskAfterRide = it) },
         available = { it?.nostr != null },
+        advanced = true,
     )
-    val Privacy = SettingEntry("privacy", SettingsSection.PEOPLE, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
-    val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
+    val Privacy = SettingEntry("privacy", SettingsSection.PRIVACY, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
+    val Nostr = SettingEntry("nostr", SettingsSection.GROUPS, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
 
-    val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
+    val Moderation = SettingEntry("moderation", SettingsSection.GROUPS, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
+
+    // Rows that had no entry before #896: they are found now, and the page scrolls to them.
+    val AutoRideKeepRoute = SettingEntry("auto_ride_keep_route", SettingsSection.RIDES, Res.string.auto_ride_keep_route, Res.string.auto_ride_keep_route_text, scrollTo = "auto_ride") { it?.rideDetection != null }
+    val AutoRideRecognise = SettingEntry("auto_ride_recognise", SettingsSection.RIDES, Res.string.auto_ride_recognise, Res.string.auto_ride_recognise_text, scrollTo = "auto_ride") { it?.rideDetection != null }
+    val OdometerKm = SettingEntry("odometer_km", SettingsSection.RIDES, Res.string.odometer_count, Res.string.odometer_count_text, Res.string.settings_syn_odometer) { it?.rideDetection != null }
+    val TrackSessions = SettingEntry("track_sessions", SettingsSection.RIDES, Res.string.track_sessions_title, null, Res.string.settings_syn_track_mode, page = Dest.TrackMode)
+    val MaintenanceNotices = SettingEntry(
+        "maintenance_notices", SettingsSection.RIDES, Res.string.mnt_notifications_title, Res.string.mnt_notifications_text, Res.string.settings_syn_maintenance,
+        toggle = switchOf({ it.maintenanceNotifications }) { copy(maintenanceNotifications = it) },
+    )
+    val BikeHistory = SettingEntry(
+        "bike_history", SettingsSection.RIDES, Res.string.bh_title, Res.string.bh_setting_text, Res.string.settings_syn_bike_history,
+        toggle = switchOf({ it.bikeHistory }) { copy(bikeHistory = it) },
+    )
+    // The three fuel switches are set for each bike, on its page in the Garage.
+    val BikeFuelEstimate = SettingEntry("bike_fuel_estimate", SettingsSection.RIDES, Res.string.bike_fuel_estimate, Res.string.bike_fuel_estimate_text, Res.string.settings_syn_bike_fuel, page = Dest.Garage)
+    val BikeFuelReserveWidget = SettingEntry("bike_fuel_reserve_widget", SettingsSection.RIDES, Res.string.bike_fuel_reserve_widget, Res.string.bike_fuel_reserve_widget_text, Res.string.settings_syn_bike_fuel, page = Dest.Garage)
+    val BikeFuelReserveNotice = SettingEntry("bike_fuel_reserve_notice", SettingsSection.RIDES, Res.string.bike_fuel_reserve_notice, Res.string.bike_fuel_reserve_notice_text, Res.string.settings_syn_bike_fuel, page = Dest.Garage)
+    val VoiceHeadset = SettingEntry("voice_headset", SettingsSection.RIDING, Res.string.voice_button_title, null, Res.string.settings_syn_voice_headset, scrollTo = "voice") { it != null }
+    val VoiceOfflineModel = SettingEntry("voice_offline_model", SettingsSection.RIDING, Res.string.voice_models_title, Res.string.voice_model_note, Res.string.settings_syn_voice_headset, scrollTo = "voice") { it?.offlineVoice != null }
+    val NowPlayingReset = SettingEntry("now_playing_reset", SettingsSection.RIDING, Res.string.now_playing_position_reset, null, Res.string.settings_syn_now_playing, scrollTo = "now_playing") { it?.mediaAccess != null }
+    // The three map notices that used to be in the layers sheet.
+    val PhotoHint = SettingEntry(
+        "photo_hint", SettingsSection.MAPS, Res.string.layers_photo_hint, null, Res.string.settings_syn_map_notices,
+        toggle = switchOf({ it.photoLayerHint }) { copy(photoLayerHint = it) },
+        advanced = true,
+    )
+    val OfflineNotice = SettingEntry(
+        "offline_notice", SettingsSection.MAPS, Res.string.layers_offline_notice, null, Res.string.settings_syn_map_notices,
+        toggle = switchOf({ it.offlineMapNotice }) { copy(offlineMapNotice = it) },
+        advanced = true,
+    )
+    val AskLocation = SettingEntry(
+        "ask_location", SettingsSection.MAPS, Res.string.layers_ask_location, null, Res.string.settings_syn_map_notices,
+        toggle = switchOf({ it.askToTurnOnLocation }) { copy(askToTurnOnLocation = it) },
+        advanced = true,
+    )
+    // The switches of the group menu in a ride: they live in that menu, the entry opens the Groups page.
+    val GroupMenuSpeeds = SettingEntry("group_menu_speeds", SettingsSection.GROUPS, Res.string.friend_speeds_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuWarnings = SettingEntry("group_menu_warnings", SettingsSection.GROUPS, Res.string.friend_warnings_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuWarningsMoving = SettingEntry("group_menu_warnings_moving", SettingsSection.GROUPS, Res.string.friend_warnings_moving_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuWarningsVoice = SettingEntry("group_menu_warnings_voice", SettingsSection.GROUPS, Res.string.friend_warnings_voice_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuDetours = SettingEntry("group_menu_detours", SettingsSection.GROUPS, Res.string.detour_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuFollow = SettingEntry("group_menu_follow", SettingsSection.GROUPS, Res.string.follow_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val GroupMenuNearby = SettingEntry("group_menu_nearby", SettingsSection.GROUPS, Res.string.nearby_switch, null, Res.string.settings_syn_group_menu, page = Dest.Groups) { it?.roomShare != null }
+    val DeleteAll = SettingEntry("delete_all", SettingsSection.PRIVACY, Res.string.wipe_open, null, Res.string.settings_syn_delete_all, page = Dest.DeleteAll)
+    // The page of About and updates is no group of Settings: the entry opens it.
+    val CrashReports = SettingEntry(
+        "crash_reports", SettingsSection.ABOUT, Res.string.crash_report_switch, Res.string.crash_report_switch_text, Res.string.settings_syn_crash,
+        page = Dest.Info, advanced = true,
+    ) { it?.crashReport != null }
+
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
-        MapData, WifiOnly, ElevationDownload, ElevationShow, ElevationText, DeferDetails, DeferDetailsWifi, LazyPieces, FreeRidden, AutoData, BackgroundData, PhotoSpots,
-        Lean, RawRide, Trends, Report,
+        // Riding
+        Emergency, BreakReminder, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, Hairpin, AverageSpeed, RoadReports, Voice, VoiceHeadset, VoiceOfflineModel, NowPlaying, NowPlayingReset,
+        RoadReportsVoice, RoadReportData, RideLayouts, Pip,
+        // Planning
+        Loop, ShareMany, RiderPace, RideHints, RideHintsVoice, SheetRoads, Weather, Sunset, Cold, SuggestDays, DayByDay, SuggestFuelStops, CheapFuel, Prices, Toll,
+        PlaceSearch, PlaceDetails, ExternalLinks, ShorterVariant, ShowAllStations, RouteDiff, OldRoute,
+        // Maps and data
+        ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, MapData, WifiOnly, ElevationDownload, ElevationShow, ElevationText, AutoData, DeferDetails, DeferDetailsWifi, LazyPieces, FreeRidden, PhotoSpots,
+        BackgroundData, PhotoHint, OfflineNotice, AskLocation,
+        // Rides and bike
+        AutoRide, AutoRideKeepRoute, AutoRideRecognise, OdometerKm, TrackMode, TrackSessions, Lean, Trends, Report, MaintenanceNotices, BikeHistory, BikeFuelEstimate, BikeFuelReserveWidget, BikeFuelReserveNotice, RidesFilters,
+        RawRide,
+        // Groups and sharing
+        RoomShare, Groups, MemberDetails, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
+        GroupLink, GroupLinkAsk,
+        // Privacy and backup
+        ShareNickname, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, DeleteAll,
+        // Look and language
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, Nostr, Moderation,
+        // About and updates
+        CrashReports,
     )
 }
 
@@ -578,6 +709,10 @@ object SettingsSearch {
         }
         return out.toString()
     }
+
+    /** "Page" or, for a row in the collapsed group of its page, "Page › Advanced" (#896). */
+    fun groupLabel(page: String, advanced: Boolean, advancedLabel: String): String =
+        if (advanced) "$page › $advancedLabel" else page
 
     fun rowOf(entry: SettingEntry, title: String, group: String, help: String?, synonyms: String?) = SearchableRow(
         entry.key,

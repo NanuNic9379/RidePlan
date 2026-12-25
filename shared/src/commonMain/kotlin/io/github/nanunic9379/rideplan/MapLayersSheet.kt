@@ -126,15 +126,7 @@ fun MapLayersSheet(
                     io.github.nanunic9379.rideplan.ride.ZtlLegend(showLez = settings.lezOnMap)
                 }
             }
-            SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.layers_photo_hint), null, settings.photoLayerHint, preserveIconColors = true) { v ->
-                onSettings { it.copy(photoLayerHint = v) }
-            }
-            SwitchRow(AppIcons.Wifi, stringResource(Res.string.layers_offline_notice), null, settings.offlineMapNotice) { v ->
-                onSettings { it.copy(offlineMapNotice = v) }
-            }
-            SwitchRow(AppIcons.MyLocation, stringResource(Res.string.layers_ask_location), null, settings.askToTurnOnLocation) { v ->
-                onSettings { it.copy(askToTurnOnLocation = v) }
-            }
+            // The three notices of the map (photo layer, no signal, location) are in Settings, Maps and data, Advanced (#896).
             SwitchRow(AppIcons.Landscape, stringResource(Res.string.offroad_toggle), null, offroad, onChange = onOffroad)
             if (offroad) {
                 // The key to the dashed lines stays with their switch.

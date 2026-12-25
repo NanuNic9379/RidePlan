@@ -189,7 +189,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   and are not part of the shared GPX; the shared ride text carries only the figures.
 * **Watch**: the figures are estimates (a DEM is 30 to 90 m wide and has voids and errors on bridges
   and in tunnels); the app says "gain" and "max altitude", not a surveyed height. Switches: Settings >
-  Map and data > "Download elevation data", "Show elevation gain and altitude", "Include in shared text".
+  Maps and data > "Download elevation data", "Show elevation gain and altitude", "Include in shared text".
 
 ## Fuel prices and toll rates (`prices.json`, #436)
 

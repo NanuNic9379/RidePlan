@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * "Automatic ride detection" (#391) as a setting row (#499): the switch on the row, the
  * explanation, the facts and the home-screen shortcut in its sheet,
- * and the consent the first time it is turned on. Lives in Settings, Riding (#517), apart from the
+ * and the consent the first time it is turned on. Lives in Settings, Rides and bike (#517, #896), apart from the
  * crash detection of Emergency, which has its own switch.
  */
 @Composable
@@ -129,11 +129,10 @@ fun OdometerCountSetting(
 ) {
     var consentOpen by remember { mutableStateOf(false) }
     SettingRow(
-        stringResource(Res.string.odometer_count),
+        SettingEntries.OdometerKm,
         icon = icon,
         checked = on,
         onChecked = { v -> if (OdometerConsent.needsAsking(v, detection.consented)) consentOpen = true else turn(detection, v, onChange) },
-        explanation = stringResource(Res.string.odometer_count_text),
     )
     if (consentOpen) {
         OdometerConsentDialog(

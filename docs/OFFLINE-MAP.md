@@ -46,7 +46,7 @@ go white, #300), and the packs of a killed navigation (and the saved maps of old
 go at the next start of the app.
 
 * The "Without signal" row in Route options and the "Download map for this ride" card are gone.
-* On mobile data a switch in Settings, Maps and routes, "Fetch ahead on mobile data", allows or
+* On mobile data a switch in Settings, Maps and data, Advanced, "Fetch ahead on mobile data", allows or
   forbids it; allowed, only the stretches within 120 km ahead are fetched, and the next one
   when the rider has moved on. On Wi-Fi the whole road is fetched.
 * If the signal is lost before a stretch has arrived the navigation does not stop: the next try

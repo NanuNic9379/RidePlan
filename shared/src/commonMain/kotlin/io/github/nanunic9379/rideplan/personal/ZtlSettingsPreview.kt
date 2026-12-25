@@ -11,7 +11,7 @@ import io.github.nanunic9379.rideplan.resources.ztl_group_title
 import io.github.nanunic9379.rideplan.resources.ztl_warning_off
 import org.jetbrains.compose.resources.stringResource
 
-/** The Restricted zones (ZTL) group of the Riding settings (design "Settings"): a switch for each part. */
+/** The Restricted zones (ZTL) group of the Maps and data settings (design "Settings"): a switch for each part. */
 @Composable
 fun ZtlSettingsPreview() {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
