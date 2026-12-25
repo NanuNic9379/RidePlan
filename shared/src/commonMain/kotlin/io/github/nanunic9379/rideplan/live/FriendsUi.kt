@@ -153,6 +153,8 @@ class LiveFriends internal constructor(config: FriendsConfig) {
  * when nothing arrives). [me], [myAlongM] and [route]: read at each refresh. [warnings]: whether
  * new warnings are shown (#200); [onWarning]: called once for each warning shown, e.g. to say it.
  * Null [feed]: no friends, nothing collected.
+ * [groupKey]: the id of the group [savedId] is linked to now. The feed resolves the group once, when collection starts, so
+ * a ride linked to another group (#975) must restart the collection: it is part of the keys, nothing else reads it.
  */
 @Composable
 fun rememberLiveFriends(
@@ -165,9 +167,10 @@ fun rememberLiveFriends(
     config: FriendsConfig = FriendsConfig(),
     warnings: GroupWarningPrefs = GroupWarningPrefs(),
     onWarning: suspend (FriendWarning) -> Unit = {},
+    groupKey: String? = null,
 ): LiveFriends? {
     if (feed == null || ride == null) return null
-    val live = remember(feed, ride, savedId) { LiveFriends(config) }
+    val live = remember(feed, ride, savedId, groupKey) { LiveFriends(config) }
     val current by rememberUpdatedState(Triple(me, myAlongM, route))
     val warn by rememberUpdatedState(onWarning)
     val prefs by rememberUpdatedState(warnings)
