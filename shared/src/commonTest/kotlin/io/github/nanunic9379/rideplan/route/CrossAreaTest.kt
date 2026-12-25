@@ -98,6 +98,14 @@ class CrossAreaTest {
     }
 
     @Test
+    fun stopsOnePerAreaNeedNoHiddenJunction() {
+        // Milan (Italy only), Bolzano (Italy and the Alps), Innsbruck (Alps only): the rider's own stops
+        // are where the ride changes area, so no artificial junction is made anywhere (#937).
+        val legs = assertNotNull(CrossArea.split(both, listOf(milan, bolzano, innsbruck)))
+        assertTrue(legs.all { it.after == null && it.before == null })
+    }
+
+    @Test
     fun theAreaHoldingMoreStopsInARowGoesFirst() {
         // Bolzano - Innsbruck - Bolzano: the Alps hold all three, Italy only the first.
         assertEquals(listOf(AreaLeg("alps", 0, 2)), CrossArea.split(both, listOf(bolzano, innsbruck, bolzano)))

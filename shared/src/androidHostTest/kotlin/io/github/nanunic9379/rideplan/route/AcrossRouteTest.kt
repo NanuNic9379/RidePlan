@@ -126,6 +126,19 @@ class AcrossRouteTest {
     }
 
     @Test
+    fun aWideBayAtTheFirstJunctionIsLeftBehind() {
+        // Bari - Lisbon (#937): the first junction is 15 km off the Riviera and the sea round it is wider
+        // than the old retries reached (5 places 8 km apart): the engine said "no suitable edges" for all.
+        val legs = legsTo(lisbon)
+        val first = legs.first().after!!
+        val coast = Coast(listOf(first), radiusKm = 40.0)
+        val routed = run(legs, lisbon, coast)
+        assertOnLand(routed, coast)
+        assertNotEquals(first, routed.legs.first().after)
+        assertTrue(coast.asked.size <= AcrossRoute.MAX_ROUTINGS)
+    }
+
+    @Test
     fun whenNoJunctionIsOnLandTheBestOneIsKeptAndTheSearchEnds() {
         val legs = legsTo(lisbon)
         // The sea everywhere around the junction: nothing within the search radius is on a road.
@@ -295,9 +308,12 @@ class AcrossRouteTest {
         assertTrue(alt.isNotEmpty())
         for (p in alt) {
             assertTrue(CrossArea.depth(a, b, p) >= CrossArea.DEEP_KM)
-            assertTrue(distanceKm(first, p) in CrossArea.ALTERNATIVE_SPACING_KM..CrossArea.ALTERNATIVE_RADIUS_KM)
+            assertTrue(distanceKm(first, p) in CrossArea.ALTERNATIVE_MIN_SPACING_KM..CrossArea.ALTERNATIVE_RADIUS_KM)
         }
-        for ((i, p) in alt.withIndex()) for (q in alt.drop(i + 1)) assertTrue(distanceKm(p, q) >= CrossArea.ALTERNATIVE_SPACING_KM)
+        for ((i, p) in alt.withIndex()) for (q in alt.drop(i + 1)) assertTrue(distanceKm(p, q) >= CrossArea.ALTERNATIVE_MIN_SPACING_KM)
+        // The first few are far apart: they leave a wide bay behind.
+        val wide = alt.take(3)
+        for ((i, p) in wide.withIndex()) for (q in wide.drop(i + 1)) assertTrue(distanceKm(p, q) >= CrossArea.ALTERNATIVE_SPACING_KM)
     }
 }
 
