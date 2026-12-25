@@ -861,6 +861,10 @@ private fun MapScreen(
         roomShare?.hub, mapGroups.map { it.groupId },
     ) { me ?: lastKnownPosition() }
     var groupsOpen by remember { mutableStateOf(false) }
+    // The groups-on-map sheet counts who is sharing in every group, also those switched off on the map: those are
+    // listened to only while the sheet is open, or it would say "Nobody sharing" about a group that has members (#966).
+    val offMapGroups = if (groupsOn && groupsOpen && rideGroups != null) rideGroups.all().filter { !it.onMap }.map { it.groupId } else emptyList()
+    val offMapMembers = io.github.nanunic9379.rideplan.live.rememberGroupMembers(roomShare?.hub, offMapGroups) { me ?: lastKnownPosition() }
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
     var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
     val darkMap = rememberDarkMap(mapColors, appDark) {
@@ -1793,7 +1797,7 @@ private fun MapScreen(
                 }
                 if (groupsOpen && ride == null && store != null && rideGroups != null) {
                     val all = rideGroups.all()
-                    val sharingBy = groupMembers.groupBy { it.groupId }
+                    val sharingBy = (groupMembers + offMapMembers).groupBy { it.groupId }
                     io.github.nanunic9379.rideplan.live.GroupsMapSheet(
                         rows = all.map { g ->
                             io.github.nanunic9379.rideplan.live.MapGroupRow(

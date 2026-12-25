@@ -365,6 +365,8 @@ class LivePositions(
             "window rotated: relays=${connected.value.size} collectors=${relayCollectors.value} " +
                 "heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody riders=${ridersSeen.value.size} dropped=${rejects.value}",
         )
+        // Per relay, by its place in the list (no address): up/connects/subscriptions sent/closed by the relay/events received.
+        diagnostics?.invoke("relays: ${relay.stats.value.joinToString(" ")}")
     }
 
     private companion object {

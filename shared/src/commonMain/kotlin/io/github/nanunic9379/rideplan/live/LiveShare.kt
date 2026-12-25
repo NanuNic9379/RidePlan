@@ -441,7 +441,7 @@ class LiveShareHub(
 
     private fun acquire(group: RideGroup): LivePositions? {
         entries[group.id]?.let { it.users++; return it.positions }
-        val relays = source?.relays?.invoke().orEmpty()
+        val relays = GroupRelays.forGroup(source?.relays?.invoke().orEmpty())
         if (relays.isEmpty()) {
             diagnostics?.invoke("group ${group.id}: not opened, no relay set")
             return null
