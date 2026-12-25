@@ -1021,8 +1021,10 @@ private fun PlanningSettings(store: ProfileStore) {
         // The cheapest fuel stops (#743): one switch, it shares the download of the prices above.
         SettingRow(
             SettingEntries.CheapFuel,
-            checked = s.cheapFuel,
+            checked = s.cheapFuel && s.suggestFuelStops,
             onChecked = { v -> store.editSettings { copy(cheapFuel = v) } },
+            // It only picks among the suggested fuel stops: greyed out while those are off (#945).
+            enabled = s.suggestFuelStops,
         )
         SettingDivider()
         SettingRow(
