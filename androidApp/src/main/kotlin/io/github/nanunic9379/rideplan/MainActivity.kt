@@ -299,6 +299,7 @@ class MainActivity : ComponentActivity() {
                     (Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED)
             },
             hub = hub,
+            ridingNotices = RidingToYouNotifier.actions(this),
         )
     }
 
@@ -663,6 +664,7 @@ class MainActivity : ComponentActivity() {
         val storeNow = store
         // Counts only, no positions, names or keys: `adb logcat -s GroupShare` tells why a group member is not heard (#856).
         session.liveShare.diagnostics = { android.util.Log.i("GroupShare", it) }
+        session.liveShare.tellRiding = { storeNow.data.settings.rideToYouTell }
         session.liveShare.source = io.github.nanunic9379.rideplan.live.LiveShareSource(
             groupFor = { id -> nostrNow.groups.resolve(id) },
             relays = { nostrNow.data.relays },
@@ -961,6 +963,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
+            RidingToYouNotifier.ACTION_SHOW -> intent.getStringExtra(RidingToYouNotifier.EXTRA_RIDER)?.let { io.github.nanunic9379.rideplan.live.RidingToYouBus.show.value = it }
             PlaceShortcut.ACTION -> goToPlace(intent.getStringExtra(PlaceShortcut.EXTRA_PLACE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
             WidgetIntents.ACTION_FUEL_STATION -> goToFuelStation()

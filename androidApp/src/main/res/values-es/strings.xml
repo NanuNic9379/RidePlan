@@ -288,4 +288,11 @@
     <string name="widget_task_inspection">Inspección técnica</string>
     <string name="widget_task_insurance">Seguro</string>
     <string name="widget_task_road_tax">Impuesto de circulación</string>
+    <string name="ride_to_you_channel">Motoristas que vienen hacia ti</string>
+    <string name="ride_to_you_title">%1$s va hacia ti · ~%2$d min</string>
+    <string name="ride_to_you_title_no_eta">%1$s va hacia ti</string>
+    <string name="ride_to_you_text">A %1$s. Se actualiza a medida que se acerca.</string>
+    <string name="ride_to_you_arrived">%1$s ha llegado</string>
+    <string name="ride_to_you_show">Ver en el mapa</string>
+    <string name="ride_to_you_mute">Silenciar en esta ruta</string>
 </resources>

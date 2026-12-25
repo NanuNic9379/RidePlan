@@ -288,4 +288,11 @@
     <string name="widget_task_inspection">Contrôle technique</string>
     <string name="widget_task_insurance">Assurance</string>
     <string name="widget_task_road_tax">Taxe routière</string>
+    <string name="ride_to_you_channel">Motards en route vers vous</string>
+    <string name="ride_to_you_title">%1$s roule vers vous · ~%2$d min</string>
+    <string name="ride_to_you_title_no_eta">%1$s roule vers vous</string>
+    <string name="ride_to_you_text">À %1$s. Mis à jour à mesure qu’il approche.</string>
+    <string name="ride_to_you_arrived">%1$s est arrivé</string>
+    <string name="ride_to_you_show">Afficher sur la carte</string>
+    <string name="ride_to_you_mute">Couper pour cette balade</string>
 </resources>
