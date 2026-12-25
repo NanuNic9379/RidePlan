@@ -24,6 +24,28 @@ object RouteStream {
         return out.toByteArray()
     }
 
+    /** Largest tile accepted inside a pack, and the most a whole pack may unpack to. */
+    const val MAX_ENTRY_BYTES = 256L * 1024 * 1024
+    const val MAX_PACK_BYTES = 8L * 1024 * 1024 * 1024
+
+    /**
+     * Copies [input] to [out] and returns the bytes copied, or throws a checksum [RouteException] as
+     * soon as it passes [maxEntry] (this entry) or [maxTotal] (this entry and [alreadyWritten] before it):
+     * a pack that unpacks to far more than it should is bad before its SHA-256 is even known.
+     */
+    fun copyCapped(input: InputStream, out: java.io.OutputStream, maxEntry: Long = MAX_ENTRY_BYTES, maxTotal: Long = MAX_PACK_BYTES, alreadyWritten: Long = 0): Long {
+        val buf = ByteArray(1 shl 16)
+        var n = 0L
+        while (true) {
+            val r = input.read(buf)
+            if (r < 0) break
+            n += r
+            if (n > maxEntry || alreadyWritten + n > maxTotal) throw RouteException(RouteError.CHECKSUM, "entry too big")
+            out.write(buf, 0, r)
+        }
+        return n
+    }
+
     fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 

@@ -123,4 +123,27 @@ class RouteStreamTest {
         assertTrue(seen.zipWithNext().all { (a, b) -> b - a >= 1_000_000 })
         assertTrue(seen.isNotEmpty() && seen.last() <= packed.size)
     }
+
+    @Test
+    fun copyCappedCopiesWithinTheCaps() {
+        val out = ByteArrayOutputStream()
+        assertEquals(100L, RouteStream.copyCapped(ByteArrayInputStream(ByteArray(100) { 1 }), out, maxEntry = 100, maxTotal = 150))
+        assertEquals(100, out.size())
+    }
+
+    @Test
+    fun copyCappedRefusesAnEntryOverItsCap() {
+        val e = assertFailsWith<RouteException> {
+            RouteStream.copyCapped(ByteArrayInputStream(ByteArray(101)), ByteArrayOutputStream(), maxEntry = 100)
+        }
+        assertEquals(RouteError.CHECKSUM, e.error)
+    }
+
+    @Test
+    fun copyCappedRefusesAPackOverItsTotalCap() {
+        val e = assertFailsWith<RouteException> {
+            RouteStream.copyCapped(ByteArrayInputStream(ByteArray(60)), ByteArrayOutputStream(), maxEntry = 100, maxTotal = 100, alreadyWritten = 50)
+        }
+        assertEquals(RouteError.CHECKSUM, e.error)
+    }
 }
