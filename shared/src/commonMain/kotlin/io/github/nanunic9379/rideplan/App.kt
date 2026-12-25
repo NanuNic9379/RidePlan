@@ -1432,20 +1432,34 @@ private fun MapScreen(
     // What the road needs without signal is fetched by itself once navigation starts (#521).
     val navigate = { rides.navDay = null; rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
-    LaunchedEffect(ride, rides.route, rides.plan) {
+    LaunchedEffect(ride, rides.route, rides.plan, pendingPinName) {
         val name = pendingPinName ?: return@LaunchedEffect
-        val r = ride ?: return@LaunchedEffect
-        if (rides.plan == null) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
-        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
-        if (!r.straightLines && rides.route == RouteState.Idle) {
-            pendingPinName = null
-            rides.finishPlan(name)
-            navigate()
+        val step = io.github.nanunic9379.rideplan.live.PendingTrip.step(
+            pending = true,
+            hasPlan = rides.plan != null,
+            hasRide = rides.ride != null,
+            straightLines = rides.ride?.straightLines ?: true,
+            route = rides.route,
+        )
+        when (step) {
+            io.github.nanunic9379.rideplan.live.PendingTrip.Step.NAVIGATE -> {
+                pendingPinName = null
+                rides.finishPlan(name)
+                navigate()
+            }
+            io.github.nanunic9379.rideplan.live.PendingTrip.Step.WAIT, io.github.nanunic9379.rideplan.live.PendingTrip.Step.NONE -> Unit
+            else -> {
+                pendingPinName = null
+                rides.quickTrip = false
+                // Done pressed by hand keeps "Go there" sharing for the navigation that follows (#974).
+                if (io.github.nanunic9379.rideplan.live.PendingTrip.dropsSharing(step)) rides.goThere = null
+            }
         }
     }
 
-    // "Go there" to a member (#974) is over with the navigation it started.
+    // "Go there" to a member (#974) is over with the navigation it started, or when planning is left with no ride.
     LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
+    LaunchedEffect(rides.ride == null) { if (rides.ride == null) rides.goThere = null }
 
     // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
     LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
