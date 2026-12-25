@@ -927,6 +927,25 @@ class RouteService(context: Context) {
         }
     }
 
+    /**
+     * Debug builds only (#937): which engine call failed on a long ride, where, and with which
+     * error code, coordinates rounded to 2 decimals (about 1 km).
+     */
+    private fun logLegFailure(data: RoutingData, stops: List<Stop>, message: String) {
+        if (!BuildConfig.DEBUG) return
+        val area = (data as? RoutingData.Cells)?.area ?: data.dataId
+        val packs = (data as? RoutingData.Cells)?.let { runCatching { files(it.area).installedPacks().size }.getOrNull() }
+        val points = stops.joinToString(" -> ") { java.lang.String.format(java.util.Locale.ROOT, "%.2f,%.2f", it.point.lat, it.point.lon) }
+        android.util.Log.w("RouteLeg", "engine call failed: area=$area installedPacks=$packs stops=$points error=${message.take(120)}")
+    }
+
+    /** Debug builds only (#937): the trial leg about to be routed, junctions rounded to 2 decimals. */
+    private fun logLeg(index: Int, leg: AreaLeg, data: RoutingData) {
+        if (!BuildConfig.DEBUG) return
+        fun p(l: LatLon?) = l?.let { java.lang.String.format(java.util.Locale.ROOT, "%.2f,%.2f", it.lat, it.lon) } ?: "-"
+        android.util.Log.i("RouteLeg", "trial leg $index area=${leg.area} data=${data.dataId} before=${p(leg.before)} after=${p(leg.after)}")
+    }
+
     /** Between two engine calls: stop for a cancelled job, step aside for a navigation reroute. */
     private fun checkpoint(priority: RoutePriority, cancelled: () -> Boolean) {
         if (cancelled()) throw CancellationException("route cancelled")
@@ -966,6 +985,7 @@ class RouteService(context: Context) {
                     }
                 },
             ) { index, leg ->
+                logLeg(index, leg, data.parts[index].data)
                 routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true)
             }
             if (junctionHints.size > 500) junctionHints.clear()
@@ -1000,6 +1020,7 @@ class RouteService(context: Context) {
                     } catch (e: ValhallaException) {
                         // 44x: no route; 17x: stop far from any road or in an unconnected area.
                         val message = e.message.orEmpty()
+                        logLegFailure(data, stops, message)
                         if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
                             throw RouteException(RouteError.NO_ROUTE, message)
                         }
