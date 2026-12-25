@@ -452,4 +452,26 @@ class AutoDataTest {
         // Without a line the stops are used, as before.
         assertEquals(listOf(a, b), AutoData.planPoints(ride.copy(track = emptyList())))
     }
+
+    @Test
+    fun navigationDetailsWaitForWifiOnlyWhenAsked() {
+        // Wi-Fi only (#898): a metered network holds them back, an unmetered one lets them through.
+        assertFalse(AutoData.detailsAllowed(wifiOnly = true, metered = true))
+        assertTrue(AutoData.detailsAllowed(wifiOnly = true, metered = false))
+        // Without the rule the usual mobile-data limit decides.
+        assertTrue(AutoData.detailsAllowed(wifiOnly = false, metered = true))
+        assertTrue(AutoData.detailsAllowed(wifiOnly = false, metered = false))
+    }
+
+    @Test
+    fun detailsWifiOnlyIsOnByDefault() {
+        assertTrue(io.github.nanunic9379.rideplan.profile.AppSettings().deferDetailsWifiOnly)
+    }
+
+    @Test
+    fun detailsStatusPercent() {
+        assertEquals(41, RoadDataStatus.Details(38_000_000, 91_000_000).percent)
+        assertEquals(0, RoadDataStatus.Details(10, 0).percent)
+        assertEquals(100, RoadDataStatus.Details(200, 100).percent)
+    }
 }

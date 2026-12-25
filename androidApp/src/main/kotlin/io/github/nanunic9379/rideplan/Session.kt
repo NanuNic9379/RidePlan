@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.routeFirst
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -23,6 +24,7 @@ import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.RideMap
+import io.github.nanunic9379.rideplan.route.RoadDataStatus
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import kotlinx.coroutines.CancellationException
@@ -294,24 +296,67 @@ class Session(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The road data of a stretch, within the rider's network rules ([autoDecision], [onMobile]). */
+    /**
+     * The road data of a stretch, within the rider's network rules ([autoDecision], [onMobile]).
+     * With "download navigation details later" (#898) the data to route comes first, then the
+     * local roads (level 2) along the stretch, the stretch nearest to the rider first.
+     */
     private fun roadData(ride: Ride): suspend (BackgroundData.Stretch) -> Boolean {
         var published: List<PublishedArea>? = null
         val whole = AutoData.sample(ride.track)
+        fun width() = PackProgress.width(store?.data?.settings?.parallelDownloads != false)
+        // The details of the whole route (#898): bytes to fetch at the start and fetched so far, for the card of the saved ride.
+        val boardId = rides.savedId
+        var detailsTotal: Long? = null
+        var detailsDone = 0L
+        // Packs gone from the server (NotFound): counted as done, so the card can still reach "ready".
+        val detailsSkipped = HashSet<String>()
         return { stretch ->
             withContext(Dispatchers.IO) {
+                val defer = store?.data?.settings?.routeFirst != false
                 val points = AutoData.sample(stretch.points, STRETCH_POINTS)
-                if (router.localData(points, strict = false) != null) return@withContext true
-                // Where the cells are published: read once, online; no signal throws and tries again later.
-                val areas = published ?: router.publishedAreas(whole)?.also { published = it } ?: return@withContext true
-                val plan = router.plan(areas, points) ?: return@withContext true
-                if ((plan is CellsDownload && plan.packs.isEmpty()) || (plan is AreasDownload && plan.ready)) return@withContext true
-                if (plan is RegionDownload || autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
-                when (plan) {
-                    is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = PackProgress.width(store?.data?.settings?.parallelDownloads != false))
-                    is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = PackProgress.width(store?.data?.settings?.parallelDownloads != false))
-                    is RegionDownload -> Unit
+                suspend fun routeData(): Boolean {
+                    if (router.localData(points, strict = false, deferDetails = defer) != null) return true
+                    // Where the cells are published: read once, online; no signal throws and tries again later.
+                    val areas = published ?: router.publishedAreas(whole)?.also { published = it } ?: return true
+                    val plan = router.plan(areas, points, defer) ?: return true
+                    if ((plan is CellsDownload && plan.packs.isEmpty()) || (plan is AreasDownload && plan.ready)) return true
+                    if (plan is RegionDownload || autoDecision(plan) != AutoData.Decision.AUTO) return false
+                    when (plan) {
+                        is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = width())
+                        is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION, parallel = width())
+                        is RegionDownload -> Unit
+                    }
+                    return true
                 }
+                if (!routeData()) return@withContext false
+                if (!defer) return@withContext true
+                // The local roads along the stretch, for rerouting after a wrong turn; none to fetch in the old data format.
+                // The card of the saved ride says how far they are (#898): the total is counted over the whole route, once.
+                val total = detailsTotal ?: router.detailsAlong(ride.track).sumOf { it.bytes }.also { detailsTotal = it }
+                if (total > 0 && detailsDone < total) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.Details(detailsDone, total)) }
+                // On a metered network they wait when the rider wants Wi-Fi for them.
+                if (!AutoData.detailsAllowed(store?.data?.settings?.deferDetailsWifiOnly != false, metered())) return@withContext false
+                for (plan in router.detailsAlong(stretch.points)) {
+                    if (autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
+                    // A build replaced since the phone got it has no Release any more: skip it, the update brings the new one.
+                    try {
+                        val before = detailsDone
+                        var last = -1
+                        router.download(plan, isActive = { isActive }, progress = { done ->
+                            val status = RoadDataStatus.Details(before + done, total)
+                            if (status.percent != last) {
+                                last = status.percent
+                                boardId?.let { RoadDataBoard.set(it, status) }
+                            }
+                        }, holder = AutoData.NAVIGATION, parallel = width())
+                        detailsDone = before + plan.bytes
+                    } catch (e: RouteException) {
+                        if (e.cause !is RouteService.NotFound) throw e
+                        if (detailsSkipped.addAll(plan.packs.map { it.id })) detailsDone += plan.bytes
+                    }
+                }
+                if (total > 0 && router.detailsAlong(ride.track).all { p -> p.packs.all { it.id in detailsSkipped } }) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.DetailsReady(total)) }
                 true
             }
         }

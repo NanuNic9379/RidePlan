@@ -363,6 +363,18 @@ data class AppSettings(
      * No settings row yet: it waits for the approved canvas.
      */
     val parallelDownloads: Boolean = true,
+    /**
+     * Route first (#898): the road data needed to compute the route comes first (main roads, local
+     * roads only around the stops); the local roads along the route follow in the background.
+     * Off: everything before the route, as before. The local roads come while navigating, through
+     * the automatic road data: see [routeFirst].
+     */
+    val deferNavigationDetails: Boolean = true,
+    /**
+     * The background download of the navigation details (#898) waits for a network that is not
+     * metered. Only matters while [deferNavigationDetails] is on.
+     */
+    val deferDetailsWifiOnly: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
     /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */
@@ -701,6 +713,13 @@ data class AppSettings(
      */
     val rideDisplayLayouts: String = "",
 )
+
+/**
+ * Route first (#898): the first download holds only what the route needs. Only with the automatic
+ * road data on, which brings the local roads along the route while navigating; otherwise nothing
+ * would ever fetch them and the first download stays complete.
+ */
+val AppSettings.routeFirst: Boolean get() = deferNavigationDetails && autoRoadData
 
 /** Whether the riding trends (#296) are shown: as set, otherwise on with curves and lean. */
 val AppSettings.showRidingTrends: Boolean get() = ridingTrends ?: leanStats

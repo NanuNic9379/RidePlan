@@ -626,13 +626,13 @@ object CrossArea {
      * met twice gets the packs of both legs). Null when the ride stays in one area, cannot be
      * split, or a leg leaves its area's published cells.
      */
-    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>): AreasDownload? {
+    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false): AreasDownload? {
         val legs = split(published.map { it.area }, points)?.takeIf { it.size > 1 } ?: return null
         val parts = LinkedHashMap<String, CellsDownload>()
         for (leg in legs) {
             val p = published.first { it.area.id == leg.area }
             val mine = local.firstOrNull { it.id == leg.area }
-            val d = CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), leg.points(points))
+            val d = CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), leg.points(points), deferDetails)
                 ?.copy(area = p.area.id, release = p.area.release) ?: return null
             parts[leg.area] = parts[leg.area]?.let { it.copy(packs = (it.packs + d.packs).distinctBy { pack -> pack.id }) } ?: d
         }
@@ -643,13 +643,13 @@ object CrossArea {
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>): RoutingData.Across? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val legs = split(withData, points)?.takeIf { it.size > 1 } ?: return null
         return RoutingData.Across(
             legs.map { leg ->
                 val mine = local.first { it.id == leg.area }
-                if (!CellsDownload.coveredLocally(mine.cells, mine.installed, leg.points(points))) return null
+                if (!CellsDownload.coveredLocally(mine.cells, mine.installed, leg.points(points), deferDetails)) return null
                 RoutingData.Across.Part(RoutingData.Cells(mine.cells!!, leg.area), leg)
             },
         )

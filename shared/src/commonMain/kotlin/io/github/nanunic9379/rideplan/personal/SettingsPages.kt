@@ -165,6 +165,10 @@ import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
 import io.github.nanunic9379.rideplan.resources.auto_data_text
 import io.github.nanunic9379.rideplan.resources.background_data_text
+import io.github.nanunic9379.rideplan.resources.defer_details_off_note
+import io.github.nanunic9379.rideplan.resources.defer_details_text
+import io.github.nanunic9379.rideplan.resources.defer_details_wifi_text
+import io.github.nanunic9379.rideplan.resources.defer_details_title
 import io.github.nanunic9379.rideplan.resources.background_data_title
 import io.github.nanunic9379.rideplan.resources.auto_data_title
 import io.github.nanunic9379.rideplan.resources.auto_mobile_always
@@ -1063,6 +1067,22 @@ private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: P
             SettingEntries.WifiOnly,
             checked = s.wifiOnly,
             onChecked = { v -> store.editSettings { copy(wifiOnly = v) } },
+        )
+        SettingDivider()
+        // Route first, local roads along the route later (#898).
+        SettingRow(
+            SettingEntries.DeferDetails,
+            checked = s.deferNavigationDetails,
+            onChecked = { v -> store.editSettings { copy(deferNavigationDetails = v) } },
+        )
+        SettingDivider()
+        // Only while the details are deferred: the background download waits for Wi-Fi (#898).
+        SettingRow(
+            SettingEntries.DeferDetailsWifi,
+            checked = s.deferDetailsWifiOnly,
+            onChecked = { v -> store.editSettings { copy(deferDetailsWifiOnly = v) } },
+            enabled = s.deferNavigationDetails,
+            explanation = stringResource(if (s.deferNavigationDetails) Res.string.defer_details_wifi_text else Res.string.defer_details_off_note),
         )
         SettingDivider()
         // Road data fetched by itself (#418): switchable, and limited on mobile data.

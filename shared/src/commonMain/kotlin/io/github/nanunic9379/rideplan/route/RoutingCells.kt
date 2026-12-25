@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -21,8 +22,10 @@ import kotlin.math.min
 
 /**
  * A pack of road data split into grid cells (#45), from cells.json of routing-data.yml.
- * Level 1: a 1-degree cell with all its roads. Level 0: the main roads of a 4-degree block,
- * needed by every cell inside that block.
+ * Level 1: a 1-degree cell. In a format 1 manifest it holds all the roads of the cell (the
+ * level-1 tile and its 16 level-2 tiles); in format 2 (#898) it holds the level-1 tile only, and the
+ * level-2 tiles (local roads) are a separate level 2 pack of the same cell, same number.
+ * Level 0: the main roads of a 4-degree block, needed by every cell inside that block.
  */
 data class RoutingPack(
     val id: String,
@@ -42,6 +45,9 @@ data class RoutingPack(
      */
     val release: String? = null,
 ) {
+    /** The grid cell number, shared by the level 1 and level 2 packs of a cell ("l2-752" and "l1-752"). */
+    val cellNumber: String get() = id.substringAfter('-')
+
     fun contains(p: LatLon): Boolean = p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3]
 
     internal fun containsCenterOf(o: RoutingPack): Boolean = contains(LatLon((o.bbox[1] + o.bbox[3]) / 2, (o.bbox[0] + o.bbox[2]) / 2))
@@ -56,6 +62,8 @@ data class RoutingCells(
     val osmDate: String,
     val valhalla: String,
     val packs: List<RoutingPack>,
+    /** Manifest format: 1 = cell packs with all roads, 2 = level 1 and level 2 packs apart (#898). */
+    val format: Int = 1,
     /** Closures and speed cameras (#13), when the manifest lists them with a checksum. */
     val roadNotes: RoadNotesFile? = null,
     /** The place index of the area (#90), when the build has one. */
@@ -67,9 +75,9 @@ data class RoutingCells(
      * the main-road blocks that contain them.
      * Null if a stop falls outside every published cell.
      */
-    fun needed(points: List<LatLon>): List<RoutingPack>? {
+    fun needed(points: List<LatLon>, deferDetails: Boolean = false): List<RoutingPack>? {
         if (points.isEmpty() || outside(points).isNotEmpty()) return null
-        return touched(points)
+        return touched(points, deferDetails)
     }
 
     /**
@@ -77,13 +85,46 @@ data class RoutingCells(
      * the ride leaves the published cells (#418): what a ride across areas uses of this one, and
      * what the cleanup must keep. Empty for no points.
      */
-    fun touched(points: List<LatLon>): List<RoutingPack> {
+    fun touched(points: List<LatLon>, deferDetails: Boolean = false): List<RoutingPack> {
         if (points.isEmpty()) return emptyList()
         val cells = packs.filter { it.level == 1 }
         val legs = if (points.size == 1) listOf(points[0] to points[0]) else points.zipWithNext()
         val chosen = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
         val bases = packs.filter { it.level == 0 && chosen.any(it::containsCenterOf) }
-        return bases + chosen
+        // Format 1 has no level 2 packs: the cell pack holds the local roads too.
+        val details = packs.filter { d -> d.level == 2 && chosen.any { it.cellNumber == d.cellNumber } }
+        if (!deferDetails) return bases + chosen + details
+        // Route first (#898): local roads only where the route starts, ends or turns, and in
+        // full on a short leg, which stays near its stops anyway.
+        val near = details.filter { d ->
+            legs.any { (a, b) ->
+                (distanceKm(a, b) <= SHORT_LEG_KM && Corridor.near(a, b, d.bbox)) ||
+                    Corridor.near(a, a, d.bbox, STOP_DETAIL_KM) || Corridor.near(b, b, d.bbox, STOP_DETAIL_KM)
+            }
+        }
+        return bases + chosen + near
+    }
+
+    /**
+     * The level 2 packs along a computed [route] that are not [installed] yet (#898), within
+     * [DETAIL_BAND_KM] of the road, nearest to the start first. Empty for a format 1 manifest.
+     */
+    fun detailsAlong(route: List<LatLon>, installed: Set<String>): List<RoutingPack> {
+        if (route.size < 2) return emptyList()
+        val minLon = route.minOf { it.lon } - 0.2
+        val maxLon = route.maxOf { it.lon } + 0.2
+        val minLat = route.minOf { it.lat } - 0.2
+        val maxLat = route.maxOf { it.lat } + 0.2
+        return packs.asSequence()
+            .filter { it.level == 2 && it.id !in installed }
+            .filter { it.bbox[0] < maxLon && it.bbox[2] > minLon && it.bbox[1] < maxLat && it.bbox[3] > minLat }
+            .mapNotNull { d ->
+                val at = (0 until route.lastIndex).firstOrNull { Corridor.near(route[it], route[it + 1], d.bbox, DETAIL_BAND_KM) }
+                at?.let { d to it }
+            }
+            .sortedBy { it.second }
+            .map { it.first }
+            .toList()
     }
 
     /**
@@ -97,7 +138,7 @@ data class RoutingCells(
 
     /** Same format as cells.json: the phone keeps a copy of the downloaded build. */
     fun toJson(): String = buildJsonObject {
-        put("format", FORMAT)
+        put("format", format)
         put("build", build)
         put("osmDate", osmDate)
         put("valhalla", valhalla)
@@ -139,12 +180,30 @@ data class RoutingCells(
     }.toString()
 
     companion object {
+        /** The manifest cells.json: cell packs with all roads. */
         const val FORMAT = 1
+
+        /** The manifest cells-v2.json (#898): level 1 and level 2 packs apart. */
+        const val FORMAT_SPLIT = 2
+
+        /** File name of the format 2 manifest, next to cells.json; apps that do not know it keep reading cells.json. */
+        const val SPLIT_MANIFEST = "cells-v2.json"
+
+        /** A leg this short or shorter gets local roads along all its length, in the first download. */
+        const val SHORT_LEG_KM = 40.0
+
+        /** Local roads are fetched in the first download this far around every stop. */
+        const val STOP_DETAIL_KM = 15.0
+
+        /** Local roads along the route are fetched within this distance of it. */
+        const val DETAIL_BAND_KM = 5.0
 
         fun parse(json: String): RoutingCells {
             val root = Json.parseToJsonElement(json).jsonObject
-            require(root["format"]?.jsonPrimitive?.int == FORMAT) { "Unsupported data format" }
+            val format = root["format"]?.jsonPrimitive?.int
+            require(format == FORMAT || format == FORMAT_SPLIT) { "Unsupported data format" }
             return RoutingCells(
+                format = format!!,
                 build = root.str("build"),
                 osmDate = root.str("osmDate"),
                 valhalla = root.str("valhalla"),
@@ -168,7 +227,7 @@ data class RoutingCells(
             // Optional: a tag that could build a URL outside the Releases makes the manifest invalid.
             release = get("release")?.jsonPrimitive?.content,
         ).also {
-            require(Regex("""l[01]-\d+""").matches(it.id)) { "Invalid pack" }
+            require(Regex("""l[012]-\d+""").matches(it.id)) { "Invalid pack" }
             require(it.release == null || RoutingAreas.RELEASE.matches(it.release)) { "Invalid pack release" }
         }
 
@@ -218,16 +277,17 @@ data class CellsDownload(
          * Compares the published packs with those already on the phone ([local], [installed]).
          * Null if the ride leaves the published cells; empty list if everything is already there.
          */
-        fun plan(published: RoutingCells, local: RoutingCells?, installed: Set<String>, points: List<LatLon>): CellsDownload? {
-            val needed = published.needed(points) ?: return null
-            val same = local?.build == published.build
+        fun plan(published: RoutingCells, local: RoutingCells?, installed: Set<String>, points: List<LatLon>, deferDetails: Boolean = false): CellsDownload? {
+            val needed = published.needed(points, deferDetails) ?: return null
+            // Another manifest format of the same build is replaced whole: its pack ids mean other contents.
+            val same = local?.build == published.build && local.format == published.format
             val missing = if (same) needed.filter { it.id !in installed } else needed
             return CellsDownload(published, missing, wipe = !same && installed.isNotEmpty())
         }
 
         /** The ride can be routed with the cells already on the phone, offline. */
-        fun coveredLocally(local: RoutingCells?, installed: Set<String>, points: List<LatLon>): Boolean {
-            val needed = local?.needed(points) ?: return false
+        fun coveredLocally(local: RoutingCells?, installed: Set<String>, points: List<LatLon>, deferDetails: Boolean = false): Boolean {
+            val needed = local?.needed(points, deferDetails) ?: return false
             return needed.all { it.id in installed }
         }
     }

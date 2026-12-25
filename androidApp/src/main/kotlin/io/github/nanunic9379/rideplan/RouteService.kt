@@ -245,12 +245,12 @@ class RouteService(context: Context) {
      * ([CrossArea.local]): when re-routing on the move the first leg is the area of the current
      * position. Then the whole regions from before #45.
      */
-    fun localData(points: List<LatLon>, strict: Boolean = true): RoutingData? {
+    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false): RoutingData? {
         val areas = areas()
         val local = localAreas(compatibleOnly = true)
-        RoutingAreas.local(areas, local, points, strict = true)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
-        CrossArea.local(areas, local, points)?.let { return it }
-        if (!strict) RoutingAreas.local(areas, local, points, strict = false)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+        RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+        CrossArea.local(areas, local, points, deferDetails)?.let { return it }
+        if (!strict) RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
         return RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
             ?.let { RoutingData.Region(it) }
     }
@@ -302,7 +302,7 @@ class RouteService(context: Context) {
     /** The published cells of each area, [READ_PARALLEL] at a time, in the order of [areas]. */
     private fun readCells(areas: List<RoutingArea>): List<CellsRead> {
         fun read(area: RoutingArea): CellsRead = try {
-            val cells = RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
+            val cells = manifest(releaseUrl(area.release))
             if (ValhallaDataVersion.compatible(cells.valhalla, BuildConfig.VALHALLA_VERSION)) CellsRead.Found(cells) else CellsRead.Missing
         } catch (e: NotFound) {
             CellsRead.Missing
@@ -320,8 +320,26 @@ class RouteService(context: Context) {
         }
     }
 
-    /** What to download for the ride among the published areas, one or several (#14); null if they do not cover it. */
-    fun plan(published: List<PublishedArea>, points: List<LatLon>): DataDownload? {
+    /**
+     * The build manifest of a Release: cells-v2.json (level 1 and level 2 packs apart, #898) when it
+     * is published and readable, otherwise cells.json. Old builds have only cells.json.
+     */
+    private fun manifest(base: String): RoutingCells {
+        fun read(name: String) = RoutingCells.parse(get(base + name).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
+        return try {
+            read(RoutingCells.SPLIT_MANIFEST)
+        } catch (e: NotFound) {
+            read("cells.json")
+        } catch (e: IllegalArgumentException) {
+            read("cells.json")
+        }
+    }
+
+    /**
+     * What to download for the ride among the published areas, one or several (#14); null if they do not cover it.
+     * [deferDetails] (#898): only the data to compute the route; the local roads along it come later, see [detailsAlong].
+     */
+    fun plan(published: List<PublishedArea>, points: List<LatLon>, deferDetails: Boolean = false): DataDownload? {
         val local = localAreas().map { area ->
             val cells = area.cells
             if (cells != null && !ValhallaDataVersion.compatible(cells.valhalla, BuildConfig.VALHALLA_VERSION)) {
@@ -329,7 +347,7 @@ class RouteService(context: Context) {
                 area.copy(cells = cells.copy(build = "incompatible-${cells.build}"))
             } else area
         }
-        return RoutingAreas.download(published, local, points)
+        return RoutingAreas.download(published, local, points, deferDetails)
     }
 
     /**
@@ -362,7 +380,8 @@ class RouteService(context: Context) {
         val staging = File(area.root, "staging")
         try {
             closeEngine()
-            if (plan.wipe || area.cells()?.build != plan.cells.build) {
+            // Another manifest format of the same build is replaced too: the pack ids mean other contents (#898).
+            if (plan.wipe || area.cells().let { it == null || it.build != plan.cells.build || it.format != plan.cells.format }) {
                 // New build: the old cells do not match the new ones. Only this area's.
                 area.installed.delete()
                 area.tiles.deleteRecursively()
@@ -455,8 +474,9 @@ class RouteService(context: Context) {
             downloadRoadNotes(area, base, plan.cells)
             plan.cells.places?.let { downloadPlaces(area, base, it) }
         } catch (e: IOException) {
-            // A full phone (ENOSPC) while unpacking says so, not "network" (#111).
-            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName)
+            // A full phone (ENOSPC) while unpacking says so, not "network" (#111). The cause tells a
+            // pack whose Release is gone (#898, [NotFound]) apart from no signal.
+            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName, e)
         } finally {
             installing -= plan.packs.map { PackRef(plan.area, it.id) }.toSet()
             staging.deleteRecursively()
@@ -764,9 +784,7 @@ class RouteService(context: Context) {
                 placesTried += local.id
                 val base = releaseUrl(release)
                 // The local manifest may predate #90: the published one says where the index is.
-                val listed = local.cells?.places ?: runCatching {
-                    RoutingCells.parse(get(base + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()).places
-                }.getOrNull()
+                val listed = local.cells?.places ?: runCatching { manifest(base).places }.getOrNull()
                 listed?.let { downloadPlaces(area, base, it) }
             }
             if (area.places.isFile) files += area.places
@@ -1148,15 +1166,20 @@ class RouteService(context: Context) {
             val current = local?.cells
             val area = latestAreas[id]
             val latest = if (area != null) runCatching {
-                RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
+                manifest(releaseUrl(area.release))
             }.getOrNull() else null
             val installed = local?.installed.orEmpty()
             val changed = current != null && latest != null &&
                 (latest.build != current.build || latest.osmDate > current.osmDate)
-            val matchingPacks = latest?.packs?.filter { it.id in installed }.orEmpty()
+            var matchingPacks = latest?.packs?.filter { it.id in installed }.orEmpty()
+            val matched = matchingPacks.size
+            // A cell pack of the old format held the local roads too: the new format has them apart (#898).
+            if (current?.format == 1 && latest?.format == RoutingCells.FORMAT_SPLIT) {
+                matchingPacks = matchingPacks + latest.packs.filter { it.level == 2 && "l1-" + it.cellNumber in installed }
+            }
             // If the new build no longer contains one of the installed packs, avoid offering a
             // partial replacement that would leave an area unusable.
-            val update = if (changed && installed.isNotEmpty() && matchingPacks.size == installed.size) {
+            val update = if (changed && installed.isNotEmpty() && matched == installed.size) {
                 CellsDownload(latest!!, matchingPacks, wipe = true, area = id, release = area!!.release)
             } else null
             MapDataItem(
@@ -1222,6 +1245,23 @@ class RouteService(context: Context) {
             usage.forget(cellsItemId(id))
         }
         return freed
+    }
+
+    /**
+     * The local roads (level 2 packs) along [route] that the phone does not have yet (#898), as one
+     * download per area, nearest to the start first. Taken from the manifests on the phone, so no
+     * network is needed to ask. Empty for data in the old format, which holds them already.
+     * The Release is the area's latest: if the phone's build is older and its Release is gone, the
+     * download fails with [NotFound] until the update check brings the new build.
+     */
+    fun detailsAlong(route: List<LatLon>): List<CellsDownload> {
+        val releases = areas().associate { it.id to it.release }
+        return localAreas(compatibleOnly = true).mapNotNull { local ->
+            val cells = local.cells ?: return@mapNotNull null
+            val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else return@mapNotNull null
+            val packs = cells.detailsAlong(route, local.installed)
+            if (packs.isEmpty()) null else CellsDownload(cells, packs, wipe = false, area = local.id, release = release)
+        }
     }
 
     /**
@@ -1355,5 +1395,6 @@ class RouteService(context: Context) {
         val TILE = Regex("""[012](/\d{3})+\.gph""")
     }
 
-    private class NotFound : IOException("HTTP 404")
+    /** The file is not on the server (HTTP 404). */
+    class NotFound : IOException("HTTP 404")
 }

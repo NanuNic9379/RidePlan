@@ -489,6 +489,13 @@
     <string name="map_colors_note">Seguir la luz del día: mapa claro de día y oscuro desde el anochecer, estés donde estés. El resto de la app mantiene su tema.</string>
     <string name="wifi_only">Descargar solo con Wi-Fi</string>
     <string name="wifi_only_text">Los datos de carreteras pueden pesar decenas de MB: con datos móviles la app pregunta antes</string>
+    <string name="defer_details_title">Descargar los detalles de navegación después</string>
+    <string name="defer_details_text">Primero la ruta y las zonas alrededor de las paradas, para salir enseguida. El resto llega en segundo plano.</string>
+    <string name="settings_syn_defer_details">detalles de navegación, calles locales, ruta primero, descarga, después, más rápido</string>
+    <string name="defer_details_wifi_title">Solo con Wi-Fi</string>
+    <string name="defer_details_wifi_text">La descarga en segundo plano espera una red Wi-Fi.</string>
+    <string name="defer_details_off_note">Desactivado: la ruta se descarga entera antes de poder salir, como ahora.</string>
+    <string name="settings_syn_defer_details_wifi">wifi, wi-fi, solo wifi, datos móviles, red celular, detalles de navegación, segundo plano</string>
     <string name="route_auto_fetching">Obteniendo datos de carreteras para %1$s… %2$s de %3$s</string>
     <string name="auto_data_title">Datos de carreteras automáticos</string>
     <string name="auto_data_text">Lo que necesita la ruta se descarga mientras se calcula y se borra al cerrarla</string>
@@ -2829,6 +2836,12 @@
     <string name="road_data_download_now">Descargar ahora</string>
     <string name="road_data_downloading_bg">Descargando datos de carreteras · %1$s</string>
     <string name="road_data_ready">Datos de carreteras listos. Esta ruta funciona sin conexión.</string>
+    <string name="route_first_ready_title">Ruta lista</string>
+    <string name="route_first_ready_text">Ya puedes salir: la carretera y las paradas están en el teléfono.</string>
+    <string name="route_first_details_title">Cargando detalles de navegación</string>
+    <string name="route_first_details_progress">Continúa en segundo plano · %1$s de %2$s</string>
+    <string name="route_first_done_title">Listo incluso sin señal</string>
+    <string name="route_first_done_text">Ruta, zonas alrededor de las paradas y detalles de navegación · %1$s</string>
     <string name="road_data_missing_title">Los datos de carreteras no están listos</string>
     <string name="road_data_missing_text">Esta ruta necesita datos de carreteras que aún no están en tu teléfono. Sin ellos la navegación no puede empezar. ¿Descargarlos ahora?</string>
     <string name="road_data_missing_later">Ahora no</string>

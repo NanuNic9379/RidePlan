@@ -62,6 +62,12 @@ object AutoData {
     fun planPoints(ride: Ride): List<LatLon> =
         if (ride.track.size >= 2) sample(ride.track) else ride.stops.map { it.point }
 
+    /**
+     * Whether the navigation details (#898) may be fetched now: with "Wi-Fi only" ([wifiOnly])
+     * not on a [metered] network, whatever the mobile-data limit says; they wait for Wi-Fi.
+     */
+    fun detailsAllowed(wifiOnly: Boolean, metered: Boolean): Boolean = !(wifiOnly && metered)
+
     /** How a download that the route needs goes ahead. */
     enum class Decision {
         /** Fetched now, with only a short status line while the route waits. */

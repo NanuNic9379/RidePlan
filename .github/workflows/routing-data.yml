@@ -166,11 +166,12 @@ jobs:
           outline=""
           poly="$(python3 data/routing_data.py poly data/routing-data.json)"
           if [ -n "$poly" ] && FETCH_TRIES=4 FETCH_DELAY=15 bash data/fetch.sh "$poly" area.poly; then outline="--outline=area.poly"; fi
-          # cells.json lists road-notes.json with its size and SHA-256 (#61).
+          # cells.json lists road-notes.json with its size and SHA-256 (#61). --split also writes the
+          # packs of format 2 and cells-v2.json (#898): level 1 and level 2 apart, cells.json unchanged.
           python3 data/routing_data.py cells data/routing-data.json data-build/tiles out \
             "${{ github.run_id }}" "${{ steps.osm.outputs.date }}" "$VALHALLA_VERSION" \
             data-build/fuel.geojsonseq $outline --notes=notes/road-notes.json \
-            --places=places/places.tsv.gz
+            --places=places/places.tsv.gz --split=yes
           ls -la out | head -20
       - name: Publish
         env:
@@ -182,7 +183,7 @@ jobs:
           # published. Nothing is ever uploaded to a published Release.
           tag=$(python3 data/routing_releases.py tag it "${{ github.run_id }}" "${{ github.run_attempt }}")
           python3 data/routing_releases.py publish "$tag" it \
-            out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json \
+            out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json out/cells-v2.json \
             --target="${{ github.sha }}"
 
   # The index names the new build (shared with routing-areas.yml), then older Italy builds go.
