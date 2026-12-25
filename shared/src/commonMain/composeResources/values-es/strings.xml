@@ -3981,5 +3981,5 @@
     <string name="elevation_max_label">Altitud máxima</string>
     <string name="sheet_elevation">Desnivel %1$s · Altitud máxima %2$s</string>
     <string name="whats_new_1483_elevation">El desnivel y la altitud máxima ahora aparecen junto a la distancia y el tiempo de la ruta, y en el texto que compartes. Los datos del terreno llegan en segundo plano mientras navegas: sin avisos ni barra de progreso. Tres interruptores en Ajustes, Mapa y datos.</string>
-    <string name="whats_new_1529_settings_pages">Los ajustes ahora están en siete páginas: En ruta, Planificación, Mapas y datos, Rutas y moto, Grupos y compartir, Privacidad y copia de seguridad, y Aspecto e idioma. Cada página tiene secciones con título, y lo que cambias poco está en un grupo «Avanzado» cerrado. No se ha quitado nada, y cada ajuste se encuentra con la búsqueda de arriba.</string>
+    <string name="whats_new_1535_settings_pages">Los ajustes ahora están en siete páginas: En ruta, Planificación, Mapas y datos, Rutas y moto, Grupos y compartir, Privacidad y copia de seguridad, y Aspecto e idioma. Cada página tiene secciones con título, y lo que cambias poco está en un grupo «Avanzado» cerrado. No se ha quitado nada, y cada ajuste se encuentra con la búsqueda de arriba.</string>
 </resources>

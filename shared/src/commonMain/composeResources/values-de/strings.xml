@@ -3962,5 +3962,5 @@
     <string name="elevation_max_label">Höchster Punkt</string>
     <string name="sheet_elevation">Höhenmeter %1$s · Höchster Punkt %2$s</string>
     <string name="whats_new_1483_elevation">Höhenmeter und höchster Punkt erscheinen jetzt neben Entfernung und Zeit einer Tour und im geteilten Text. Die Geländedaten kommen im Hintergrund, während du navigierst: ohne Rückfrage, ohne Fortschrittsbalken. Drei Schalter unter Einstellungen, Karte und Daten.</string>
-    <string name="whats_new_1529_settings_pages">Die Einstellungen sind jetzt auf sieben Seiten verteilt: Unterwegs, Planung, Karten und Daten, Fahrten und Motorrad, Gruppen und Teilen, Datenschutz und Sicherung sowie Aussehen und Sprache. Jede Seite hat Abschnitte mit Überschrift, und was du selten änderst, liegt in einer geschlossenen Gruppe „Erweitert“. Nichts wurde entfernt, und jede Einstellung findest du über die Suche oben.</string>
+    <string name="whats_new_1535_settings_pages">Die Einstellungen sind jetzt auf sieben Seiten verteilt: Unterwegs, Planung, Karten und Daten, Fahrten und Motorrad, Gruppen und Teilen, Datenschutz und Sicherung sowie Aussehen und Sprache. Jede Seite hat Abschnitte mit Überschrift, und was du selten änderst, liegt in einer geschlossenen Gruppe „Erweitert“. Nichts wurde entfernt, und jede Einstellung findest du über die Suche oben.</string>
 </resources>

@@ -3963,5 +3963,5 @@
     <string name="elevation_max_label">Max altitude</string>
     <string name="sheet_elevation">Elevation gain %1$s · Max altitude %2$s</string>
     <string name="whats_new_1483_elevation">Elevation gain and max altitude now show next to the distance and time of a ride, and in the text you share. The terrain data comes in the background while you navigate: no prompts, no progress bar. Three switches in Settings, Map and data.</string>
-    <string name="whats_new_1529_settings_pages">Settings are now in seven pages: Riding, Planning, Maps and data, Rides and bike, Groups and sharing, Privacy and backup, and Look and language. Each page has titled sections, and the rows you rarely change sit in a closed “Advanced” group. Nothing was removed, and every setting is found by the search at the top.</string>
+    <string name="whats_new_1535_settings_pages">Settings are now in seven pages: Riding, Planning, Maps and data, Rides and bike, Groups and sharing, Privacy and backup, and Look and language. Each page has titled sections, and the rows you rarely change sit in a closed “Advanced” group. Nothing was removed, and every setting is found by the search at the top.</string>
 </resources>

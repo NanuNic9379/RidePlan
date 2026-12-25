@@ -3962,5 +3962,5 @@
     <string name="elevation_max_label">Quota massima</string>
     <string name="sheet_elevation">Dislivello %1$s · Quota massima %2$s</string>
     <string name="whats_new_1483_elevation">Dislivello e quota massima ora compaiono accanto a distanza e tempo del giro e nel testo che condividi. I dati del terreno arrivano in background mentre navighi: nessuna richiesta, nessuna barra. Tre interruttori in Impostazioni, Mappa e dati.</string>
-    <string name="whats_new_1529_settings_pages">Le impostazioni ora sono in sette pagine: In sella, Pianificazione, Mappe e dati, Giri e moto, Gruppi e condivisione, Privacy e copia di sicurezza, Aspetto e lingua. Ogni pagina ha sezioni con il titolo, e le voci che cambi di rado stanno in un gruppo “Avanzate” chiuso. Non è stato tolto nulla, e ogni impostazione si trova con la ricerca in alto.</string>
+    <string name="whats_new_1535_settings_pages">Le impostazioni ora sono in sette pagine: In sella, Pianificazione, Mappe e dati, Giri e moto, Gruppi e condivisione, Privacy e copia di sicurezza, Aspetto e lingua. Ogni pagina ha sezioni con il titolo, e le voci che cambi di rado stanno in un gruppo “Avanzate” chiuso. Non è stato tolto nulla, e ogni impostazione si trova con la ricerca in alto.</string>
 </resources>

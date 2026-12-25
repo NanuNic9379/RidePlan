@@ -3981,5 +3981,5 @@
     <string name="elevation_max_label">Altitude max.</string>
     <string name="sheet_elevation">Dénivelé %1$s · Altitude max. %2$s</string>
     <string name="whats_new_1483_elevation">Le dénivelé et l’altitude max. s’affichent maintenant à côté de la distance et de la durée du trajet, et dans le texte partagé. Les données du relief arrivent en arrière-plan pendant la navigation : sans demande ni barre de progression. Trois réglages dans Réglages, Carte et données.</string>
-    <string name="whats_new_1529_settings_pages">Les réglages sont maintenant sur sept pages : En selle, Planification, Cartes et données, Sorties et moto, Groupes et partage, Confidentialité et sauvegarde, Apparence et langue. Chaque page a des sections titrées, et ce que vous changez rarement est dans un groupe « Avancé » fermé. Rien n’a été retiré, et chaque réglage se trouve avec la recherche en haut.</string>
+    <string name="whats_new_1535_settings_pages">Les réglages sont maintenant sur sept pages : En selle, Planification, Cartes et données, Sorties et moto, Groupes et partage, Confidentialité et sauvegarde, Apparence et langue. Chaque page a des sections titrées, et ce que vous changez rarement est dans un groupe « Avancé » fermé. Rien n’a été retiré, et chaque réglage se trouve avec la recherche en haut.</string>
 </resources>
