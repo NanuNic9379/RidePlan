@@ -102,6 +102,7 @@ import io.github.nanunic9379.rideplan.resources.road_condition_title
 import io.github.nanunic9379.rideplan.resources.road_condition_today
 import io.github.nanunic9379.rideplan.resources.road_condition_unpaved
 import io.github.nanunic9379.rideplan.resources.road_condition_unpaved_count
+import io.github.nanunic9379.rideplan.resources.road_condition_unpaved_not_avoided
 import io.github.nanunic9379.rideplan.resources.road_condition_validity
 import io.github.nanunic9379.rideplan.route.Compass
 import io.github.nanunic9379.rideplan.route.ConditionAction
@@ -248,10 +249,11 @@ private fun confidenceDetailText(d: ReportDetail): String {
 
 /** The one-line summary of the list: "2 reports · 1 unpaved stretch". */
 @Composable
-internal fun roadConditionSummary(items: List<RoadConditionItem>): String {
+internal fun roadConditionSummary(items: List<RoadConditionItem>, unpavedNotAvoided: Boolean = false): String {
     val reports = items.count { it is RoadConditionItem.Report }
     val unpaved = items.count { it is RoadConditionItem.Unpaved }
     return listOfNotNull(
+        stringResource(Res.string.road_condition_unpaved_not_avoided).takeIf { unpavedNotAvoided && unpaved > 0 },
         pluralStringResource(Res.plurals.road_condition_reports, reports, reports).takeIf { reports > 0 },
         pluralStringResource(Res.plurals.road_condition_unpaved_count, unpaved, unpaved).takeIf { unpaved > 0 },
     ).joinToString(" · ")

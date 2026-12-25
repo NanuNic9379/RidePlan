@@ -1988,6 +1988,7 @@
     <string name="ride_summary_no_motorways">sans autoroutes</string>
     <string name="ride_summary_no_tolls">sans péages</string>
     <string name="ride_summary_no_unpaved">sans routes non goudronnées</string>
+    <string name="ride_summary_unpaved_remains">routes non goudronnées pas totalement évitées</string>
     <string name="ride_summary_no_ferries">sans ferries</string>
     <string name="ride_summary_no_towns">sans traverser les villages</string>
     <string name="know_row">À savoir</string>
@@ -2853,6 +2854,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">État de la route</string>
     <string name="road_condition_none_note">Aucun signalement ne veut pas dire « route parfaite » : cela veut dire qu'on ne sait pas.</string>
+    <string name="road_condition_unpaved_not_avoided">Impossible d'éviter toutes les routes non goudronnées sur ce trajet</string>
     <string name="road_condition_cat_unspecified">À compléter</string>
     <string name="road_condition_cat_pothole">Nid-de-poule</string>
     <string name="road_condition_cat_loose">Gravillons</string>

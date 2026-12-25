@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.TollRates
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.TrackClosures
+import io.github.nanunic9379.rideplan.route.Unpaved
 import io.github.nanunic9379.rideplan.route.unroutedTrack
 import io.github.nanunic9379.rideplan.resources.track_closed_title
 import io.github.nanunic9379.rideplan.route.TollEstimateSection
@@ -200,7 +201,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     if (conditionItems.isNotEmpty()) {
         items += KnowItem(
             "conditions", AppIcons.Warning, warn,
-            stringResource(Res.string.road_condition_title), roadConditionSummary(conditionItems),
+            stringResource(Res.string.road_condition_title), roadConditionSummary(conditionItems, unpavedNotAvoided = state.options.unpaved == Unpaved.AVOID),
         ) { RoadConditionSection(conditionItems, inputs.roadConditions) }
     }
     if (state.trackOriginal != null && actions != null) {

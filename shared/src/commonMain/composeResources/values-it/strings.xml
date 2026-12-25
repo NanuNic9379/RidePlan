@@ -1987,6 +1987,7 @@
     <string name="ride_summary_no_motorways">niente autostrade</string>
     <string name="ride_summary_no_tolls">niente pedaggi</string>
     <string name="ride_summary_no_unpaved">niente sterrato</string>
+    <string name="ride_summary_unpaved_remains">strade sterrate non del tutto evitate</string>
     <string name="ride_summary_no_ferries">niente traghetti</string>
     <string name="ride_summary_no_towns">fuori dai paesi</string>
     <string name="know_row">Da sapere</string>
@@ -2842,6 +2843,7 @@
     <!-- Road condition list and detail (#736, #737) -->
     <string name="road_condition_title">Stato della strada</string>
     <string name="road_condition_none_note">Nessuna segnalazione = non sappiamo, non «strada perfetta».</string>
+    <string name="road_condition_unpaved_not_avoided">Non è stato possibile evitare tutte le strade sterrate in questo giro</string>
     <string name="road_condition_cat_unspecified">Da completare</string>
     <string name="road_condition_cat_pothole">Buca</string>
     <string name="road_condition_cat_loose">Materiale sciolto</string>

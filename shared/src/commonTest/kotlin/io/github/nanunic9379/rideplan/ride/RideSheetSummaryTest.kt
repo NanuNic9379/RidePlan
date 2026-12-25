@@ -22,6 +22,14 @@ class RideSheetSummaryTest {
     }
 
     @Test
+    fun unpavedStretchesLeftOnTheRouteAreNotClaimedAsAvoided() {
+        val options = RidingMode.FAST.options
+        assertEquals(listOf(AvoidKind.UNPAVED_REMAINS), avoidedKinds(options, unpavedRemains = true))
+        // Allowing unpaved roads never names them, remaining or not.
+        assertEquals(emptyList(), avoidedKinds(RouteOptions(unpaved = Unpaved.ALLOW), unpavedRemains = true))
+    }
+
+    @Test
     fun allowingUnpavedDropsItFromTheSummary() {
         val options = RidingMode.BALANCED.options.copy(unpaved = Unpaved.ALLOW)
         assertEquals(listOf(AvoidKind.TOLLS), avoidedKinds(options))
