@@ -1069,6 +1069,26 @@ private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: P
             onChecked = { v -> store.editSettings { copy(wifiOnly = v) } },
         )
         SettingDivider()
+        // Elevation gain and altitude (#84): the DEM tiles come in the background during navigation.
+        SettingRow(
+            SettingEntries.ElevationDownload,
+            checked = s.elevationDownload,
+            onChecked = { v -> store.editSettings { copy(elevationDownload = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ElevationShow,
+            checked = s.elevationOnSheet,
+            onChecked = { v -> store.editSettings { copy(elevationOnSheet = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ElevationText,
+            checked = s.elevationInText,
+            onChecked = { v -> store.editSettings { copy(elevationInText = v) } },
+            enabled = s.elevationOnSheet,
+        )
+        SettingDivider()
         // Route first, local roads along the route later (#898).
         SettingRow(
             SettingEntries.DeferDetails,

@@ -96,6 +96,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
 import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
 import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
+import io.github.nanunic9379.rideplan.resources.whats_new_1483_elevation
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -606,6 +607,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1464,
             listOf(Highlight(AppIcons.Download, Res.string.whats_new_1464_channel_in_auto)),
+        ),
+        // Elevation gain and max altitude on the ride page and in the shared text, from terrain data fetched in the background during navigation, with three switches (#84).
+        WhatsNewRelease(
+            1483,
+            listOf(Highlight(AppIcons.Landscape, Res.string.whats_new_1483_elevation)),
         ),
     )
 

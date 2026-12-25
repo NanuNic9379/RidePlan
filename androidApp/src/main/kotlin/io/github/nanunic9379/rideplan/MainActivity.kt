@@ -763,6 +763,7 @@ class MainActivity : ComponentActivity() {
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
             fetchWeather = WeatherFetch::get,
+            elevation = session.elevation.actions,
             fetchCircuit = WeatherFetch::circuit,
             placeFetch = WeatherFetch.place,
             nearby = nearbyAccess(),
@@ -1639,6 +1640,7 @@ class MainActivity : ComponentActivity() {
         VoskModels.wipe()
         session.prices.wipe()
         session.stationPrices.wipe()
+        session.elevation.wipe()
         // Left on purpose (#909):
         // - `navigation` prefs (location refused for good, battery offer shown), `shortcut_entry` (migration flag) and
         //   `whats_new` (last version seen): no personal data, they describe the phone or the app version.

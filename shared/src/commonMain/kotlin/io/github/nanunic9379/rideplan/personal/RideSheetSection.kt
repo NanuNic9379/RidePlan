@@ -51,6 +51,8 @@ import io.github.nanunic9379.rideplan.resources.plan_pause
 import io.github.nanunic9379.rideplan.resources.plan_save
 import io.github.nanunic9379.rideplan.resources.ok
 import io.github.nanunic9379.rideplan.resources.plan_time
+import io.github.nanunic9379.rideplan.resources.sheet_elevation
+import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.plan_time_clear
 import io.github.nanunic9379.rideplan.resources.plan_time_set
 import io.github.nanunic9379.rideplan.resources.purpose_coffee
@@ -157,6 +159,8 @@ fun RideSheetSection(
     saved: SavedRide,
     shareText: ((String) -> Unit)?,
     fetchWeather: (suspend (String) -> String)? = null,
+    /** Elevation gain and highest point (#84), already null when the numbers are off or not covered; shared only with "Include in shared text". */
+    elevation: io.github.nanunic9379.rideplan.ride.ElevationStats? = null,
     /** Called after the stops of the ride were replaced or restored (#768): the map shows the ride again. */
     onStopsReplaced: () -> Unit = {},
 ) {
@@ -294,6 +298,7 @@ fun RideSheetSection(
                     RideSheet.text(
                         ride, name, labels, saved.km, saved.seconds?.toDouble(), zones,
                         legs = saved.legSeconds, tollKm = tollKm, unpavedKm = unpavedKm, day = day,
+                        elevation = elevation.takeIf { store.data.settings.elevationInText },
                     ),
                 )
             },
@@ -377,6 +382,8 @@ private fun sheetLabels(): RideSheet.Labels {
     val distanceUnit = distanceUnit()
     val duration = durationFormatter()
     val units = LocalUnits.current
+    val elevationLine = stringResource(Res.string.sheet_elevation, "\u0001", "\u0002")
+    val language = androidx.compose.ui.text.intl.Locale.current.language
     val km = { k: Double -> formatKm(units.of(k)) }
     val h24 = is24HourClock()
     return RideSheet.Labels(
@@ -398,6 +405,11 @@ private fun sheetLabels(): RideSheet.Labels {
         unpaved = { d, p -> unpaved.replace("\u0001", d).replace("\u0002", p) },
         avoiding = { road -> avoiding.replace("\u0001", road) },
         unnamedRoad = stringResource(Res.string.closure_unnamed),
+        elevation = { e ->
+            elevationLine
+                .replace("\u0001", io.github.nanunic9379.rideplan.ride.Elevation.gainText(e.gainM, units == Units.MILES, language))
+                .replace("\u0002", io.github.nanunic9379.rideplan.ride.Elevation.lengthText(e.maxM, units == Units.MILES, language))
+        },
     )
 }
 

@@ -484,6 +484,16 @@ data class AppSettings(
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
     /**
+     * Elevation data (#84): during navigation, in the background, the app downloads the 1 degree DEM
+     * tiles along the ride (only the tile names are requested, never the route). Off: nothing is
+     * downloaded and the elevation numbers appear only for areas already on the phone.
+     */
+    val elevationDownload: Boolean = true,
+    /** Elevation gain and highest point on the ride sheet (#84), only where the DEM tiles of the whole route are on the phone. */
+    val elevationOnSheet: Boolean = true,
+    /** The same line in the shared ride text (#84); needs [elevationOnSheet]. */
+    val elevationInText: Boolean = true,
+    /**
      * "You arrive after sunset" on the ride sheet and one voice and banner warning in navigation
      * when the arrival moves past sunset (#231). The sun is computed on the phone.
      */

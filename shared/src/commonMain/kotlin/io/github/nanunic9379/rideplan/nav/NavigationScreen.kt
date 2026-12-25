@@ -342,6 +342,12 @@ fun NavigationScreen(
     /** Petrol prices of the stations along the ride (#743), and whether "Cheapest fuel stops" is on. */
     stationPrices: (suspend (List<LatLon>) -> io.github.nanunic9379.rideplan.route.StationPriceResult?)? = null,
     cheapFuel: Boolean = false,
+    /**
+     * Elevation data (#84): downloads, silently and in the background, the DEM tiles the ride needs; null when the
+     * rider's switch is off or the platform has none. Called when navigation starts and again every few minutes
+     * (a failed download is retried then), never shows anything and never waits for an answer.
+     */
+    elevationPrefetch: (suspend (List<LatLon>) -> Unit)? = null,
     /** The Ride plan's fuel stops (Settings, Ride plan): the reserve hint, the voice and the break card prefer a planned stop. */
     suggestFuelStops: Boolean = true,
     nowPlayingEnabled: Boolean = false,
@@ -462,6 +468,14 @@ fun NavigationScreen(
     // One distance convention for the whole screen (metres along the polyline, unscaled), built once per
     // route: stations, cameras, ZTL, road conditions and the rider's alongM all compare with each other.
     val routeIndex = remember(navRide.line) { RouteIndex(navRide.line) }
+    val prefetchElevation by rememberUpdatedState(elevationPrefetch)
+    LaunchedEffect(navRide, elevationPrefetch != null) {
+        if (navRide.straightLines || prefetchElevation == null) return@LaunchedEffect
+        while (true) {
+            runCatching { prefetchElevation?.invoke(navRide.line) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            delay(ELEVATION_RETRY_MS)
+        }
+    }
     val fuelReport = remember(stations, routeIndex) { stations?.let { FuelAlong.report(routeIndex, it) } }
     val fuelStops = fuelReport?.stations
     SideEffect { session.fuelStations = fuelStops.orEmpty() }
@@ -1689,3 +1703,6 @@ internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? =
     is Announcement.OffRoute -> getString(if (a.canReroute) Res.string.nav_say_off_route else Res.string.nav_say_off_track)
     Announcement.BackOnRoute -> getString(Res.string.nav_say_back)
 }?.takeIf { it.isNotBlank() }
+
+/** A tile that could not be downloaded is tried again this long after (#84). */
+private const val ELEVATION_RETRY_MS = 10 * 60 * 1000L

@@ -24,6 +24,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | OpenStreetMap API | last resort for place details | ODbL data; API usage policy | yes (OSM) |
 | Wikidata, Wikimedia Commons | photo of a viewpoint | CC0 (Wikidata); per-file licences (Commons) | yes, per photo |
 | Open-Meteo | weather along a ride | CC BY 4.0, free tier non-commercial | yes |
+| AWS Terrain Tiles (SRTM and other open DEMs) | elevation gain and highest point of a ride | public domain (SRTM, USGS 3DEP) and open licences per source | yes |
 | EU Weekly Oil Bulletin | petrol price per EU country | CC BY 4.0 | yes |
 | MIMIT prezzi carburanti | petrol price in Italy | IODL 2.0 | yes |
 | Prix des carburants en France (data.gouv.fr) | petrol price per station in France | Licence Ouverte 2.0 | yes |
@@ -163,6 +164,30 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   Licences > Data.
 * **Watch**: RidePlan is non-commercial (PolyForm NC), so the free tier fits. If a paid version
   or sponsorship ever exists (`COMMERCIAL.md`), a commercial Open-Meteo plan is needed first.
+
+## Elevation data (terrain tiles, #84)
+
+* **Source**: the public "Terrain Tiles" dataset of the AWS Open Data programme, the Skadi layer:
+  one gzipped SRTM `.hgt` file per 1 degree square, global, no key, no account
+  (<https://registry.opendata.aws/terrain-tiles/>,
+  `https://s3.amazonaws.com/elevation-tiles-prod/skadi/N46/N46E010.hgt.gz`). The tiles blend SRTM
+  (public domain, NASA/NGA, distributed by USGS) with other open models where SRTM has no coverage
+  or is weak: USGS 3DEP and GMTED2010 (public domain), Copernicus EU-DEM, ArcticDEM, Canadian CDED
+  (Open Government Licence - Canada), Geoscience Australia, LINZ, Kartverket, Environment Agency and
+  others. Each has its own credit line: the list is kept by the dataset's maintainers at
+  <https://github.com/tilezen/joerd/blob/master/docs/attribution.md> and is what we repeat.
+* **Use**: `ElevationDownloads.kt`. Only while navigating, in the background, for the squares a
+  ride crosses, never on its own. The tile name is the only thing in the request (e.g.
+  `N46E010`); the route and the rider's position never leave the phone. A tile is stored as 3
+  arc-second samples (about 90 m) in the app's files, capped at 150 MB with the oldest used going
+  first, and removed by "Delete all data". The host is one constant (`URL_BASE`) so the tiles can
+  move to our own host later.
+* **Where the code honours it**: Settings > About > Licences > Data lists the terrain data with a
+  link to the full list of credits (`Licences.kt`). The elevation numbers are computed on the phone
+  and are not part of the shared GPX; the shared ride text carries only the figures.
+* **Watch**: the figures are estimates (a DEM is 30 to 90 m wide and has voids and errors on bridges
+  and in tunnels); the app says "gain" and "max altitude", not a surveyed height. Switches: Settings >
+  Map and data > "Download elevation data", "Show elevation gain and altitude", "Include in shared text".
 
 ## Fuel prices and toll rates (`prices.json`, #436)
 
