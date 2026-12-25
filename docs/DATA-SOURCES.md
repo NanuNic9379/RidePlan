@@ -28,6 +28,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | EU Weekly Oil Bulletin | petrol price per EU country | CC BY 4.0 | yes |
 | MIMIT prezzi carburanti | petrol price in Italy | IODL 2.0 | yes |
 | Prix des carburants en France (data.gouv.fr) | petrol price per station in France | Licence Ouverte 2.0 | yes |
+| MITECO Geoportal de gasolineras (Spain) | petrol price per station in Spain | Spanish public sector information reuse (Ley 37/2007, RD 1495/2011): attribution | yes |
 | Toll rates | motorcycle toll per km | our own table, no source | no |
 | Vosk speech models | offline voice commands | Apache-2.0 | yes (notice) |
 | Nostr relays | share rides and photo spots, group positions | no data licence; each relay's own rules | no |
@@ -211,7 +212,20 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   (prices are self-service by default, brand left empty), coordinates converted from 1e-5 degrees,
   stations outside metropolitan France with Corsica dropped, rows with an implausible price or age
   (more than 14 days) or far from the national median dropped, tiled. Read by `data/prices.py`.
-  Spain, Germany and Austria are not used until their licences are clear.
+* **Ministerio para la Transicion Ecologica y el Reto Demografico (MITECO), Geoportal de
+  gasolineras / "Precio de carburantes en las gasolineras espanolas"** (#934), no key,
+  <https://geoportalgasolineras.es>, REST feed
+  `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`
+  (JSON, every land station, one date for the whole feed). Terms: general reuse regime of Spanish
+  public sector information (Ley 37/2007, RD 1495/2011): reuse allowed, cite the source and the
+  date, do not alter the meaning, do not imply endorsement. The Ministry page states no named
+  licence (checked 2026-12-25): confirm before relying on it. Published as 1-degree tiles under
+  `stations/es/`. Changes made: of the two Euro-super 95 prices the cheaper is kept (95 E10, or 95 E5),
+  restricted-sale stations dropped, decimal commas converted, brand tidied, coordinates rounded to
+  1e-5 degrees, rows with an implausible price or position or far from the national median
+  dropped, tiled. Read by `data/prices.py`.
+  Not used: Portugal (DGEG says integrations need a signed agreement), Austria (E-Control answers
+  only per query with the cheapest stations, no bulk data) and Germany (Tankerkoenig needs a key).
 * **Toll rates**: `data/toll-rates.json`, kept by hand. No operator publishes motorcycle rates as
   open data; every row carries its date and a source note, most are marked "approximate"
   (`data/PRICES.md`). Rates are facts, but see the gaps below.

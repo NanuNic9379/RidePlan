@@ -1,7 +1,7 @@
 """Fuel prices and motorcycle toll rates for the ride estimates (#436). Standard library only.
 
     python3 data/prices.py build OUT.json [--previous=PREVIOUS.json] [--mimit=FILE] [--bulletin=FILE]
-                                          [--registry=FILE] [--stations=DIR] [--prix-carburants=FILE]
+                                          [--registry=FILE] [--stations=DIR] [--prix-carburants=FILE] [--miteco=FILE]
 
 Builds the small prices.json the app downloads at most once a day from the "prices-data" branch:
 - Petrol (Euro-super 95) per litre, in EUR, for each EU country from the EU Weekly Oil Bulletin
@@ -14,7 +14,8 @@ With --stations=DIR (and the MIMIT registry, --registry=FILE or downloaded) it a
 per-station Italy price tiles of #743 into DIR/it/ (format in data/PRICES.md); the workflow
 publishes them next to prices.json on the same branch. With --prix-carburants=FILE (the ZIP of
 the French instant feed, or downloaded) it writes the France tiles into DIR/fr/ in the same
-format (#750). Tiles are optional: if they cannot be built, prices.json is still published.
+format (#750). With --miteco=FILE (the Geoportal JSON, or downloaded) it writes the Spain tiles into
+DIR/es/ (#934). Tiles are optional: if they cannot be built, prices.json is still published.
 
 A source that cannot be read leaves its countries to --previous (the file published last time),
 so one bad day does not drop prices. Without any fuel price the build fails and nothing is
@@ -38,6 +39,8 @@ MIMIT_URL = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 MIMIT_REGISTRY_URL = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
 # Official French instant feed (ZIP with one XML), Licence Ouverte 2.0.
 FR_URL = "https://donnees.roulez-eco.fr/opendata/instantane"
+# Official Spanish service of the Geoportal (MITECO), JSON of every land station, no key.
+ES_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 # "Prices with taxes, latest prices": the document id stays, the file name changes every week.
 BULLETIN_URL = "https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en"
 
@@ -56,6 +59,11 @@ SOURCES = {
         "name": "Ministere de l'Economie, prix des carburants en France, flux instantane (data.economie.gouv.fr)",
         "url": "https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree",
         "licence": "Licence Ouverte 2.0",
+    },
+    "miteco-geoportal": {
+        "name": "Ministerio para la Transicion Ecologica y el Reto Demografico, Geoportal de gasolineras (precios de carburantes)",
+        "url": "https://geoportalgasolineras.es",
+        "licence": "Spanish public sector information reuse (Ley 37/2007, RD 1495/2011): attribution, keep the date",
     },
     "approximate": {
         "name": "RidePlan maintainers: approximate per-km rates, not verified against the operators",
@@ -90,6 +98,8 @@ MAX_PRICE_AGE_DAYS = 14
 ITALY_BOX = (35.3, 47.2, 6.4, 18.9)  # min lat, max lat, min lon, max lon
 # Metropolitan France with Corsica and a margin (the feed has no overseas stations in it).
 FRANCE_BOX = (41.0, 51.5, -5.6, 10.0)
+# Spain with the Balearics, the Canaries, Ceuta and Melilla, and a margin.
+SPAIN_BOX = (27.4, 44.0, -18.4, 4.6)
 # A price outside this band around the median is a typing error of the station.
 OUTLIER_BAND = (0.6, 1.6)
 # Fewer priced stations than this means a broken or partial export.
@@ -107,6 +117,13 @@ COUNTRIES = {
         "attribution": "Prix : Ministere de l'Economie, prix des carburants en France (flux instantane), "
                        "Licence Ouverte 2.0. Modifies par RidePlan : SP95-E10 (a defaut SP95, le moins cher des deux), "
                        "coordonnees arrondies a 1e-5 degre, decoupes en tuiles de 1 degre.",
+    },
+    "ES": {
+        "source": "miteco-geoportal",
+        "attribution": "Precios: Ministerio para la Transicion Ecologica y el Reto Demografico, Geoportal de gasolineras "
+                       "(reutilizacion de informacion del sector publico). Modificados por RidePlan: gasolina 95 E10 "
+                       "(a falta de ella 95 E5, la mas barata de las dos), solo venta al publico, coordenadas redondeadas "
+                       "a 1e-5 grados, divididos en teselas de 1 grado.",
     },
 }
 
@@ -342,6 +359,64 @@ def build_stations_fr(data, source_date=None, min_stations=STATIONS_MIN):
     if len(joined) < min_stations:
         raise ValueError("prix-carburants: only %d priced stations" % len(joined))
     return _tiles("FR", extracted, joined, source_date)
+
+
+def parse_miteco(data):
+    """(feed date, {station id: ((lat, lon, brand), (price, date))}) of the Spanish Geoportal JSON.
+
+    Per station the price of "Gasolina 95 E10", or of "Gasolina 95 E5" when it has no E10,
+    whichever is cheaper. Numbers use a decimal comma. Stations that sell only to a restricted
+    public ("Tipo Venta" R) are left out. The feed has one date for every price ("Fecha", day first),
+    so every station gets it. [data] is the bytes or text of the JSON. Raises ValueError.
+    """
+    try:
+        doc = json.loads(data)
+    except (ValueError, UnicodeDecodeError) as e:
+        raise ValueError("miteco: bad JSON (%s)" % e)
+    if not isinstance(doc, dict) or doc.get("ResultadoConsulta") not in (None, "OK") \
+            or not isinstance(doc.get("ListaEESSPrecio"), list):
+        raise ValueError("miteco: unexpected document")
+    try:
+        when = datetime.datetime.strptime(str(doc.get("Fecha"))[:10], "%d/%m/%Y").date()
+    except ValueError:
+        raise ValueError("miteco: no date")
+
+    def number(v):
+        return float(str(v).replace(",", "."))
+
+    stations = {}
+    for row in doc["ListaEESSPrecio"]:
+        if not isinstance(row, dict) or row.get("Tipo Venta") == "R":
+            continue
+        try:
+            sid = int(row["IDEESS"])
+            la, lo = number(row["Latitud"]), number(row["Longitud (WGS84)"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if sid <= 0 or not (SPAIN_BOX[0] <= la <= SPAIN_BOX[1] and SPAIN_BOX[2] <= lo <= SPAIN_BOX[3]):
+            continue
+        best = None
+        for name in ("Precio Gasolina 95 E10", "Precio Gasolina 95 E5"):
+            try:
+                p = round(number(row.get(name)), 3)
+            except (TypeError, ValueError):
+                continue
+            if PETROL_RANGE[0] <= p <= PETROL_RANGE[1] and (best is None or p < best):
+                best = p
+        if best is not None:
+            brand = " ".join(str(row.get("R\u00f3tulo") or "").split()).title()[:BRAND_MAX_LEN]
+            stations[sid] = ((la, lo, brand), (best, when))
+    if not stations:
+        raise ValueError("miteco: no petrol price")
+    return when, stations
+
+
+def build_stations_es(data, source_date=None, min_stations=STATIONS_MIN):
+    """({tile key: tile document}, index document) of the Spain price tiles. Raises ValueError."""
+    extracted, joined = parse_miteco(data)
+    if len(joined) < min_stations:
+        raise ValueError("miteco: only %d priced stations" % len(joined))
+    return _tiles("ES", extracted, joined, source_date)
 
 
 def validate_station_tile(doc):
@@ -597,6 +672,13 @@ def main(argv):
             print("Stations FR: %s, %d tiles, %d stations" % (index["extracted"], len(docs), sum(index["tiles"].values())))
         except Exception as e:  # noqa: BLE001
             print("France station tiles not built: %s" % e, file=sys.stderr)
+        try:
+            raw = _read(opts["miteco"]) if "miteco" in opts else fetch(ES_URL)
+            docs, index = build_stations_es(raw, datetime.date.today().isoformat())
+            write_stations(opts["stations"], docs, index)
+            print("Stations ES: %s, %d tiles, %d stations" % (index["extracted"], len(docs), sum(index["tiles"].values())))
+        except Exception as e:  # noqa: BLE001
+            print("Spain station tiles not built: %s" % e, file=sys.stderr)
     try:
         raw = _read(opts["bulletin"]) if "bulletin" in opts else fetch(BULLETIN_URL)
         bulletin = parse_bulletin(raw)

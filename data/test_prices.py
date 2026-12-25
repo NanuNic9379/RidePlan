@@ -1,4 +1,5 @@
 """Tests of data/prices.py (#436): parsing the sources, merging and validating. Standard library only."""
+import datetime
 import io
 import json
 import os
@@ -255,6 +256,64 @@ class FranceTest(unittest.TestCase):
             prices.write_stations(d, docs, index)
             self.assertEqual({"index.json", "48_3.json", "43_7.json", "44_-1.json"}, set(os.listdir(os.path.join(d, "fr"))))
             self.assertFalse(os.path.exists(os.path.join(d, "it")))
+        finally:
+            shutil.rmtree(d)
+
+
+class SpainTest(unittest.TestCase):
+    SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "miteco_sample.json")
+
+    def sample(self):
+        with open(self.SAMPLE, "rb") as f:
+            return f.read()
+
+    def build(self):
+        return prices.build_stations_es(self.sample(), "2026-12-25", min_stations=1)
+
+    def test_cheapest_95_petrol_of_each_station(self):
+        docs, index = self.build()
+        self.assertEqual({"38_-2", "41_2", "28_-17"}, set(docs))
+        # E5 when there is no E10; west of Greenwich the offset stays inside the tile.
+        self.assertEqual([[4617, 95319, 50444, 1539, 0, 0]], docs["38_-2"]["stations"])
+        self.assertEqual([[200, 46800, 74600, 1419, 0, 0]], docs["28_-17"]["stations"])
+        # E10 when there is one (cheaper than E5 here); brand tidied.
+        self.assertEqual([[100, 38000, 17000, 1579, 0, 0]], docs["41_2"]["stations"])
+        self.assertEqual(["Bp Oil"], docs["41_2"]["brands"])
+
+    def test_rows_dropped(self):
+        when, stations = prices.parse_miteco(self.sample())
+        self.assertEqual(datetime.date(2026, 12, 24), when)
+        # Restricted sale, no price, no position and an impossible price are left out.
+        self.assertEqual({4617, 100, 200}, set(stations))
+        self.assertEqual(1.579, stations[100][1][0])
+        self.assertEqual(1.539, stations[4617][1][0])
+        self.assertEqual("Bp Oil", stations[100][0][2])
+
+    def test_format_and_attribution(self):
+        docs, index = self.build()
+        self.assertEqual("ES", index["country"])
+        self.assertEqual("2026-12-24", index["extracted"])
+        self.assertEqual([], prices.validate_station_index(index))
+        for doc in docs.values():
+            self.assertEqual("ES", doc["country"])
+            self.assertEqual([], prices.validate_station_tile(doc))
+        self.assertIn("miteco-geoportal", index["sources"])
+        self.assertIn("Geoportal", index["attribution"])
+
+    def test_bad_documents_are_refused(self):
+        with self.assertRaises(ValueError):
+            prices.build_stations_es(self.sample(), "2026-12-25")  # partial: below the minimum
+        for bad in (b"<html/>", b"[]", b'{"ListaEESSPrecio":[],"Fecha":"24/12/2026 10:00:00"}',
+                    b'{"ListaEESSPrecio":[],"Fecha":"x"}'):
+            with self.assertRaises(ValueError):
+                prices.parse_miteco(bad)
+
+    def test_written_into_its_own_folder(self):
+        docs, index = self.build()
+        d = tempfile.mkdtemp()
+        try:
+            prices.write_stations(d, docs, index)
+            self.assertTrue(os.path.exists(os.path.join(d, "es", "index.json")))
         finally:
             shutil.rmtree(d)
 

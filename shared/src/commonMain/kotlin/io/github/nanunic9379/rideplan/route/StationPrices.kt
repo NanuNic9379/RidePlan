@@ -29,7 +29,7 @@ data class StationPrice(
      * stations apart. Empty = unknown (France publishes none): no name is shown for it.
      */
     val brand: String,
-    /** The country of the tile ("IT", "FR"). */
+    /** The country of the tile ("IT", "FR", "ES"). */
     val country: String = "IT",
 )
 
@@ -74,20 +74,22 @@ object StationPrices {
     val PETROL_RANGE = PriceBooks.PETROL_RANGE
 
     private const val E5 = 100_000.0
+    private const val SPAIN_ID_SHIFT = 1_000_000_000
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The countries with station tiles, as their folder under stations/ on the prices-data branch (lower case). */
-    val COUNTRIES = listOf("it", "fr")
+    val COUNTRIES = listOf("it", "fr", "es")
 
     /** Who to credit for the prices of [countries] (data/PRICES.md). */
     fun sourceNames(countries: Collection<String>): String = COUNTRIES.map { it.uppercase() }.filter { it in countries }.joinToString(", ") {
         when (it) {
             "FR" -> "data.gouv.fr, prix des carburants (Licence Ouverte 2.0)"
+            "ES" -> "MITECO, Geoportal de gasolineras (reutilizacion de informacion publica)"
             else -> "MIMIT (IODL 2.0)"
         }
     }
 
-    /** The index of the tiles of [country] ("IT", "FR"), checked; null when it is not ours or has no tile. */
+    /** The index of the tiles of [country] ("IT", "FR", "ES"), checked; null when it is not ours or has no tile. */
     fun parseIndex(text: String, country: String = "IT"): StationPriceIndex? {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
         if (root["schema"]?.jsonPrimitive?.intOrNull != SCHEMA) return null
@@ -125,8 +127,9 @@ object StationPrices {
             if (price !in PETROL_RANGE || age !in 0..STALE_DAYS || brand !in brands.indices) continue
             if (!seen.add(id)) continue
             out += StationPrice(
-                // French ids are negated: the same number can be an Italian station in the same ride.
-                if (country == "FR") -id else id, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
+                // French ids are negated and Spanish ones too, shifted past the French range (8 digits):
+                // the same number can be an Italian station in the same ride.
+                when (country) { "FR" -> -id; "ES" -> -(id + SPAIN_ID_SHIFT); else -> id }, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
                 IsoDay.format(day - age), brands[brand], country,
             )
         }
