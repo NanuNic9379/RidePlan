@@ -250,6 +250,7 @@
     <string name="nav_battery_settings">Open battery settings</string>
     <string name="nav_battery_help">Tips for your phone</string>
     <string name="nav_exit">Exit</string>
+    <string name="auto_ride_name">Recorded ride %1$s</string>
     <string name="nav_ride_held">A ride was opened during navigation. It will show when navigation ends.</string>
     <string name="nav_mute">Mute</string>
     <string name="nav_overview">Route</string>

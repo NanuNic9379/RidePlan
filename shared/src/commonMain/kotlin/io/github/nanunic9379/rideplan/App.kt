@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.personal.keepUnsavedNavigation
 import io.github.nanunic9379.rideplan.personal.shareKey
 import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
@@ -231,6 +232,8 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.profile.countsOdometer
+import io.github.nanunic9379.rideplan.resources.auto_ride_name
 import io.github.nanunic9379.rideplan.resources.err_destination_busy
 import io.github.nanunic9379.rideplan.resources.nav_ride_held
 import io.github.nanunic9379.rideplan.resources.crash_report_title
@@ -696,6 +699,20 @@ fun App(
                                 ) pendingReport = io.github.nanunic9379.rideplan.personal.PendingReport(id, day, track)
                             }
                         } } else null,
+                        // A quick trip or an unsaved route: the background detection rests while navigating, so its recording is kept here (#978).
+                        onRecordedUnsaved = if (store != null && rides.savedId == null) { recorded ->
+                            val detection = platform?.rideDetection
+                            val recordRides = detection?.active == true
+                            val odometer = detection?.consented == true && store.data.countsOdometer
+                            if (recordRides || odometer) notices.launch {
+                                val now = store.time()
+                                val track = runCatching { recorded.build(now) }.getOrNull() ?: return@launch
+                                val name = getString(Res.string.auto_ride_name, io.github.nanunic9379.rideplan.personal.localRideStamp(track.startedAt))
+                                store.update(durable = true) { data ->
+                                    data.keepUnsavedNavigation(track, name, recordRides, odometer, data.settings.keepBackgroundRoute, now)
+                                }
+                            }
+                        } else null,
                     )
                     }
                     AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
