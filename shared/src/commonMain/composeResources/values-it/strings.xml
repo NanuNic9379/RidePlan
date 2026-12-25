@@ -3973,5 +3973,5 @@
     <string name="ride_to_you_chip_more">%1$s e altri %2$d stanno venendo da te</string>
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Nascondi per questo giro</string>
-    <string name="whats_new_1545_riding_to_you">Quando un membro del gruppo naviga verso di te, il telefono te lo dice: una notifica e un chip sulla mappa con il suo nome e il tempo che gli serve, aggiornati mentre si avvicina. Lui sa che sei stato avvisato. Due interruttori in Impostazioni, Persone e privacy.</string>
+    <string name="whats_new_1545_riding_to_you">Quando un membro del gruppo naviga verso di te, il telefono te lo dice: una notifica e un chip sulla mappa con il suo nome e il tempo che gli serve, aggiornati mentre si avvicina. Lui sa che sei stato avvisato. Due interruttori in Impostazioni, Gruppi e condivisione.</string>
 </resources>

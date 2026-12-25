@@ -3992,5 +3992,5 @@
     <string name="ride_to_you_chip_more">%1$s y %2$d más van hacia ti</string>
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Ocultar en esta ruta</string>
-    <string name="whats_new_1545_riding_to_you">Cuando un miembro del grupo navega hacia ti, el móvil te lo dice: una notificación y una ficha en el mapa con su nombre y lo que tarda, actualizadas a medida que se acerca. Él sabe que te avisan. Dos interruptores en Ajustes, Personas y privacidad.</string>
+    <string name="whats_new_1545_riding_to_you">Cuando un miembro del grupo navega hacia ti, el móvil te lo dice: una notificación y una ficha en el mapa con su nombre y lo que tarda, actualizadas a medida que se acerca. Él sabe que te avisan. Dos interruptores en Ajustes, Grupos y compartir.</string>
 </resources>

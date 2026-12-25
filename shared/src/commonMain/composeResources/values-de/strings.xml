@@ -3973,5 +3973,5 @@
     <string name="ride_to_you_chip_more">%1$s und %2$d weitere fahren zu dir</string>
     <string name="ride_to_you_eta">~%1$d Min.</string>
     <string name="ride_to_you_hide">Für diese Fahrt ausblenden</string>
-    <string name="whats_new_1545_riding_to_you">Wenn ein Gruppenmitglied zu dir navigiert, sagt dir dein Handy das jetzt: eine Benachrichtigung und ein Chip auf der Karte mit Name und Dauer, aktualisiert, je näher er kommt. Er weiß, dass du es erfährst. Zwei Schalter unter Einstellungen, Menschen und Datenschutz.</string>
+    <string name="whats_new_1545_riding_to_you">Wenn ein Gruppenmitglied zu dir navigiert, sagt dir dein Handy das jetzt: eine Benachrichtigung und ein Chip auf der Karte mit Name und Dauer, aktualisiert, je näher er kommt. Er weiß, dass du es erfährst. Zwei Schalter unter Einstellungen, Gruppen und Teilen.</string>
 </resources>
