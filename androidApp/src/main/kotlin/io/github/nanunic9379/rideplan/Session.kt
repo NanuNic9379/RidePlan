@@ -309,6 +309,8 @@ class Session(app: Application) : AndroidViewModel(app) {
         val boardId = rides.savedId
         var detailsTotal: Long? = null
         var detailsDone = 0L
+        // Packs gone from the server (NotFound): counted as done, so the card can still reach "ready".
+        val detailsSkipped = HashSet<String>()
         return { stretch ->
             withContext(Dispatchers.IO) {
                 val defer = store?.data?.settings?.routeFirst != false
@@ -351,9 +353,10 @@ class Session(app: Application) : AndroidViewModel(app) {
                         detailsDone = before + plan.bytes
                     } catch (e: RouteException) {
                         if (e.cause !is RouteService.NotFound) throw e
+                        if (detailsSkipped.addAll(plan.packs.map { it.id })) detailsDone += plan.bytes
                     }
                 }
-                if (total > 0 && router.detailsAlong(ride.track).isEmpty()) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.DetailsReady(total)) }
+                if (total > 0 && router.detailsAlong(ride.track).all { p -> p.packs.all { it.id in detailsSkipped } }) boardId?.let { RoadDataBoard.set(it, RoadDataStatus.DetailsReady(total)) }
                 true
             }
         }
