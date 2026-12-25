@@ -82,11 +82,14 @@ object BackgroundData {
      * The next stretch to fetch: the first one not [done] that the rider has not passed yet, so
      * the stretch they are on comes first and the others in order. Null when there is nothing to
      * fetch now: all done, or on mobile data ([metered]) with the switch off ([onMobile]), or
-     * the next stretch is further than [AHEAD_MOBILE_KM] ahead on mobile data (asked again later).
+     * the next stretch is further than [AHEAD_MOBILE_KM] ahead on mobile data, or past [windowEndKm]
+     * (see [LazyPieces.windowEndKm]; asked again later).
      */
-    fun next(stretches: List<Stretch>, done: Set<Int>, progressKm: Double, metered: Boolean, onMobile: Boolean): Stretch? {
+    fun next(stretches: List<Stretch>, done: Set<Int>, progressKm: Double, metered: Boolean, onMobile: Boolean, windowEndKm: Double? = null): Stretch? {
         if (metered && !onMobile) return null
-        val limit = if (metered) progressKm + AHEAD_MOBILE_KM else Double.MAX_VALUE
+        val mobileLimit = if (metered) progressKm + AHEAD_MOBILE_KM else Double.MAX_VALUE
+        // One piece at a time (#955): nothing beyond the window the details are wanted for.
+        val limit = minOf(mobileLimit, windowEndKm ?: Double.MAX_VALUE)
         return stretches.firstOrNull { it.index !in done && it.toKm >= progressKm && it.fromKm <= limit }
     }
 

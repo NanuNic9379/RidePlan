@@ -27,6 +27,7 @@ import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.PackRef
 import io.github.nanunic9379.rideplan.route.CellsDownload
+import io.github.nanunic9379.rideplan.route.LazyPieces
 import io.github.nanunic9379.rideplan.route.AcrossRoute
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.CrossArea
@@ -1342,6 +1343,36 @@ class RouteService(context: Context) {
             plan.drop.forEach { ref -> deletePack(ref)?.let { freed += it } }
             changeLedger { it.forget(deleted + plan.drop) }
             freed
+        }
+    }
+
+    /**
+     * Frees the navigation details of the cells the rider has left behind (#955): the level 2 packs
+     * this navigation fetched ([AutoData.NAVIGATION]) that [LazyPieces.ridden] lists for the [route] and
+     * [progressKm] (all the ridden ones when the ride has [ended]). They are let go of by this navigation;
+     * the cleanup then deletes only those no other holder (a saved ride, the open ride) needs and that
+     * [keepRoutes] (the other saved rides) do not touch. Packs the rider downloaded or pinned are not in
+     * the ledger, so they are never deleted. Under the lock of each area, like a download of it.
+     * Returns the bytes freed.
+     */
+    fun freeRidden(route: List<LatLon>, progressKm: Double, ended: Boolean, keepRoutes: List<List<LatLon>>): Long {
+        if (!ledgerFile.isFile || route.size < 2) return 0
+        val local = localAreas()
+        val keep = AutoData.keep(local, keepRoutes)
+        val held = ledger().packs.filter { AutoData.NAVIGATION in it.holders }
+        val refs = ArrayList<PackRef>()
+        for (area in local) {
+            val cells = area.cells ?: continue
+            val mine = held.filter { it.area == area.id }.map { it.id }.toSet()
+            if (mine.isEmpty()) continue
+            val shared = keep.filter { it.area == area.id }.map { it.pack }.toSet()
+            LazyPieces.ridden(cells, route, mine, shared, progressKm, ended).forEach { refs += PackRef(area.id, it.id) }
+        }
+        if (refs.isEmpty()) return 0
+        fun locked(areas: List<String>, block: () -> Long): Long =
+            if (areas.isEmpty()) block() else areaLocks.withLock(areas.first()) { locked(areas.drop(1), block) }
+        return locked(refs.map { it.area }.distinct().sorted()) {
+            releaseAndClean({ it.releaseFrom(AutoData.NAVIGATION, refs) }, keepRoutes)
         }
     }
 
