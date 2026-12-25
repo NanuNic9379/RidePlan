@@ -188,6 +188,9 @@ licence and changes.
   `index.json` repeats them in `sources` and `attribution`. Italy, France,
   Spain and Portugal only: Germany is not used (Tankerkoenig needs a key) and Austria forbids reuse
   (E-Control's Spritpreisrechner FAQ). Slovenia's goriva.si needs a ministry API key.
+  Also checked and not used (#934): Croatia (mzoe-gor.hr `data.gz` has coordinates but no date per
+  price and no terms of reuse), Greece, Luxembourg, Belgium, the Netherlands (averages only, no
+  per-station data), Denmark (one API per brand, no national register) and Switzerland (nothing open).
 
 ## Running it locally
 
