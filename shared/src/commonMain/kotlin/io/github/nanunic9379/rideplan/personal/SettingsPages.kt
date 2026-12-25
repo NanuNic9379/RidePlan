@@ -1371,6 +1371,12 @@ private fun GroupsSettings(store: ProfileStore, rides: RideScreenState, platform
                 checked = s.rideToYouTell,
                 onChecked = { v -> store.editSettings { copy(rideToYouTell = v) } },
             )
+            SettingDivider()
+            SettingRow(
+                SettingEntries.KeepSharing,
+                checked = s.keepSharingAfterNavigation,
+                onChecked = { v -> store.editSettings { copy(keepSharingAfterNavigation = v) } },
+            )
         }
     }
     platform?.nostr?.let {

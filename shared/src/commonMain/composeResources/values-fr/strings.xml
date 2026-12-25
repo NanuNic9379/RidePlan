@@ -4004,5 +4004,10 @@
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Masquer pour cette balade</string>
     <string name="whats_new_1545_riding_to_you">Quand un membre du groupe navigue vers vous, votre téléphone vous le dit : une notification et une pastille sur la carte avec son nom et le temps qu’il lui faut, mises à jour à mesure qu’il approche. Il sait que vous êtes prévenu. Deux commutateurs dans Réglages, Groupes et partage.</string>
+    <string name="keep_sharing_title">Continuer le partage après la navigation</string>
+    <string name="keep_sharing_help">Quand la navigation se termine, le partage avec le groupe continue pendant la durée choisie (1 heure si vous n’en avez pas choisi), dans la limite du maximum.</string>
+    <string name="settings_syn_keep_sharing">continuer, partage, après navigation, groupe, position, fin</string>
+    <string name="keep_sharing_snackbar">Partage toujours actif avec %1$s jusqu’à %2$s</string>
+    <string name="whats_new_1546_keep_sharing">Quand la navigation se termine, votre groupe continue de vous voir pendant la durée choisie, et vous pouvez arrêter à tout moment : notification, pastille en haut et Arrêter restent visibles. Commutateur dans Réglages, Groupes et partage.</string>
     <string name="whats_new_1548_existing_groups">« Rouler ensemble » liste maintenant les groupes que vous avez déjà à côté de « Nouveau groupe », pour partager un autre trajet avec les mêmes amis. Sur un trajet qui a déjà un groupe, Changer le passe à un autre. Un commutateur dans Réglages, Groupes et partage, « Proposer les groupes existants », le désactive.</string>
 </resources>

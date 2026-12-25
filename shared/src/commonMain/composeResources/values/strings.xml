@@ -3986,5 +3986,10 @@
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Hide for this ride</string>
     <string name="whats_new_1545_riding_to_you">When a group member navigates to you, your phone now tells you: a notification and a chip on the map with their name and how long they need, updated as they get closer. They know you are told. Two switches in Settings, Groups and sharing.</string>
+    <string name="keep_sharing_title">Keep sharing after navigation</string>
+    <string name="keep_sharing_help">When navigation ends, sharing with the group goes on for the chosen time (1 hour if you didn't choose), within the maximum.</string>
+    <string name="settings_syn_keep_sharing">keep, continue, sharing, after navigation, group, position, end</string>
+    <string name="keep_sharing_snackbar">Still sharing with %1$s until %2$s</string>
+    <string name="whats_new_1546_keep_sharing">When navigation ends, your group keeps seeing you for the time you chose, and you can stop any time: a notification, a chip on top and Stop stay visible. Switch in Settings, Groups and sharing.</string>
     <string name="whats_new_1548_existing_groups">“Ride together” now lists the groups you already have next to “New group”, so you can share another ride with the same friends. On a ride that already has a group, Change moves it to another one. A switch in Settings, Groups and sharing, “Offer existing groups”, turns it off.</string>
 </resources>

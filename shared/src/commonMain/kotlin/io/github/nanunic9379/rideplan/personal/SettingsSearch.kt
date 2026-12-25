@@ -68,6 +68,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_member_details
 import io.github.nanunic9379.rideplan.resources.ride_to_you_notify_help
 import io.github.nanunic9379.rideplan.resources.ride_to_you_notify_title
 import io.github.nanunic9379.rideplan.resources.ride_to_you_tell_help
+import io.github.nanunic9379.rideplan.resources.keep_sharing_title
+import io.github.nanunic9379.rideplan.resources.keep_sharing_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_keep_sharing
 import io.github.nanunic9379.rideplan.resources.ride_to_you_tell_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_ride_to_you_notify
 import io.github.nanunic9379.rideplan.resources.settings_syn_ride_to_you_tell
@@ -592,6 +595,11 @@ object SettingEntries {
         toggle = switchOf({ it.rideToYouTell }) { copy(rideToYouTell = it) },
         available = { it?.roomShare != null },
     )
+    val KeepSharing = SettingEntry(
+        "keep_sharing", SettingsSection.GROUPS, Res.string.keep_sharing_title, Res.string.keep_sharing_help, Res.string.settings_syn_keep_sharing,
+        toggle = switchOf({ it.keepSharingAfterNavigation }) { copy(keepSharingAfterNavigation = it) },
+        available = { it?.roomShare != null },
+    )
     val GroupLink = SettingEntry(
         "group_link", SettingsSection.GROUPS, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
         toggle = switchOf({ it.groupLinkRenewal }) { copy(groupLinkRenewal = it) },
@@ -680,7 +688,7 @@ object SettingEntries {
         AutoRide, AutoRideKeepRoute, AutoRideRecognise, OdometerKm, TrackMode, TrackSessions, Lean, Trends, Report, MaintenanceNotices, BikeHistory, BikeFuelEstimate, BikeFuelReserveWidget, BikeFuelReserveNotice, RidesFilters,
         RawRide,
         // Groups and sharing
-        RoomShare, Groups, MemberDetails, RideToYouNotify, RideToYouTell, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
+        RoomShare, Groups, MemberDetails, RideToYouNotify, RideToYouTell, KeepSharing, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
         OfferExistingGroups, GroupLink, GroupLinkAsk,
         // Privacy and backup
         ShareNickname, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, DeleteAll,

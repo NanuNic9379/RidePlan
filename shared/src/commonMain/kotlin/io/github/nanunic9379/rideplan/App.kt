@@ -172,7 +172,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.keep_sharing_snackbar
 import io.github.nanunic9379.rideplan.resources.room_share_ended
+import io.github.nanunic9379.rideplan.resources.room_share_stop
 import io.github.nanunic9379.rideplan.resources.plan_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
@@ -290,7 +292,21 @@ fun App(
     onOpeningIntroDone: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    // Sharing never outlives the navigation (#199).
+    // Sharing never outlives the navigation (#199), unless it goes on as a timed room sharing (#972).
+    if (liveShare != null) {
+        val keep = store?.data?.settings?.keepSharingAfterNavigation != false
+        val duration = store?.data?.settings?.roomShareDuration ?: io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR
+        // The ride being navigated names the sharing when its group has no name of its own.
+        val navigatedId = rides.savedId
+        val navigatedTitle = store?.data?.rides?.firstOrNull { it.id == navigatedId }?.let { io.github.nanunic9379.rideplan.profile.title(it) }
+        SideEffect {
+            liveShare.keepAfterNavigation = duration.takeIf { keep }
+            liveShare.roomNameOf = { id ->
+                platform?.nostr?.groups?.groupFor(id)?.name?.takeIf { it.isNotBlank() }
+                    ?: navigatedTitle.takeIf { id == navigatedId }
+            }
+        }
+    }
     LaunchedEffect(liveShare, rides.navigating) {
         if (!rides.navigating && liveShare != null) {
             liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
@@ -340,6 +356,19 @@ fun App(
                 if (!groupsOn && (!roomShareOn || !onRide)) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.DISABLED)
             }
             val roomEnded = stringResource(Res.string.room_share_ended)
+            // Sharing went on after navigation (#972): say until when, with a way to stop.
+            val continued = liveShare.continued
+            val continuedText = continued?.let {
+                stringResource(Res.string.keep_sharing_snackbar, it.roomName.orEmpty(), it.endsAtWallMs?.let { wall -> io.github.nanunic9379.rideplan.live.clockText(wall) }.orEmpty())
+            }
+            val stopLabel = stringResource(Res.string.room_share_stop)
+            LaunchedEffect(continued) {
+                if (continued != null && continuedText != null) {
+                    val result = snackbar.showSnackbar(continuedText, actionLabel = stopLabel, duration = androidx.compose.material3.SnackbarDuration.Long)
+                    liveShare.continued = null
+                    if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER)
+                }
+            }
             val stop = liveShare.lastStop
             LaunchedEffect(stop) {
                 if (stop != null && liveShare.lastStopWasRoom) {
@@ -852,6 +881,8 @@ private fun MapScreen(
     val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(
         friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
         me = friendsFrom, myAlongM = null, route = null,
+        // The group of the ride can change while this screen is kept (#975): listen to the current one.
+        groupKey = rides.savedId?.let { id -> runCatching { rideGroups?.groupFor(id) }.getOrNull() }?.groupId,
     )
     // Members of the groups on their own that are sharing now (#835), one colour per group: only with
     // the Groups switch on, only the groups shown on the map, and never twice the group of the ride on screen.

@@ -598,6 +598,8 @@ data class AppSettings(
     val rideToYouNotify: Boolean = true,
     /** Let the rider know I am coming when I navigate to a group member (#967). */
     val rideToYouTell: Boolean = true,
+    /** When navigation ends, sharing with the group goes on as a timed room sharing instead of stopping (#972). */
+    val keepSharingAfterNavigation: Boolean = true,
     /** How long a new sharing in a room lasts unless the rider picks another (#617). */
     val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
     /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */
