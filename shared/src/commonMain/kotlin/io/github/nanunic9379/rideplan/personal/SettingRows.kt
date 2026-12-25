@@ -192,8 +192,9 @@ private fun SettingRowContent(
             Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
                 .then(
                     when {
-                        hasDetails -> Modifier.clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
+                        // A row with its own page or action opens it, even when it has help text (#938).
                         onClick != null && enabled -> Modifier.clickable(role = Role.Button, onClick = onClick)
+                        hasDetails -> Modifier.clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
                         else -> Modifier
                     },
                 )
