@@ -116,6 +116,43 @@ class AcrossRouteTest {
         }
     }
 
+    /** An engine on the real coast (the country outlines): a leg that ends or starts at sea takes a ferry. */
+    private fun landEngine(to: LatLon, ferryInTheMiddleAt: List<LatLon> = emptyList(), asked: MutableList<AreaLeg> = ArrayList()): (Int, AreaLeg) -> ValhallaRoute.Result = { _, leg ->
+        asked += leg
+        val stops = leg.points(listOf(bari, to))
+        val from = stops.first()
+        val end = stops.last()
+        val wet = ferryInTheMiddleAt.any { w -> distanceKm(w, end) < 1.0 }
+        val maneuvers = buildList {
+            if (Countries.named(from) == null) add(Maneuver(29, "", 0, 0))
+            if (wet) { add(Maneuver(28, "", 0, 1)); add(Maneuver(29, "", 1, 1)) }
+            if (Countries.named(end) == null) add(Maneuver(28, "", 1, 1))
+        }
+        ValhallaRoute.Result(listOf(from, end), distanceKm(from, end), distanceKm(from, end) * 40, maneuvers)
+    }
+
+    @Test
+    fun bariToStockholmTouringHasNoLegOverTheSea() {
+        // #959: every junction is on land and no leg takes a ferry (Ancona - Split, the Baltic).
+        val legs = legsTo(stockholm)
+        val routed = AcrossRoute.route(legs, areas, emptyMap(), routeLeg = landEngine(stockholm))
+        assertEquals(legs.size, routed.parts.size)
+        for (leg in routed.legs) leg.after?.let { assertTrue(CrossArea.onLand(it), "junction $it at sea") }
+        for (part in routed.parts) assertTrue(!AcrossRoute.usesFerry(part.maneuvers), "a leg takes a ferry")
+        for ((a, b) in routed.parts.zipWithNext()) assertEquals(a.shape.last(), b.shape.first())
+    }
+
+    @Test
+    fun aJunctionWhoseLegCrossesTheWaterInTheMiddleIsMoved() {
+        val legs = legsTo(stockholm)
+        val first = legs.first().after!!
+        val asked = ArrayList<AreaLeg>()
+        val routed = AcrossRoute.route(legs, areas, emptyMap(), routeLeg = landEngine(stockholm, listOf(first), asked))
+        assertNotEquals(first, routed.legs.first().after)
+        assertTrue(routed.parts.none { AcrossRoute.usesFerry(it.maneuvers) })
+        assertTrue(asked.size <= AcrossRoute.MAX_ROUTINGS)
+    }
+
     @Test
     fun aJunctionOnLandIsKeptAndRoutedOnce() {
         val legs = legsTo(lisbon)

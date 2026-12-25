@@ -163,4 +163,28 @@ class CrossAreaLongRidesTest {
         val without = RoutingAreas.toRead(areas, ride, 0, setOf("france-south")).map { it.id }
         assertTrue("france-south" !in without, "$without")
     }
+
+    @Test
+    fun bariToStockholmHasEveryJunctionOnLand() {
+        // #959: eastern Germany and the Nordics overlap in the Baltic and Italy and the Alps in the Adriatic;
+        // an outline holds the sea next to the coast. No junction may be at sea, nor close to the coast.
+        val stockholm = LatLon(59.329, 18.069)
+        val legs = legs(stockholm)
+        val junctions = legs.mapNotNull { it.after }
+        assertTrue(junctions.isNotEmpty())
+        for (j in junctions) assertTrue(CrossArea.onLand(j, CrossArea.LAND_FAR_KM), "junction $j (${Countries.named(j)}) is at sea or on the coast")
+        // The way round the Baltic: through Denmark (the north-west of Germany), not over the water from the east.
+        assertTrue(legs.map { it.area }.last() == "nordics", "${legs.map { it.area }}")
+    }
+
+    @Test
+    fun twoAreasThatMeetOnlyOverTheSeaAreNoWayAcross() {
+        val germanyEast = byId.getValue("germany-east")
+        val nordics = byId.getValue("nordics")
+        val landPlaces = CrossArea.deepPlaces(germanyEast, nordics, landKm = CrossArea.LAND_MARGIN_KM)
+        val allPlaces = CrossArea.deepPlaces(germanyEast, nordics)
+        assertTrue(allPlaces.isNotEmpty(), "the outlines overlap")
+        assertTrue(landPlaces.all { CrossArea.onLand(it.at) })
+        for (p in allPlaces.filter { !CrossArea.onLand(it.at) }) assertTrue(p !in landPlaces)
+    }
 }

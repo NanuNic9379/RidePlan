@@ -39,6 +39,14 @@ object AcrossRoute {
         return distanceKm(start, junction) <= MAX_SNAP_KM && !startsOnFerry(part.maneuvers)
     }
 
+    /**
+     * Whether the route takes a ferry anywhere (#959). A leg next to a hidden junction has no
+     * reason to: a junction at the coast is snapped to a port and the leg crosses the water
+     * (Germany - Nordics over the Baltic, Ancona - Split). Such a junction is moved, as one that
+     * is not on a road; when every junction does the same, the least bad one is kept.
+     */
+    internal fun usesFerry(maneuvers: List<Maneuver>): Boolean = maneuvers.any { it.type == FERRY_ENTER || it.type == FERRY_EXIT }
+
     /** Whether the last ferry the route takes is not left again before the end. */
     internal fun endsOnFerry(maneuvers: List<Maneuver>): Boolean {
         var on = false
@@ -236,21 +244,21 @@ object AcrossRoute {
                 if (step == Step.RETRY) continue
             } else {
                 parts[i] = part
-                if (out != null && !frozen[i] && !endsOnLand(part, out)) {
+                if (out != null && !frozen[i] && (!endsOnLand(part, out) || usesFerry(part.maneuvers))) {
                     tried[i] += out
                     val miss = part.shape.lastOrNull()?.let { distanceKm(it, out) } ?: Double.MAX_VALUE
-                    note(i, miss + if (endsOnFerry(part.maneuvers)) FERRY_PENALTY_KM else 0.0, part)
+                    note(i, miss + if (usesFerry(part.maneuvers)) FERRY_PENALTY_KM else 0.0, part)
                     if (canSearch(i) && move(i)) continue
                     // No junction on land: keep the one that came closest.
                     settle(i, best[i]!!)
                 }
             }
             if (after[i] != null) start[i + 1] = realStart(i + 1)
-            if (i > 0 && !frozen[i - 1] && legs[i].before != null && !startsOnLand(parts[i]!!, start[i]!!)) {
+            if (i > 0 && !frozen[i - 1] && legs[i].before != null && (!startsOnLand(parts[i]!!, start[i]!!) || usesFerry(parts[i]!!.maneuvers))) {
                 // The next area has no road at the place the last leg ended: the junction before is no good.
                 val k = i - 1
                 val first = parts[i]!!.shape.first()
-                val miss = distanceKm(first, start[i]!!) + if (startsOnFerry(parts[i]!!.maneuvers)) FERRY_PENALTY_KM else 0.0
+                val miss = distanceKm(first, start[i]!!) + if (usesFerry(parts[i]!!.maneuvers)) FERRY_PENALTY_KM else 0.0
                 note(k, miss, parts[k]!!)
                 tried[k] += after[k]!!
                 if (canSearch(k) && move(k)) { i = k; continue }
