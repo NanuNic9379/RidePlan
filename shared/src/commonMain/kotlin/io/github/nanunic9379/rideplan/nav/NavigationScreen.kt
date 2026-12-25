@@ -369,6 +369,8 @@ fun NavigationScreen(
     friendsFeed: FriendsFeed? = null,
     /** The saved ride being navigated, null when it is not saved: it tells the ride group (#197). */
     savedId: String? = null,
+    /** "Go there" from a member's card on the map (#974): share with their group and go to them like "Go to this rider" (#407). */
+    goThere: io.github.nanunic9379.rideplan.live.GoThereTarget? = null,
     /** Sharing the position with the ride group (#199); null = not available on this platform. */
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
     /** Riders' speeds in the group menu (#433); the switch next to them calls [onRiderSpeeds]. */
@@ -453,6 +455,15 @@ fun NavigationScreen(
             shareId = savedId,
             batterySaver = batterySaver,
         )
+    }
+    // Once there is a position: sharing with the member's group (private zones and the "let them know" switch apply as always), then the way to them.
+    var goThereDone by remember(session) { mutableStateOf(false) }
+    LaunchedEffect(session, goThere, session.update != null) {
+        val g = goThere ?: return@LaunchedEffect
+        if (goThereDone || session.update == null || shareHub == null) return@LaunchedEffect
+        goThereDone = true
+        shareHub.startSharing(g.groupId)
+        session.goToRider(g.memberId, g.nickname, g.target)
     }
     val latestArrived by rememberUpdatedState(onArrived)
     LaunchedEffect(session.arrived) { if (session.arrived) latestArrived() }

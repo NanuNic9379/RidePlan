@@ -99,6 +99,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1483_elevation
 import io.github.nanunic9379.rideplan.resources.whats_new_1535_settings_pages
 import io.github.nanunic9379.rideplan.resources.whats_new_1545_riding_to_you
+import io.github.nanunic9379.rideplan.resources.whats_new_1547_go_there_shares
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -624,6 +625,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1545,
             listOf(Highlight(AppIcons.Person, Res.string.whats_new_1545_riding_to_you)),
+        ),
+        // "Go there" on a member's card on the map shares with their group and follows them, behind a switch (#974).
+        WhatsNewRelease(
+            1547,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_1547_go_there_shares)),
         ),
     )
 

@@ -32,6 +32,8 @@ import io.github.nanunic9379.rideplan.resources.member_card_go
 import io.github.nanunic9379.rideplan.resources.member_card_live
 import io.github.nanunic9379.rideplan.resources.member_card_open_group
 import io.github.nanunic9379.rideplan.resources.member_card_seen
+import io.github.nanunic9379.rideplan.resources.member_card_shares_note
+import io.github.nanunic9379.rideplan.resources.groups_unnamed
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
@@ -73,17 +75,17 @@ object MemberCard {
 /** The sheet opened by a tap on a member's marker (#863). Opening it sends nothing to anyone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemberCardSheet(info: MemberCardInfo, onGoThere: (() -> Unit)?, onOpenGroup: (() -> Unit)?, onDismiss: () -> Unit) {
+fun MemberCardSheet(info: MemberCardInfo, onGoThere: (() -> Unit)?, onOpenGroup: (() -> Unit)?, onDismiss: () -> Unit, sharesOnGoThere: Boolean = false) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            MemberCardContent(info, onGoThere, onOpenGroup.takeIf { MemberCard.canOpenGroup(info) }, onClose = onDismiss)
+            MemberCardContent(info, onGoThere, onOpenGroup.takeIf { MemberCard.canOpenGroup(info) }, onClose = onDismiss, sharesOnGoThere = sharesOnGoThere)
         }
     }
 }
 
 /** The body of the member card, also drawn by the screenshot tests. */
 @Composable
-fun MemberCardContent(info: MemberCardInfo, onGoThere: (() -> Unit)?, onOpenGroup: (() -> Unit)?, onClose: () -> Unit) {
+fun MemberCardContent(info: MemberCardInfo, onGoThere: (() -> Unit)?, onOpenGroup: (() -> Unit)?, onClose: () -> Unit, sharesOnGoThere: Boolean = false) {
     val f = info.view
     val age = friendAgeText(f.ageMs)
     val status = when {
@@ -111,6 +113,13 @@ fun MemberCardContent(info: MemberCardInfo, onGoThere: (() -> Unit)?, onOpenGrou
             Surface(shape = Radius.Control, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Text(distance, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
             }
+        }
+        if (onGoThere != null && sharesOnGoThere) {
+            Text(
+                stringResource(Res.string.member_card_shares_note, info.groupName ?: stringResource(Res.string.groups_unnamed), f.nickname),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (onGoThere != null || onOpenGroup != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

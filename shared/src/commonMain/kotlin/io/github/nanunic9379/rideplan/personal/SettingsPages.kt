@@ -1361,6 +1361,12 @@ private fun GroupsSettings(store: ProfileStore, rides: RideScreenState, platform
             )
             SettingDivider()
             SettingRow(
+                SettingEntries.GoThereShares,
+                checked = s.goThereSharesWithGroup,
+                onChecked = { v -> store.editSettings { copy(goThereSharesWithGroup = v) } },
+            )
+            SettingDivider()
+            SettingRow(
                 SettingEntries.RideToYouNotify,
                 checked = s.rideToYouNotify,
                 onChecked = { v -> store.editSettings { copy(rideToYouNotify = v) } },

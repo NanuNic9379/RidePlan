@@ -59,6 +59,9 @@ import io.github.nanunic9379.rideplan.resources.group_link_ask_title
 import io.github.nanunic9379.rideplan.resources.group_link_setting_help
 import io.github.nanunic9379.rideplan.resources.groups_setting_help
 import io.github.nanunic9379.rideplan.resources.groups_setting_title
+import io.github.nanunic9379.rideplan.resources.go_there_shares_help
+import io.github.nanunic9379.rideplan.resources.go_there_shares_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_go_there_shares
 import io.github.nanunic9379.rideplan.resources.member_details_setting_help
 import io.github.nanunic9379.rideplan.resources.member_details_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_member_details
@@ -577,6 +580,11 @@ object SettingEntries {
     val MemberDetails = SettingEntry(
         "member_details", SettingsSection.GROUPS, Res.string.member_details_setting_title, Res.string.member_details_setting_help, Res.string.settings_syn_member_details,
         toggle = switchOf({ it.memberDetails }) { copy(memberDetails = it) },
+        available = { it?.roomShare != null },
+    )
+    val GoThereShares = SettingEntry(
+        "go_there_shares", SettingsSection.GROUPS, Res.string.go_there_shares_title, Res.string.go_there_shares_help, Res.string.settings_syn_go_there_shares,
+        toggle = switchOf({ it.goThereSharesWithGroup }) { copy(goThereSharesWithGroup = it) },
         available = { it?.roomShare != null },
     )
     val RideToYouNotify = SettingEntry(
