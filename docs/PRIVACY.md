@@ -263,6 +263,11 @@ During navigation of a ride that has a ride group, the navigation screen offers 
 position with the group**. It is **off** every time navigation starts: you turn it on for that
 ride, and only then does your position leave the phone.
 
+The one exception is **"Go there"** on a group member's card on the map. With the switch
+**"Go there" shares with the group** on (Settings, Groups and sharing, on by default), tapping it starts
+navigation towards that member and starts sharing your position with **that member's group only**,
+as described below, so they see you are on the way. The card says so before you tap. With the switch off, "Go there" is a plain route and shares nothing.
+
 - **What is sent.** About every 15-60 s (more often when riding fast or turning, once a minute when
   slow or stopped): your position rounded to about 11 m, a speed band of 10 km/h, the direction in
   16 sectors, whether you are standing still, the name you chose for the group, a counter and the

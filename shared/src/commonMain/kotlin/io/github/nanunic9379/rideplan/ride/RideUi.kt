@@ -365,6 +365,11 @@ class RideScreenState {
      * stop of this saved ride. It is not kept in "Your rides"; on arrival the rider is offered the ride.
      */
     var approachTo by mutableStateOf<String?>(null)
+    /**
+     * "Go there" on a member's card on the map (#974) with sharing on: the navigation that follows
+     * shares with this group only and goes to the member like "Go to this rider" (#407). Dropped when navigation ends.
+     */
+    var goThere by mutableStateOf<io.github.nanunic9379.rideplan.live.GoThereTarget?>(null)
     /** Navigation starts by itself as soon as the ride on screen has its road. */
     var navigateWhenRouted by mutableStateOf(false)
     /** A place another app opened in RidePlan (#699), waiting for the map to plan the way to it. */

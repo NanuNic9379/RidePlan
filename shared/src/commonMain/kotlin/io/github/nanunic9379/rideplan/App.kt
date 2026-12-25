@@ -659,7 +659,9 @@ fun App(
                         keepRawRide = settings?.leanStats == true && settings.keepRawRide,
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
                         friendsFeed = friendsFeed,
-                        savedId = rides.savedId,
+                        // "Go there" to a member (#974) shares with their group, which then takes the place of the ride's.
+                        savedId = rides.goThere?.groupId ?: rides.savedId,
+                        goThere = rides.goThere,
                         liveShare = liveShare,
                         riderSpeeds = settings?.riderSpeeds ?: true,
                         onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
@@ -1433,14 +1435,17 @@ private fun MapScreen(
     LaunchedEffect(ride, rides.route, rides.plan) {
         val name = pendingPinName ?: return@LaunchedEffect
         val r = ride ?: return@LaunchedEffect
-        if (rides.plan == null) { pendingPinName = null; rides.quickTrip = false; return@LaunchedEffect }
-        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; rides.quickTrip = false; return@LaunchedEffect }
+        if (rides.plan == null) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
+        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; rides.quickTrip = false; rides.goThere = null; return@LaunchedEffect }
         if (!r.straightLines && rides.route == RouteState.Idle) {
             pendingPinName = null
             rides.finishPlan(name)
             navigate()
         }
     }
+
+    // "Go there" to a member (#974) is over with the navigation it started.
+    LaunchedEffect(rides.navigating) { if (!rides.navigating) rides.goThere = null }
 
     // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
     LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
@@ -2101,14 +2106,18 @@ private fun MapScreen(
     if (memberInfo != null && store?.data?.settings?.memberDetails != false) {
         val here = me ?: lastKnownPosition()
         val target = io.github.nanunic9379.rideplan.live.MemberCard.routeTarget(memberInfo.view)
+        // With the switch on, "Go there" also shares with the member's own group and follows them (#974).
+        val goThere = io.github.nanunic9379.rideplan.live.GoThere.targetFor(store?.data?.settings?.goThereSharesWithGroup != false, memberInfo)
         io.github.nanunic9379.rideplan.live.MemberCardSheet(
             info = memberInfo,
             onGoThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
                 selectedMember = null
                 pendingPinName = memberInfo.view.nickname
                 rides.startPlan(here)
+                rides.goThere = goThere
                 replan { it.withTap(target) }
             }) else null,
+            sharesOnGoThere = goThere != null,
             onOpenGroup = memberInfo.groupId?.let { id -> { selectedMember = null; rides.tab(Page.YOU); rides.open(Dest.GroupDetail(id)) } },
             onDismiss = { selectedMember = null },
         )

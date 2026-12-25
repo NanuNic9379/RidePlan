@@ -596,6 +596,8 @@ data class AppSettings(
     val memberDetails: Boolean = true,
     /** Tell me when a group member rides to me: a notification and a chip on the map (#967). */
     val rideToYouNotify: Boolean = true,
+    /** "Go there" on a member's card on the map starts navigation that shares with the member's group and follows them (#974). Off: a plain route to the fixed position. */
+    val goThereSharesWithGroup: Boolean = true,
     /** Let the rider know I am coming when I navigate to a group member (#967). */
     val rideToYouTell: Boolean = true,
     /** When navigation ends, sharing with the group goes on as a timed room sharing instead of stopping (#972). */
