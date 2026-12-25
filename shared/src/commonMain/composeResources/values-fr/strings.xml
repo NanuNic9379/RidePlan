@@ -138,6 +138,7 @@
     <string name="route_err_network">Erreur réseau : les données routières n’ont pas été téléchargées.</string>
     <string name="route_err_checksum">Les données téléchargées ne correspondent pas à celles publiées : elles ont été supprimées.</string>
     <string name="route_err_no_space">Il n’y a pas assez d’espace libre sur le téléphone.</string>
+    <string name="route_err_no_space_numbers">Ce trajet nécessite %1$s d'espace libre, seuls %2$s sont libres.</string>
     <string name="route_err_no_route">Aucune route trouvée entre ces étapes.</string>
     <string name="route_err_engine">Le moteur d’itinéraire s’est arrêté. Réessaie ; si cela se répète, redémarre l’app.</string>
     <string name="route_err_engine_stops">Cette sortie a plus d’étapes qu’on ne peut en calculer d’un coup. Retire-en quelques-unes ou divise-la en deux sorties.</string>
