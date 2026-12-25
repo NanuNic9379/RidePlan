@@ -4004,5 +4004,5 @@
     <string name="ride_to_you_eta">~%1$d min</string>
     <string name="ride_to_you_hide">Ocultar en esta ruta</string>
     <string name="whats_new_1545_riding_to_you">Cuando un miembro del grupo navega hacia ti, el móvil te lo dice: una notificación y una ficha en el mapa con su nombre y lo que tarda, actualizadas a medida que se acerca. Él sabe que te avisan. Dos interruptores en Ajustes, Grupos y compartir.</string>
-    <string name="whats_new_1546_existing_groups">Rodar juntos ahora lista los grupos que ya tienes junto a «Grupo nuevo», para compartir otra ruta con los mismos amigos. En una ruta que ya tiene grupo, Cambiar la pasa a otro. Un interruptor en Ajustes, Grupos y compartir, «Ofrecer los grupos existentes», lo desactiva.</string>
+    <string name="whats_new_1548_existing_groups">Rodar juntos ahora lista los grupos que ya tienes junto a «Grupo nuevo», para compartir otra ruta con los mismos amigos. En una ruta que ya tiene grupo, Cambiar la pasa a otro. Un interruptor en Ajustes, Grupos y compartir, «Ofrecer los grupos existentes», lo desactiva.</string>
 </resources>
