@@ -2818,6 +2818,7 @@
     <string name="tank_sheet_title">Capacidad del depósito</string>
     <string name="tank_sheet_text">Hace falta para estimar cuántos km puedes recorrer. La encuentras en el manual de la moto.</string>
     <string name="tank_sheet_litres">Litros</string>
+    <string name="tank_sheet_gallons">Galones</string>
     <string name="tank_sheet_cancel">Cancelar</string>
     <string name="settings_syn_widget_fuel_hints">widget, combustible, consejo, pista, desconocido, depósito, repostaje, autonomía</string>
     <string name="whats_new_838_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>

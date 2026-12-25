@@ -2808,6 +2808,7 @@
     <string name="tank_sheet_title">Tank size</string>
     <string name="tank_sheet_text">Needed to estimate how far you can ride. You find it in the bike's manual.</string>
     <string name="tank_sheet_litres">Litres</string>
+    <string name="tank_sheet_gallons">Gallons</string>
     <string name="tank_sheet_cancel">Cancel</string>
     <string name="settings_syn_widget_fuel_hints">widget, fuel, hint, tip, unknown, tank, fill-up, range</string>
     <string name="whats_new_838_widgets">A RidePlan widget for your home screen. Add it from the launcher, pick what it shows (last ride, kilometres this week or month, next planned ride, bike odometer and service) and change it any time with a long press, Reconfigure. It only shows numbers and dates saved on your phone, never a place, and it is off until you turn on “Home screen widgets” in Settings, under “People and privacy”.</string>

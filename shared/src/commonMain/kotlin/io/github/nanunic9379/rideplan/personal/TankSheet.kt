@@ -30,6 +30,7 @@ import io.github.nanunic9379.rideplan.profile.parseDecimal
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.resources.tank_sheet_cancel
+import io.github.nanunic9379.rideplan.resources.tank_sheet_gallons
 import io.github.nanunic9379.rideplan.resources.tank_sheet_litres
 import io.github.nanunic9379.rideplan.resources.tank_sheet_text
 import io.github.nanunic9379.rideplan.resources.tank_sheet_title
@@ -66,7 +67,7 @@ fun TankSheet(initial: Double?, onSave: (Double) -> Unit, onDismiss: () -> Unit)
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(6) },
-                label = { Text(stringResource(Res.string.tank_sheet_litres)) },
+                label = { Text(stringResource(if (fuel == FuelUnits.US) Res.string.tank_sheet_gallons else Res.string.tank_sheet_litres)) },
                 suffix = { Text(fuel.tankSymbol) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

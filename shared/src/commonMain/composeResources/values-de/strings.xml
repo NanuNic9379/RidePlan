@@ -2807,6 +2807,7 @@
     <string name="tank_sheet_title">Tankgröße</string>
     <string name="tank_sheet_text">Wird gebraucht, um zu schätzen, wie weit du noch fahren kannst. Du findest sie in der Bedienungsanleitung des Motorrads.</string>
     <string name="tank_sheet_litres">Liter</string>
+    <string name="tank_sheet_gallons">Gallonen</string>
     <string name="tank_sheet_cancel">Abbrechen</string>
     <string name="settings_syn_widget_fuel_hints">Widget, Tank, Hinweis, Tipp, unbekannt, Tankgröße, Tankstopp, Reichweite</string>
     <string name="whats_new_838_widgets">Ein RidePlan-Widget für deinen Startbildschirm. Füge es im Launcher hinzu, wähle, was es zeigt (letzte Tour, Kilometer dieser Woche oder dieses Monats, nächste geplante Tour, Kilometerstand und Service des Motorrads) und ändere es jederzeit mit langem Drücken, Neu konfigurieren. Es zeigt nur Zahlen und Daten, die auf deinem Handy gespeichert sind, nie einen Ort, und ist aus, bis du in den Einstellungen unter „Menschen und Datenschutz“ „Widgets auf dem Startbildschirm“ einschaltest.</string>

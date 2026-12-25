@@ -420,10 +420,6 @@ object WidgetModels {
     }
 
     /**
-     * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
-     * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
-     */
-    /**
      * Why the fuel left is unknown and the one button that fixes it (#920): the title, the reason, the button. A 2x1 widget has
      * room for the action only, a 2x2 for a quiet link instead of the button; a 4x1 puts the reason next to the button.
      */
@@ -467,6 +463,10 @@ object WidgetModels {
     /** The height of the fuel buttons row, with its gap, in dp at font scale 1. */
     private const val BUTTON_ROW_DP = 44
 
+    /**
+     * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
+     * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
+     */
     internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int, insets: WidgetInsets = WidgetInsets.DEFAULT): Int {
         val f = fontScale.coerceAtLeast(1f)
         val header = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * f)

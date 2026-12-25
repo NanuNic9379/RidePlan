@@ -2818,6 +2818,7 @@
     <string name="tank_sheet_title">Capacité du réservoir</string>
     <string name="tank_sheet_text">Nécessaire pour estimer la distance que tu peux encore parcourir. Tu la trouves dans le manuel de la moto.</string>
     <string name="tank_sheet_litres">Litres</string>
+    <string name="tank_sheet_gallons">Gallons</string>
     <string name="tank_sheet_cancel">Annuler</string>
     <string name="settings_syn_widget_fuel_hints">widget, carburant, conseil, astuce, inconnu, réservoir, plein, autonomie</string>
     <string name="whats_new_838_widgets">Un widget RidePlan pour ton écran d’accueil. Ajoute-le depuis le lanceur, choisis ce qu’il montre (dernière sortie, kilomètres de la semaine ou du mois, prochaine sortie prévue, compteur et entretien de la moto) et change-le quand tu veux par un appui long, Reconfigurer. Il n’affiche que des chiffres et des dates enregistrés sur ton téléphone, jamais un lieu, et reste désactivé tant que tu n’actives pas « Widgets de l’écran d’accueil » dans les Réglages, sous « Personnes et confidentialité ».</string>
