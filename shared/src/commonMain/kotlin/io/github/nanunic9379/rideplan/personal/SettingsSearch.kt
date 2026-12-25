@@ -62,6 +62,12 @@ import io.github.nanunic9379.rideplan.resources.groups_setting_title
 import io.github.nanunic9379.rideplan.resources.member_details_setting_help
 import io.github.nanunic9379.rideplan.resources.member_details_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_member_details
+import io.github.nanunic9379.rideplan.resources.ride_to_you_notify_help
+import io.github.nanunic9379.rideplan.resources.ride_to_you_notify_title
+import io.github.nanunic9379.rideplan.resources.ride_to_you_tell_help
+import io.github.nanunic9379.rideplan.resources.ride_to_you_tell_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_ride_to_you_notify
+import io.github.nanunic9379.rideplan.resources.settings_syn_ride_to_you_tell
 import io.github.nanunic9379.rideplan.resources.settings_syn_groups
 import io.github.nanunic9379.rideplan.resources.group_link_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_group_link
@@ -573,6 +579,16 @@ object SettingEntries {
         toggle = switchOf({ it.memberDetails }) { copy(memberDetails = it) },
         available = { it?.roomShare != null },
     )
+    val RideToYouNotify = SettingEntry(
+        "ride_to_you_notify", SettingsSection.GROUPS, Res.string.ride_to_you_notify_title, Res.string.ride_to_you_notify_help, Res.string.settings_syn_ride_to_you_notify,
+        toggle = switchOf({ it.rideToYouNotify }) { copy(rideToYouNotify = it) },
+        available = { it?.roomShare != null },
+    )
+    val RideToYouTell = SettingEntry(
+        "ride_to_you_tell", SettingsSection.GROUPS, Res.string.ride_to_you_tell_title, Res.string.ride_to_you_tell_help, Res.string.settings_syn_ride_to_you_tell,
+        toggle = switchOf({ it.rideToYouTell }) { copy(rideToYouTell = it) },
+        available = { it?.roomShare != null },
+    )
     val GroupLink = SettingEntry(
         "group_link", SettingsSection.GROUPS, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
         toggle = switchOf({ it.groupLinkRenewal }) { copy(groupLinkRenewal = it) },
@@ -656,7 +672,7 @@ object SettingEntries {
         AutoRide, AutoRideKeepRoute, AutoRideRecognise, OdometerKm, TrackMode, TrackSessions, Lean, Trends, Report, MaintenanceNotices, BikeHistory, BikeFuelEstimate, BikeFuelReserveWidget, BikeFuelReserveNotice, RidesFilters,
         RawRide,
         // Groups and sharing
-        RoomShare, Groups, MemberDetails, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
+        RoomShare, Groups, MemberDetails, RideToYouNotify, RideToYouTell, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,
         GroupLink, GroupLinkAsk,
         // Privacy and backup
         ShareNickname, WidgetSummary, WidgetHide, WidgetFuelHints, LauncherShortcuts, Privacy, DeleteAll,

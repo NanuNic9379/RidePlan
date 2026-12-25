@@ -860,6 +860,18 @@ private fun MapScreen(
     val groupMembers = io.github.nanunic9379.rideplan.live.rememberGroupMembers(
         roomShare?.hub, mapGroups.map { it.groupId },
     ) { me ?: lastKnownPosition() }
+    // Group members riding to you (#967): a notification and a chip. Only the groups already listened to for the map
+    // (all of them with the Groups switch on, else the ride's own), and only with the switch on.
+    val rideToYouOn = store?.data?.settings?.rideToYouNotify != false && roomShare != null
+    val rideToYouGroups = when {
+        !rideToYouOn || rideGroups == null -> emptyList()
+        groupsOn -> rideGroups.all().map { it.groupId }
+        else -> listOfNotNull(rideGroupId)
+    }
+    val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
+        io.github.nanunic9379.rideplan.live.rememberGroupMembers(roomShare?.hub, rideToYouGroups), rideToYouOn, roomShare?.ridingNotices,
+    )
+    var ridingFocus by remember { mutableStateOf<String?>(null) }
     var groupsOpen by remember { mutableStateOf(false) }
     // The groups-on-map sheet counts who is sharing in every group, also those switched off on the map: those are
     // listened to only while the sheet is open, or it would say "Nobody sharing" about a group that has members (#966).
@@ -1022,6 +1034,9 @@ private fun MapScreen(
                 onTap = if (store?.data?.settings?.memberDetails != false) ({ id -> selectedMember = id }) else null,
             )
         }
+        val focusRider = ridingFocus?.let { rideToYou.points[it] }
+        val focusMe = me ?: lastKnownPosition()
+        if (focusRider != null && focusMe != null) io.github.nanunic9379.rideplan.live.RidingToYouLine(focusRider, focusMe)
         store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it, photoSpotPhotos, store.data.settings.photoSpotLinkedImages) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
         if (ride == null) store?.takeIf { it.data.settings.quickPlaces }?.let { SavedPlaceLayers(it.data.places) { pin -> selectedPin = pin } }
@@ -1030,6 +1045,29 @@ private fun MapScreen(
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
             .filter { it != null }
             .collect { p -> p?.let { centre = MapView(it.center.latitude, it.center.longitude, it.zoom) } }
+    }
+    // "Show on map" of the notification, and a tap on the chip: the map shows both riders, the line joins them (#967).
+    LaunchedEffect(Unit) {
+        io.github.nanunic9379.rideplan.live.RidingToYouBus.show.collect { key ->
+            if (key != null) { ridingFocus = key; io.github.nanunic9379.rideplan.live.RidingToYouBus.show.value = null }
+        }
+    }
+    val ridingNobody = rideToYou.snapshot.notices.isEmpty() && rideToYou.snapshot.chip == null
+    LaunchedEffect(ridingNobody) { if (ridingNobody) ridingFocus = null }
+    val ridingRiderAt = ridingFocus?.let { rideToYou.points[it] }
+    LaunchedEffect(ridingFocus, ridingRiderAt != null) {
+        val other = ridingRiderAt ?: return@LaunchedEffect
+        val mine = me ?: lastKnownPosition() ?: return@LaunchedEffect
+        state.animateCamera(
+            CameraUpdate(
+                center = Position(latitude = (other.lat + mine.lat) / 2, longitude = (other.lon + mine.lon) / 2),
+                zoom = io.github.nanunic9379.rideplan.live.RidingToYou.fitZoom(other.lat, other.lon, mine.lat, mine.lon),
+                bearing = state.cameraPosition.bearing,
+                pitch = state.cameraPosition.pitch,
+                padding = state.cameraPosition.padding,
+            ),
+            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 800.milliseconds },
+        )
     }
     // A tapped fuel bubble opens on its stations, at the zoom where each one has its pin.
     LaunchedEffect(fuelClusterTap) {
@@ -1747,6 +1785,12 @@ private fun MapScreen(
                     )
                 } else if (showFab && !picking && importActions != null) {
                     ImportFab(importActions, Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp))
+                }
+                rideToYou.snapshot.chip?.let { chip ->
+                    io.github.nanunic9379.rideplan.live.RidingToYouChip(
+                        chip, onTap = { ridingFocus = chip.key }, onHide = { rideToYou.hideChip(); ridingFocus = null },
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp, start = 12.dp, end = 12.dp),
+                    )
                 }
                 if (rides.choosingPhotoSpot) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium,

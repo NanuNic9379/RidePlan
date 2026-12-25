@@ -368,7 +368,7 @@ class LiveShareHub(
     fun arrived() = stopSharing(ShareStop.ARRIVED)
 
     /** A GPS fix from the navigation: sent when due and outside every private zone. */
-    fun onFix(fix: Fix, motion: RideMotion = MotionThresholds.of(fix.speedMps)) {
+    fun onFix(fix: Fix, motion: RideMotion = MotionThresholds.of(fix.speedMps), ridingTo: RidingTo? = null) {
         val current = status ?: return
         val positions = sending ?: return
         val now = clock()
@@ -392,12 +392,25 @@ class LiveShareHub(
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, areaOnly = schedule.areaOnly, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
         lastFix = fix
-        if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
+        lastRidingTo = ridingTo
+        if (out != null) {
+            val sent = withRidingTo(out, ridingTo)
+            scope.launch(sendContext) { runCatching { positions.send(sent) } }
+        }
     }
 
     private fun inZoneShare(): PrivateZoneShare = runCatching { source?.inZone?.invoke() }.getOrNull() ?: PrivateZoneShare.AREA
 
     private var lastFix: Fix? = null
+
+    /** The member the rider navigates to, as the last fix said (#967); sent along only when the rider lets them know. */
+    private var lastRidingTo: RidingTo? = null
+
+    /** Set by the app: false when the rider turned "Let the rider know I'm coming" off. Read at each position. */
+    var tellRiding: () -> Boolean = { true }
+
+    private fun withRidingTo(out: LiveFix, ridingTo: RidingTo?): LiveFix =
+        if (ridingTo != null && !schedule.inPrivateZone && runCatching { tellRiding() }.getOrDefault(true)) out.copy(ridingTo = ridingTo) else out
     private var lastAnswerMs: Long? = null
 
     /**
@@ -413,7 +426,7 @@ class LiveShareHub(
         lastAnswerMs?.let { if (now - it < PRESENCE_ANSWER_GAP_MS) return }
         // Fail closed like onFix: unreadable zones send nothing.
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
-        val out = schedule.now(fix, now, zones, inZone = inZoneShare()) ?: return
+        val out = schedule.now(fix, now, zones, inZone = inZoneShare())?.let { withRidingTo(it, lastRidingTo) } ?: return
         lastAnswerMs = now
         // Read again: the switch may have been turned off or the picture removed since sharing started (#892).
         val picture = currentPicture()

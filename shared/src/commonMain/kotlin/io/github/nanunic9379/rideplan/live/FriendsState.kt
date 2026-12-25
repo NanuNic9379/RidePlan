@@ -55,6 +55,8 @@ data class FriendView(
     val approximate: Boolean = false,
     /** Colours the marker by this instead of the nickname: a group of its own has one colour (#835). */
     val colorSeed: String? = null,
+    /** They navigate to you (#967); only fresh news counts, see [stale]. */
+    val ridingToMe: RidingToMe? = null,
 ) {
     /** One or two letters from the nickname, for a friend without a picture. */
     val initial: String get() = riderInitials(nickname)
@@ -158,6 +160,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
                 cruiseKmh = cruise[p.id]?.kmh(nowMs),
                 picture = pictures[p.id],
                 approximate = RoomSharePolicy.isApproximate(p.lat, p.lon, p.speedKmh),
+                ridingToMe = p.ridingToMe,
             )
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })
         val warnings = ArrayList<FriendWarning>()

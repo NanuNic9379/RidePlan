@@ -35,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 
 /**
@@ -654,7 +655,7 @@ class NavigationSession(
         followGuide(fix, u)
         applySaver()
         // Sharing stops at the finish (#199); the fix that reached it is not sent.
-        if (finished) sharing?.arrived() else sharing?.onFix(fix, rideMotion)
+        if (finished) sharing?.arrived() else sharing?.onFix(fix, rideMotion, ridingToMember(u))
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
     }
@@ -1070,6 +1071,17 @@ class NavigationSession(
             platform.reroute(rerouteBase, fix.point, update?.bearing ?: fix.bearing, GroupDetour.stops(d, planned.stops), options)
         }.getOrNull()
         return fresh?.takeIf { !it.straightLines && it.line.size >= 2 }
+    }
+
+    /** The member this rider is going to by "Go to this rider" (#967), with the time and distance left on that road; null otherwise. */
+    private fun ridingToMember(u: NavUpdate): io.github.nanunic9379.rideplan.live.RidingTo? {
+        val d = detour as? Detour.ToRider ?: return null
+        val id = io.github.nanunic9379.rideplan.live.RidingToYou.memberOf(d.id)
+        return io.github.nanunic9379.rideplan.live.RidingTo(
+            memberId = id,
+            etaSeconds = navigator.etaSecondsToFinish(u.alongM)?.takeIf { it.isFinite() && it >= 0 }?.roundToInt(),
+            distanceM = u.remainingM.takeIf { it.isFinite() && it >= 0 }?.roundToInt() ?: 0,
+        )
     }
 
     /** The planned route comes back; the next fix rejoins it (off it, a new road to the stops ahead). */
