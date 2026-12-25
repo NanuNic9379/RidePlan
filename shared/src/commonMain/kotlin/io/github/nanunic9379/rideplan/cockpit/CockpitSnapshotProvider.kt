@@ -73,6 +73,16 @@ object CockpitSnapshotProvider {
         return CockpitSnapshot(now, out)
     }
 
+    /**
+     * The Arrival (#940): time and distance for the same place, tonight's stop on a multi-day ride
+     * or the finish. Before, the time was to the stop and the distance to the finish.
+     */
+    internal fun etaInfo(u: NavUpdate, nav: NavInput): EtaInfo? {
+        val end = nav.dayEnd
+        if (end != null) return EtaInfo(end.seconds, end.pauseMinutes, (end.stop.along - u.alongM).coerceAtLeast(0.0))
+        return u.remainingSeconds?.let { EtaInfo(it, nav.pauseMinutes, u.remainingM) }
+    }
+
     private fun navigation(nav: NavInput, now: Long, put: (WidgetId, CockpitValue<Any>) -> Unit) {
         val u = nav.update ?: return
         // The time of the figures: when the last fix arrived. No fix time, no figure.
@@ -96,7 +106,7 @@ object CockpitSnapshotProvider {
         put(CockpitWidgets.RemainingTime, CockpitValue.of(u.remainingSeconds, CockpitSource.ROUTE, at, estimated = true))
         put(
             CockpitWidgets.Eta,
-            CockpitValue.of((nav.dayEnd?.seconds ?: u.remainingSeconds)?.let { EtaInfo(it, nav.dayEnd?.pauseMinutes ?: nav.pauseMinutes) }, CockpitSource.ROUTE, at, estimated = true),
+            CockpitValue.of(etaInfo(u, nav), CockpitSource.ROUTE, at, estimated = true),
         )
         nav.nextStop?.let { mark ->
             put(
