@@ -259,7 +259,7 @@ class Session(app: Application) : AndroidViewModel(app) {
             val settings = store?.data?.settings
             // One piece at a time (#955): the details are wanted only up to a window ahead of the rider.
             val lazy = settings?.lazyPieces != false && settings?.routeFirst != false
-            val ends = LazyPieces.pieceEnds(LazyPieces.stopKms(ride.track, ride.stops.map { it.point }), stretches.last().toKm)
+            val ends = LazyPieces.pieceEnds(LazyPieces.stopKms(ride.track, ride.stops.map { it.point }), stretches.lastOrNull()?.toKm ?: 0.0)
             val window: ((Double) -> Double)? = if (lazy) { progress -> LazyPieces.windowEndKm(progress, ends, prefetch = !metered() && charging()) } else null
             val free: (suspend (Double) -> Unit)? = if (lazy && settings?.freeRiddenPieces != false) { progress -> freeRidden(ride, progress) } else null
             if (settings?.autoRoadData != false) launch { along(stretches, position, roadData(ride), window, free) }
