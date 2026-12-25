@@ -171,6 +171,9 @@ object CrossArea {
     private const val OVERLAP_DETOUR_SHARE = 0.4
     const val MIN_OVERLAP_DETOUR_KM = 100.0
 
+    /** On land only: a shallow junction on the line gives way to a deep one that adds at most this much riding. */
+    private const val SHALLOW_SWAP_KM = 50.0
+
     /** A place deep inside two areas, and the piece of each outline it is on ([RoutingArea.ringOf]). */
     internal class Place(val at: LatLon, val ringA: Int, val ringB: Int)
 
@@ -195,6 +198,19 @@ object CrossArea {
 
     /** [through] with the work shared by a whole split ([budget]) and the answer "gave up" told from "no way". */
     internal fun search(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget): Way {
+        // Junctions on land first (#959): two areas that overlap only over the sea (eastern Germany and the
+        // Nordics meet in the Baltic) are no way across, another chain of areas may be. Only when none is
+        // found are the outlines alone trusted again, and the route search moves what it can.
+        // Far from the coast first (a small island off the coast is a port, not a junction), then
+        // anywhere on land.
+        for (margin in listOf(LAND_FAR_KM, LAND_MARGIN_KM)) {
+            val way = searchWith(areas, a, b, from, to, budget, margin)
+            if (way.steps != null || way.gaveUp) return way
+        }
+        return searchWith(areas, a, b, from, to, budget, 0.0)
+    }
+
+    private fun searchWith(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget, landKm: Double): Way {
         // No chain of areas touching each other leads from a to b: no search can find a way.
         if (!connected(areas, a, b)) return Way(null, false)
         val graph = neighbours(areas)
@@ -229,14 +245,18 @@ object CrossArea {
             val ringY = if (y.id == b.id) y.ringOf(to) else -2
             val here = distanceKm(at, to)
             val limit = maxOf(MIN_OVERLAP_DETOUR_KM, OVERLAP_DETOUR_SHARE * here)
-            val line = junction(x, y, at, to)?.takeIf { x.ringOf(it) == ringX && (ringY == -2 || y.ringOf(it) == ringY) }
-            val lineRing = line?.let(y::ringOf)
-            val others = deepOf(x, y)
+            val found = junction(x, y, at, to, landKm)?.takeIf { x.ringOf(it) == ringX && (ringY == -2 || y.ringOf(it) == ringY) }
+            // With the sea left out, a shallow place on the line gives way to a deep one near it, on the same piece too (#959).
+            // Only where leaving the sea out changed the answer: the place on the line that was deep is at sea.
+            val shallow = landKm > 0.0 && found != null && depth(x, y, found) < DEEP_KM && junction(x, y, at, to) != found
+            val lineRing = if (shallow) -3 else found?.let(y::ringOf)
+            val others = deepOf(x, y, landKm)
                 .filter { it.ringA == ringX && (ringY == -2 || it.ringB == ringY) && it.ringB != lineRing }
                 .filter { distanceKm(at, it.at) + distanceKm(it.at, to) - here <= limit }
                 .groupBy { it.ringB }
                 .values.map { g -> g.minBy { distanceKm(at, it.at) + distanceKm(it.at, to) }.at }
                 .sortedBy { distanceKm(at, it) + distanceKm(it, to) }
+            val line = found.takeUnless { shallow && others.any { distanceKm(at, it) + distanceKm(it, to) - here <= SHALLOW_SWAP_KM } }
             return (listOfNotNull(line) + others).also { met[key] = it }
         }
 
@@ -289,8 +309,9 @@ object CrossArea {
         val ringA = a.ringOf(around)
         val ringB = b.ringOf(around)
         val picked = ArrayList<LatLon>()
-        val candidates = deepOf(a, b)
-            .filter { it.ringA == ringA && it.ringB == ringB }
+        // The ring filter comes before the choice of margin: places far from the coast on another piece do not count.
+        val candidates = listOf(LAND_FAR_KM, LAND_MARGIN_KM, 0.0)
+            .firstNotNullOfOrNull { m -> deepOf(a, b, m).filter { it.ringA == ringA && it.ringB == ringB }.takeIf { it.isNotEmpty() } }.orEmpty()
             .map { it.at to distanceKm(around, it.at) }
             .filter { (_, d) -> d <= ALTERNATIVE_RADIUS_KM }
             .sortedBy { it.second }
@@ -332,10 +353,10 @@ object CrossArea {
     private var deepCache = DeepCache(emptyMap())
     private const val DEEP_CACHED = 400
 
-    private fun deepOf(x: RoutingArea, y: RoutingArea): List<Place> {
-        val key = listOf(x.id, x.release, y.id, y.release)
+    private fun deepOf(x: RoutingArea, y: RoutingArea, landKm: Double): List<Place> {
+        val key = listOf(x.id, x.release, y.id, y.release, landKm.toString())
         deepCache.of[key]?.let { return it }
-        val places = deepPlaces(x, y)
+        val places = deepPlaces(x, y, landKm)
         val old = deepCache.of
         deepCache = DeepCache((if (old.size >= DEEP_CACHED) emptyMap() else old) + (key to places))
         return places
@@ -412,7 +433,7 @@ object CrossArea {
      * Italy meets France in the Alps). Where the two overlap only in a thin band, with no place
      * that deep, the places at least [MIN_DEPTH_KM] inside both.
      */
-    internal fun deepPlaces(a: RoutingArea, b: RoutingArea): List<Place> {
+    internal fun deepPlaces(a: RoutingArea, b: RoutingArea, landKm: Double = 0.0): List<Place> {
         if (!boxesMeet(a, b)) return emptyList()
         val deep = LinkedHashMap<LatLon, Place>()
         val shallow = LinkedHashMap<LatLon, Place>()
@@ -433,7 +454,7 @@ object CrossArea {
                 val p = LatLon(south + (north - south) * (i + 0.5) / rows, west + (east - west) * (k + 0.5) / cols)
                 if (p in deep || p in shallow) continue
                 val d = depth(a, b, p)
-                if (d >= MIN_DEPTH_KM) (if (d >= DEEP_KM) deep else shallow)[p] = Place(p, a.ringOf(p), b.ringOf(p))
+                if (d >= MIN_DEPTH_KM && (landKm == 0.0 || onLand(p, landKm))) (if (d >= DEEP_KM) deep else shallow)[p] = Place(p, a.ringOf(p), b.ringOf(p))
             }
         }
         return (if (deep.isNotEmpty()) deep else shallow).values.toList()
@@ -453,14 +474,14 @@ object CrossArea {
      * a deep one costs at most [MAX_DETOUR_KM] more. Otherwise the deepest place found. Null when
      * the two areas have no overlap there at least [MIN_DEPTH_KM] deep.
      */
-    fun junction(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? {
+    fun junction(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, landKm: Double = 0.0): LatLon? {
         val km = distanceKm(from, to)
         val n = ceil(km / STEP_KM).toInt().coerceIn(1, MAX_SAMPLES)
         var best: LatLon? = null
         var bestDepth = 0.0
         for (i in 0..n) {
             val p = along(from, to, i.toDouble() / n, 0.0)
-            val d = depth(a, b, p)
+            val d = depth(a, b, p).takeIf { it < MIN_DEPTH_KM || landKm == 0.0 || onLand(p, landKm) } ?: 0.0
             if (d >= DEEP_KM) return p
             if (d >= MIN_DEPTH_KM && d > bestDepth) {
                 best = p
@@ -473,7 +494,7 @@ object CrossArea {
         var deepDetour = if (onLine != null) MAX_DETOUR_KM else Double.MAX_VALUE
         for (side in SIDE_KM) for (sign in listOf(1.0, -1.0)) for (i in 0..m) {
             val p = along(from, to, i.toDouble() / m, sign * side)
-            val d = depth(a, b, p)
+            val d = depth(a, b, p).takeIf { it < MIN_DEPTH_KM || landKm == 0.0 || onLand(p, landKm) } ?: 0.0
             if (d < MIN_DEPTH_KM) continue
             val detour = distanceKm(from, p) + distanceKm(p, to) - km
             if (d >= DEEP_KM) {
@@ -487,6 +508,26 @@ object CrossArea {
             }
         }
         return deep ?: best
+    }
+
+    /** A junction is on land when this far from the coast on every side: the country outlines are coarse (about 500 m). */
+    const val LAND_MARGIN_KM = 2.0
+
+    /** The first choice: a small island (Fehmarn, Rugen) is a port for a ferry, not a place to change area. */
+    const val LAND_FAR_KM = 8.0
+
+    /**
+     * Whether [p] is on land, with [marginKm] to spare on every side, by the country outlines
+     * ([Countries.named]): the outline of a routing area includes the sea next to the coast (#959).
+     */
+    internal fun onLand(p: LatLon, marginKm: Double = LAND_MARGIN_KM): Boolean {
+        val dLat = marginKm / KM_PER_DEG_LAT
+        val dLon = marginKm / (KM_PER_DEG_LON * cos(p.lat * PI / 180).coerceAtLeast(0.01))
+        return Countries.named(p) != null &&
+            Countries.named(LatLon(p.lat + dLat, p.lon)) != null &&
+            Countries.named(LatLon(p.lat - dLat, p.lon)) != null &&
+            Countries.named(LatLon(p.lat, p.lon + dLon)) != null &&
+            Countries.named(LatLon(p.lat, p.lon - dLon)) != null
     }
 
     /** How far [p] is inside both areas, in km: 0 when it is outside either. */
