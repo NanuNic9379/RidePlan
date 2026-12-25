@@ -286,4 +286,11 @@
     <string name="widget_task_inspection">Revisione</string>
     <string name="widget_task_insurance">Assicurazione</string>
     <string name="widget_task_road_tax">Bollo</string>
+    <string name="ride_to_you_channel">Piloti in arrivo da te</string>
+    <string name="ride_to_you_title">%1$s sta venendo da te · ~%2$d min</string>
+    <string name="ride_to_you_title_no_eta">%1$s sta venendo da te</string>
+    <string name="ride_to_you_text">A %1$s di distanza. Si aggiorna mentre si avvicina.</string>
+    <string name="ride_to_you_arrived">%1$s è arrivato</string>
+    <string name="ride_to_you_show">Mostra sulla mappa</string>
+    <string name="ride_to_you_mute">Silenzia per questo giro</string>
 </resources>

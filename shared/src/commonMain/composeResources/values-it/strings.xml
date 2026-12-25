@@ -3745,7 +3745,7 @@
     <string name="layers_ask_location">Chiedi di attivare la posizione</string>
     <string name="whats_new_1298_location_off">Posizione disattivata? Il pulsante della posizione ora te lo spiega e apre le impostazioni di posizione del telefono, poi centra la mappa al tuo ritorno. Se la posizione è negata per sempre, ti porta alle impostazioni dell’app. Puoi disattivarlo nei livelli della mappa.</string>
     <string name="tour_groups_title">Gruppi di amici</string>
-    <string name="tour_groups_text">Un gruppo ti fa vedere gli amici sulla mappa, anche senza un giro pianificato. In Tu, Gruppi, creane uno, dagli un nome e invita gli amici con un QR o un link; chi apre l'invito tocca Unisciti. Tocca un membro sulla mappa per vedere chi è, quanto è recente la sua posizione e quanto è lontano, poi Vai lì. Per uscire da più gruppi insieme, tieni premuto un gruppo: Annulla li riporta indietro. Si attiva in Impostazioni, Gruppi e condivisione, Gruppi.</string>
+    <string name="tour_groups_text">Un gruppo ti fa vedere gli amici sulla mappa, anche senza un giro pianificato. In Tu, Gruppi, creane uno, dagli un nome e invita gli amici con un QR o un link; chi apre l'invito tocca Unisciti. Tocca un membro sulla mappa per vedere chi è, quanto è recente la sua posizione e quanto è lontano, poi Vai lì. Per uscire da più gruppi insieme, tieni premuto un gruppo: Annulla li riporta indietro. Si attiva in Impostazioni, Gruppi e condivisione, Gruppi. Quando un membro va verso qualcuno, quella persona riceve una notifica e un chip sulla mappa con chi sta arrivando e quanto manca: due interruttori in Impostazioni, Gruppi e condivisione.</string>
     <string name="tour_fix_it_title">Sistemalo</string>
     <string name="tour_fix_it_text">Quando un giro arriva dopo il tramonto o fa freddo, la scheda del giro propone Sistemalo: parti prima, con i nuovi orari mostrati prima di confermare, oppure una lista di attrezzatura per il freddo. Se una variante più corta arriva con la luce, ne vedi prima la distanza, l'arrivo e cosa risolve. Annulla rimette il giro com'era. Ogni parte si spegne in Impostazioni, Pianificazione.</string>
     <string name="tour_ride_plan_title">Piano del giro e giorni</string>
@@ -3963,4 +3963,15 @@
     <string name="sheet_elevation">Dislivello %1$s · Quota massima %2$s</string>
     <string name="whats_new_1483_elevation">Dislivello e quota massima ora compaiono accanto a distanza e tempo del giro e nel testo che condividi. I dati del terreno arrivano in background mentre navighi: nessuna richiesta, nessuna barra. Tre interruttori in Impostazioni, Mappa e dati.</string>
     <string name="whats_new_1535_settings_pages">Le impostazioni ora sono in sette pagine: In sella, Pianificazione, Mappe e dati, Giri e moto, Gruppi e condivisione, Privacy e copia di sicurezza, Aspetto e lingua. Ogni pagina ha sezioni con il titolo, e le voci che cambi di rado stanno in un gruppo “Avanzate” chiuso. Non è stato tolto nulla, e ogni impostazione si trova con la ricerca in alto.</string>
+    <string name="ride_to_you_notify_title">Avvisami quando qualcuno viene da me</string>
+    <string name="ride_to_you_notify_help">Una notifica con chi sta arrivando e quanto manca.</string>
+    <string name="ride_to_you_tell_title">Fai sapere che sto arrivando</string>
+    <string name="ride_to_you_tell_help">Quando navighi verso un membro del gruppo, lui viene avvisato. Lo vede solo lui: la destinazione viaggia dentro il messaggio cifrato.</string>
+    <string name="settings_syn_ride_to_you_notify">viene da me, sta arrivando, notifica, tempo di arrivo, membro del gruppo, arrivo, chip</string>
+    <string name="settings_syn_ride_to_you_tell">avvisa, sto arrivando, tempo di arrivo, vai dal pilota, naviga verso un membro, notifica, gruppo</string>
+    <string name="ride_to_you_chip_one">%1$s sta venendo da te</string>
+    <string name="ride_to_you_chip_more">%1$s e altri %2$d stanno venendo da te</string>
+    <string name="ride_to_you_eta">~%1$d min</string>
+    <string name="ride_to_you_hide">Nascondi per questo giro</string>
+    <string name="whats_new_1545_riding_to_you">Quando un membro del gruppo naviga verso di te, il telefono te lo dice: una notifica e un chip sulla mappa con il suo nome e il tempo che gli serve, aggiornati mentre si avvicina. Lui sa che sei stato avvisato. Due interruttori in Impostazioni, Gruppi e condivisione.</string>
 </resources>

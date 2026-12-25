@@ -3764,7 +3764,7 @@
     <string name="layers_ask_location">Proposer d’activer la localisation</string>
     <string name="whats_new_1298_location_off">Localisation désactivée ? Le bouton de position l’explique maintenant et ouvre les réglages de localisation du téléphone, puis centre la carte à ton retour. Si la localisation est refusée définitivement, il mène aux paramètres de l’app. Tu peux le désactiver dans les couches de la carte.</string>
     <string name="tour_groups_title">Groupes d'amis</string>
-    <string name="tour_groups_text">Un groupe vous montre vos amis sur la carte, même sans balade planifiée. Dans Moi, Groupes, créez-en un, donnez-lui un nom et invitez vos amis avec un QR code ou un lien ; celui qui ouvre l'invitation touche Rejoindre. Touchez un membre sur la carte pour voir qui c'est, à quel point sa position est récente et à quelle distance il se trouve, puis Y aller. Pour quitter plusieurs groupes d'un coup, maintenez un groupe appuyé : Annuler les ramène. Vous activez les groupes dans Réglages, Groupes et partage, Groupes.</string>
+    <string name="tour_groups_text">Un groupe vous montre vos amis sur la carte, même sans balade planifiée. Dans Moi, Groupes, créez-en un, donnez-lui un nom et invitez vos amis avec un QR code ou un lien ; celui qui ouvre l'invitation touche Rejoindre. Touchez un membre sur la carte pour voir qui c'est, à quel point sa position est récente et à quelle distance il se trouve, puis Y aller. Pour quitter plusieurs groupes d'un coup, maintenez un groupe appuyé : Annuler les ramène. Vous activez les groupes dans Réglages, Groupes et partage, Groupes. Quand un membre roule vers quelqu’un, cette personne reçoit une notification et une pastille sur la carte avec qui arrive et dans combien de temps : deux commutateurs dans Réglages, Groupes et partage.</string>
     <string name="tour_fix_it_title">Corriger</string>
     <string name="tour_fix_it_text">Quand une balade arrive après le coucher du soleil ou traverse le froid, la fiche de la balade propose Corriger : partir plus tôt, avec les nouveaux horaires affichés avant de confirmer, ou une liste d'équipement pour le froid. Quand une variante plus courte arrive de jour, vous voyez d'abord sa distance, l'arrivée et ce qu'elle règle. Annuler remet la balade comme avant. Chaque partie se désactive dans Réglages, Planification.</string>
     <string name="tour_ride_plan_title">Plan du trajet et journées</string>
@@ -3982,4 +3982,15 @@
     <string name="sheet_elevation">Dénivelé %1$s · Altitude max. %2$s</string>
     <string name="whats_new_1483_elevation">Le dénivelé et l’altitude max. s’affichent maintenant à côté de la distance et de la durée du trajet, et dans le texte partagé. Les données du relief arrivent en arrière-plan pendant la navigation : sans demande ni barre de progression. Trois réglages dans Réglages, Carte et données.</string>
     <string name="whats_new_1535_settings_pages">Les réglages sont maintenant sur sept pages : En selle, Planification, Cartes et données, Sorties et moto, Groupes et partage, Confidentialité et sauvegarde, Apparence et langue. Chaque page a des sections titrées, et ce que vous changez rarement est dans un groupe « Avancé » fermé. Rien n’a été retiré, et chaque réglage se trouve avec la recherche en haut.</string>
+    <string name="ride_to_you_notify_title">Me prévenir quand quelqu’un vient vers moi</string>
+    <string name="ride_to_you_notify_help">Une notification disant qui arrive et dans combien de temps.</string>
+    <string name="ride_to_you_tell_title">Prévenir que j’arrive</string>
+    <string name="ride_to_you_tell_help">Quand vous naviguez vers un membre du groupe, il en est informé. Lui seul le voit : la destination voyage dans le message chiffré.</string>
+    <string name="settings_syn_ride_to_you_notify">vient vers moi, arrive, notification, durée, membre du groupe, arrivée, pastille</string>
+    <string name="settings_syn_ride_to_you_tell">prévenir, j’arrive, durée, aller vers le motard, naviguer vers un membre, notifier, groupe</string>
+    <string name="ride_to_you_chip_one">%1$s roule vers vous</string>
+    <string name="ride_to_you_chip_more">%1$s et %2$d autres roulent vers vous</string>
+    <string name="ride_to_you_eta">~%1$d min</string>
+    <string name="ride_to_you_hide">Masquer pour cette balade</string>
+    <string name="whats_new_1545_riding_to_you">Quand un membre du groupe navigue vers vous, votre téléphone vous le dit : une notification et une pastille sur la carte avec son nom et le temps qu’il lui faut, mises à jour à mesure qu’il approche. Il sait que vous êtes prévenu. Deux commutateurs dans Réglages, Groupes et partage.</string>
 </resources>

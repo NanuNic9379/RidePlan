@@ -134,4 +134,6 @@ class RoomShareActions(
     val request: suspend () -> Boolean,
     /** The hub that sends the positions; the platform feeds its fixes and shows its notice. */
     val hub: LiveShareHub,
+    /** Shows the riders who navigate to this rider as notifications (#967); null = no notifications on this platform. */
+    val ridingNotices: RidingNoticeActions? = null,
 )

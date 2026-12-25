@@ -287,4 +287,11 @@
     <string name="widget_task_inspection">Inspection</string>
     <string name="widget_task_insurance">Insurance</string>
     <string name="widget_task_road_tax">Road tax</string>
+    <string name="ride_to_you_channel">Riders coming to you</string>
+    <string name="ride_to_you_title">%1$s is riding to you · ~%2$d min</string>
+    <string name="ride_to_you_title_no_eta">%1$s is riding to you</string>
+    <string name="ride_to_you_text">%1$s away. Updates as they get closer.</string>
+    <string name="ride_to_you_arrived">%1$s has arrived</string>
+    <string name="ride_to_you_show">Show on map</string>
+    <string name="ride_to_you_mute">Mute for this ride</string>
 </resources>

@@ -594,6 +594,10 @@ data class AppSettings(
     val groupsOn: Boolean = false,
     /** A tap on a group member's or ride friend's marker opens their card with "Go there" (#863). On by default; off leaves the markers without taps. */
     val memberDetails: Boolean = true,
+    /** Tell me when a group member rides to me: a notification and a chip on the map (#967). */
+    val rideToYouNotify: Boolean = true,
+    /** Let the rider know I am coming when I navigate to a group member (#967). */
+    val rideToYouTell: Boolean = true,
     /** How long a new sharing in a room lasts unless the rider picks another (#617). */
     val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
     /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */

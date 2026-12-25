@@ -24,6 +24,8 @@ data class FriendPosition(
     val receivedAtMs: Long,
     val sequence: Long? = null,
     val nearby: Boolean = false,
+    /** This friend navigates to you (#967); null when not, or when it is for someone else. */
+    val ridingToMe: RidingToMe? = null,
 ) {
     val point: LatLon get() = LatLon(lat, lon)
 

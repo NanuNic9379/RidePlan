@@ -22,6 +22,8 @@ data class LiveFix(
     /** Course over ground in degrees (0 = north), null when unknown. */
     val headingDeg: Double? = null,
     val stopped: Boolean = false,
+    /** The member this rider is navigating to (#967); sent inside the encrypted message only. */
+    val ridingTo: RidingTo? = null,
 )
 
 /** A friend's position as received: already coarse (about 10 m, speed and heading in buckets). */
@@ -41,6 +43,8 @@ data class ReceivedPosition(
     val sentAt: Long,
     /** Heard over Bluetooth from a bike in range (#201), not from a relay. */
     val nearby: Boolean = false,
+    /** Set when this rider navigates to this phone's own rider (#967). */
+    val ridingToMe: RidingToMe? = null,
 ) {
     /**
      * The form the map and the group state use ([FriendsFeed]): [id] is the throwaway key,
@@ -48,7 +52,7 @@ data class ReceivedPosition(
      */
     fun toFriendPosition(receivedAtMs: Long): FriendPosition = FriendPosition(
         id = rider, nickname = nickname, lat = lat, lon = lon, speedKmh = speedKmh, stopped = stopped,
-        receivedAtMs = receivedAtMs, sequence = sequence, nearby = nearby,
+        receivedAtMs = receivedAtMs, sequence = sequence, nearby = nearby, ridingToMe = ridingToMe,
     )
 }
 
@@ -70,7 +74,18 @@ internal data class PositionPayload(
     @SerialName("st") val stopped: Boolean = false,
     /** Member tag ([LiveGroupKeys.sign] of [macMessage]); missing in positions of older app versions. */
     @SerialName("g") val tag: String? = null,
+    /** Riding to a member (#967): their id, the estimate in seconds and the distance in metres. Missing in older versions, which ignore it. */
+    @SerialName("rt") val rideTarget: String? = null,
+    @SerialName("re") val rideEtaS: Int? = null,
+    @SerialName("rd") val rideDistanceM: Int? = null,
+    /** Tag over [rideMacMessage]; apart from [tag] so that older versions still check their own tag unchanged. */
+    @SerialName("rg") val rideTag: String? = null,
 ) {
+    /** What [rideTag] covers: the target and the figures, tied to this very message. */
+    fun rideMacMessage(): ByteArray =
+        listOf("ride", version, pubkey, sequence, sentAt, rideTarget ?: "-", rideEtaS ?: "-", rideDistanceM ?: "-")
+            .joinToString("|").encodeToByteArray()
+
     /** What the tag covers: everything a follower could otherwise change or invent, with a label so no other message type fits. */
     fun macMessage(): ByteArray =
         listOf("pos", version, pubkey, nickname, sequence, sentAt, lat, lon, speedBucket ?: "-", headingSector ?: "-", if (stopped) 1 else 0)
@@ -161,7 +176,12 @@ internal class PositionCodec(
             headingSector = fix.headingDeg?.takeIf { it.isFinite() }?.let(::headingSector),
             stopped = fix.stopped,
         )
-        val signed = payload.copy(tag = keys.sign(payload.macMessage()))
+        var signed = payload.copy(tag = keys.sign(payload.macMessage()))
+        // Only a member can sign, and only a signed target is believed (#967): a follower cannot make a notice for someone.
+        fix.ridingTo?.takeIf { RidingToYou.isMemberId(it.memberId) }?.let { r ->
+            val withRide = signed.copy(rideTarget = r.memberId, rideEtaS = r.etaSeconds, rideDistanceM = r.distanceM)
+            signed = withRide.copy(rideTag = keys.sign(withRide.rideMacMessage()))
+        }
         val content = Nip44.encrypt(json.encodeToString(PositionPayload.serializer(), signed), keys.conversationKey)
         val topic = keys.topic(LiveGroupKeys.windowOf(now))
         return key.sign(NostrDraft(KIND, listOf(listOf("t", topic)), content), now)
@@ -204,7 +224,17 @@ internal class PositionCodec(
             stopped = p.stopped,
             sequence = p.sequence,
             sentAt = p.sentAt,
+            ridingToMe = ridingToMe(p),
         )
+    }
+
+    /** The "riding to you" of [p] when it is for this phone's rider and signed by a member; never a reason to drop the position. */
+    private fun ridingToMe(p: PositionPayload): RidingToMe? {
+        val target = p.rideTarget ?: return null
+        val tag = p.rideTag ?: return null
+        if (!RidingToYou.forMe(target, key.pubkey)) return null
+        if (!keys.canWrite || !keys.verifies(p.rideMacMessage(), tag)) return null
+        return RidingToYou.sane(p.rideEtaS, p.rideDistanceM)
     }
 
     companion object {

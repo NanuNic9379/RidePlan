@@ -286,4 +286,11 @@
     <string name="widget_task_inspection">Hauptuntersuchung</string>
     <string name="widget_task_insurance">Versicherung</string>
     <string name="widget_task_road_tax">Kfz-Steuer</string>
+    <string name="ride_to_you_channel">Fahrer auf dem Weg zu dir</string>
+    <string name="ride_to_you_title">%1$s fährt zu dir · ~%2$d Min.</string>
+    <string name="ride_to_you_title_no_eta">%1$s fährt zu dir</string>
+    <string name="ride_to_you_text">%1$s entfernt. Wird aktualisiert, je näher er kommt.</string>
+    <string name="ride_to_you_arrived">%1$s ist angekommen</string>
+    <string name="ride_to_you_show">Auf der Karte zeigen</string>
+    <string name="ride_to_you_mute">Für diese Fahrt stummschalten</string>
 </resources>

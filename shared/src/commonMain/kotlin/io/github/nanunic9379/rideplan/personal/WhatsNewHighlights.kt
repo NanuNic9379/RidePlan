@@ -98,6 +98,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
 import io.github.nanunic9379.rideplan.resources.whats_new_1464_channel_in_auto
 import io.github.nanunic9379.rideplan.resources.whats_new_1483_elevation
 import io.github.nanunic9379.rideplan.resources.whats_new_1535_settings_pages
+import io.github.nanunic9379.rideplan.resources.whats_new_1545_riding_to_you
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -618,6 +619,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1535,
             listOf(Highlight(AppIcons.Settings, Res.string.whats_new_1535_settings_pages)),
+        ),
+        // A group member who navigates to you is announced: a notification and a chip with name and time, two switches (#967).
+        WhatsNewRelease(
+            1545,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_1545_riding_to_you)),
         ),
     )
 

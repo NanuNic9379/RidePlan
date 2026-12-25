@@ -3764,7 +3764,7 @@
     <string name="layers_ask_location">Pedir que se active la ubicación</string>
     <string name="whats_new_1298_location_off">¿Ubicación desactivada? El botón de ubicación ahora lo explica y abre los ajustes de ubicación del teléfono; al volver, centra el mapa. Si la ubicación está denegada para siempre, te lleva a los ajustes de la app. Puedes desactivarlo en las capas del mapa.</string>
     <string name="tour_groups_title">Grupos de amigos</string>
-    <string name="tour_groups_text">Un grupo te muestra a tus amigos en el mapa, aunque no haya una ruta planificada. En Tú, Grupos, crea uno, ponle nombre e invita a tus amigos con un código QR o un enlace; quien abre la invitación toca Unirme. Toca un miembro en el mapa para ver quién es, lo reciente que es su posición y a qué distancia está, y luego Ir allí. Para salir de varios grupos a la vez, mantén pulsado un grupo: Deshacer los devuelve. Los activas en Ajustes, Grupos y compartir, Grupos.</string>
+    <string name="tour_groups_text">Un grupo te muestra a tus amigos en el mapa, aunque no haya una ruta planificada. En Tú, Grupos, crea uno, ponle nombre e invita a tus amigos con un código QR o un enlace; quien abre la invitación toca Unirme. Toca un miembro en el mapa para ver quién es, lo reciente que es su posición y a qué distancia está, y luego Ir allí. Para salir de varios grupos a la vez, mantén pulsado un grupo: Deshacer los devuelve. Los activas en Ajustes, Grupos y compartir, Grupos. Cuando un miembro va hacia alguien, esa persona recibe una notificación y una ficha en el mapa con quién viene y cuánto tarda: dos interruptores en Ajustes, Grupos y compartir.</string>
     <string name="tour_fix_it_title">Arreglarlo</string>
     <string name="tour_fix_it_text">Cuando una ruta llega después de la puesta de sol o pasa por el frío, la hoja de la ruta ofrece Arreglarlo: salir antes, con los nuevos horarios a la vista antes de confirmar, o una lista de equipo para el frío. Si una variante más corta llega con luz, ves antes su distancia, la llegada y lo que resuelve. Deshacer deja la ruta como estaba. Cada parte se apaga en Ajustes, Planificación.</string>
     <string name="tour_ride_plan_title">Plan del recorrido y días</string>
@@ -3982,4 +3982,15 @@
     <string name="sheet_elevation">Desnivel %1$s · Altitud máxima %2$s</string>
     <string name="whats_new_1483_elevation">El desnivel y la altitud máxima ahora aparecen junto a la distancia y el tiempo de la ruta, y en el texto que compartes. Los datos del terreno llegan en segundo plano mientras navegas: sin avisos ni barra de progreso. Tres interruptores en Ajustes, Mapa y datos.</string>
     <string name="whats_new_1535_settings_pages">Los ajustes ahora están en siete páginas: En ruta, Planificación, Mapas y datos, Rutas y moto, Grupos y compartir, Privacidad y copia de seguridad, y Aspecto e idioma. Cada página tiene secciones con título, y lo que cambias poco está en un grupo «Avanzado» cerrado. No se ha quitado nada, y cada ajuste se encuentra con la búsqueda de arriba.</string>
+    <string name="ride_to_you_notify_title">Avisarme cuando alguien venga hacia mí</string>
+    <string name="ride_to_you_notify_help">Una notificación con quién viene y cuánto tarda.</string>
+    <string name="ride_to_you_tell_title">Avisar de que voy</string>
+    <string name="ride_to_you_tell_help">Cuando navegas hacia un miembro del grupo, se le avisa. Solo él lo ve: el destino viaja dentro del mensaje cifrado.</string>
+    <string name="settings_syn_ride_to_you_notify">viene hacia mí, llega, notificación, tiempo, miembro del grupo, llegada, ficha</string>
+    <string name="settings_syn_ride_to_you_tell">avisar, voy, tiempo, ir hacia el motorista, navegar a un miembro, notificar, grupo</string>
+    <string name="ride_to_you_chip_one">%1$s va hacia ti</string>
+    <string name="ride_to_you_chip_more">%1$s y %2$d más van hacia ti</string>
+    <string name="ride_to_you_eta">~%1$d min</string>
+    <string name="ride_to_you_hide">Ocultar en esta ruta</string>
+    <string name="whats_new_1545_riding_to_you">Cuando un miembro del grupo navega hacia ti, el móvil te lo dice: una notificación y una ficha en el mapa con su nombre y lo que tarda, actualizadas a medida que se acerca. Él sabe que te avisan. Dos interruptores en Ajustes, Grupos y compartir.</string>
 </resources>

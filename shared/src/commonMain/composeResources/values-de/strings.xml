@@ -3745,7 +3745,7 @@
     <string name="layers_ask_location">Zum Einschalten des Standorts auffordern</string>
     <string name="whats_new_1298_location_off">Standort aus? Die Standort-Taste erklärt es jetzt und öffnet die Standorteinstellungen des Telefons, danach zentriert sich die Karte, sobald du zurück bist. Ist der Standort dauerhaft nicht erlaubt, führt sie zu den App-Einstellungen. Du kannst das in den Kartenebenen ausschalten.</string>
     <string name="tour_groups_title">Freundesgruppen</string>
-    <string name="tour_groups_text">Eine Gruppe zeigt dir deine Freunde auf der Karte, auch ohne geplante Tour. Erstelle unter Du, Gruppen eine, gib ihr einen Namen und lade Freunde per QR-Code oder Link ein; wer die Einladung öffnet, tippt auf Beitreten. Tippe auf der Karte auf ein Mitglied, um zu sehen, wer es ist, wie aktuell die Position ist und wie weit es entfernt ist, dann auf Hinfahren. Um mehrere Gruppen auf einmal zu verlassen, halte eine Gruppe gedrückt: Rückgängig holt sie zurück. Gruppen schaltest du in den Einstellungen unter Gruppen und Teilen, Gruppen, ein.</string>
+    <string name="tour_groups_text">Eine Gruppe zeigt dir deine Freunde auf der Karte, auch ohne geplante Tour. Erstelle unter Du, Gruppen eine, gib ihr einen Namen und lade Freunde per QR-Code oder Link ein; wer die Einladung öffnet, tippt auf Beitreten. Tippe auf der Karte auf ein Mitglied, um zu sehen, wer es ist, wie aktuell die Position ist und wie weit es entfernt ist, dann auf Hinfahren. Um mehrere Gruppen auf einmal zu verlassen, halte eine Gruppe gedrückt: Rückgängig holt sie zurück. Gruppen schaltest du in den Einstellungen unter Gruppen und Teilen, Gruppen, ein. Wenn ein Mitglied zu jemandem fährt, bekommt diese Person eine Benachrichtigung und einen Chip auf der Karte mit Name und Dauer: zwei Schalter unter Einstellungen, Gruppen und Teilen.</string>
     <string name="tour_fix_it_title">Beheben</string>
     <string name="tour_fix_it_text">Kommt eine Tour nach Sonnenuntergang an oder gerät sie in die Kälte, bietet das Tourenblatt Beheben an: früher losfahren, mit den neuen Zeiten vor der Bestätigung, oder eine Ausrüstungsliste für die Kälte. Kommt eine kürzere Variante noch im Hellen an, siehst du zuerst ihre Strecke, die Ankunft und was sie löst. Rückgängig stellt die Tour wieder her. Jeder Teil lässt sich in den Einstellungen unter Planung ausschalten.</string>
     <string name="tour_ride_plan_title">Tourenplan und Tage</string>
@@ -3963,4 +3963,15 @@
     <string name="sheet_elevation">Höhenmeter %1$s · Höchster Punkt %2$s</string>
     <string name="whats_new_1483_elevation">Höhenmeter und höchster Punkt erscheinen jetzt neben Entfernung und Zeit einer Tour und im geteilten Text. Die Geländedaten kommen im Hintergrund, während du navigierst: ohne Rückfrage, ohne Fortschrittsbalken. Drei Schalter unter Einstellungen, Karte und Daten.</string>
     <string name="whats_new_1535_settings_pages">Die Einstellungen sind jetzt auf sieben Seiten verteilt: Unterwegs, Planung, Karten und Daten, Fahrten und Motorrad, Gruppen und Teilen, Datenschutz und Sicherung sowie Aussehen und Sprache. Jede Seite hat Abschnitte mit Überschrift, und was du selten änderst, liegt in einer geschlossenen Gruppe „Erweitert“. Nichts wurde entfernt, und jede Einstellung findest du über die Suche oben.</string>
+    <string name="ride_to_you_notify_title">Sag mir, wenn jemand zu mir fährt</string>
+    <string name="ride_to_you_notify_help">Eine Benachrichtigung, wer kommt und wie lange es dauert.</string>
+    <string name="ride_to_you_tell_title">Dem Fahrer sagen, dass ich komme</string>
+    <string name="ride_to_you_tell_help">Wenn du zu einem Gruppenmitglied navigierst, erfährt es das. Nur es sieht es: Das Ziel steckt in der verschlüsselten Nachricht.</string>
+    <string name="settings_syn_ride_to_you_notify">fährt zu mir, kommt zu mir, benachrichtigung, ankunftszeit, gruppenmitglied, ankunft, chip</string>
+    <string name="settings_syn_ride_to_you_tell">sagen, ich komme, ankunftszeit, zum fahrer fahren, zu mitglied navigieren, benachrichtigen, gruppe</string>
+    <string name="ride_to_you_chip_one">%1$s fährt zu dir</string>
+    <string name="ride_to_you_chip_more">%1$s und %2$d weitere fahren zu dir</string>
+    <string name="ride_to_you_eta">~%1$d Min.</string>
+    <string name="ride_to_you_hide">Für diese Fahrt ausblenden</string>
+    <string name="whats_new_1545_riding_to_you">Wenn ein Gruppenmitglied zu dir navigiert, sagt dir dein Handy das jetzt: eine Benachrichtigung und ein Chip auf der Karte mit Name und Dauer, aktualisiert, je näher er kommt. Er weiß, dass du es erfährst. Zwei Schalter unter Einstellungen, Gruppen und Teilen.</string>
 </resources>
