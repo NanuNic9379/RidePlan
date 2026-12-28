@@ -1963,7 +1963,9 @@ class MainActivity : ComponentActivity() {
             if (options == fast) return
             val base = withContext(Dispatchers.Default) {
                 val job = coroutineContext.job
-                runCatching { router.route(ride, data, fast, instructions = false, cancelled = { !job.isActive || rides.navigating }) }.getOrNull()
+                // Given up as soon as nobody can see it: the engine is one, and the next ride waits for it.
+                val useless = { !job.isActive || rides.navigating || rides.ride?.route !== shown.route }
+                runCatching { router.route(ride, data, fast, instructions = false, cancelled = useless) }.getOrNull()
             } ?: return
             // Never under a navigation: a new ride object would start it again.
             // The ride may have got a name or a day meanwhile: what counts is that its road is still this one.
