@@ -47,7 +47,13 @@ import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.resources.stop_edit_earlier
 import io.github.nanunic9379.rideplan.resources.stop_edit_later
 import io.github.nanunic9379.rideplan.resources.stop_edit_remove
+import io.github.nanunic9379.rideplan.resources.stop_edit_ride_through
+import io.github.nanunic9379.rideplan.resources.stop_edit_ride_through_hint
+import io.github.nanunic9379.rideplan.resources.stop_edit_ride_through_point_hint
+import io.github.nanunic9379.rideplan.resources.stop_edit_stop_here
+import io.github.nanunic9379.rideplan.resources.stop_edit_stop_here_hint
 import io.github.nanunic9379.rideplan.resources.stop_edit_title
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
@@ -200,6 +206,8 @@ fun StopToolbar(
     modifier: Modifier = Modifier,
     /** Takes back the last stop edit (#104); null when there is nothing to undo. */
     onUndo: (() -> Unit)? = null,
+    /** "Stop here" (true) or "Ride through" (false), for the stops in between (#1002). */
+    onStopHere: ((index: Int, stop: Boolean) -> Unit)? = null,
     /** While planning (#33) any stop can go; on a saved ride start and finish stay. */
     canRemove: Boolean = ride.canRemoveStop,
 ) {
@@ -208,6 +216,24 @@ fun StopToolbar(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.stop_edit_title, index + 1, ride.stops.size), style = MaterialTheme.typography.titleSmall)
             stop.name?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if (onStopHere != null && ride.canRideThrough(index)) {
+                val stops = stop.kind == Stop.Kind.STOP
+                ChoiceGrid(
+                    listOf(stringResource(Res.string.stop_edit_stop_here), stringResource(Res.string.stop_edit_ride_through)),
+                    selected = if (stops) 0 else 1,
+                    minCellHeight = Touch.Glove,
+                ) { onStopHere(index, it == 0) }
+                Text(
+                    stringResource(
+                        when {
+                            stops -> Res.string.stop_edit_stop_here_hint
+                            stop.kind == Stop.Kind.PASS -> Res.string.stop_edit_ride_through_hint
+                            else -> Res.string.stop_edit_ride_through_point_hint
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             // Wrap rather than clip with large text (#118).
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(

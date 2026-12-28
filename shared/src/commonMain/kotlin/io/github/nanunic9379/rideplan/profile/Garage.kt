@@ -621,6 +621,10 @@ data class AppSettings(
     val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
+    /** By a stop but not on its point, go on to the next one after a countdown (#1001). */
+    val autoNextStop: Boolean = true,
+    /** Seconds of that countdown: one of [NEXT_STOP_WAITS]. */
+    val nextStopWaitS: Int = 60,
     /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */
     val pictureInPicture: Boolean = true,
     /** Warnings before tight hairpins during navigation. */
@@ -793,3 +797,9 @@ enum class VoiceButton { OFF, DOUBLE, SINGLE }
 fun Units.of(km: Double): Double = if (this == Units.MILES) km * KM_TO_MILES else km
 
 private const val KM_TO_MILES = 1 / MILE_KM
+
+/** The waits by a stop a rider can choose, in seconds (#1001). */
+val NEXT_STOP_WAITS = listOf(30, 60, 90, 120)
+
+/** The chosen wait; a value from elsewhere counts as the usual minute. */
+val AppSettings.nextStopWait: Int get() = nextStopWaitS.takeIf { it in NEXT_STOP_WAITS } ?: 60

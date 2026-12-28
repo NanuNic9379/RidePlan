@@ -70,6 +70,7 @@ import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.WelcomeScreen
 import io.github.nanunic9379.rideplan.personal.withTankLitres
 import io.github.nanunic9379.rideplan.personal.LocalUnits
+import io.github.nanunic9379.rideplan.profile.nextStopWait
 import io.github.nanunic9379.rideplan.resources.pin_fuel
 import io.github.nanunic9379.rideplan.resources.pin_charging
 import io.github.nanunic9379.rideplan.resources.pin_viewpoint
@@ -145,6 +146,7 @@ import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
 import io.github.nanunic9379.rideplan.ride.stopsEditable
 import io.github.nanunic9379.rideplan.ride.withStopAdded
+import io.github.nanunic9379.rideplan.ride.withStopHere
 import io.github.nanunic9379.rideplan.ride.withStopMoved
 import io.github.nanunic9379.rideplan.ride.withStopRemoved
 import io.github.nanunic9379.rideplan.ride.withStopReordered
@@ -648,6 +650,8 @@ fun App(
                         roadNotes = routeActions?.roadNotes,
                         breakReminderMinutes = settings?.breakReminderMinutes ?: 120,
                         autoRecenter = settings?.autoRecenter ?: true,
+                        autoNextStop = settings?.autoNextStop ?: true,
+                        nextStopWaitS = settings?.nextStopWait ?: 60,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
                         ztlVehicle = store?.data?.bikeFor(ride).ztlVehicle,
@@ -1262,7 +1266,7 @@ private fun MapScreen(
         val fresh = change(old)
         if (fresh == old) return
         rides.plan = fresh
-        if (fresh.points != old.points) routeActions?.editStops?.invoke(fresh.ride())
+        if (fresh.stops != old.stops) routeActions?.editStops?.invoke(fresh.ride())
     }
     val addStop: ((LatLon) -> Unit)? = when {
             rides.choosingPhotoSpot -> null
@@ -1791,6 +1795,9 @@ private fun MapScreen(
                             if (plan != null) replan { it.withReordered(from, to) } else edit { it.withStopReordered(from, to) }
                         },
                         onRemove = { i -> removeStop(i) },
+                        onStopHere = { i, stop ->
+                            if (plan != null) replan { it.withStopHere(i, stop) } else edit { it.withStopHere(i, stop) }
+                        },
                         onUndo = if (plan == null && stopUndo.canUndo) ({ undoStopEdit() }) else null,
                         onDone = { selected = null },
                         // While planning the toolbar goes under the top bar and the mode chips.

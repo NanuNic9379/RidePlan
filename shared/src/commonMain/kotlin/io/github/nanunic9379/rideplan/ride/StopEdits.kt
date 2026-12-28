@@ -42,6 +42,23 @@ fun Ride.withStopMoved(index: Int, point: LatLon): Ride {
     return copy(stops = fresh).unrouted()
 }
 
+/** "Stop here" or "Ride through" can be chosen for [index] (#1002): not for start, finish, a planned stop or an overnight one. */
+fun Ride.canRideThrough(index: Int): Boolean =
+    index in 1 until stops.lastIndex && stops[index].plan == null && !stops[index].overnight
+
+/** Whether the ride stops at [index] or only passes there (#1002): by the town when the stop has a name, else on the exact point. */
+fun Ride.withStopHere(index: Int, stop: Boolean): Ride {
+    if (!stopsEditable || !canRideThrough(index) || (stops[index].kind == Stop.Kind.STOP) == stop) return this
+    val old = stops[index]
+    return copy(stops = stops.toMutableList().also { it[index] = old.copy(kind = old.kindFor(stop)) }).unrouted()
+}
+
+internal fun Stop.kindFor(stop: Boolean): Stop.Kind = when {
+    stop -> Stop.Kind.STOP
+    name != null -> Stop.Kind.PASS
+    else -> Stop.Kind.VIA
+}
+
 /** Removes stop [index], as long as start and finish remain. */
 fun Ride.withStopRemoved(index: Int): Ride {
     if (!stopsEditable || !canRemoveStop || index !in stops.indices) return this

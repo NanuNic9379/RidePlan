@@ -183,6 +183,8 @@ import io.github.nanunic9379.rideplan.resources.nav_say_continue
 import io.github.nanunic9379.rideplan.resources.nav_say_finish
 import io.github.nanunic9379.rideplan.resources.nav_say_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_say_in
+import io.github.nanunic9379.rideplan.resources.near_stop_say
+import io.github.nanunic9379.rideplan.resources.near_stop_say_unnamed
 import io.github.nanunic9379.rideplan.resources.nav_low_range_add
 import io.github.nanunic9379.rideplan.resources.nav_low_range_refueled
 import io.github.nanunic9379.rideplan.resources.nav_low_range_say
@@ -221,6 +223,7 @@ import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.lineJson
+import io.github.nanunic9379.rideplan.ride.linesJson
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import io.github.nanunic9379.rideplan.route.FuelAlong
@@ -424,6 +427,9 @@ fun NavigationScreen(
     onDayDone: ((Int) -> Unit)? = null,
     /** The ride was not ridden yet (#988), see [Navigator]. Read when navigation starts. */
     notBegun: Boolean = false,
+    /** Setting "Go on to the next stop by itself" (#1001). */
+    autoNextStop: Boolean = true,
+    nextStopWaitS: Int = 60,
     /** Enough of the ride was ridden to call it begun (#988). */
     onBegun: () -> Unit = {},
     /** The road is the one the group of [savedId] rides; false on the way to its start, to a member, or home (#990). */
@@ -466,6 +472,8 @@ fun NavigationScreen(
             shareId = savedId,
             batterySaver = batterySaver,
             notBegun = notBegun,
+            autoNextStop = autoNextStop,
+            nextStopWaitS = nextStopWaitS,
             onBegun = { latestBegun() },
         )
     }
@@ -708,7 +716,7 @@ fun NavigationScreen(
         ),
     ) {
         ZtlZonesLayer(allZtl, ztlVehicle)
-        NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
+        NavLayers(session.ride, session.navigator.route.line, session.riddenBefore, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
         AverageSpeedLayer(averageSpeed)
         SpeedCameraLayer(cameras)
@@ -945,6 +953,13 @@ fun NavigationScreen(
                 topInset = bannerBottom,
                 zones = rideZones,
             )
+            if (autoNextStop) LaunchedEffect(session) { while (true) { delay(1000); session.checkNearStop() } }
+            if (rideOn) session.nearStop?.let { near ->
+                NearStopCard(
+                    near, onNotYet = session::keepNearStop, onGo = session::leaveNearStop,
+                    modifier = Modifier.align(Alignment.BottomStart).then(panel).padding(bottom = RideDisplayControlsHeight + 8.dp),
+                )
+            }
             if (rideOn && reportCapture != null) ReportOverlay(reportCapture, RideDisplayControlsHeight)
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
             if (rideOn && friends != null && friends.friends.isNotEmpty()) FriendEdgeIndicators(
@@ -1379,24 +1394,38 @@ suspend fun emergencyTexts() = EmergencyTexts(
 
 /** Road, stops and your position. */
 @Composable
-private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
-    // The whole road is drawn once in the "ridden" colour; only the part still ahead is redrawn on
-    // top as the rider moves, in steps small enough to stay hidden under the position dot, and
-    // built off the main thread so long rides do not drop frames.
+private fun NavLayers(ride: Ride, line: RouteLine, before: RiddenBefore, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
+    // The whole road is drawn once in the "ridden" colour, and the road still to ride over it, in two
+    // parts (#1003): the next kilometres, a short line that follows the rider closely, and the rest, built
+    // off the main thread and only now and then so long rides do not drop frames.
     val all = remember(line) { GeoJsonData.JsonString(line.points.lineGeoJson()) }
-    val step by remember(line) { derivedStateOf { (pose.alongM / PROGRESS_STEP_M).toLong() } }
-    val ahead by produceState(all, line, step) {
+    val built by produceState<RoadAhead?>(null, line, before) { value = withContext(Dispatchers.Default) { RoadAhead(line, before) } }
+    // The state keeps the old value for a moment after a new route.
+    val road = built?.takeIf { it.line === line }
+    val step by remember(line) { derivedStateOf { (pose.alongM / FAR_STEP_M).toLong() } }
+    val farBuilt by produceState<FarRoad?>(null, line, road, step) {
+        val rider = step * FAR_STEP_M
+        val from = rider + NEAR_ROAD_M
         value = withContext(Dispatchers.Default) {
-            GeoJsonData.JsonString(remainingRoute(line, step * PROGRESS_STEP_M).lineGeoJson())
+            val pieces = road?.pieces(from, line.length, rider, rider + FAR_STEP_M) ?: listOf(line.between(from, line.length)).filter { it.size >= 2 }
+            FarRoad(line, from, GeoJsonData.JsonString(linesJson(pieces)))
         }
     }
+    val far = farBuilt?.takeIf { it.line === line } ?: remember(line) { FarRoad(line, pose.alongM + NEAR_ROAD_M, all) }
+    val nearStep by remember(line) { derivedStateOf { (pose.alongM / NEAR_STEP_M).toLong() } }
+    val nearData = remember(far, road, nearStep) {
+        val at = pose.alongM
+        GeoJsonData.JsonString(linesJson(road?.pieces(at, far.fromM, at) ?: listOf(line.between(at, far.fromM)).filter { it.size >= 2 }))
+    }
     val ridden = rememberGeoJsonSource(all)
-    val remaining = rememberGeoJsonSource(ahead)
+    val farRoad = rememberGeoJsonSource(far.data)
+    val nearRoad = rememberGeoJsonSource(nearData)
     val stopsData = remember(ride) { GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })) }
     val stops = rememberGeoJsonSource(stopsData)
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
-    LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
+    LineLayer(id = "nav-route", source = farRoad, color = const(NavColors.Route), width = const(6.dp))
+    LineLayer(id = "nav-route-near", source = nearRoad, color = const(NavColors.Route), width = const(6.dp))
     // The road back to a GPX track (#108), under the stops and the rider.
     val backData = remember(guide) { GeoJsonData.JsonString(guide.lineGeoJson()) }
     val back = rememberGeoJsonSource(backData)
@@ -1407,6 +1436,9 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     )
     RiderDot(pose, showDot)
 }
+
+/** The road to ride of [line] from [fromM] metres on, as drawn now. */
+private class FarRoad(val line: RouteLine, val fromM: Double, val data: GeoJsonData)
 
 /** The position dot: its own composable, so only it is redrawn on every frame. */
 @Composable
@@ -1455,8 +1487,14 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 /** Where the follow link goes in its share text (#453). */
 private const val FOLLOW_LINK_SLOT = "@@link@@"
-/** The remaining-route line is rebuilt every this many metres (battery: it is a whole GeoJSON string). */
-private const val PROGRESS_STEP_M = 75.0
+/** The road far ahead is rebuilt every this many metres (battery: on a long ride it is a big GeoJSON string). */
+private const val FAR_STEP_M = 1_000.0
+
+/** Up to here ahead of the rider the road is drawn closely; at least a step more than [FAR_STEP_M]. */
+private const val NEAR_ROAD_M = 2_500.0
+
+/** The near road starts at the rider in steps smaller than the position dot. */
+private const val NEAR_STEP_M = 3.0
 private const val RECENTER_MS = 700.0
 
 /** Quiet time after the last map gesture before the camera goes back to the rider (#423). */
@@ -1495,22 +1533,6 @@ private fun blendCamera(from: CameraPosition, to: CameraPosition, t: Double): Ca
         pitch = mix(from.pitch, to.pitch),
         padding = to.padding,
     )
-}
-
-/** The part of the route still ahead of [distanceM] metres. */
-internal fun remainingRoute(line: RouteLine, distanceM: Double): List<LatLon> = splitRouteAt(line, distanceM).second
-
-/** Split the route at the rider's progress so the completed and remaining parts read differently. */
-internal fun splitRouteAt(line: RouteLine, distanceM: Double): Pair<List<LatLon>, List<LatLon>> {
-    val points = line.points
-    if (points.size < 2) return emptyList<LatLon>() to points
-    val at = distanceM.coerceIn(0.0, line.length)
-    if (at <= 0.0) return emptyList<LatLon>() to points
-    if (at >= line.length) return points to emptyList()
-
-    val next = line.along.indexOfFirst { it >= at }.coerceIn(1, points.lastIndex)
-    val split = line.pointAt(at)!!
-    return (points.take(next) + split) to (listOf(split) + points.drop(next))
 }
 
 private fun List<LatLon>.lineGeoJson(): String = if (size >= 2) lineJson(this) else EMPTY_FEATURES
@@ -1740,6 +1762,7 @@ internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? =
     // Valhalla says "Continue for 12 kilometers": in miles the app says it itself (#15).
     is Announcement.Continue -> a.distanceM?.takeIf { units == Units.MILES }
         ?.let { getString(Res.string.nav_say_continue, spokenText(it, units)) } ?: a.text
+    is Announcement.NearStop -> a.stop.stop.name?.let { getString(Res.string.near_stop_say, it.substringBefore(','), a.seconds) } ?: getString(Res.string.near_stop_say_unnamed, a.seconds)
     is Announcement.Arrived -> when {
         a.stop.finish -> getString(Res.string.nav_say_finish)
         a.stop.stop.name != null -> getString(Res.string.nav_say_stop, a.stop.stop.name)

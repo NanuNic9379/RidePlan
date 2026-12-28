@@ -27,8 +27,12 @@ data class PlanDraft(
      * next point set (a tap, a search result, "My position") becomes the start, before it.
      */
     val awaitingStart: Boolean = false,
+    /** "Stop here" (true) or "Ride through" (false) as the rider chose for a point (#1002); the others keep the usual kind. */
+    val stopHere: Map<LatLon, Boolean> = emptyMap(),
 ) {
-    data class Snapshot(val points: List<LatLon>, val placeNames: List<String?>, val passing: Set<LatLon> = emptySet())
+    data class Snapshot(
+        val points: List<LatLon>, val placeNames: List<String?>, val passing: Set<LatLon> = emptySet(), val stopHere: Map<LatLon, Boolean> = emptyMap(),
+    )
     val canUndo: Boolean get() = history.isNotEmpty()
 
     /** A route needs a start and at least one more stop. */
@@ -114,11 +118,20 @@ data class PlanDraft(
 
     fun withMoved(index: Int, point: LatLon): PlanDraft =
         if (index !in points.indices || points[index] == point) this
-        else changed(points.toMutableList().also { it[index] = point }, normalizedNames())
+        // "Stop here" or "Ride through" goes along with the point.
+        else changed(
+            points.toMutableList().also { it[index] = point }, normalizedNames(),
+            stopHere = stopHere[points[index]]?.let { stopHere + (point to it) } ?: stopHere,
+        )
 
     fun withReordered(from: Int, to: Int): PlanDraft =
         if (from !in points.indices || to !in points.indices || from == to) this
         else changed(points.toMutableList().also { it.add(to, it.removeAt(from)) }, normalizedNames().toMutableList().also { it.add(to, it.removeAt(from)) })
+
+    /** Whether the ride stops at [index] or only passes there (#1002); start and finish are always stops. */
+    fun withStopHere(index: Int, stop: Boolean): PlanDraft =
+        if (index !in 1 until points.lastIndex || (stops[index].kind == Stop.Kind.STOP) == stop) this
+        else changed(points, normalizedNames(), stopHere = stopHere + (points[index] to stop))
 
     /** While planning any point can go, down to an empty map. */
     fun withRemoved(index: Int): PlanDraft =
@@ -126,7 +139,7 @@ data class PlanDraft(
 
     /** Back to the points before the last change (a tap, a drag, "Round trip"...). */
     fun undone(): PlanDraft = if (!canUndo) this else history.last().let { last ->
-        copy(points = last.points, placeNames = last.placeNames, passing = last.passing, history = history.dropLast(1))
+        copy(points = last.points, placeNames = last.placeNames, passing = last.passing, stopHere = last.stopHere, history = history.dropLast(1))
     }
 
     fun withName(name: String): PlanDraft = copy(name = name.take(MAX_NAME))
@@ -134,6 +147,7 @@ data class PlanDraft(
     val stops: List<Stop>
         get() = Stop.guessKinds(points.mapIndexed { i, point -> Stop(normalizedNames().getOrNull(i), point) }, towns = false)
             .mapIndexed { i, stop -> if (i in 1 until points.lastIndex && stop.point in passing) stop.copy(kind = Stop.Kind.PASS) else stop }
+            .mapIndexed { i, stop -> if (i in 1 until points.lastIndex) stopHere[stop.point]?.let { stop.copy(kind = stop.kindFor(it)) } ?: stop else stop }
 
     /**
      * The ride to show and route while planning. Its name is applied only by [finished]: typing
@@ -149,13 +163,14 @@ data class PlanDraft(
 
     private fun normalizedNames() = points.indices.map { placeNames.getOrNull(it) }
 
-    private fun changed(fresh: List<LatLon>, names: List<String?>, passing: Set<LatLon> = this.passing) = copy(
+    private fun changed(fresh: List<LatLon>, names: List<String?>, passing: Set<LatLon> = this.passing, stopHere: Map<LatLon, Boolean> = this.stopHere) = copy(
         awaitingStart = false,
         points = fresh,
         placeNames = names,
         // A waypoint the rider removed or moved is no longer the generator's.
         passing = passing.filterTo(HashSet()) { it in fresh },
-        history = (history + Snapshot(points, normalizedNames(), this.passing)).takeLast(MAX_UNDO),
+        stopHere = stopHere.filterKeys { it in fresh },
+        history = (history + Snapshot(points, normalizedNames(), this.passing, this.stopHere)).takeLast(MAX_UNDO),
     )
 
     companion object {

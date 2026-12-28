@@ -4016,4 +4016,24 @@
     <string name="keep_sharing_snackbar">Sigues compartiendo con %1$s hasta las %2$s</string>
     <string name="whats_new_1546_keep_sharing">Cuando termina la navegación, tu grupo sigue viéndote el tiempo elegido y puedes parar cuando quieras: notificación, ficha arriba y Parar siguen visibles. Interruptor en Ajustes, Grupos y compartir.</string>
     <string name="whats_new_1548_existing_groups">Rodar juntos ahora lista los grupos que ya tienes junto a «Grupo nuevo», para compartir otra ruta con los mismos amigos. En una ruta que ya tiene grupo, Cambiar la pasa a otro. Un interruptor en Ajustes, Grupos y compartir, «Ofrecer los grupos existentes», lo desactiva.</string>
+    <string name="near_stop_next">Después, a %1$s</string>
+    <string name="near_stop_next_unnamed">Después, a la próxima parada</string>
+    <string name="near_stop_reached">%1$s cuenta como alcanzada.</string>
+    <string name="near_stop_reached_unnamed">Esta parada cuenta como alcanzada.</string>
+    <string name="near_stop_not_yet">Todavía no</string>
+    <string name="near_stop_go">Ir ahora</string>
+    <string name="auto_next_stop_title">Pasar solo a la siguiente parada</string>
+    <string name="auto_next_stop_text">Si te detienes a menos de 500 m de una parada, empieza una cuenta atrás y luego la navegación pasa a la siguiente.</string>
+    <string name="next_stop_wait_title">Espera antes de seguir</string>
+    <string name="next_stop_wait_text">Cuánto dura la cuenta atrás cerca de una parada.</string>
+    <string name="settings_syn_auto_next_stop">parada, alcanzada, saltar, siguiente, cuenta atrás, cerca</string>
+    <string name="stop_edit_stop_here">Me paro</string>
+    <string name="stop_edit_ride_through">Solo paso</string>
+    <string name="stop_edit_stop_here_hint">La ruta te lleva hasta el punto elegido.</string>
+    <string name="stop_edit_ride_through_hint">La carretera atraviesa la zona o la rodea, sin parar.</string>
+    <string name="stop_edit_ride_through_point_hint">La carretera pasa por este punto, sin parar.</string>
+    <string name="whats_new_1575_near_stop">¿Has aparcado cerca de una parada, pero no justo en ella? Tras una cuenta atrás la navegación pasa a la siguiente. «Todavía no» la retiene. Se apaga, o se eligen los segundos, en Ajustes, En marcha.</string>
+    <string name="whats_new_1575_stop_or_through">Toca una parada en el mapa para elegir «Me paro» o «Solo paso».</string>
+    <string name="near_stop_say">%1$s está cerca. En %2$d segundos, a la próxima parada.</string>
+    <string name="near_stop_say_unnamed">La parada está cerca. En %1$d segundos, a la siguiente.</string>
 </resources>
