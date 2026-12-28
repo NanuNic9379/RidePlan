@@ -2,7 +2,7 @@ package io.github.nanunic9379.rideplan.ride
 
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.system.measureTimeMillis
+import kotlin.time.measureTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -58,12 +58,12 @@ class LineSimplifyTest {
         var raw = ""
         var small = ""
         var kept = 0
-        val rawMs = measureTimeMillis { raw = line.joinToString(",") { "[${it.lon},${it.lat}]" } }
-        val newMs = measureTimeMillis {
+        val rawMs = measureTime { raw = line.joinToString(",") { "[${it.lon},${it.lat}]" } }.inWholeMilliseconds
+        val newMs = measureTime {
             val s = simplifyLine(line, DRAW_TOLERANCE_M)
             kept = s.size
             small = lineJson(s)
-        }
+        }.inWholeMilliseconds
         println("BENCH points=${line.size} kept=$kept rawJson=${raw.length}B rawMs=$rawMs newJson=${small.length}B newMs=$newMs")
         assertTrue(small.length < raw.length)
     }
