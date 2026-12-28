@@ -156,6 +156,10 @@
         <item quantity="one">%1$d tappa</item>
         <item quantity="other">%1$d tappe</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d rifornimento</item>
+        <item quantity="other">%1$d rifornimenti</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Incolla un link</string>
     <string name="home_empty_title">Ancora nessun giro</string>

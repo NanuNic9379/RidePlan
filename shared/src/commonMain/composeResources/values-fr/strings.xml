@@ -157,6 +157,11 @@
         <item quantity="many">%1$d étapes</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d plein</item>
+        <item quantity="many">%1$d pleins</item>
+        <item quantity="other">%1$d pleins</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Coller un lien</string>
     <string name="home_empty_title">Pas encore de balade</string>

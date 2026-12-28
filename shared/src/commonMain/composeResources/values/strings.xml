@@ -157,6 +157,10 @@
         <item quantity="one">%1$d stop</item>
         <item quantity="other">%1$d stops</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d fuel stop</item>
+        <item quantity="other">%1$d fuel stops</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Paste a link</string>
     <string name="home_empty_title">No rides yet</string>

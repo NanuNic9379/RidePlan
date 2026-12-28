@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.fuel_stop_n
+import io.github.nanunic9379.rideplan.resources.ride_fuel_stops
+import io.github.nanunic9379.rideplan.resources.ride_stops
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -61,3 +64,11 @@ fun stopTags(stops: List<Stop>): List<StopTag> = StopTags.of(stops.map { it.isFu
 internal fun stopTagText(tag: StopTag): String =
     if (tag.letter != null) stringResource(Res.string.fuel_stop_n, tag.letter.toString())
     else stringResource(Res.string.detail_stop_n, tag.number ?: 0)
+
+/** "9 stops · 9 fuel stops": how many of each a ride has, the fuel stops only when there are some. */
+@Composable
+internal fun stopCountText(stops: List<Stop>): String {
+    val fuel = stopTags(stops).count { it.letter != null }
+    val places = pluralStringResource(Res.plurals.ride_stops, stops.size - fuel, stops.size - fuel)
+    return if (fuel == 0) places else places + " · " + pluralStringResource(Res.plurals.ride_fuel_stops, fuel, fuel)
+}

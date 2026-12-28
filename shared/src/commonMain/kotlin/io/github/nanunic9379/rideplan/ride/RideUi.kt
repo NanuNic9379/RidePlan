@@ -130,7 +130,6 @@ import io.github.nanunic9379.rideplan.resources.ride_source_gpx
 import io.github.nanunic9379.rideplan.resources.ride_source_kml
 import io.github.nanunic9379.rideplan.resources.ride_source_link
 import io.github.nanunic9379.rideplan.resources.ride_source_planned
-import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.ride_straight_lines_note
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_confirm
@@ -173,7 +172,6 @@ import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.expressions.dsl.const
@@ -1104,7 +1102,7 @@ private fun RideFigures(ride: Ride) {
     val km = io.github.nanunic9379.rideplan.personal.distanceText(ride.lengthKm)
     val distance = if (ride.straightLines) stringResource(Res.string.ride_km_straight, km) else km
     val time = ride.route?.let { durationText(it.seconds) }
-    val stops = if (ride.stops.size > 2) pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size) else null
+    val stops = if (ride.stops.size > 2) stopCountText(ride.stops) else null
     FlowRow(itemVerticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(time ?: distance, style = MaterialTheme.typography.headlineMedium.merge(io.github.nanunic9379.rideplan.ui.TabularFigures), fontWeight = FontWeight.Bold)
         Text(
@@ -1338,7 +1336,7 @@ internal fun stats(ride: Ride): String {
     val parts = buildList {
         add(if (ride.straightLines) stringResource(Res.string.ride_km_straight, km) else km)
         ride.route?.let { add(durationText(it.seconds)) }
-        if (ride.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size))
+        if (ride.stops.isNotEmpty()) add(stopCountText(ride.stops))
     }
     return parts.joinToString(" · ")
 }

@@ -87,7 +87,7 @@ import io.github.nanunic9379.rideplan.resources.menu_rename
 import io.github.nanunic9379.rideplan.resources.menu_undo_done
 import io.github.nanunic9379.rideplan.resources.nostr_section
 import io.github.nanunic9379.rideplan.resources.preview_save
-import io.github.nanunic9379.rideplan.resources.ride_stops
+import io.github.nanunic9379.rideplan.ride.stopCountText
 import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.sheet_title
@@ -492,7 +492,7 @@ fun RideDetailPage(
             saved.seconds?.let { RideFigure(durationText(it.toDouble()), null) }
             if (saved.stops.isNotEmpty()) {
                 Text(
-                    pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size),
+                    stopCountText(saved.stops.map { it.toStop() }),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -583,7 +583,7 @@ fun RideDetailPage(
                                 AppIcons.Pin,
                                 stringResource(Res.string.route_stops_title),
                                 subtitle = if (names.size >= 2) names.joinToString(" → ")
-                                else pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size),
+                                else stopCountText(saved.stops.map { it.toStop() }),
                                 onClick = { sheet = row },
                             )
                         }

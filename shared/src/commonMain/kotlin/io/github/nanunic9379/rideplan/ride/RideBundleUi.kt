@@ -49,7 +49,6 @@ import io.github.nanunic9379.rideplan.resources.bundle_share_link
 import io.github.nanunic9379.rideplan.resources.bundle_share_title
 import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.qr_title
-import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -155,7 +154,7 @@ internal fun BundleImportDialog(
                             Text(ride.name?.ifBlank { null } ?: ride.stops.firstOrNull()?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 2)
                             val line = buildList {
                                 if (ride.lengthKm > 0) add(distanceText(ride.lengthKm))
-                                add(pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size))
+                                add(stopCountText(ride.stops))
                             }.joinToString(" · ")
                             Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             when (status[i]) {
