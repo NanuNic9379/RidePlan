@@ -203,7 +203,7 @@ object FuelData {
                 if (holdsLine && !excused) return null
                 continue
             }
-            for (s in found) stations.putIfAbsent(s.point.lat to s.point.lon, s)
+            for (s in found) stations.getOrPut(s.point.lat to s.point.lon) { s }
         }
         return stations.values.toList()
     }
@@ -229,7 +229,7 @@ object FuelData {
             val holding = sources.indices.flatMap { i -> level1[i].filter { it.contains(p) }.map { i to it } }
             if (holding.isEmpty() || holding.any { (i, c) -> has(i, c.id) }) continue
             val (i, c) = holding.firstOrNull { it.second.fuel != null } ?: continue
-            out.putIfAbsent(sources[i].area + "/" + c.id, sources[i].area to c)
+            out.getOrPut(sources[i].area + "/" + c.id) { sources[i].area to c }
         }
         return out.values.toList()
     }

@@ -107,8 +107,8 @@ object UpdateChannels {
     /** Whether [thenMs] fell today, yesterday or earlier, by the phone's local days ([offsetMinutes]: its UTC offsets). */
     fun dayRelation(thenMs: Long, nowMs: Long, thenOffsetMinutes: Int, nowOffsetMinutes: Int): DayRelation {
         val day = 86_400_000L
-        val a = Math.floorDiv(thenMs + thenOffsetMinutes * 60_000L, day)
-        val b = Math.floorDiv(nowMs + nowOffsetMinutes * 60_000L, day)
+        val a = (thenMs + thenOffsetMinutes * 60_000L).floorDiv(day)
+        val b = (nowMs + nowOffsetMinutes * 60_000L).floorDiv(day)
         return when {
             a >= b -> DayRelation.TODAY
             a == b - 1 -> DayRelation.YESTERDAY
