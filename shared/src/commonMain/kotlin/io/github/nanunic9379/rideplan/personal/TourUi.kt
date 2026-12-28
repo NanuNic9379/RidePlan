@@ -544,13 +544,14 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
                 origin0 = it.boundsInWindow().topLeft
                 size = it.size
             }
-            // Touches never reach the app under the tour.
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
+            // Touches never reach the app under the tour: being hit on top of it is enough. Nothing is consumed
+            // here, or a finger that moves a little would cancel the scroll and the buttons of the card (#989).
+            .pointerInput(Unit) {},
     ) {
         Dim(spot)
         if (current != null && view != null) {
             val chapterSteps = TourCatalog.steps(current.chapter, features)
-            val content: @Composable (Boolean) -> Unit = { compact ->
+            val content: @Composable (Boolean, @Composable () -> Unit) -> Unit = { compact, top ->
                 StepContent(
                     step = current,
                     position = chapterSteps.indexOf(current) + 1,
@@ -563,11 +564,12 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
                     onNext = next,
                     onMore = more,
                     onClose = close,
+                    top = top,
                 )
             }
             when (view) {
-                is TourCatalog.View.Spotlight -> if (spot != null) Callout(spot) { content(true) }
-                is TourCatalog.View.Card -> CardStep(current, view.mock) { content(false) }
+                is TourCatalog.View.Spotlight -> if (spot != null) Callout(spot) { content(true) {} }
+                is TourCatalog.View.Card -> CardStep(current, view.mock) { top -> content(false, top) }
             }
         }
     }
@@ -626,7 +628,7 @@ private fun Callout(hole: Rect, content: @Composable () -> Unit) {
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 6.dp,
                 shadowElevation = 8.dp,
-            ) { Box(Modifier.verticalScroll(rememberScrollState())) { content() } }
+            ) { content() }
         },
         modifier = Modifier.fillMaxSize(),
     ) { measurables, constraints ->
@@ -653,7 +655,7 @@ private fun Callout(hole: Rect, content: @Composable () -> Unit) {
 
 /** A step with nothing on screen to light: a card in the middle, the drawing beside or above the words. */
 @Composable
-private fun CardStep(step: TourStep, mock: TourMock?, content: @Composable () -> Unit) {
+private fun CardStep(step: TourStep, mock: TourMock?, content: @Composable (@Composable () -> Unit) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.Center) {
         val wide = maxWidth > maxHeight && maxHeight < 480.dp
         Surface(
@@ -666,13 +668,10 @@ private fun CardStep(step: TourStep, mock: TourMock?, content: @Composable () ->
             if (wide) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Picture(step, mock, Modifier.weight(0.42f).padding(start = 16.dp, top = 16.dp, bottom = 16.dp))
-                    Box(Modifier.weight(0.58f).verticalScroll(rememberScrollState())) { content() }
+                    Box(Modifier.weight(0.58f)) { content {} }
                 }
             } else {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Picture(step, mock, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp))
-                    content()
-                }
+                content { Picture(step, mock, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) }
             }
         }
     }
@@ -695,6 +694,7 @@ private fun Picture(step: TourStep, mock: TourMock?, modifier: Modifier) {
  * Progress, Skip, title, text and Back/Next. The title and text are a polite live region, so
  * TalkBack reads each new step (not the function fold); the buttons are at least [Touch.Min] tall. At the end of the
  * basics ([offersMore]) a first button goes on into "More features" and Done ends the tour.
+ * [top] and the words scroll; the buttons stay in view under them, however long the step is (#989).
  */
 @Composable
 private fun StepContent(
@@ -709,17 +709,20 @@ private fun StepContent(
     onNext: () -> Unit,
     onMore: () -> Unit,
     onClose: () -> Unit,
+    top: @Composable () -> Unit = {},
 ) {
     val tourName = stringResource(Res.string.tour_open)
+    val edge = if (compact) 8.dp else 12.dp
     Column(
-        Modifier
-            .padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 12.dp)
-            .semantics {
-                paneTitle = tourName
-                traversalIndex = -1f
-            },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.semantics {
+            paneTitle = tourName
+            traversalIndex = -1f
+        },
     ) {
+      // Every step starts from its top.
+      Column(Modifier.weight(1f, fill = false).verticalScroll(key(step) { rememberScrollState() })) {
+        top()
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(Res.string.tour_progress, position, count),
@@ -758,6 +761,9 @@ private fun StepContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        }
+      }
+      Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (offersMore) {
             Button(
                 onClick = onMore,
@@ -783,6 +789,7 @@ private fun StepContent(
                 }
             }
         }
+      }
     }
 }
 
