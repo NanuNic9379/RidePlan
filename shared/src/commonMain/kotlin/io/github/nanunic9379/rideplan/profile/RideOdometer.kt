@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.profile
 
 import io.github.nanunic9379.rideplan.log.OutingTrack
+import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
 /**
@@ -20,6 +21,9 @@ object RideOdometer {
     fun key(track: OutingTrack): String =
         if (track.startedAt > 0) "t${track.startedAt}" else "r${track.rideId}@${track.day}"
 
+    /** Km between two live counts (#1006): each one writes the profile. */
+    const val LIVE_STEP_KM = 2
+
     /** Whole km of a distance; never negative. */
     fun wholeKm(distanceKm: Double): Int = if (distanceKm.isFinite()) distanceKm.roundToInt().coerceAtLeast(0) else 0
 }
@@ -38,6 +42,41 @@ fun ProfileData.countOdometer(track: OutingTrack, bikeId: String?): ProfileData 
         bikes = bikes.map { if (it.id == bike.id) it.copy(odometerKm = it.odometerKm + km) else it },
         odometerCounted = (odometerCounted + key).takeLast(RideOdometer.MAX_COUNTED),
     )
+}
+
+/** Whole [km] of the ride that began at [ride] (wall clock) already added to [bikeId]. */
+@Serializable
+data class OdometerLive(val ride: Long, val bikeId: String, val km: Int)
+
+/**
+ * The ride that began at [ride] is [distanceKm] long so far: its new whole km go to the odometer now, not when the
+ * ride is over (#1006), so the fuel estimate and its notice come in time. One ride is one bike, the default one when
+ * it was first counted. The km of an earlier ride that never got its own count (the app was killed) stay: they were ridden.
+ */
+fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double): ProfileData {
+    val before = odometerLive?.takeIf { it.ride == ride }
+    val bike = (if (before != null) bikes.firstOrNull { it.id == before.bikeId } else defaultBike)?.takeIf { it.odometerFromRides } ?: return this
+    val km = if (distanceKm.isFinite()) distanceKm.toInt() else 0
+    val more = km - (before?.km ?: 0)
+    if (more <= 0) return this
+    return copy(
+        bikes = bikes.map { if (it.id == bike.id) it.copy(odometerKm = it.odometerKm + more) else it },
+        odometerLive = OdometerLive(ride, bike.id, km),
+    )
+}
+
+/**
+ * The ride that began at [ride] is over and [save] counts it as a whole: its live km make room for that count, in
+ * the same step, so nothing is counted twice. When [save] counts nothing the live km stay.
+ */
+fun ProfileData.settleOdometerLive(ride: Long?, save: (ProfileData) -> ProfileData): ProfileData {
+    val live = odometerLive?.takeIf { it.ride == ride } ?: return save(this)
+    val without = copy(
+        bikes = bikes.map { if (it.id == live.bikeId) it.copy(odometerKm = (it.odometerKm - live.km).coerceAtLeast(0)) else it },
+        odometerLive = null,
+    )
+    val saved = save(without)
+    return if (saved.odometerCounted != odometerCounted) saved else save(copy(odometerLive = null))
 }
 
 /** The odometer of the default bike counts the rides detected in the background (#610). */

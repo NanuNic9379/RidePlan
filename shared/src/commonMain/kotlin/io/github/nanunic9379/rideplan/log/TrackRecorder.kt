@@ -17,6 +17,11 @@ class TrackRecorder {
     private var inaccurate = 0
     private var jumps = 0
     private var cut = false
+    private var lastSampled: Fix? = null
+
+    /** The length so far, by the same rule as [sample] gives the outing. */
+    var km = 0.0
+        private set
 
     /** The accepted fixes so far, in order: also the time base of the sensors (#296). */
     val all: List<Fix> get() = fixes
@@ -32,7 +37,13 @@ class TrackRecorder {
             // A jump no motorcycle makes: a bad fix, not the road.
             if (distanceKm(last.point, fix.point) * 1000 / dt > MAX_SPEED_MPS) { jumps++; return }
         }
-        if (fixes.size < MAX_FIXES) fixes += fix else cut = true
+        if (fixes.size >= MAX_FIXES) { cut = true; return }
+        fixes += fix
+        val from = lastSampled
+        if (from == null || counts(from, fix)) {
+            if (from != null) km += distanceKm(from.point, fix.point)
+            lastSampled = fix
+        }
     }
 
     /** What was left out so far, for the outing's [RecordingQuality] (#296 A4). */
@@ -110,12 +121,15 @@ class TrackRecorder {
             val out = ArrayList<Fix>()
             for (f in fixes) {
                 val last = out.lastOrNull()
-                val still = f.speedMps?.let { it < MOVING_MPS } == true
-                if (last == null || (!still && distanceKm(last.point, f.point) * 1000 >= SAMPLE_M)) out += f
+                if (last == null || counts(last, f)) out += f
             }
             if (out.last() !== fixes.last()) out += fixes.last()
             return out
         }
+
+        /** [to] is far enough from the sample [from], and not standing still. */
+        private fun counts(from: Fix, to: Fix): Boolean =
+            to.speedMps?.let { it < MOVING_MPS } != true && distanceKm(from.point, to.point) * 1000 >= SAMPLE_M
 
         internal fun summary(fixes: List<Fix>, km: Double, totalS: Int): TrackSummary {
             var moving = 0.0

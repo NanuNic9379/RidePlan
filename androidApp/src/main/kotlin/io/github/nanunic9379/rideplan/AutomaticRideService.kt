@@ -46,7 +46,10 @@ import io.github.nanunic9379.rideplan.personal.DetectionPlan
 import io.github.nanunic9379.rideplan.profile.countsOdometer
 import io.github.nanunic9379.rideplan.profile.migrateOdometerOnly
 import io.github.nanunic9379.rideplan.profile.withOdometerCounting
+import io.github.nanunic9379.rideplan.profile.RideOdometer
 import io.github.nanunic9379.rideplan.profile.countOdometer
+import io.github.nanunic9379.rideplan.profile.countOdometerLive
+import io.github.nanunic9379.rideplan.profile.settleOdometerLive
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
 import io.github.nanunic9379.rideplan.personal.MovementEvent
@@ -566,6 +569,20 @@ class AutomaticRideService : Service() {
         }
         preRoll.add(fix)
         handle(event)
+        countLive()
+    }
+
+    /** The current ride, by when it began (wall clock), and its km already on the odometer (#1006). */
+    private var liveRide = 0L
+    private var liveKm = 0
+
+    /** The km of a confirmed ride go to the odometer while riding, a few at a time (#1006), and the reserve is looked at. */
+    private fun countLive() {
+        val km = recorder?.km?.toInt() ?: return
+        if (!confirmed || km - liveKm < RideOdometer.LIVE_STEP_KM || !RideDetectionRuntime.consented(this)) return
+        liveKm = km
+        RideDetectionRuntime.store(this).update { it.countOdometerLive(liveRide, km.toDouble()) }
+        FuelReserveNotifier.check(this)
     }
 
     /** Acts on what [RideMovement] decided: show the ride, drop what never became one, or save it. */
@@ -584,6 +601,8 @@ class AutomaticRideService : Service() {
         val s = RideDetectionRuntime.store(this).data.settings.also { settings = it }
         if (plan.followsRides) {
             recorder = TrackRecorder()
+            liveRide = System.currentTimeMillis()
+            liveKm = 0
             // Counting km for the odometer needs the GPS only: no lean statistics, no raw recording.
             if (plan.recordRides) {
                 motion = if (s.leanStats) MotionSamples() else null
@@ -633,8 +652,14 @@ class AutomaticRideService : Service() {
     private val doneLock = kotlinx.coroutines.sync.Mutex()
 
     /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
-    private suspend fun recoverPendingRide() = doneLock.withLock {
-        if (files.size(RideRecording.DONE) == null) return@withLock
+    private suspend fun recoverPendingRide() {
+        // The live km of that ride, read before a new one can begin (#1006).
+        val live = RideDetectionRuntime.store(this).data.odometerLive?.ride
+        doneLock.withLock { recoverPendingRide(live) }
+    }
+
+    private suspend fun recoverPendingRide(live: Long?) {
+        if (files.size(RideRecording.DONE) == null) return
         val generation = saves.current()
         val s = RideDetectionRuntime.store(this).data.settings
         val ended = File(File(filesDir, "automatic_recording"), RideRecording.DONE).lastModified()
@@ -646,7 +671,7 @@ class AutomaticRideService : Service() {
             buildRecordedTrack(rec, "", now, now, lean, noSensors = false, trimStillTail = true)
         }
         RideRecording.settle(files, s.keepRawRide)
-        if (stored != null) persist(stored, generation)
+        if (stored != null) persist(stored, generation, live)
     }
 
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
@@ -656,6 +681,7 @@ class AutomaticRideService : Service() {
         val currentRecorder = recorder
         val currentMotion = motion
         val currentRaw = raw
+        val live = liveRide
         recorder = null
         motion = null
         raw = null
@@ -673,12 +699,15 @@ class AutomaticRideService : Service() {
             RideRecording.settle(files, settings?.keepRawRide == true)
         } else currentRaw?.discard()
         val track = stored
-        if (track != null) persist(track, generation)
+        if (track != null) persist(track, generation, live)
         if (started) setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
     }
 
-    /** A save started before [discardRide] must not reach the profile: [generation] says when it started. */
-    private suspend fun persist(track: OutingTrack, generation: Int) {
+    /**
+     * A save started before [discardRide] must not reach the profile: [generation] says when it started. [live]: the ride
+     * whose km may already be on the odometer.
+     */
+    private suspend fun persist(track: OutingTrack, generation: Int, live: Long?) {
         if (!saves.valid(generation)) return
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
@@ -686,7 +715,7 @@ class AutomaticRideService : Service() {
         // Only the odometer counts (#573, #610): the km go to the default bike, the ride itself is not kept.
         if (!plan.recordRides) {
             if (!saves.valid(generation)) return
-            RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
+            RideDetectionRuntime.store(this).update(durable = true) { data -> data.settleOdometerLive(live) { it.countOdometer(track, null) } }
             MaintenanceNotifier.check(this)
             FuelReserveNotifier.check(this)
             return
@@ -705,7 +734,7 @@ class AutomaticRideService : Service() {
         if (!saves.valid(generation)) return
         RideDetectionRuntime.store(this).update(durable = true) { data ->
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
-            data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
+            data.settleOdometerLive(live) { it.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1)) }
         }
         // The km of this ride may have brought a maintenance item close (#611).
         MaintenanceNotifier.check(this)

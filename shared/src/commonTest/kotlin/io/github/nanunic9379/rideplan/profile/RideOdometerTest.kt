@@ -159,4 +159,51 @@ class RideOdometerTest {
         assertFalse(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = false))
         assertFalse(NewBikeOdometer.saved(wanted = false, consented = true, consentGiven = true))
     }
+
+    @Test
+    fun kmAreCountedWhileRidingAndTheEndAddsOnlyTheRest() {
+        var data = garage(bikeA).countOdometerLive(7L, 2.9).countOdometerLive(7L, 4.1)
+        assertEquals(1004, data.bikes.single().odometerKm)
+        assertEquals(data, data.countOdometerLive(7L, 4.6))
+        data = data.settleOdometerLive(7L) { it.countOdometer(track(10.6), null) }
+        assertEquals(1011, data.bikes.single().odometerKm)
+        assertEquals(null, data.odometerLive)
+    }
+
+    @Test
+    fun aRideCutShortKeepsItsLiveKm() {
+        val killed = garage(bikeA).countOdometerLive(7L, 6.0)
+        // The next ride starts its own count; its end touches only its own km.
+        val next = killed.countOdometerLive(8L, 3.0)
+        assertEquals(1009, next.bikes.single().odometerKm)
+        assertEquals(1010, next.settleOdometerLive(8L) { it.countOdometer(track(4.0), null) }.bikes.single().odometerKm)
+        // Its recording found at the next start is counted in place of the live km, also with another ride already on.
+        assertEquals(1012, killed.settleOdometerLive(7L) { it.countOdometer(track(12.0), null) }.bikes.single().odometerKm)
+    }
+
+    @Test
+    fun theLiveCountStaysOnTheBikeItBeganWith() {
+        val data = garage(bikeA, bikeB).countOdometerLive(7L, 4.0).copy(defaultBikeId = "b").countOdometerLive(7L, 6.0)
+        assertEquals(1006, data.bikes.first { it.id == "a" }.odometerKm)
+        assertEquals(bikeB.odometerKm, data.bikes.first { it.id == "b" }.odometerKm)
+    }
+
+    @Test
+    fun aSaveThatCountsNothingLeavesTheLiveKm() {
+        val live = garage(bikeA).countOdometerLive(7L, 4.0)
+        val off = live.copy(bikes = live.bikes.map { it.copy(odometerFromRides = false) })
+        assertEquals(1004, off.settleOdometerLive(7L) { it.countOdometer(track(9.0), null) }.bikes.single().odometerKm)
+        val never = garage(bikeA.copy(odometerFromRides = false))
+        assertEquals(never, never.countOdometerLive(7L, 4.0))
+    }
+
+    @Test
+    fun theLengthWhileRecordingIsTheOneOfTheOuting() {
+        val recorder = io.github.nanunic9379.rideplan.log.TrackRecorder()
+        // 3 km at 15 m/s, then parked with a wandering position.
+        (0..200).forEach { recorder.add(io.github.nanunic9379.rideplan.nav.Fix(io.github.nanunic9379.rideplan.ride.LatLon(44.0 + it * 15 / 111_195.0, 11.0), it * 1000L, speedMps = 15.0, accuracyM = 5.0)) }
+        (201..400).forEach { recorder.add(io.github.nanunic9379.rideplan.nav.Fix(io.github.nanunic9379.rideplan.ride.LatLon(44.0 + (3000 + it % 7 * 3) / 111_195.0, 11.0), it * 1000L, speedMps = 0.2, accuracyM = 5.0)) }
+        assertEquals(3.0, recorder.km, 0.01)
+        assertEquals(recorder.build("r", 1L, 1L, trimStillTail = true)!!.summary.km, recorder.km, 0.01)
+    }
 }
