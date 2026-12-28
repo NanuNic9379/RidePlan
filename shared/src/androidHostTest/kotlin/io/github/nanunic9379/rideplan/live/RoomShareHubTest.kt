@@ -318,6 +318,34 @@ class RoomShareHubTest {
     }
 
     @Test
+    fun theRideAfterTheWayToItsStartTakesTheSharingBack() {
+        hub.keepAfterNavigation = RoomShareDuration.ONE_HOUR
+        hub.startSharing("ride-1")
+        hub.arrived()
+        // Another ride: it still ends on time.
+        hub.resumeNavigationSharing("ride-2")
+        assertTrue(hub.status!!.room)
+        val seen = mutableListOf<ShareStatus?>()
+        hub.onRoomChange = { seen += it }
+        hub.resumeNavigationSharing("ride-1")
+        assertFalse(hub.status!!.room)
+        assertNull(hub.status!!.endsAtMs)
+        assertEquals(listOf<ShareStatus?>(null), seen)
+        advance(2 * HOUR)
+        assertEquals("ride-1", hub.status?.savedId)
+        // The finish of the ride keeps it for the hour chosen, as always.
+        hub.arrived()
+        assertTrue(hub.status!!.room)
+    }
+
+    @Test
+    fun aTimeTheRiderChoseIsNeverProlongedByANavigation() {
+        hub.startRoomSharing("ride-1", null, HOUR, SharePrecision.EXACT)
+        hub.resumeNavigationSharing("ride-1")
+        assertEquals(HOUR, hub.status!!.endsAtMs)
+    }
+
+    @Test
     fun withTheSwitchOffNavigationEndStopsIt() {
         hub.keepAfterNavigation = null
         hub.startSharing("ride-1")

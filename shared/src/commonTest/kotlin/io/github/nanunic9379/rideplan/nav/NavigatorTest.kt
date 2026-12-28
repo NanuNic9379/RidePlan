@@ -457,6 +457,33 @@ class NavigatorTest {
     }
 
     @Test
+    fun aRideNotBegunKeepsItsStopsWhenAFuelStopIsAddedAndCanBeJoinedHere() {
+        val shape = (0..300).map { at(30_000.0 - it * 100) }
+        val ride = routedRide(shape, listOf(Stop("Mount", at(30_000.0)), Stop("Coast", at(15_000.0)), Stop("Town", at(0.0))), maneuvers = emptyList())
+        val nav = Navigator(NavRoute(ride), notBegun = true)
+        assertFalse(nav.update(fix(at(300.0), 0)).onRoute)
+        assertEquals(listOf("Mount", "Coast", "Fuel", "Town"), nav.remainingStopsWith(Stop("Fuel", at(10_000.0)), 20_000.0).map { it.name })
+        // No road to the beginning: the ride's own road from here.
+        nav.joinHere()
+        assertTrue(nav.update(fix(at(300.0), 1)).onRoute)
+        assertEquals(listOf("Town"), nav.remainingStops().map { it.name })
+    }
+
+    @Test
+    fun aRideBegunIsJoinedWhereTheRiderIs() {
+        // Paused near the finish of a road from A to B, 7 km away from it: not led back to A.
+        val shape = (0..300).map { at(it * 100.0) }
+        val ride = routedRide(shape, listOf(Stop("A", at(0.0)), Stop("B", at(30_000.0))), maneuvers = emptyList())
+        val nav = Navigator(NavRoute(ride), notBegun = false)
+        nav.update(fix(at(28_000.0, 7_000.0), 0))
+        assertEquals(listOf("B"), nav.remainingStops().map { it.name })
+        // Not begun but beside its middle, however far: the same.
+        val far = Navigator(NavRoute(ride), notBegun = true)
+        far.update(fix(at(15_000.0, 7_000.0), 0))
+        assertEquals(listOf("B"), far.remainingStops().map { it.name })
+    }
+
+    @Test
     fun rerouteAtTheStartKeepsEveryStop() {
         val nav = Navigator(NavRoute(tourRide()))
         nav.update(fix(at(0.0), 0))

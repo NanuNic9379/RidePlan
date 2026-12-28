@@ -334,8 +334,10 @@ class NavigationSession(
     private val shareId: String? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
-    /** No stop of the ride was reached before this navigation (#988), see [Navigator]. */
-    notBegun: Boolean = true,
+    /** The ride was not ridden before this navigation (#988), see [Navigator]. */
+    notBegun: Boolean = false,
+    /** Enough of the ride was ridden to call it begun (#988), see [BegunMeter]. Once per navigation. */
+    private val onBegun: () -> Unit = {},
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -358,6 +360,7 @@ class NavigationSession(
     var alert by mutableStateOf<EmergencyAlert?>(null)
         private set
     private var alertJob: Job? = null
+    private val begun = BegunMeter()
     var navigator by mutableStateOf(Navigator(NavRoute(original), notBegun = notBegun))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
@@ -642,6 +645,7 @@ class NavigationSession(
             limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
         }
         if (u.onRoute) rerouteFailed = false
+        if (begun.onUpdate(u.alongM.takeIf { u.onRoute && detour == null }, navigator.route.line.length)) onBegun()
         var finished = false
         // On the way to a rider (#407) their place is not the finish: reaching them brings the group route back.
         val toRider = detour as? Detour.ToRider
@@ -1111,7 +1115,7 @@ class NavigationSession(
         held = null
         detour = null
         detourRoutedTo = null
-        navigator = planned
+        navigator = planned.also { it.joinHere() }
     }
 
     private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop>? = null) {
@@ -1129,11 +1133,16 @@ class NavigationSession(
             rerouting = false
             if (fresh == null || fresh.straightLines) {
                 rerouteFailed = true
+                // No road to the beginning of the ride (#988): better its own road from here than no guidance.
+                navigator.joinHere()
                 publishNotice()
                 return@launch
             }
             rerouteFailed = false
             navigator = Navigator(NavRoute(fresh))
+            // On the way to the start nothing of the ride is ridden yet.
+            val start = original.stops.firstOrNull()?.point
+            begun.newRoad(if (d == null && to.size > 1 && to.first().point == start) navigator.route.stops.firstOrNull()?.along ?: 0.0 else 0.0)
             lastFix?.let(::onFix)
         }
     }

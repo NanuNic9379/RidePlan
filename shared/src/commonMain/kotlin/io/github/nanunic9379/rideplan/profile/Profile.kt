@@ -128,6 +128,11 @@ data class SavedRide(
     val dayCap: SavedDayCap? = null,
     /** Days of the multi-day trip reached so far, from the first (#821); 0 = none. Changing the route starts over. */
     val daysDone: Int = 0,
+    /**
+     * When enough of the ride was last ridden to call it begun (#988), see [begunRecently]: by day of the
+     * trip, 0 = the whole ride. Empty after its finish. Phone and backup only.
+     */
+    val begun: Map<Int, Long> = emptyMap(),
     /** Version of the ride (#11); null for rides saved before versions existed. */
     val version: RideVersion? = null,
     /** A newer version replaced this ride (#11): shown until you dismiss it. */
@@ -235,7 +240,15 @@ data class SavedRide(
         update = null,
         forecast = null,
         daysDone = 0,
+        begun = emptyMap(),
     )
+    /**
+     * The ride was begun and not finished in the last days (#988): navigation joins it where the rider is.
+     * [day]: only that day of the trip is navigated; null = the whole ride.
+     */
+    fun begunRecently(day: Int?, now: Long): Boolean =
+        begun.any { (d, at) -> (day == null || d == 0 || d == day) && now - at in 0..BEGUN_FOR_MS }
+
     val lastRidden: Long? get() = ridden.maxOrNull()
 
     /**
@@ -282,6 +295,9 @@ data class SavedRide(
     )
 
     companion object {
+        /** A ride left halfway longer ago than this starts from its beginning again (#988). */
+        const val BEGUN_FOR_MS = 3 * 86_400_000L
+
         fun from(ride: Ride, id: String, now: Long, ridden: List<Long> = emptyList()): SavedRide = SavedRide(
             id = id,
             name = ride.name,
@@ -459,6 +475,7 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             daysDone = if (fresh.sameRouteAs(old)) old.daysDone else 0,
+            begun = old.begun,
             version = nextVersion(old, fresh, ride.version, now),
             // The road of a received update is only known once it is routed here: then the km are too.
             update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
@@ -521,6 +538,7 @@ data class ProfileData(
             riddenSurface = old.riddenSurface,
             version = incoming,
             daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
+            begun = old.begun,
             update = diff.copy(
                 oldShape = oldShape,
                 oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
@@ -684,6 +702,12 @@ data class ProfileData(
     fun markDayDone(id: String, day: Int, days: Int): ProfileData = change(id) {
         it.copy(daysDone = io.github.nanunic9379.rideplan.ride.DayProgress.afterArrival(it.daysDone, day, days))
     }
+
+    /** Enough of the ride, or of its [day], was ridden to call it begun (#988). */
+    fun markBegun(id: String, day: Int?, now: Long): ProfileData = change(id) { it.copy(begun = it.begun + ((day ?: 0) to now)) }
+
+    /** The finish was reached (#988): the next time the ride starts from its beginning. */
+    fun clearBegun(id: String): ProfileData = change(id) { it.copy(begun = emptyMap()) }
 
     /** Removes the last marked outing, for those who tapped by mistake. */
     fun undoRidden(id: String): ProfileData {

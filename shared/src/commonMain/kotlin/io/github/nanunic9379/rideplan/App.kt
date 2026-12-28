@@ -574,7 +574,9 @@ fun App(
                 val rideToYouGroups = when {
                     !rideToYouOn || platform?.nostr?.groups == null -> emptyList()
                     settings?.groupsOn == true -> platform.nostr.groups.all().map { it.groupId }
-                    else -> listOfNotNull(rides.savedId?.let { platform.nostr.groups.groupFor(it)?.groupId })
+                    // On the way to the start of a ride, or still sharing after one, that group (#990).
+                    else -> listOfNotNull(rides.approachTo ?: rides.savedId, platform.roomShare?.hub?.status?.savedId)
+                        .mapNotNull { platform.nostr.groups.groupFor(it)?.groupId }.distinct()
                 }
                 val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
                     io.github.nanunic9379.rideplan.live.rememberGroupMembers(platform?.roomShare?.hub, rideToYouGroups),
@@ -606,6 +608,8 @@ fun App(
                             val last = rides.navDay
                             val id = rides.savedId
                             val days = io.github.nanunic9379.rideplan.ride.PlanDays.dayCount(ride, rides.planTowns)
+                            // The next time it starts from its beginning (#988); the end of a day in between is not its finish.
+                            if (store != null && id != null && dayDone == null) store.update { data -> data.clearBegun(id) }
                             if (rides.approachTo == null && store != null && id != null && last != null && days > 1 && last == days) {
                                 store.update { data -> data.markDayDone(id, last, days) }
                             }
@@ -627,6 +631,7 @@ fun App(
                                     rides.savedId = id
                                     rides.approachTo = null
                                     rides.navigateWhenRouted = true
+                                    liveShare?.resumeNavigationSharing(id)
                                 }
                             }
                         },
@@ -684,8 +689,14 @@ fun App(
                                 liveShare?.status?.takeIf { it.room }?.savedId,
                             ) { liveShare?.groupFor(it) != null }
                         },
-                        notBegun = rides.savedId == null || rides.begunRide != rides.savedId,
-                        onStopReached = { finish -> rides.begunRide = rides.savedId.takeIf { !finish } },
+                        // Only a saved ride has a beginning to go back to (#988): a trip planned "from here" starts where the rider is.
+                        notBegun = rides.savedId != null && !rides.quickTrip && rides.goThere == null &&
+                            store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.begunRecently(rides.navDay, Clock.System.now().toEpochMilliseconds()) == false,
+                        onBegun = {
+                            val id = rides.savedId
+                            if (store != null && id != null) store.update { it.markBegun(id, rides.navDay, Clock.System.now().toEpochMilliseconds()) }
+                        },
+                        onGroupRoad = rides.goThere == null && rides.approachTo == null && rides.savedId != null && liveShare?.groupFor(rides.savedId) != null,
                         goThere = rides.goThere,
                         liveShare = liveShare,
                         riderSpeeds = settings?.riderSpeeds ?: true,

@@ -422,10 +422,12 @@ fun NavigationScreen(
     dayByDay: Boolean = true,
     /** The rider arrived at the end of day [DayDone.day]: the ride remembers it as done. */
     onDayDone: ((Int) -> Unit)? = null,
-    /** No stop of this ride was reached yet (#988), see [Navigator]. Read when navigation starts. */
-    notBegun: Boolean = true,
-    /** A stop was reached; true at the finish. */
-    onStopReached: (Boolean) -> Unit = {},
+    /** The ride was not ridden yet (#988), see [Navigator]. Read when navigation starts. */
+    notBegun: Boolean = false,
+    /** Enough of the ride was ridden to call it begun (#988). */
+    onBegun: () -> Unit = {},
+    /** The road is the one the group of [savedId] rides; false on the way to its start, to a member, or home (#990). */
+    onGroupRoad: Boolean = true,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -444,6 +446,7 @@ fun NavigationScreen(
     val latestExit by rememberUpdatedState(onExit)
     // The end of the ride, set once the session exists (#978): a voice command ends it too.
     val finishRef = remember { arrayOfNulls<() -> Unit>(1) }
+    val latestBegun by rememberUpdatedState(onBegun)
     val session = remember(ride) {
         NavigationSession(
             ride, platform, scope,
@@ -463,12 +466,8 @@ fun NavigationScreen(
             shareId = savedId,
             batterySaver = batterySaver,
             notBegun = notBegun,
+            onBegun = { latestBegun() },
         )
-    }
-    val latestStopReached by rememberUpdatedState(onStopReached)
-    LaunchedEffect(session, session.update?.lastArrival) {
-        // On a detour the end of the road is a rider, not a stop of the ride.
-        session.update?.lastArrival?.takeIf { session.detour == null }?.let { latestStopReached(it.finish) }
     }
     // Once there is a position: sharing with the member's group (private zones and the "let them know" switch apply as always), then the way to them.
     var goThereDone by remember(session) { mutableStateOf(false) }
@@ -653,8 +652,9 @@ fun NavigationScreen(
         friendsFeed, ride, savedId,
         me = update?.position,
         // On a detour (#407) the gaps stay along the group's route; yours is unknown until back on it.
-        myAlongM = update?.takeIf { !it.offRoute && session.detour == null }?.alongM,
-        route = session.plannedRoute.line,
+        myAlongM = update?.takeIf { onGroupRoad && !it.offRoute && session.detour == null }?.alongM,
+        // On another road than the group's nobody is ahead or behind along it (#990).
+        route = session.plannedRoute.line.takeIf { onGroupRoad },
         warnings = warningPrefs,
         onWarning = { session.voice.say(friendWarningSpeech(it, units), VoiceKind.GROUP) },
         groupKey = liveShare?.groupFor(savedId)?.groupId,
@@ -1043,7 +1043,11 @@ fun NavigationScreen(
                 onEnabled = { showFollow = it; onFollowLinks(it) },
                 onShare = {
                     // The group route, not a detour: followers see where the group rides.
-                    shareHub.followLink(savedId, ride.name, session.plannedRoute.line.points)?.let { link ->
+                    // A road of this rider only, perhaps from or to home, is never in it (#990).
+                    shareHub.followLink(
+                        savedId, ride.name.takeIf { onGroupRoad },
+                        if (onGroupRoad) session.plannedRoute.line.points else emptyList(),
+                    )?.let { link ->
                         groupMenuOpen = false
                         shareText(followText.replace(FOLLOW_LINK_SLOT, link))
                     }
