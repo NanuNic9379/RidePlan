@@ -39,6 +39,7 @@ import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
+import io.github.nanunic9379.rideplan.route.EnginePool
 import io.github.nanunic9379.rideplan.route.LegCache
 import io.github.nanunic9379.rideplan.route.LegKey
 import io.github.nanunic9379.rideplan.route.LongRoute
@@ -201,8 +202,44 @@ class RouteService(context: Context) {
         RoutingMemory.cacheBytes(if (manager != null) memory.totalMem else 0L, manager?.isLowRamDevice == true)
     }
 
-    private var engine: Valhalla? = null
-    private var engineData: String? = null
+    /** The engines in use, one for each area of the ride: none is closed while a road is being calculated (#989). */
+    private val engines by lazy { EnginePool<Valhalla>(tileCacheBytes) { it.close() } }
+
+    /** Writes the engines' configuration: one for all of them, as its first use takes most of the time of opening an engine. */
+    private val configs by lazy { ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir)) }
+
+    /**
+     * Gets ready what every engine needs (#989), before a road is asked for or while its data is being fetched:
+     * the library, more than 100 MB, and the writer of the configuration.
+     */
+    fun prepareEngine() {
+        runCatching {
+            System.loadLibrary("valhalla-wrapper")
+            synchronized(this) { if (engines.ids.isEmpty()) configs.writeConfig(ValhallaConfigFactory.usingTilesDir(dir.absolutePath)) }
+        }
+    }
+
+    /**
+     * Opens the engines for the stops chosen so far ([points]), so that the road does not wait for them (#989). With no
+     * stop yet, or no road data there, only [prepareEngine] is done. Gives way to a calculation.
+     */
+    fun warmUp(points: List<LatLon>, deferDetails: Boolean, cancelled: () -> Boolean) {
+        prepareEngine()
+        runCatching {
+            if (points.isEmpty()) return
+            val data = localData(points, strict = false, deferDetails = deferDetails) ?: return
+            val each = if (data is RoutingData.Across) data.parts.map { it.data } else listOf(data)
+            gate.run(RoutePriority.PLANNING, cancelled) {
+                synchronized(this) {
+                    engines.prepare(dataIds(data))
+                    each.forEach { checkpoint(RoutePriority.PLANNING, cancelled); engineFor(it) }
+                }
+            }
+        }
+    }
+
+    private fun dataIds(data: RoutingData): Set<String> =
+        if (data is RoutingData.Across) data.parts.mapTo(LinkedHashSet()) { it.data.dataId } else setOf(data.dataId)
 
     /** The areas with cells on the phone. */
     fun localAreas(compatibleOnly: Boolean = false): List<LocalArea> = areaIds().mapNotNull { id ->
@@ -939,7 +976,7 @@ class RouteService(context: Context) {
         while (true) {
             try {
                 return gate.run(priority, cancelled) {
-                    synchronized(this) { routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar)) }
+                    synchronized(this) { engines.prepare(dataIds(data)); routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar)) }
                 }
             } catch (_: RoutePreempted) {
                 Thread.yield()
@@ -992,8 +1029,7 @@ class RouteService(context: Context) {
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
-            // uses cheap trial routings (the shape and the ferries); the legs are then finished from the last
-            // one back, so that the engine of the area the search ended in is still the one open.
+            // uses cheap trial routings (the shape and the ferries); the legs are then finished.
             val legs = data.parts.map { it.leg }
             val across = AcrossRoute.route(
                 legs, areas(), junctionHints.toMap(),
@@ -1161,6 +1197,7 @@ class RouteService(context: Context) {
     fun checkTrack(track: List<LatLon>, data: RoutingData, noMotorways: Boolean, cancelled: () -> Boolean = { false }): TrackBans? =
         gate.run(RoutePriority.PLANNING, cancelled) {
             synchronized(this) {
+                engines.prepare(dataIds(data))
                 val valhalla = engineFor(data)
                 ValhallaTrackCheck.check(track, noMotorways) {
                     if (cancelled()) throw CancellationException("track check cancelled")
@@ -1174,8 +1211,10 @@ class RouteService(context: Context) {
             "incompatible Valhalla data version ${data.valhalla}"
         }
         markUsed(data)
-        engine?.let { if (engineData == data.dataId) return it }
-        releaseEngine()
+        return engines.get(data.dataId) { cacheBytes -> openEngine(data, cacheBytes) }
+    }
+
+    private fun openEngine(data: RoutingData, cacheBytes: Int): Valhalla {
         val base = when (data) {
             is RoutingData.Region -> ValhallaConfigFactory.usingTileExtract(tar(data.region).absolutePath)
             // Tile directory: drop tile_extract, otherwise the engine first looks for the default tar.
@@ -1187,7 +1226,7 @@ class RouteService(context: Context) {
         // Hard exclusions carry the motorway ban under 150 cc (#8): off by default in Valhalla.
         // Tile cache sized to the phone (#111): Valhalla's default of 1 GB is too much for 3 GB.
         val config = base.copy(
-            mjolnir = base.mjolnir?.copy(maxCacheSize = tileCacheBytes),
+            mjolnir = base.mjolnir?.copy(maxCacheSize = cacheBytes),
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
                 allowHardExclusions = true,
@@ -1196,16 +1235,12 @@ class RouteService(context: Context) {
                 motorcycle = base.serviceLimits?.motorcycle?.copy(maxDistance = MAX_ROUTE_M),
             ),
         )
-        val manager = ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir))
         return try {
-            Valhalla(app, config, manager)
+            Valhalla(app, config, configs)
         } catch (e: Exception) {
             // The engine writes its configuration first: on a full phone that is "no space" (#111).
             if (StorageFull.isNoSpace(e, dir.usableSpace)) throw RouteException(RouteError.NO_SPACE, e.javaClass.simpleName)
             throw e
-        }.also {
-            engine = it
-            engineData = data.dataId
         }
     }
 
@@ -1213,14 +1248,7 @@ class RouteService(context: Context) {
     private fun closeEngine() {
         // Called when the road data on the phone changes: the legs found with the old data go too.
         legCache.clear()
-        releaseEngine()
-    }
-
-    @Synchronized
-    private fun releaseEngine() {
-        engine?.close()
-        engine = null
-        engineData = null
+        engines.closeAll()
     }
 
     private fun tar(region: RoutingRegion) = File(dir, region.id + ".tar")

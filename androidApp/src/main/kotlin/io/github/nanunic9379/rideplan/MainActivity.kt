@@ -14,6 +14,7 @@ import io.github.nanunic9379.rideplan.route.LoopOutcome
 import io.github.nanunic9379.rideplan.route.LoopAttempt
 import io.github.nanunic9379.rideplan.log.RideRecording
 import io.github.nanunic9379.rideplan.personal.RawRideActions
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.CompletableDeferred
 import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.personal.EmergencyAccess
@@ -858,6 +859,7 @@ class MainActivity : ComponentActivity() {
         keepPlaceShortcutsInSync()
         moveShortcutsToInternalEntry()
         askMaintenancePermission()
+        warmUpForStops()
         syncFollowedRidesCheck()
     }
 
@@ -1370,6 +1372,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** While the stops of a ride are being chosen, the engines for the road between them are opened (#989). */
+    private fun warmUpForStops() {
+        lifecycleScope.launch {
+            snapshotFlow { rides.plan?.points?.takeIf { !rides.navigating } }.collectLatest { points ->
+                if (points == null) return@collectLatest
+                // From the second stop on the calculation has started by itself and opens them.
+                if (points.size > 1 && rides.route != RouteState.Idle) return@collectLatest
+                val defer = store.data.settings.routeFirst
+                withContext(Dispatchers.IO) {
+                    val job = coroutineContext.job
+                    router.warmUp(points, defer) { !job.isActive }
+                }
+            }
+        }
+    }
+
     /** Keeps the daily check of followed rides (#160) in step with its switch; asks for notifications when it is turned on. */
     private fun syncFollowedRidesCheck() {
         lifecycleScope.launch {
@@ -1739,6 +1757,7 @@ class MainActivity : ComponentActivity() {
         routeJob?.cancel()
         routeJob = session.viewModelScope.launch {
             rides.route = RouteState.Checking
+            launch(Dispatchers.IO) { router.prepareEngine() }
             routeStep(ride) {
                 val points = ride.stops.map { it.point }
                 val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst) }
