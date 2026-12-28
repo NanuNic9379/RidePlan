@@ -45,7 +45,7 @@ class VoiceBusTest {
     }
 
     @Test
-    fun `a line whose place was passed is dropped, not said late`() {
+    fun `a line whose place was passed is dropped not said late`() {
         bus.say("turn", VoiceKind.TURN)
         bus.say("hint", VoiceKind.COLD, validUntilAlongM = 500.0)
         assertEquals(1, bus.pending)
@@ -78,7 +78,7 @@ class VoiceBusTest {
     }
 
     @Test
-    fun `a once-per-ride key is said once, also after a re-route`() {
+    fun `a once-per-ride key is said once also after a re-route`() {
         assertTrue(bus.say("cold", VoiceKind.COLD, key = "cold"))
         now += VoiceBus.MIN_GAP_MS
         // The route is recomputed ("Add fuel stop"): the session, and the bus with it, stays.
