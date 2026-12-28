@@ -48,4 +48,18 @@ class GoThereTest {
     fun blankGroupIdIsNoGroup() {
         assertNull(GoThere.shareGroup(true, info("abc", " ")))
     }
+
+    @Test
+    fun aTripToTheStartAndATripWhileSharingKeepTheGroup() {
+        val groups = setOf("ride", "last")
+        fun pick(goThere: String? = null, approach: String? = null, saved: String? = null, shared: String? = null) =
+            GoThere.navigationGroup(goThere, approach, saved, shared) { it in groups }
+        assertEquals("ride", pick(approach = "ride", shared = "last"))
+        assertEquals("ride", pick(saved = "ride", shared = "last"))
+        assertEquals("last", pick(shared = "last"))
+        assertEquals("last", pick(saved = "alone", shared = "last"))
+        assertEquals("alone", pick(saved = "alone"))
+        assertEquals("member", pick(goThere = "member", saved = "ride"))
+        assertEquals(null, pick())
+    }
 }

@@ -677,7 +677,15 @@ fun App(
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
                         friendsFeed = friendsFeed,
                         // "Go there" to a member (#974) shares with their group, which then takes the place of the ride's.
-                        savedId = rides.goThere?.groupId ?: rides.savedId,
+                        // "Take me to the start" and a trip started while still sharing with a group keep that group (#988).
+                        savedId = remember(rides.goThere, rides.approachTo, rides.savedId) {
+                            io.github.nanunic9379.rideplan.live.GoThere.navigationGroup(
+                                rides.goThere?.groupId, rides.approachTo, rides.savedId,
+                                liveShare?.status?.takeIf { it.room }?.savedId,
+                            ) { liveShare?.groupFor(it) != null }
+                        },
+                        notBegun = rides.savedId == null || rides.begunRide != rides.savedId,
+                        onStopReached = { finish -> rides.begunRide = rides.savedId.takeIf { !finish } },
                         goThere = rides.goThere,
                         liveShare = liveShare,
                         riderSpeeds = settings?.riderSpeeds ?: true,

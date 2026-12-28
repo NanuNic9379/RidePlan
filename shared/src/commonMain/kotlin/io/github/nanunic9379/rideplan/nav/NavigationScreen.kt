@@ -422,6 +422,10 @@ fun NavigationScreen(
     dayByDay: Boolean = true,
     /** The rider arrived at the end of day [DayDone.day]: the ride remembers it as done. */
     onDayDone: ((Int) -> Unit)? = null,
+    /** No stop of this ride was reached yet (#987), see [Navigator]. Read when navigation starts. */
+    notBegun: Boolean = true,
+    /** A stop was reached; true at the finish. */
+    onStopReached: (Boolean) -> Unit = {},
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -458,7 +462,13 @@ fun NavigationScreen(
             sharing = shareHub,
             shareId = savedId,
             batterySaver = batterySaver,
+            notBegun = notBegun,
         )
+    }
+    val latestStopReached by rememberUpdatedState(onStopReached)
+    LaunchedEffect(session, session.update?.lastArrival) {
+        // On a detour the end of the road is a rider, not a stop of the ride.
+        session.update?.lastArrival?.takeIf { session.detour == null }?.let { latestStopReached(it.finish) }
     }
     // Once there is a position: sharing with the member's group (private zones and the "let them know" switch apply as always), then the way to them.
     var goThereDone by remember(session) { mutableStateOf(false) }

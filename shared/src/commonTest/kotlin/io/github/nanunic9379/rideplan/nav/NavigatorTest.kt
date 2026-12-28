@@ -363,24 +363,25 @@ class NavigatorTest {
         maneuvers = emptyList(),
     )
 
-    
+    @Test
     fun firstFixMidTrackSkipsEarlierStopsSilently() {
         val nav = Navigator(NavRoute(tourRide()))
         val first = nav.update(fix(at(2500.0), 0))
         assertTrue(first.announcements.none { it is Announcement.Arrived })
-        assertEquals("D", nav.upcomingStops.firstOrNull()?.stop?.name)
+        // Only the finish is left, and it is not among the stops on the way.
+        assertTrue(nav.upcomingStops.isEmpty())
         val arrived = nav.ride(::at, 2550.0, 4000.0, t0 = 1).flatMap { it.announcements }.filterIsInstance<Announcement.Arrived>()
         assertEquals(listOf("D"), arrived.map { it.stop.stop.name })
     }
 
-    
+    @Test
     fun startingAtTheStartStillAnnouncesEveryStop() {
         val nav = Navigator(NavRoute(tourRide()))
         val arrived = nav.ride(::at, 0.0, 4000.0).flatMap { it.announcements }.filterIsInstance<Announcement.Arrived>()
         assertEquals(listOf("B", "C", "D"), arrived.map { it.stop.stop.name })
     }
 
-    
+    @Test
     fun rerouteFromAFarStartHeadsForTheStopsAheadOfThePhone() {
         val nav = Navigator(NavRoute(tourRide()))
         // 500 m beside the road at km 2.5: never on the track, so no place along it is known.
@@ -390,14 +391,79 @@ class NavigatorTest {
         assertEquals(listOf("D"), nav.remainingStops(excludingStopIndex = 1).map { it.name })
     }
 
-    
+    @Test
+    fun aLoopNotBegunStartedNextToItsFinalStretchLeadsToTheFirstStops() {
+        // 20 km out, 1 km across, 20 km back, ending 600 m east of the start.
+        val shape = (0..200).map { at(it * 100.0) } + (1..10).map { at(20_000.0, it * 100.0) } +
+            (1..200).map { at(20_000.0 - it * 100, 1000.0) } + listOf(at(0.0, 600.0))
+        val ride = routedRide(
+            shape, listOf(Stop("Start", at(0.0)), Stop("Far", at(20_000.0)), Stop("Town", at(500.0, 1000.0)), Stop("End", at(0.0, 600.0))),
+            maneuvers = emptyList(),
+        )
+        // Beside the way back, 1.5 km from the start; then right on it.
+        for (here in listOf(at(1000.0, 1200.0), at(1000.0, 1000.0))) {
+            val fresh = Navigator(NavRoute(ride), notBegun = true)
+            assertFalse(fresh.update(fix(here, 0)).onRoute)
+            assertEquals(listOf("Far", "Town", "End"), fresh.remainingStops().map { it.name })
+            assertTrue((1L..6L).any { fresh.update(fix(here, it)).reroute })
+            // Taken up again after some stops: the last part of the ride is what is left.
+            val resumed = Navigator(NavRoute(ride))
+            resumed.update(fix(here, 0))
+            assertEquals(listOf("Town", "End"), resumed.remainingStops().map { it.name })
+        }
+    }
+
+    @Test
+    fun aRideNotBegunStartedByItsFinishLeadsToItsStart() {
+        // The first stop in town was removed (#987): the ride starts 30 km away and ends here.
+        val shape = (0..300).map { at(30_000.0 - it * 100) }
+        val ride = routedRide(shape, listOf(Stop("Mount", at(30_000.0)), Stop("Coast", at(15_000.0)), Stop("Town", at(0.0))), maneuvers = emptyList())
+        val nav = Navigator(NavRoute(ride), notBegun = true)
+        nav.update(fix(at(300.0, 300.0), 0))
+        assertEquals(listOf("Mount", "Coast", "Town"), nav.remainingStops().map { it.name })
+        assertEquals(listOf("Mount", "Town"), nav.remainingStops(excludingStopIndex = 1).map { it.name })
+        // In the middle of the track it is joined where the rider is, also when not begun.
+        val middle = Navigator(NavRoute(ride), notBegun = true)
+        middle.update(fix(at(18_000.0, 300.0), 0))
+        assertEquals(listOf("Coast", "Town"), middle.remainingStops().map { it.name })
+        // At the start nothing changes.
+        val begin = Navigator(NavRoute(ride), notBegun = true)
+        assertTrue(begin.update(fix(at(30_000.0), 0)).onRoute)
+        assertEquals(listOf("Coast", "Town"), begin.remainingStops().map { it.name })
+    }
+
+    @Test
+    fun theReportedLoopLeadsToItsFirstStopHoweverManyTownStopsAreRemoved() {
+        // Barletta - Gargano - Barletta (#987), town centres, straight lines between them.
+        val start = Stop("Coast road", LatLon(41.330, 16.258))
+        val mount = Stop("Monte Sant'Angelo", LatLon(41.705, 15.961))
+        val vieste = Stop("Vieste", LatLon(41.882, 16.171))
+        val bay = Stop("Pugnochiuso", LatLon(41.786, 16.184))
+        val town = Stop("Barletta", LatLon(41.3215, 16.287))
+        val end = Stop("End", LatLon(41.322, 16.276))
+        // A fuel station in town, away from the road of the ride.
+        val here = LatLon(41.312, 16.283)
+        fun asked(vararg stops: Stop): List<String?> {
+            val shape = stops.toList().zipWithNext().flatMap { (a, b) ->
+                (0 until 200).map { LatLon(a.point.lat + (b.point.lat - a.point.lat) * it / 200, a.point.lon + (b.point.lon - a.point.lon) * it / 200) }
+            } + stops.last().point
+            val nav = Navigator(NavRoute(routedRide(shape, stops.toList(), maneuvers = emptyList())), notBegun = true)
+            assertFalse(nav.update(fix(here, 0)).onRoute)
+            return nav.remainingStops().map { it.name }
+        }
+        assertEquals(listOf("Monte Sant'Angelo", "Vieste", "Pugnochiuso", "Barletta", "End"), asked(start, mount, vieste, bay, town, end))
+        assertEquals(listOf("Monte Sant'Angelo", "Vieste", "Pugnochiuso", "Barletta", "End"), asked(mount, vieste, bay, town, end))
+        assertEquals(listOf("Monte Sant'Angelo", "Vieste", "Pugnochiuso"), asked(mount, vieste, bay))
+    }
+
+    @Test
     fun rerouteAtTheStartKeepsEveryStop() {
         val nav = Navigator(NavRoute(tourRide()))
         nav.update(fix(at(0.0), 0))
         assertEquals(listOf("B", "C", "D"), nav.remainingStops().map { it.name })
     }
 
-    
+    @Test
     fun dayEndIsTheNextOvernightStop() {
         val nav = Navigator(NavRoute(tourRide()))
         nav.update(fix(at(500.0), 0))
@@ -407,7 +473,7 @@ class NavigatorTest {
         near(187.5, end.seconds, 0.5)
     }
 
-    
+    @Test
     fun dayEndIsNullWithoutAnOvernightStopAhead() {
         assertNull(Navigator(NavRoute(tourRide(overnight = false))).dayEnd(0.0))
         val nav = Navigator(NavRoute(tourRide()))

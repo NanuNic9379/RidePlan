@@ -334,6 +334,8 @@ class NavigationSession(
     private val shareId: String? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
+    /** No stop of the ride was reached before this navigation (#987), see [Navigator]. */
+    notBegun: Boolean = true,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -356,7 +358,7 @@ class NavigationSession(
     var alert by mutableStateOf<EmergencyAlert?>(null)
         private set
     private var alertJob: Job? = null
-    var navigator by mutableStateOf(Navigator(NavRoute(original)))
+    var navigator by mutableStateOf(Navigator(NavRoute(original), notBegun = notBegun))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
         private set
