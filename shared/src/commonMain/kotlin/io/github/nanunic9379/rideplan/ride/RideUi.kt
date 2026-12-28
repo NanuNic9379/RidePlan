@@ -666,6 +666,8 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
+    // Under the stops: a day that ends at one leaves its number readable, with the label beside it.
+    DayEndLayers(ride)
     val isFuel = feature["f"] eq const("1")
     CircleLayer(
         id = "ride-stops",
@@ -697,7 +699,6 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
         textAllowOverlap = const(true),
         textIgnorePlacement = const(true),
     )
-    DayEndLayers(ride)
 }
 
 /**

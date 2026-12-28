@@ -50,7 +50,10 @@ internal fun dayEndsJson(ends: List<Pair<String, LatLon>>): String =
 
 private const val DAY_TEXT_SP = 13
 
-/** A dark label with a moon at the end of each day (#12, #987), above the stops: never to be taken for one of them. */
+/**
+ * A dark label with a moon at the end of each day (#12, #987): never to be taken for a stop. Seen from afar the labels
+ * that would cover each other are left out; the dot on the road stays.
+ */
 @Composable
 fun DayEndLayers(ride: Ride) {
     val ends = remember(ride) { dayEnds(ride) }
@@ -77,15 +80,11 @@ fun DayEndLayers(ride: Ride) {
         source = source,
         iconImage = image(label, size = label.dpSize),
         iconAnchor = const(SymbolAnchor.Left),
-        iconAllowOverlap = const(true),
-        iconIgnorePlacement = const(true),
         textField = format(span(feature["day"].asString())),
         // A font of the map style: it is in the saved offline map too.
         textFont = const(listOf("Noto Sans Regular")),
         textSize = const(DAY_TEXT_SP.sp),
         textColor = const(Color.White),
         textOffset = textOffset((label.textCenter / DAY_TEXT_SP).em, 0.em),
-        textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
     )
 }
