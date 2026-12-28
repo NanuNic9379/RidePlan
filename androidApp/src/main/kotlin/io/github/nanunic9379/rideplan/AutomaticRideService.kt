@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.profile.withOdometerCounting
 import io.github.nanunic9379.rideplan.profile.RideOdometer
 import io.github.nanunic9379.rideplan.profile.countOdometer
 import io.github.nanunic9379.rideplan.profile.countOdometerLive
+import io.github.nanunic9379.rideplan.profile.liveRideNear
 import io.github.nanunic9379.rideplan.profile.settleOdometerLive
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
@@ -652,14 +653,8 @@ class AutomaticRideService : Service() {
     private val doneLock = kotlinx.coroutines.sync.Mutex()
 
     /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
-    private suspend fun recoverPendingRide() {
-        // The live km of that ride, read before a new one can begin (#1006).
-        val live = RideDetectionRuntime.store(this).data.odometerLive?.ride
-        doneLock.withLock { recoverPendingRide(live) }
-    }
-
-    private suspend fun recoverPendingRide(live: Long?) {
-        if (files.size(RideRecording.DONE) == null) return
+    private suspend fun recoverPendingRide() = doneLock.withLock {
+        if (files.size(RideRecording.DONE) == null) return@withLock
         val generation = saves.current()
         val s = RideDetectionRuntime.store(this).data.settings
         val ended = File(File(filesDir, "automatic_recording"), RideRecording.DONE).lastModified()
@@ -671,7 +666,7 @@ class AutomaticRideService : Service() {
             buildRecordedTrack(rec, "", now, now, lean, noSensors = false, trimStillTail = true)
         }
         RideRecording.settle(files, s.keepRawRide)
-        if (stored != null) persist(stored, generation, live)
+        if (stored != null) persist(stored, generation, RideDetectionRuntime.store(this).data.liveRideNear(stored.startedAt))
     }
 
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */

@@ -486,6 +486,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var countRides by remember(id) { mutableStateOf(NewBikeOdometer.initial(old)) }
     var consentFor by remember { mutableStateOf<ConsentFor?>(null) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
+    var odometerStored by remember(id) { mutableStateOf(odometer) }
     // Shown and typed in the units of the settings (#15), stored in litres and km. An unchanged
     // field keeps the stored value, so opening and saving never drifts through the conversion.
     val tank0 = remember(id) { old?.tankLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
@@ -544,7 +545,12 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     )
     // The logbook and the maintenance list change the odometer from their own pages: take it over.
     LaunchedEffect(old?.odometerKm) {
-        old?.odometerKm?.takeIf { it > 0 }?.let { odometer = units.of(it.toDouble()).roundToInt().toString() }
+        old?.odometerKm?.takeIf { it > 0 }?.let {
+            val stored = units.of(it.toDouble()).roundToInt().toString()
+            // A ride counts its km meanwhile (#1006): a value being typed stays.
+            if (odometer == odometerStored) odometer = stored
+            odometerStored = stored
+        }
     }
     val saveWith: (Boolean) -> Unit = { count ->
         val bike = draft.copy(id = old?.id ?: ProfileData.newId(), odometerFromRides = count)

@@ -167,7 +167,7 @@ class RideOdometerTest {
         assertEquals(data, data.countOdometerLive(7L, 4.6))
         data = data.settleOdometerLive(7L) { it.countOdometer(track(10.6), null) }
         assertEquals(1011, data.bikes.single().odometerKm)
-        assertEquals(null, data.odometerLive)
+        assertTrue(data.odometerLives.isEmpty())
     }
 
     @Test
@@ -186,6 +186,30 @@ class RideOdometerTest {
         val data = garage(bikeA, bikeB).countOdometerLive(7L, 4.0).copy(defaultBikeId = "b").countOdometerLive(7L, 6.0)
         assertEquals(1006, data.bikes.first { it.id == "a" }.odometerKm)
         assertEquals(bikeB.odometerKm, data.bikes.first { it.id == "b" }.odometerKm)
+    }
+
+    @Test
+    fun aRideSettledWhileTheNextOneAlreadyCounts() {
+        val both = garage(bikeA).countOdometerLive(1_000_000L, 40.0).countOdometerLive(9_000_000L, 2.0)
+        val id = both.liveRideNear(1_050_000L)
+        assertEquals(1_000_000L, id)
+        assertEquals(1043, both.settleOdometerLive(id) { it.countOdometer(track(41.0), null) }.bikes.single().odometerKm)
+        // A recording that starts far from any live count has none.
+        assertEquals(null, both.liveRideNear(5_000_000L))
+    }
+
+    @Test
+    fun aRecordingCutShortTakesNothingAway() {
+        val live = garage(bikeA).countOdometerLive(7L, 100.0)
+        assertEquals(1100, live.settleOdometerLive(7L) { it.countOdometer(track(65.0), null) }.bikes.single().odometerKm)
+    }
+
+    @Test
+    fun aRideEndsOnTheBikeItBeganWith() {
+        val live = garage(bikeA, bikeB).countOdometerLive(7L, 60.0).copy(defaultBikeId = "b")
+        val done = live.settleOdometerLive(7L) { it.countOdometer(track(62.0), null) }
+        assertEquals(1062, done.bikes.first { it.id == "a" }.odometerKm)
+        assertEquals(500, done.bikes.first { it.id == "b" }.odometerKm)
     }
 
     @Test
