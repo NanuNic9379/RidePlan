@@ -142,13 +142,20 @@ data class RoadAttributes(
  * walks the route only once.
  */
 object ValhallaRoadAttributes {
-    fun compute(shape: List<LatLon>, engine: (String) -> String): RoadAttributes {
-        val pieces = ValhallaSpeedLimits.walk(shape, engine) { json, offset ->
+    /** [bans]: also the roads to check for a bike under 150 cc ([RoadAttributes.roads]). Without them the answer is much shorter. */
+    fun compute(
+        shape: List<LatLon>,
+        bans: Boolean = true,
+        /** See [ValhallaSpeedLimits.walk]. */
+        together: (List<() -> Unit>) -> Unit = { all -> all.forEach { it() } },
+        engine: (String) -> String,
+    ): RoadAttributes {
+        val pieces = ValhallaSpeedLimits.walk(shape, engine, { ValhallaSpeedLimits.request(it, bans) }, together) { json, offset ->
             val answer = WalkAnswer(json)
             Piece(
                 ValhallaSpeedLimits.parse(answer, offset),
                 ValhallaRoadSurface.parse(answer, offset),
-                ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(answer, offset)),
+                if (bans) ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(answer, offset)) else emptyList(),
                 ValhallaRoadToll.parse(answer, offset),
             )
         }

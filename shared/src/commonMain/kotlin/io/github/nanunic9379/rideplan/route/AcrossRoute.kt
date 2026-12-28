@@ -47,6 +47,16 @@ object AcrossRoute {
      */
     internal fun usesFerry(maneuvers: List<Maneuver>): Boolean = maneuvers.any { it.type == FERRY_ENTER || it.type == FERRY_EXIT }
 
+    /**
+     * What is ridden from the last stop of the ride to the junction at the end of a part: a ferry between two stops
+     * before it is the rider's way, and no other junction avoids it (#989).
+     */
+    internal fun beforeJunction(maneuvers: List<Maneuver>): List<Maneuver> =
+        maneuvers.drop(maneuvers.dropLast(1).indexOfLast { it.isArrival } + 1)
+
+    /** The mirror of [beforeJunction]: from the junction a part starts at to the first stop of the ride. */
+    internal fun afterJunction(maneuvers: List<Maneuver>): List<Maneuver> = maneuvers.takeWhile { !it.isArrival }
+
     /** Whether the last ferry the route takes is not left again before the end. */
     internal fun endsOnFerry(maneuvers: List<Maneuver>): Boolean {
         var on = false
@@ -85,6 +95,9 @@ object AcrossRoute {
      * that is not in the list keeps its junction as it is). [hints]: junctions chosen by an earlier
      * look at the same ride, tried first.
      *
+     * [settled]: for a change of area, by the position of the leg before it, the junction a search for the same stops ended
+     * with. It is not judged again, only moved if the ride cannot be routed with it.
+     *
      * A ride that can be routed with the junctions as [CrossArea.split] chose them is never failed
      * by the search: when it finds nothing better, it goes back to the best junction it saw, and in
      * the end to the first one. The number of legs routed in all stays within [MAX_ROUTINGS].
@@ -94,12 +107,15 @@ object AcrossRoute {
         areas: List<RoutingArea>,
         hints: Map<LatLon, LatLon> = emptyMap(),
         finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result = { _, _, part -> part },
+        settled: Map<Int, LatLon> = emptyMap(),
         routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
     ): Routed {
         val byId = areas.associateBy { it.id }
         val n = legs.size
         // The junction at the end of leg i (null: none) and where the leg really starts.
-        val initial = legs.map { l -> l.after?.let { hints[it] } ?: l.after }
+        val initial = legs.mapIndexed { k, l -> l.after?.let { settled[k] ?: hints[it] } ?: l.after }
+        // Judged by an earlier search: see [settled].
+        val trusted = BooleanArray(n) { it in settled }
         val after = initial.toMutableList()
         val start = legs.map { it.before }.toMutableList()
         // What the search for the change after leg i knows, for the start the leg has now (ctxStart).
@@ -128,6 +144,7 @@ object AcrossRoute {
             val queue = spare[k] ?: ArrayDeque(CrossArea.alternatives(a, b, from, tried[k])).also { spare[k] = it }
             val next = queue.removeFirstOrNull() ?: return false
             after[k] = next
+            trusted[k] = false
             return true
         }
 
@@ -244,21 +261,21 @@ object AcrossRoute {
                 if (step == Step.RETRY) continue
             } else {
                 parts[i] = part
-                if (out != null && !frozen[i] && (!endsOnLand(part, out) || usesFerry(part.maneuvers))) {
+                if (out != null && !frozen[i] && !trusted[i] && (!endsOnLand(part, out) || usesFerry(beforeJunction(part.maneuvers)))) {
                     tried[i] += out
                     val miss = part.shape.lastOrNull()?.let { distanceKm(it, out) } ?: Double.MAX_VALUE
-                    note(i, miss + if (usesFerry(part.maneuvers)) FERRY_PENALTY_KM else 0.0, part)
+                    note(i, miss + if (usesFerry(beforeJunction(part.maneuvers))) FERRY_PENALTY_KM else 0.0, part)
                     if (canSearch(i) && move(i)) continue
                     // No junction on land: keep the one that came closest.
                     settle(i, best[i]!!)
                 }
             }
             if (after[i] != null) start[i + 1] = realStart(i + 1)
-            if (i > 0 && !frozen[i - 1] && legs[i].before != null && (!startsOnLand(parts[i]!!, start[i]!!) || usesFerry(parts[i]!!.maneuvers))) {
+            if (i > 0 && !frozen[i - 1] && !trusted[i - 1] && legs[i].before != null && (!startsOnLand(parts[i]!!, start[i]!!) || usesFerry(afterJunction(parts[i]!!.maneuvers)))) {
                 // The next area has no road at the place the last leg ended: the junction before is no good.
                 val k = i - 1
                 val first = parts[i]!!.shape.first()
-                val miss = distanceKm(first, start[i]!!) + if (usesFerry(parts[i]!!.maneuvers)) FERRY_PENALTY_KM else 0.0
+                val miss = distanceKm(first, start[i]!!) + if (usesFerry(afterJunction(parts[i]!!.maneuvers))) FERRY_PENALTY_KM else 0.0
                 note(k, miss, parts[k]!!)
                 tried[k] += after[k]!!
                 if (canSearch(k) && move(k)) { i = k; continue }

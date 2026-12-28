@@ -21,7 +21,10 @@ object StopLegs {
      */
     fun minutesOn(seconds: Double): Int = (seconds / 60 / STEP_MIN).roundToInt().coerceAtLeast(0) * STEP_MIN
 
-    private const val STEP_MIN = 15
+    const val STEP_MIN = 15
+
+    /** Leaving this many steps earlier or later is as good, while a road is only being tried. */
+    const val NEAR_STEPS = 3
 
     /** Whether [road] begins at [point], and not on the road next to it. */
     fun startsAt(road: ValhallaRoute.Result, point: LatLon): Boolean =
