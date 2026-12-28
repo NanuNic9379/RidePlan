@@ -89,7 +89,7 @@ class MaintenanceDueByDateTest {
     }
 
     @Test
-    fun `no items at all is the empty state, a bike with a date item is not`() {
+    fun `no items at all is the empty state a bike with a date item is not`() {
         val none = bike()
         assertNull(left(none))
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_SERVICE), widgetValue(none))
@@ -134,7 +134,7 @@ class MaintenanceDueByDateTest {
     }
 
     @Test
-    fun `insurance and road tax are date items followed only when added, for every bike`() {
+    fun `insurance and road tax are date items followed only when added for every bike`() {
         for (task in listOf(MaintenanceTask.INSURANCE, MaintenanceTask.ROAD_TAX)) {
             assertTrue(task.dateOnly)
             assertEquals(12, genericRule(task)!!.everyMonths)
