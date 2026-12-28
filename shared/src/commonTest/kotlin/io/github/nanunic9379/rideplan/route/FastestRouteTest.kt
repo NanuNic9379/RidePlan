@@ -37,6 +37,13 @@ class FastestRouteTest {
         val detour = route(900.0, 1.0, 3.0, km = 13.5)
         assertEquals(direct.shape, FastestRoute.pick(listOf(detour, direct), withAlternatives = false).shape)
 
+        // One leg of many has its part of that time (#989), so it does not add up at every stop.
+        val slower = route(955.0, 1.0, 2.0, km = 12.0)
+        assertEquals(slower.shape, FastestRoute.pick(listOf(detour, slower), withAlternatives = false).shape)
+        val leg = route(300.0, 1.0, 3.0, km = 5.0)
+        val slowerLeg = route(350.0, 1.0, 2.0, km = 4.0)
+        assertEquals(leg.shape, FastestRoute.pick(listOf(leg, slowerLeg), withAlternatives = false, tieS = FastestRoute.TIE_S / 10).shape)
+
         // On a long leg the tie grows with the time: 5% of an hour.
         val fast = route(3600.0, 1.0, 2.0, km = 110.0)
         val short = route(3750.0, 1.0, 3.0, km = 95.0)

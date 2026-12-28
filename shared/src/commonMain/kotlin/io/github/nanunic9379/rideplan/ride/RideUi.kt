@@ -293,6 +293,8 @@ class RideScreenState {
     var error by mutableStateOf<Throwable?>(null)
     /** Route calculation of the shown ride (#3). */
     var route by mutableStateOf<RouteState>(RouteState.Idle)
+    /** The road found so far while [route] is being calculated, leg by leg (#989): only to look at. */
+    var roadSoFar by mutableStateOf<List<List<LatLon>>>(emptyList())
     /** Route preferences (#4); they apply to all rides. A new rider starts on the default mode (#30). */
     var options by mutableStateOf(RidingMode.DEFAULT.options)
     /**
@@ -644,7 +646,7 @@ private val StopStroke = Brand.Ink
  * being calculated (or cannot be) the stops are shown alone, never joined by straight lines.
  */
 @Composable
-fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
+fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList(), soFar: List<List<LatLon>> = emptyList()) {
     // The other route choices, drawn quietly under the chosen one (#300).
     // Built once per track, not on every recomposition: for a long ride the JSON is megabytes (#173).
     // The road before an update, grey under everything else (#159).
@@ -656,7 +658,9 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
     val others = rememberGeoJsonSource(GeoJsonData.JsonString(othersJson))
     LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
     LineLayer(id = "ride-alt", source = others, color = const(Color(0xFF6B7280)), width = const(3.dp))
-    val roadGeoJson = remember(ride.track, ride.straightLines) { roadJson(ride) }
+    // While the road is being calculated, the legs found so far (#989).
+    val found = soFar.takeIf { ride.straightLines }.orEmpty()
+    val roadGeoJson = remember(ride.track, ride.straightLines, found) { if (found.isEmpty()) roadJson(ride) else linesJson(found) }
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadGeoJson))
     val stopsJson = remember(ride.stops) { numberedPointsJson(ride.stops.map { it.point }) }
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(stopsJson))
