@@ -991,8 +991,8 @@ private fun MaintenanceGroup(
 @Composable
 internal fun reminderCountsText(counts: ReminderCounts): String? =
     listOfNotNull(
-        counts.due.takeIf { it > 0 }?.let { stringResource(Res.string.mnt_garage_due, it) },
-        counts.soon.takeIf { it > 0 }?.let { stringResource(Res.string.mnt_garage_soon, it) },
+        counts.due.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.mnt_garage_due, it, it) },
+        counts.soon.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.mnt_garage_soon, it, it) },
     ).joinToString(" · ").ifEmpty { null }
 
 /** "Fitted on 12 Mar 2026 (1,200 km ago)"; the km only when asked and known. */
