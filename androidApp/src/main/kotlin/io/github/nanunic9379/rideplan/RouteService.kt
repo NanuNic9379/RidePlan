@@ -1025,8 +1025,6 @@ class RouteService(context: Context) {
         soFar: RoadSoFar? = null,
         /** Which of the areas the ride crosses this is, for [soFar]. */
         area: Int = 0,
-        /** Seconds of riding before it, in the areas already crossed. */
-        riddenBefore: Double = 0.0,
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
@@ -1034,8 +1032,6 @@ class RouteService(context: Context) {
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
             // uses cheap trial routings (the shape and the ferries); the legs are then finished.
             val legs = data.parts.map { it.leg }
-            val seconds = DoubleArray(legs.size)
-            fun before(index: Int) = seconds.take(index).sum()
             val across = AcrossRoute.route(
                 legs, areas(), junctionHints.toMap(),
                 finish = { index, leg, found ->
@@ -1045,13 +1041,12 @@ class RouteService(context: Context) {
                         !instructions && !fast -> found.copy(maneuvers = emptyList())
                         // The trial is the default routing: only the road walk is added.
                         !fast -> walked(found, data.parts[index].data, options, priority, cancelled)
-                        else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled, riddenBefore = before(index))
+                        else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
                     }
                 },
             ) { index, leg ->
                 logLeg(index, leg, data.parts[index].data)
-                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index, riddenBefore = before(index))
-                    .also { seconds[index] = it.seconds }
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index)
             }
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
@@ -1061,7 +1056,8 @@ class RouteService(context: Context) {
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
         val legs = StopLegs.of(ride.stops)
-        var ridden = riddenBefore
+        // Each area leaves at the time of the start: a ride across areas takes days, and nobody rides through the night.
+        var ridden = 0.0
         val parts = try {
             legs.mapIndexed { i, leg ->
                 val legStops = ride.stops.subList(leg.first, leg.last + 1)
