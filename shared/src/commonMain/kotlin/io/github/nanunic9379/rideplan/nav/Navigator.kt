@@ -201,6 +201,11 @@ data class NavUpdate(
 class Navigator(
     val route: NavRoute,
     private val config: NavConfig = NavConfig(),
+    /**
+     * The rider has not ridden this ride yet (#988): a start next to its final stretch is a ride to
+     * begin, not one almost over. False for a road computed again on the way.
+     */
+    private var notBegun: Boolean = false,
 ) {
     private var along: Double? = null
     private var awaySince: Long? = null
@@ -357,6 +362,10 @@ class Navigator(
 
     /** [remainingStops] with [station] added where it falls along the road, [stationM] from the start (#109). */
     fun remainingStopsWith(station: Stop, stationM: Double): List<Stop> {
+        fromBeginning()?.let { all ->
+            val alongOf = route.stops.associate { it.index to it.along }
+            return FuelRange.withStation(all.map { it.value }, all.map { alongOf[it.index] ?: 0.0 }, station, stationM)
+        }
         val at = referenceAlong()
         val ahead = route.stops.filter { it.along > at + config.arriveM }
         if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
@@ -371,8 +380,49 @@ class Navigator(
     private fun referenceAlong(): Double =
         along ?: lastFix?.let { route.line.snap(it.point) }?.along ?: 0.0
 
+    /**
+     * Where a ride not begun yet is joined (#988) from [point], whose closest place on the line is
+     * [nearest]. Null: at that place, as for a start beside the middle of the track.
+     */
+    private fun beginning(point: LatLon, nearest: Snap): Beginning? {
+        val start = route.ride.stops.firstOrNull()?.point
+        if (!notBegun || along != null || !route.canReroute || start == null) return null
+        val length = route.line.length
+        val toStart = distanceKm(point, start) * 1000
+        val nearestM = nearest.along
+        return when {
+            // The start is the closest place of the ride: to it when it is far, else already there.
+            nearestM <= config.arriveM -> Beginning.FROM_START.takeIf { toStart > NEAR_START_M }
+            // Around the start of a ride much longer than that: it may come back here at the end.
+            toStart <= NEAR_START_M && length >= toStart * NEAR_START_RATIO && nearestM > length / 2 -> Beginning.NEAR_START
+            // By the finish and far from the start: the ride still has to be ridden.
+            toStart > NEAR_START_M && length - nearestM <= length * FINAL_SHARE -> Beginning.FROM_START
+            else -> null
+        }
+    }
+
+    private enum class Beginning {
+        /** All the stops after the start. */
+        NEAR_START,
+        /** The start itself, then all the others. */
+        FROM_START,
+    }
+
+    /** The stops of a ride to begin, with their place in the ride; null when it is joined where the rider is. */
+    private fun fromBeginning(): List<IndexedValue<Stop>>? {
+        val point = lastFix?.point ?: return null
+        val from = route.line.snap(point)?.let { beginning(point, it) } ?: return null
+        return route.ride.stops.withIndex().filter { (i, _) -> i > 0 || from == Beginning.FROM_START }
+    }
+
+    /** From now on the ride is joined where the rider is: it was begun, or no road to its beginning can be computed. */
+    fun joinHere() {
+        notBegun = false
+    }
+
     /** The stops still ahead (pass-throughs included), to compute a new route towards them. */
     fun remainingStops(excludingStopIndex: Int? = null): List<Stop> {
+        fromBeginning()?.let { all -> return all.filter { it.index != excludingStopIndex }.map { it.value } }
         val at = referenceAlong()
         val ahead = route.stops.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
@@ -387,17 +437,33 @@ class Navigator(
         val limit = config.offRouteM + accuracy
         val last = along
         if (last == null) {
-            return line.firstNear(fix.point, limit) ?: line.snap(fix.point)
+            val first = line.firstNear(fix.point, limit) ?: line.snap(fix.point) ?: return null
+            // On the final stretch of a ride not begun yet: not on its way, a road to its beginning is computed.
+            return first.takeIf { beginning(fix.point, it) == null }
         }
         val ahead = maxOf(1000.0, (speed ?: config.defaultSpeedMps) * 60)
         // Forwards first: at the turning point of an out-and-back road both passes are equally
         // close, and the rider is on the one ahead.
         val forward = line.snap(fix.point, last - 20, last + ahead)
-        if (forward != null && forward.offset <= limit) return forward
+        if (forward != null && forward.offset <= limit) return nearerPass(fix, last, forward, limit) ?: forward
         val window = line.snap(fix.point, last - 150, last + ahead)
         if (window != null && window.offset <= limit) return window
         // A shortcut or a long GPS gap: the first later stretch of road that is close enough.
         return line.firstNear(fix.point, limit, last - 150) ?: window
+    }
+
+    /**
+     * A street ridden into town and back out has both passes within reach: the closest one is a matter of
+     * centimetres, and the wrong one skips the stop at its end (#1001). The pass before [found] wins, unless the
+     * bike moves the way of the later one, as after turning round.
+     */
+    private fun nearerPass(fix: Fix, last: Double, found: Snap, limit: Double): Snap? {
+        val line = route.line
+        val first = line.firstNear(fix.point, limit, (last - 20).coerceAtLeast(0.0)) ?: return null
+        if (found.along - first.along < PASSES_APART_M || first.offset > found.offset + SAME_STREET_M) return null
+        val heading = movedBearing(fix) ?: fix.bearing?.takeIf { (fix.speedMps ?: 0.0) > 1.5 } ?: return first
+        fun off(at: Double) = kotlin.math.abs(RiderMotion.angleDelta(heading, line.bearingAt(at)))
+        return first.takeIf { off(first.along) <= off(found.along) }
     }
 
     /** Direction from the last fix to [fix], once the two are far enough apart to trust it. */
@@ -455,6 +521,21 @@ class Navigator(
     }
 
     companion object {
+        /** A start this close to the first stop is "around the start" (#988)... */
+        const val NEAR_START_M = 5_000.0
+
+        /** ...when the ride is at least this many times longer than the way to the first stop. */
+        const val NEAR_START_RATIO = 4.0
+
+        /** The last part of the ride, where nobody begins it. */
+        const val FINAL_SHARE = 0.1
+
+        /** Two places of the line this far apart along it are two passes, not one. */
+        const val PASSES_APART_M = 60.0
+
+        /** Two passes this close to each other are on the same street. */
+        const val SAME_STREET_M = 15.0
+
         /** A maneuver this close behind is already done. */
         const val PASSED_M = 5.0
 

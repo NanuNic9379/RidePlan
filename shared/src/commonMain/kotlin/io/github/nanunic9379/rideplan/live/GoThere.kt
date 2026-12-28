@@ -18,6 +18,14 @@ object GoThere {
      */
     fun shareGroup(switchOn: Boolean, info: MemberCardInfo): String? = info.groupId?.takeIf { switchOn && it.isNotBlank() }
 
+    /**
+     * The id whose group a navigation shares with and shows on the map (#990): the group of "Go there",
+     * else the ride the rider is taken to the start of ([approachTo]), else the ride itself, else the group
+     * still being shared with after the last ride ([sharedNow]). Without any group, [savedId].
+     */
+    fun navigationGroup(goThere: String?, approachTo: String?, savedId: String?, sharedNow: String?, hasGroup: (String) -> Boolean): String? =
+        goThere ?: listOfNotNull(approachTo, savedId, sharedNow).firstOrNull(hasGroup) ?: savedId
+
     /** The id of a marker as the group's feed names it: markers of a group on its own are prefixed with "<groupId>:". */
     fun memberKey(markerId: String, groupId: String): String = markerId.removePrefix("$groupId:")
 

@@ -63,6 +63,8 @@ data class ShareStatus(
     val precision: SharePrecision = SharePrecision.EXACT,
     /** [room] only: the id of the group shared with (#835). */
     val groupId: String? = null,
+    /** [room] only: it goes on from a navigation (#972), not started on its own. */
+    val afterNavigation: Boolean = false,
 )
 
 /**
@@ -395,7 +397,7 @@ class LiveShareHub(
         val started = clock()
         val next = ending.copy(
             room = true, endsAtMs = started + length, endsAtWallMs = wallClock() + length,
-            roomName = roomNameOf(ending.savedId), groupId = groupFor(ending.savedId)?.groupId,
+            roomName = roomNameOf(ending.savedId), groupId = groupFor(ending.savedId)?.groupId, afterNavigation = true,
         )
         status = next
         lastStop = null
@@ -403,6 +405,28 @@ class LiveShareHub(
         continued = next
         onChange?.invoke()
         onRoomChange?.invoke(next)
+    }
+
+    /**
+     * The ride of [savedId] begins right after the way to its start (#990): a sharing that went on
+     * after that navigation belongs to this one again, and does not run out in the middle of the ride.
+     * One the rider started for a time of their choice is left alone.
+     */
+    fun resumeNavigationSharing(savedId: String) {
+        val current = status?.takeIf { it.room && it.savedId == savedId && it.afterNavigation } ?: return
+        reminder?.cancel()
+        reminder = null
+        timer?.cancel()
+        timer = scope.launch {
+            delay(SharePolicy.MAX_DURATION_MS)
+            stopSharing(ShareStop.MAX_TIME)
+        }
+        continued = null
+        status = current.copy(
+            startedAtMs = clock(), room = false, endsAtMs = null, endsAtWallMs = null, roomName = null, groupId = null, afterNavigation = false,
+        )
+        onChange?.invoke()
+        onRoomChange?.invoke(null)
     }
 
     /** The finish of the ride was reached. */

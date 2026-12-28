@@ -315,6 +315,11 @@ fun App(
             liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
             liveShare.lastStop = null
         }
+        // Only now: the end of the navigation before would turn it into a timed sharing again.
+        if (rides.navigating) {
+            rides.sharingFor?.takeIf { it == rides.savedId }?.let { liveShare?.resumeNavigationSharing(it) }
+            rides.sharingFor = null
+        }
     }
     val settings = store?.data?.settings
     // The road-condition reports live in their own file but travel with the backup and go with a wipe (#732).
@@ -575,7 +580,9 @@ fun App(
                 val rideToYouGroups = when {
                     !rideToYouOn || platform?.nostr?.groups == null -> emptyList()
                     settings?.groupsOn == true -> platform.nostr.groups.all().map { it.groupId }
-                    else -> listOfNotNull(rides.savedId?.let { platform.nostr.groups.groupFor(it)?.groupId })
+                    // On the way to the start of a ride, or still sharing after one, that group (#990).
+                    else -> listOfNotNull(rides.approachTo ?: rides.savedId, platform.roomShare?.hub?.status?.savedId)
+                        .mapNotNull { platform.nostr.groups.groupFor(it)?.groupId }.distinct()
                 }
                 val rideToYou = io.github.nanunic9379.rideplan.live.rememberRidingToYou(
                     io.github.nanunic9379.rideplan.live.rememberGroupMembers(platform?.roomShare?.hub, rideToYouGroups),
@@ -607,6 +614,8 @@ fun App(
                             val last = rides.navDay
                             val id = rides.savedId
                             val days = io.github.nanunic9379.rideplan.ride.PlanDays.dayCount(ride, rides.planTowns)
+                            // The next time it starts from its beginning (#988); the end of a day in between is not its finish.
+                            if (store != null && id != null && dayDone == null) store.update { data -> data.clearBegun(id) }
                             if (rides.approachTo == null && store != null && id != null && last != null && days > 1 && last == days) {
                                 store.update { data -> data.markDayDone(id, last, days) }
                             }
@@ -628,6 +637,7 @@ fun App(
                                     rides.savedId = id
                                     rides.approachTo = null
                                     rides.navigateWhenRouted = true
+                                    rides.sharingFor = id
                                 }
                             }
                         },
@@ -678,7 +688,21 @@ fun App(
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
                         friendsFeed = friendsFeed,
                         // "Go there" to a member (#974) shares with their group, which then takes the place of the ride's.
-                        savedId = rides.goThere?.groupId ?: rides.savedId,
+                        // "Take me to the start" and a trip started while still sharing with a group keep that group (#990).
+                        savedId = remember(rides.goThere, rides.approachTo, rides.savedId) {
+                            io.github.nanunic9379.rideplan.live.GoThere.navigationGroup(
+                                rides.goThere?.groupId, rides.approachTo, rides.savedId,
+                                liveShare?.status?.takeIf { it.room }?.savedId,
+                            ) { liveShare?.groupFor(it) != null }
+                        },
+                        // Only a saved ride has a beginning to go back to (#988): a trip planned "from here" starts where the rider is.
+                        notBegun = rides.savedId != null && !rides.quickTrip && rides.goThere == null &&
+                            store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.begunRecently(rides.navDay, Clock.System.now().toEpochMilliseconds()) == false,
+                        onBegun = {
+                            val id = rides.savedId
+                            if (store != null && id != null) store.update { it.markBegun(id, rides.navDay, Clock.System.now().toEpochMilliseconds()) }
+                        },
+                        onGroupRoad = rides.goThere == null && rides.approachTo == null && rides.savedId != null && liveShare?.groupFor(rides.savedId) != null,
                         goThere = rides.goThere,
                         liveShare = liveShare,
                         riderSpeeds = settings?.riderSpeeds ?: true,
@@ -707,7 +731,9 @@ fun App(
                             val day = store.time()
                             store.update { data ->
                                 val used = bike ?: data.defaultBike
+                                // Done, also when it was not ended on the very finish: the next time it starts from its beginning (#988).
                                 data.markRidden(id, day, used?.name, note, bikeId = used?.id, surface = surface)
+                                    .let { if (rides.navDay == null) it.clearBegun(id) else it }
                             }
                             // The road and the curves follow a moment later: the analysis runs off the main thread.
                             notices.launch {
