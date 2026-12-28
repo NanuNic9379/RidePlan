@@ -257,6 +257,9 @@ import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.camera.CameraMoveReason
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.interpolate
+import org.maplibre.compose.expressions.dsl.linear
+import org.maplibre.compose.expressions.dsl.zoom
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MaplibreMap
@@ -1405,13 +1408,14 @@ private fun NavLayers(ride: Ride, line: RouteLine, before: RiddenBefore, pose: R
     val built by produceState<RoadAhead?>(null, line, before) { value = withContext(Dispatchers.Default) { RoadAhead(line, before) } }
     // The state keeps the old value for a moment after a new route.
     val road = built?.takeIf { it.line === line }
-    val step by remember(line) { derivedStateOf { (pose.alongM / FAR_STEP_M).toLong() } }
+    val farStepM = if (road?.repeats == true) FAR_STEP_REPEATS_M else FAR_STEP_M
+    val step by remember(line, farStepM) { derivedStateOf { (pose.alongM / farStepM).toLong() } }
     val farBuilt by produceState<FarRoad?>(null, line, road, step) {
-        val rider = step * FAR_STEP_M
+        val rider = step * farStepM
         val from = rider + NEAR_ROAD_M
         value = withContext(Dispatchers.Default) {
-            val pieces = road?.pieces(from, line.length, rider, rider + FAR_STEP_M) ?: listOf(line.between(from, line.length)).filter { it.size >= 2 }
-            FarRoad(line, from, GeoJsonData.JsonString(linesJson(pieces)), GeoJsonData.JsonString(linesJson(road?.returns(from, line.length, rider, rider + FAR_STEP_M).orEmpty())))
+            val pieces = road?.pieces(from, line.length, rider, rider + farStepM) ?: listOf(line.between(from, line.length)).filter { it.size >= 2 }
+            FarRoad(line, from, GeoJsonData.JsonString(linesJson(pieces)), GeoJsonData.JsonString(linesJson(road?.returns(from, line.length, rider, rider + farStepM).orEmpty())))
         }
     }
     val far = farBuilt?.takeIf { it.line === line } ?: remember(line) { FarRoad(line, pose.alongM + NEAR_ROAD_M, all, GeoJsonData.JsonString(linesJson(emptyList()))) }
@@ -1428,11 +1432,12 @@ private fun NavLayers(ride: Ride, line: RouteLine, before: RiddenBefore, pose: R
     val nearReturn = rememberGeoJsonSource(nearLater)
     val stopsData = remember(ride) { GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })) }
     val stops = rememberGeoJsonSource(stopsData)
+    val beside = interpolate(linear(), zoom(), LATER_ZOOM_NONE to const(0.dp), LATER_ZOOM_FULL to const(LATER_OFFSET))
     // The return, paler and beside the road ridden now: under it, so the road to follow stays whole.
-    LineLayer(id = "nav-later-far-casing", source = farReturn, color = const(NavColors.LaterCasing), width = const(7.dp), offset = const(LATER_OFFSET))
-    LineLayer(id = "nav-later-far", source = farReturn, color = const(NavColors.Later), width = const(4.dp), offset = const(LATER_OFFSET))
-    LineLayer(id = "nav-later-near-casing", source = nearReturn, color = const(NavColors.LaterCasing), width = const(7.dp), offset = const(LATER_OFFSET))
-    LineLayer(id = "nav-later-near", source = nearReturn, color = const(NavColors.Later), width = const(4.dp), offset = const(LATER_OFFSET))
+    LineLayer(id = "nav-later-far-casing", source = farReturn, color = const(NavColors.LaterCasing), width = const(7.dp), offset = beside)
+    LineLayer(id = "nav-later-far", source = farReturn, color = const(NavColors.Later), width = const(4.dp), offset = beside)
+    LineLayer(id = "nav-later-near-casing", source = nearReturn, color = const(NavColors.LaterCasing), width = const(7.dp), offset = beside)
+    LineLayer(id = "nav-later-near", source = nearReturn, color = const(NavColors.Later), width = const(4.dp), offset = beside)
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
     LineLayer(id = "nav-route", source = farRoad, color = const(NavColors.Route), width = const(6.dp))
@@ -1498,11 +1503,16 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 /** Where the follow link goes in its share text (#453). */
 private const val FOLLOW_LINK_SLOT = "@@link@@"
-/** The road far ahead is rebuilt every this many metres: rarely, for the battery (on a long ride it is a big GeoJSON string), but a return over these metres is not drawn yet. */
-private const val FAR_STEP_M = 200.0
+/** The road far ahead is rebuilt every this many metres (battery: on a long ride it is a big GeoJSON string). */
+private const val FAR_STEP_M = 1_000.0
 
-/** From the middle of the road to the middle of the return drawn beside it. */
+/** The same on a ride that uses a road twice: a return over the metres of one step is not drawn yet. */
+private const val FAR_STEP_REPEATS_M = 200.0
+
+/** From the middle of the road to the middle of the return beside it; none from afar, where it would be wider than the bends. */
 private val LATER_OFFSET = 10.dp
+private const val LATER_ZOOM_NONE = 12
+private const val LATER_ZOOM_FULL = 15
 
 /** Up to here ahead of the rider the road is drawn closely; at least a step more than [FAR_STEP_M]. */
 private const val NEAR_ROAD_M = 2_500.0

@@ -126,6 +126,35 @@ class RoadAheadTest {
     }
 
     @Test
+    fun aReturnThatPartsSlowlyKeepsItsOwnPlace() {
+        // Back on the same road, then off it at 2 degrees: 12 m apart only after 340 m.
+        val out = (0..40).map { at(it * 50.0) }
+        val back = (39 downTo 20).map { at(it * 50.0) } + (1..20).map { at(1_000.0 - it * 50.0, -it * 1.75) }
+        val road = RoadAhead(RouteLine(out + back))
+        for (m in 5..20) assertTrue(road.shows(100.0, 1_000.0 - m * 45.0, -m * 1.575), "$m")
+    }
+
+    @Test
+    fun theOtherCarriagewayIsDrawnWhole() {
+        // 5 km there and back, the carriageways 9 to 13 m apart.
+        val out = (0..100).map { at(it * 50.0) }
+        val back = (100 downTo 0).map { at(it * 50.0, -11.0 + if (it / 5 % 2 == 0) 2.0 else -2.0) }
+        val road = RoadAhead(RouteLine(out + back))
+        assertTrue(road.returns(500.0, 11_000.0).isEmpty())
+        for (m in 20..95) assertTrue(road.pieces(500.0, 11_000.0, 500.0).any { p -> p.any { it.lon < 11.0 - 0.00008 && kotlin.math.abs(it.lat - at(m * 50.0).lat) < 0.0005 } }, "$m")
+    }
+
+    @Test
+    fun theRoadRiddenBeforeIsNoReturn() {
+        // Joined at 5 km of the line, the pose still behind that point.
+        val line = RouteLine((0..100).map { at(it * 100.0) })
+        val ridden = RiddenBefore((0..40).map { at(9_000.0 - it * 100.0) }, 5_000.0)
+        val road = RoadAhead(line, ridden)
+        assertTrue(road.returns(1_000.0, 10_000.0).isEmpty())
+        assertTrue(road.pieces(1_000.0, 10_000.0, 1_000.0).sumOf { RouteLine(it).length } > 8_900.0)
+    }
+
+    @Test
     fun aLoopHasNoReturn() {
         val loop = RouteLine((0..50).map { at(it * 100.0) } + (0..50).map { at(5_000.0, it * 100.0) } + (50 downTo 0).map { at(it * 100.0, 5_000.0) })
         assertTrue(RoadAhead(loop).returns(0.0, loop.length).isEmpty())
