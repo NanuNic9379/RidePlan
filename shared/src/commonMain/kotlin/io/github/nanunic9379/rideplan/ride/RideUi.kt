@@ -1365,6 +1365,10 @@ internal fun lineJson(points: List<LatLon>): String =
         "[${it.lon.coord6()},${it.lat.coord6()}]"
     }
 
+/** Several [lineJson] in one source. */
+internal fun linesJson(lines: List<List<LatLon>>): String =
+    lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it) }
+
 /** Like [pointsJson], with the 1-based position of each point as the "n" property. */
 internal fun numberedPointsJson(points: List<LatLon>): String =
     points.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, p) ->

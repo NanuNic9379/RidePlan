@@ -76,16 +76,16 @@ class RiderMotionTest {
     }
 
     @Test
-    fun splitKeepsEveryPointAhead() {
+    fun aStretchKeepsEveryPointInIt() {
         val at = bend.along[1] / 2
-        val (ridden, ahead) = splitRouteAt(bend, at)
+        val ridden = bend.between(0.0, at)
+        val ahead = bend.between(at, bend.length)
         assertEquals(listOf(bend.points[0]), ridden.dropLast(1))
         assertEquals(bend.points.drop(1), ahead.drop(1))
         assertEquals(ridden.last(), ahead.first())
-        val (_, fromCorner) = splitRouteAt(bend, bend.along[2] + 1)
-        assertEquals(bend.points.drop(3), fromCorner.drop(1))
-        assertTrue(splitRouteAt(bend, bend.length + 1).second.isEmpty())
-        assertEquals(bend.points, splitRouteAt(bend, 0.0).second)
+        assertEquals(bend.points.drop(3), bend.between(bend.along[2] + 1, bend.length).drop(1))
+        assertTrue(bend.between(bend.length + 1, bend.length + 2).isEmpty())
+        assertEquals(bend.points, bend.between(0.0, bend.length))
     }
 
     @Test
