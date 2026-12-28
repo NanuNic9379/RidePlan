@@ -83,18 +83,18 @@ internal class DayEndPainter(
         val at = Offset(left + line / 2, line / 2)
         val box = Size(size.width - POINTER * dp - line, size.height - line)
         val round = CornerRadius(box.height / 2)
-        // The pointer to the dot: its base is inside the pill.
-        val tip = if (west) size.width else 0f
-        val base = if (west) size.width - (POINTER + 3f) * dp else (POINTER + 3f) * dp
-        val pointer = Path().apply {
-            moveTo(tip, middle)
-            lineTo(base, middle - 7f * dp)
-            lineTo(base, middle + 7f * dp)
-            close()
-        }
-        drawPath(pointer, Color.White)
         drawRoundRect(Ink, at, box, round)
         drawRoundRect(Color.White, at, box, round, style = Stroke(line))
+        // The pointer to the dot, over the outline of the pill and outlined on its two free sides.
+        val tip = if (west) size.width - dp else dp
+        val base = if (west) size.width - (POINTER + 1.5f) * dp else (POINTER + 1.5f) * dp
+        val pointer = Path().apply {
+            moveTo(base, middle - 6f * dp)
+            lineTo(tip, middle)
+            lineTo(base, middle + 6f * dp)
+        }
+        drawPath(pointer, Ink)
+        drawPath(pointer, Color.White, style = Stroke(line))
         // The moon: a disc with a bite taken by a second one.
         val scale = if (compact) 0.8f * dp else dp
         val x = left + (if (compact) 7f else 10f) * dp
