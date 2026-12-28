@@ -226,6 +226,7 @@ import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.ride.linesJson
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ride.pointsJson
+import io.github.nanunic9379.rideplan.route.hasPrice
 import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.LowRangeWarning
@@ -551,12 +552,13 @@ fun NavigationScreen(
     }
     // The Ride plan's stops (planned for this route, the rider's own fuel stops included): the one in the reserve window
     // is the stop of the hint, the voice and the break card, instead of another station.
-    val plannedStops = remember(cheapPricing, fuelBike, navRide, routeIndex, suggestFuelStops) {
+    val plannedStops = remember(cheapPricing, fuelStops, fuelBike, navRide, routeIndex, suggestFuelStops) {
+        val known = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), fuelStops.orEmpty())
         if (!suggestFuelStops || cheapPricing == null) emptyList()
         else io.github.nanunic9379.rideplan.route.RidePlanAdvisor.plan(
-            cheapPricing.priced, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),
+            known, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),
             io.github.nanunic9379.rideplan.route.FuelModel.fullLegKm(fuelBike),
-            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, cheapPricing.priced),
+            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, known),
         ).stops
     }
     SideEffect {
@@ -572,7 +574,8 @@ fun NavigationScreen(
     val cheapHint = (update?.alongM ?: 0.0).let { along ->
         // A planned stop in the window replaces the cheap-fuel hint: one stop, not two.
         if (plannedAhead != null) {
-            if (plannedAhead.station.price.id in dismissedCheap) null
+            // The card is about the price: a stop without one is only spoken and named in the range warning.
+            if (!plannedAhead.station.hasPrice || plannedAhead.station.price.id in dismissedCheap) null
             else CheapFuelHint(io.github.nanunic9379.rideplan.route.PlannedStop(plannedAhead.station, 0.0, 0.0), 0.0, planned = true)
         } else {
             io.github.nanunic9379.rideplan.route.CheapFuel.hint(

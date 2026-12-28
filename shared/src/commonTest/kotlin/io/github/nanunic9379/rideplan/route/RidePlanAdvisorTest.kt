@@ -66,6 +66,32 @@ class RidePlanAdvisorTest {
     }
 
     @Test
+    fun stationsWithoutAPriceCountWhereNoneHasOne() {
+        // Prices only on the first day, as on a ride from Italy to Sweden (#1008).
+        val priced = all.filter { it.km <= 400.0 }
+        val days = listOf(DaySpan(1, 0.0, 400.0), DaySpan(2, 400.0, 1200.0))
+        val before = RidePlanAdvisor.plan(priced, days, 280.0)
+        assertTrue(before.stopsOfDay(2).isEmpty() && before.gaps.isNotEmpty())
+        val known = RidePlanAdvisor.stations(priced, all.map { it.station })
+        assertEquals(all.size, known.size)
+        val plan = RidePlanAdvisor.plan(known, days, 280.0)
+        assertTrue(plan.gaps.isEmpty())
+        assertTrue(plan.stopsOfDay(1).all { it.station.hasPrice })
+        // The last one before each reserve point.
+        assertEquals(listOf(680.0, 960.0), plan.stopsOfDay(2).map { it.km })
+        assertFalse(plan.stopsOfDay(2).any { it.station.hasPrice })
+    }
+
+    @Test
+    fun aPriceTooOldStillSaysThereIsAStation() {
+        val old = all.map { it.copy(ageDays = 400) }
+        val known = RidePlanAdvisor.stations(old, all.map { it.station })
+        assertEquals(all.size, known.size)
+        assertFalse(known.any { it.hasPrice })
+        assertEquals(280.0, RidePlanAdvisor.plan(known, one(400.0), 280.0).stops.single().km)
+    }
+
+    @Test
     fun windowWithoutStationsMovesTheStopEarlier() {
         val few = listOf(st(1, 214.0, 1.8), st(2, 330.0, 1.7))
         val s = RidePlanAdvisor.plan(few, one(400.0), 280.0).stops.single()

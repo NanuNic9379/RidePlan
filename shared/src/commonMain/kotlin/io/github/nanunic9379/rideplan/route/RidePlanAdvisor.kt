@@ -169,6 +169,17 @@ object RidePlanAdvisor {
         PricedStation(s, StationPrice(-(i + 1), s.station.point, Double.NaN, "", ""), 0)
     }
 
+    /**
+     * The stations the plan chooses from (#1008): the [priced] ones, and every other station of the [road] with no price
+     * said, as prices are known only in some countries. With both in a window the priced ones win.
+     */
+    fun stations(priced: List<PricedStation>, road: List<StationOnRide>): List<PricedStation> {
+        // A price too old to use still says that there is a station.
+        val usable = FuelPlanner.candidates(priced)
+        val known = usable.map { it.station.station.point }.toSet()
+        return (usable + unpriced(road.filter { it.station.point !in known })).sortedBy { it.km }
+    }
+
     /** The days of [ride] in km of a route of [totalKm]: its stages when it is split into days, else one span. */
     fun days(ride: Ride, totalKm: Double = ride.lengthKm): List<DaySpan> {
         if (totalKm <= 0) return emptyList()
