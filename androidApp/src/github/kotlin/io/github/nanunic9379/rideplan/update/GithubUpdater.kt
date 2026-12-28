@@ -66,9 +66,15 @@ object GithubUpdater {
         val stable = stableText?.let { runCatching { UpdateManifest.evaluateStable(it, installed, abis) }.getOrNull() }
         stableText?.let { rememberStable(prefs, it) }
         val api = "application/vnd.github+json"
-        // Missing stays an IOException, so the background check retries later.
-        val tags = UpdateManifest.betaTags(fetch(APP_TAGS, accept = api) ?: throw IOException("GitHub tags not found"))
-        val list = UpdateManifest.newestBeta(tags) { tag -> fetch("$API/releases/tags/$tag", accept = api) }
+        val list = try {
+            // Missing stays an IOException, so the background check retries later.
+            val tags = UpdateManifest.betaTags(fetch(APP_TAGS, accept = api) ?: throw IOException("GitHub tags not found"))
+            UpdateManifest.newestBeta(tags) { tag -> fetch("$API/releases/tags/$tag", accept = api) }
+        } catch (e: Exception) {
+            // The API has a limit for each address, shared on mobile networks: a newer Stable already found is still offered.
+            if (stable is UpdateOutcome.Available) return stable
+            throw e
+        }
         return UpdateManifest.evaluateBeta(list, installed, abis, stable)
     }
 
