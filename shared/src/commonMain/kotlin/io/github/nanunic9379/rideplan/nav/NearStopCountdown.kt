@@ -10,6 +10,7 @@ data class NearStop(val mark: StopMark, val distanceM: Double, val secondsLeft: 
  * A stop is often reached without passing on its very point: parked in the next street, for example (#1001).
  * Within [NEAR_M] of it, once the rider stops getting closer, [COUNT_MS] later it counts as reached.
  * Riding on towards it, by the road or as the crow flies, starts over: slow traffic does not skip a stop.
+ * It counts only for a stop the rider rode towards: parked at one stop, the next one in the same town is safe.
  */
 class NearStopCountdown {
     private var stop: LatLon? = null
@@ -18,6 +19,10 @@ class NearStopCountdown {
     private var sinceMs = 0L
     private var counting = false
     private var quietUntilMs: Long? = null
+    /** The rider came closer to this stop since it is the next one; until then, how far it was at most. */
+    private var onTheWay = false
+    private var awayM = 0.0
+    private var awayRoadM: Double? = null
 
     /**
      * [distanceM]: to [stop], as the crow flies; [roadM]: along the road, null off it. [moving]: the bike moves,
@@ -27,9 +32,20 @@ class NearStopCountdown {
         if (stop != this.stop) {
             this.stop = stop
             quietUntilMs = null
+            onTheWay = false
+            awayM = distanceM
+            awayRoadM = roadM
             restart(nowMs, null, null)
         }
         if (stop == null) return null
+        if (!onTheWay) {
+            if (!moving) return null
+            val most = awayRoadM
+            onTheWay = distanceM < awayM - ON_THE_WAY_M || (roadM != null && most != null && roadM < most - ON_THE_WAY_M)
+            awayM = maxOf(awayM, distanceM)
+            if (roadM != null) awayRoadM = maxOf(most ?: roadM, roadM)
+            if (!onTheWay) return null
+        }
         if (distanceM > if (counting) LEAVE_M else NEAR_M) {
             restart(nowMs, null, null)
             return null
@@ -73,6 +89,7 @@ class NearStopCountdown {
         /** Once it counts, riding away from the stop goes on counting up to here. */
         const val LEAVE_M = 1_000.0
         const val CLOSER_M = 10.0
+        const val ON_THE_WAY_M = 50.0
         /** A short halt or a turn is not shown yet. */
         const val GRACE_MS = 8_000L
         const val COUNT_MS = 60_000L

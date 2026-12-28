@@ -4013,4 +4013,6 @@
     <string name="stop_edit_ride_through_point_hint">Die Straße führt über diesen Punkt, ohne Halt.</string>
     <string name="whats_new_1575_near_stop">In der Nähe eines Stopps geparkt, aber nicht genau dort? Nach 60 Sekunden geht die Navigation zum nächsten weiter. „Noch nicht“ hält sie zurück. Schalter in den Einstellungen unter Fahren.</string>
     <string name="whats_new_1575_stop_or_through">Tippe auf der Karte auf einen Stopp und wähle „Hier anhalten“ oder „Durchfahren“.</string>
+    <string name="near_stop_say">%1$s ist nah. In einer Minute geht es weiter zum nächsten Stopp.</string>
+    <string name="near_stop_say_unnamed">Der Stopp ist nah. In einer Minute geht es zum nächsten weiter.</string>
 </resources>

@@ -4032,4 +4032,6 @@
     <string name="stop_edit_ride_through_point_hint">La carretera pasa por este punto, sin parar.</string>
     <string name="whats_new_1575_near_stop">¿Has aparcado cerca de una parada, pero no justo en ella? A los 60 segundos la navegación pasa a la siguiente. «Todavía no» la retiene. Se apaga en Ajustes, En marcha.</string>
     <string name="whats_new_1575_stop_or_through">Toca una parada en el mapa para elegir «Me paro» o «Solo paso».</string>
+    <string name="near_stop_say">%1$s está cerca. En un minuto, a la próxima parada.</string>
+    <string name="near_stop_say_unnamed">La parada está cerca. En un minuto, a la siguiente.</string>
 </resources>

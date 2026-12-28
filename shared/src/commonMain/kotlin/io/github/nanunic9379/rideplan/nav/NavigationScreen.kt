@@ -183,6 +183,8 @@ import io.github.nanunic9379.rideplan.resources.nav_say_continue
 import io.github.nanunic9379.rideplan.resources.nav_say_finish
 import io.github.nanunic9379.rideplan.resources.nav_say_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_say_in
+import io.github.nanunic9379.rideplan.resources.near_stop_say
+import io.github.nanunic9379.rideplan.resources.near_stop_say_unnamed
 import io.github.nanunic9379.rideplan.resources.nav_low_range_add
 import io.github.nanunic9379.rideplan.resources.nav_low_range_refueled
 import io.github.nanunic9379.rideplan.resources.nav_low_range_say
@@ -1750,6 +1752,7 @@ internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? =
     // Valhalla says "Continue for 12 kilometers": in miles the app says it itself (#15).
     is Announcement.Continue -> a.distanceM?.takeIf { units == Units.MILES }
         ?.let { getString(Res.string.nav_say_continue, spokenText(it, units)) } ?: a.text
+    is Announcement.NearStop -> a.stop.stop.name?.let { getString(Res.string.near_stop_say, it.substringBefore(',')) } ?: getString(Res.string.near_stop_say_unnamed)
     is Announcement.Arrived -> when {
         a.stop.finish -> getString(Res.string.nav_say_finish)
         a.stop.stop.name != null -> getString(Res.string.nav_say_stop, a.stop.stop.name)

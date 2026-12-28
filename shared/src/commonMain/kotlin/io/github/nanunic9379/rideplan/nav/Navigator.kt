@@ -121,6 +121,9 @@ sealed interface Announcement {
     /** A maneuver ahead: [stage] tells how far ahead; [distanceM] already rounded for the voice. */
     data class Turn(val maneuver: Maneuver, val stage: Stage, val distanceM: Int) : Announcement
 
+    /** By [stop] without reaching its point (#1001): in a minute guidance goes on to the next one. */
+    data class NearStop(val stop: StopMark) : Announcement
+
     /** Right after a maneuver, when the next one is far: "Continue for 12 km". [distanceM]: to the next maneuver, to say it in miles (#15). */
     data class Continue(val text: String, val distanceM: Double? = null) : Announcement
 
@@ -373,7 +376,7 @@ class Navigator(
             return FuelRange.withStation(all.map { it.value }, all.map { alongOf[it.index] ?: 0.0 }, station, stationM)
         }
         val at = referenceAlong()
-        val ahead = route.stops.filter { it.along > at + config.arriveM }
+        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM }
         if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
         return FuelRange.withStation(ahead.map { it.stop }, ahead.map { it.along }, station, stationM)
     }

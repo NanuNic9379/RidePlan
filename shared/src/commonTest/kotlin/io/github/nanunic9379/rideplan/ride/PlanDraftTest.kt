@@ -194,6 +194,7 @@ class PlanDraftTest {
         // It follows the point, and Undo takes it back.
         assertEquals(Stop.Kind.PASS, changed.withReordered(1, 2).stops[2].kind)
         assertEquals(Stop.Kind.VIA, changed.undone().stops[2].kind)
+        assertEquals(Stop.Kind.PASS, changed.withMoved(1, LatLon(46.03, 9.25)).stops[1].kind)
         // Start and finish are always stops; the same choice again changes nothing.
         assertEquals(d, d.withStopHere(0, false).withStopHere(3, false).withStopHere(1, true))
         // The other way round leaves an unnamed point where it was: passed exactly there.

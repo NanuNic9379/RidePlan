@@ -4014,4 +4014,6 @@
     <string name="stop_edit_ride_through_point_hint">The road passes on this point, without a stop.</string>
     <string name="whats_new_1575_near_stop">Parked near a stop but not exactly on it? After a 60 second countdown navigation goes on to the next one. “Not yet” holds it back. Switch in Settings, Riding.</string>
     <string name="whats_new_1575_stop_or_through">Tap a stop on the map to choose “Stop here” or “Ride through”.</string>
+    <string name="near_stop_say">%1$s is close. In one minute, on to the next stop.</string>
+    <string name="near_stop_say_unnamed">The stop is close. In one minute, on to the next one.</string>
 </resources>

@@ -616,6 +616,8 @@ class NavigationSession(
         val distance = if (mark == null || fix == null) 0.0 else distanceKm(fix.point, mark.stop.point) * 1000
         val road = if (mark == null || u == null || !u.onRoute) null else mark.along - u.alongM
         val left = nearCountdown.update(clock(), mark?.stop?.point, distance, road, moving)
+        // Said too: the phone may be in a pocket or behind another app.
+        if (nearStop == null && mark != null && left != null && left > 0) speak(Announcement.NearStop(mark))
         nearStop = if (mark == null || left == null) null else NearStop(mark, distance, left, navigator.stopAfter(mark)?.stop?.name)
         if (left == 0) leaveNearStop()
     }
@@ -634,6 +636,9 @@ class NavigationSession(
         // Passed at once: also without a new road guidance does not lead back to it.
         while (navigator.nextStop?.index == mark.index) navigator.skipNextStop() ?: break
         speak(Announcement.Arrived(mark))
+        // A road being computed still leads to this stop.
+        rerouteJob?.cancel()
+        rerouting = false
         val fix = lastFix ?: return
         val current = update ?: return
         if (navigator.route.canReroute && after.isNotEmpty()) reroute(fix, current, after)
@@ -747,7 +752,7 @@ class NavigationSession(
     }
 
     /** Off the road, re-routing or alarmed: the rider must see the screen. */
-    private val needsAttention: Boolean get() = rerouting || rerouteFailed || alert != null || arrived || guide != null
+    private val needsAttention: Boolean get() = rerouting || rerouteFailed || alert != null || arrived || guide != null || nearStop != null
 
     /** Screen and GPS rate for where the rider is now (#172); with the saver off, screen on and a fix a second. */
     private fun applySaver() {

@@ -4032,4 +4032,6 @@
     <string name="stop_edit_ride_through_point_hint">La route passe par ce point, sans arrêt.</string>
     <string name="whats_new_1575_near_stop">Garé près d’une étape, mais pas exactement au bon endroit ? Après 60 secondes, la navigation passe à la suivante. « Pas encore » la retient. Réglable dans Réglages, En route.</string>
     <string name="whats_new_1575_stop_or_through">Touche une étape sur la carte pour choisir « Je m’arrête » ou « Je passe ».</string>
+    <string name="near_stop_say">%1$s est tout près. Dans une minute, on passe à l’étape suivante.</string>
+    <string name="near_stop_say_unnamed">L’étape est toute proche. Dans une minute, on passe à la suivante.</string>
 </resources>

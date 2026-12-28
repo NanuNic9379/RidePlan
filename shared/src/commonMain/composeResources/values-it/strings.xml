@@ -4013,4 +4013,6 @@
     <string name="stop_edit_ride_through_point_hint">La strada passa da questo punto, senza sosta.</string>
     <string name="whats_new_1575_near_stop">Ti sei fermato vicino a una tappa ma non proprio sul punto? Dopo 60 secondi il navigatore passa alla successiva. “Non ancora” lo trattiene. Si spegne in Impostazioni, In sella.</string>
     <string name="whats_new_1575_stop_or_through">Tocca una tappa sulla mappa per scegliere “Mi fermo” o “Ci passo”.</string>
+    <string name="near_stop_say">%1$s è vicina. Tra un minuto si va alla prossima tappa.</string>
+    <string name="near_stop_say_unnamed">La tappa è vicina. Tra un minuto si va alla prossima.</string>
 </resources>

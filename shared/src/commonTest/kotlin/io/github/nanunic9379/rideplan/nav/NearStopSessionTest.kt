@@ -31,6 +31,7 @@ class NearStopSessionTest {
     private inner class Phone : NavigationPlatform {
         var onFix: ((Fix) -> Unit)? = null
         var fail = false
+        var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
         val asked = mutableListOf<List<String?>>()
         override suspend fun requestLocation() = true
         override fun startLocation(onFix: (Fix) -> Unit) { this.onFix = onFix }
@@ -40,6 +41,7 @@ class NearStopSessionTest {
         override fun keepScreenOn(on: Boolean) = Unit
         override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
             asked += stops.map { it.name }
+            gate?.await()
             return if (fail) null else road(listOf(Stop(null, from)) + stops)
         }
     }
@@ -99,5 +101,21 @@ class NearStopSessionTest {
         h.keepNearStop()
         repeat(100) { fix(held, at(4_700.0), 0.0) }
         assertEquals("Vieste", h.navigator.nextStop?.stop?.name)
+    }
+
+    @Test
+    fun aRoadStillBeingComputedDoesNotBringTheStopBack() {
+        val p = Phone()
+        val s = parkedBefore(p)
+        repeat(12) { fix(p, at(4_700.0), 0.0) }
+        assertNotNull(s.nearStop)
+        p.gate = kotlinx.coroutines.CompletableDeferred()
+        // Off the road: a new road to all the stops is asked for, then the rider goes on.
+        repeat(6) { fix(p, at(4_700.0, 200.0), 0.0) }
+        s.leaveNearStop()
+        p.gate!!.complete(Unit)
+        assertEquals(listOf<String?>("Peschici", "End"), p.asked.last())
+        assertEquals("Peschici", s.navigator.nextStop?.stop?.name)
+        assertEquals(listOf("Peschici", "End"), s.navigator.route.ride.stops.drop(1).map { it.name })
     }
 }

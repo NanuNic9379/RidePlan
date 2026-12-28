@@ -118,7 +118,11 @@ data class PlanDraft(
 
     fun withMoved(index: Int, point: LatLon): PlanDraft =
         if (index !in points.indices || points[index] == point) this
-        else changed(points.toMutableList().also { it[index] = point }, normalizedNames())
+        // "Stop here" or "Ride through" goes along with the point.
+        else changed(
+            points.toMutableList().also { it[index] = point }, normalizedNames(),
+            stopHere = stopHere[points[index]]?.let { stopHere + (point to it) } ?: stopHere,
+        )
 
     fun withReordered(from: Int, to: Int): PlanDraft =
         if (from !in points.indices || to !in points.indices || from == to) this
