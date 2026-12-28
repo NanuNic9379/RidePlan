@@ -1003,18 +1003,6 @@ private fun MapScreen(
         if (cheapPricing == null || leg == null || first == null) null
         else io.github.nanunic9379.rideplan.route.FuelReservePoints.windows(cheapPricing.priced, ride?.lengthKm ?: 0.0, first, leg)
     }
-    val cheapJson = remember(cheapPricing, cheapComma, cheapWindows) {
-        val rp = io.github.nanunic9379.rideplan.route.FuelReservePoints
-        when {
-            cheapPricing == null || cheapPricing.priced.isEmpty() -> null
-            cheapWindows == null -> fuelPriceJson(cheapPricing.priced, setOfNotNull(cheapPricing.cheapest?.price?.id), cheapComma)
-            cheapWindows.isEmpty() -> null
-            else -> {
-                val shown = rp.shownIds(cheapWindows)
-                fuelPriceJson(cheapPricing.priced.filter { it.price.id in shown }, rp.bestIds(cheapWindows), cheapComma)
-            }
-        }
-    }
     var selectedPriceId by remember(ride) { mutableStateOf<Int?>(null) }
     val dayByDay = store?.data?.settings?.dayByDay != false
     val savedDaysDone = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.daysDone ?: 0
@@ -1090,6 +1078,21 @@ private fun MapScreen(
         ).lettered(ride.stops)
     }
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
+    // The planned stops have their own sign with the letter: no price dot over it (#987).
+    val cheapJson = remember(cheapPricing, cheapComma, cheapWindows, fuelPlan) {
+        val rp = io.github.nanunic9379.rideplan.route.FuelReservePoints
+        val planned = fuelPlan.stops.map { it.station.station.station.point }.toSet()
+        val priced = cheapPricing?.priced.orEmpty().filter { it.station.station.point !in planned }
+        when {
+            cheapPricing == null || priced.isEmpty() -> null
+            cheapWindows == null -> fuelPriceJson(priced, setOfNotNull(cheapPricing.cheapest?.price?.id), cheapComma)
+            cheapWindows.isEmpty() -> null
+            else -> {
+                val shown = rp.shownIds(cheapWindows)
+                fuelPriceJson(priced.filter { it.price.id in shown }, rp.bestIds(cheapWindows), cheapComma)
+            }
+        }
+    }
     // After a route update (#159): the old road in grey and a banner, until hidden.
     val updatedSaved = if (ride != null && plan == null) store?.data?.sameRide(ride) else null
     val oldRouteView = io.github.nanunic9379.rideplan.ride.OldRoute.view(updatedSaved?.update, store?.data?.settings?.showOldRoute != false)
@@ -1112,8 +1115,10 @@ private fun MapScreen(
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
         if (ride != null) {
-            RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()) {
-                if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
+            io.github.nanunic9379.rideplan.ride.MapSignText {
+                RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()) {
+                    if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
+                }
             }
             RoadNotesLayers(ride, roadNotes)
             RoadConditionLayers(conditionItems)

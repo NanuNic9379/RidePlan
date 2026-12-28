@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.StopTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -36,14 +37,14 @@ class CoverageTest {
     fun namesTheStopsOutsideTheData() {
         val outside = outsideStops(listOf(turin, nice, asti, unnamed), cells)
         // Numbered from 1, like on the map; a stop without a name keeps only its number.
-        assertEquals(listOf(OutsideStop(2, "Nice"), OutsideStop(4, null)), outside)
+        assertEquals(listOf(OutsideStop(StopTag(2, null), "Nice"), OutsideStop(StopTag(4, null), null)), outside)
         // Same check as the one that decides whether anything can be downloaded.
         assertNull(cells.needed(listOf(turin.point, nice.point)))
     }
 
     @Test
     fun blankNameCountsAsNoName() {
-        assertEquals(listOf(OutsideStop(1, null)), outsideStops(listOf(Stop("  ", nice.point)), cells))
+        assertEquals(listOf(OutsideStop(StopTag(1, null), null)), outsideStops(listOf(Stop("  ", nice.point)), cells))
     }
 
     @Test

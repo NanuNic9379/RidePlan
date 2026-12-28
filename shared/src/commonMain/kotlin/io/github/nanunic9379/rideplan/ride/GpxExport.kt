@@ -78,7 +78,7 @@ object GpxExport {
         if (withTrack) ride.stops.forEachIndexed { i, stop ->
             val tags = planTags(stop, overnight(ride, i), i == 0 || i == ride.stops.lastIndex)
             sb.append("  <wpt ").append(attrs(stop.point)).append("><name>")
-                .append(escape(stopName(stop, i))).append("</name>").append(tags.elements)
+                .append(escape(stopName(ride, i))).append("</name>").append(tags.elements)
             tags.extension?.let { sb.append("<extensions>").append(it).append("</extensions>") }
             sb.append("</wpt>\n")
         }
@@ -107,7 +107,8 @@ object GpxExport {
         return (base.ifEmpty { "RidePlan" }) + ".gpx"
     }
 
-    private fun stopName(stop: Stop, i: Int) = stop.name ?: "${i + 1}"
+    /** The name of stop [i], or the sign it has on the map. */
+    private fun stopName(ride: Ride, i: Int) = ride.stops[i].name ?: stopTags(ride.stops)[i].text
 
     /** The rider sleeps at stop [i] (#12): only intermediate stops count. */
     private fun overnight(ride: Ride, i: Int) = i != 0 && i != ride.stops.lastIndex && ride.stops[i].overnight
@@ -130,7 +131,7 @@ object GpxExport {
             val stop = index?.let { ride.stops[it] }
             sb.append("    <rtept ").append(attrs(p.point)).append("><name>")
             val tags = if (stop != null && index != null) {
-                sb.append(escape(stopName(stop, index)))
+                sb.append(escape(stopName(ride, index)))
                 planTags(stop, overnight(ride, index), index == 0 || index == ride.stops.lastIndex)
             } else {
                 // A shaping point: its place along the ride, readable in every language.

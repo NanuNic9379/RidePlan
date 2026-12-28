@@ -12,11 +12,14 @@ import io.github.nanunic9379.rideplan.resources.route_not_covered
 import io.github.nanunic9379.rideplan.resources.route_not_covered_stops
 import io.github.nanunic9379.rideplan.resources.route_outside_stop_n
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.StopTag
 import io.github.nanunic9379.rideplan.ride.countryNames
+import io.github.nanunic9379.rideplan.ride.stopTagText
+import io.github.nanunic9379.rideplan.ride.stopTags
 import org.jetbrains.compose.resources.stringResource
 
-/** A stop outside the published road data (#14). [number] counts from 1, like on the map. */
-data class OutsideStop(val number: Int, val name: String?)
+/** A stop outside the published road data (#14), with the sign it has on the map. */
+data class OutsideStop(val tag: StopTag, val name: String?)
 
 /**
  * Coverage check (#14): which stops of the ride fall outside the published grid cells.
@@ -25,7 +28,7 @@ data class OutsideStop(val number: Int, val name: String?)
  */
 fun outsideStops(stops: List<Stop>, published: RoutingCells?): List<OutsideStop> {
     if (published == null || published.packs.none { it.level == 1 }) return emptyList()
-    return published.outside(stops.map { it.point }).map { OutsideStop(it + 1, stops[it].name?.trim()?.ifEmpty { null }) }
+    return published.outside(stops.map { it.point }).map { OutsideStop(stopTags(stops)[it], stops[it].name?.trim()?.ifEmpty { null }) }
 }
 
 /**
@@ -33,7 +36,7 @@ fun outsideStops(stops: List<Stop>, published: RoutingCells?): List<OutsideStop>
  * (see [RoutingAreas.outside]). Empty when no area is known.
  */
 fun outsideStops(stops: List<Stop>, published: List<PublishedArea>): List<OutsideStop> =
-    RoutingAreas.outside(published, stops.map { it.point }).map { OutsideStop(it + 1, stops[it].name?.trim()?.ifEmpty { null }) }
+    RoutingAreas.outside(published, stops.map { it.point }).map { OutsideStop(stopTags(stops)[it], stops[it].name?.trim()?.ifEmpty { null }) }
 
 /**
  * The rider's text for [RouteState.NotCovered]: the countries with no road data when they are known
@@ -53,7 +56,7 @@ internal fun NotCoveredText(state: RouteState.NotCovered) {
     } else if (state.outside.isEmpty()) {
         stringResource(Res.string.route_not_covered)
     } else {
-        val names = state.outside.map { it.name ?: stringResource(Res.string.route_outside_stop_n, it.number) }
+        val names = state.outside.map { it.name ?: it.tag.number?.let { n -> stringResource(Res.string.route_outside_stop_n, n) } ?: stopTagText(it.tag) }
         stringResource(Res.string.route_not_covered_stops, names.joinToString(", "))
     }
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

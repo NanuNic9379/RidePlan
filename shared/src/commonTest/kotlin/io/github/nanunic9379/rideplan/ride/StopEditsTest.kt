@@ -152,4 +152,20 @@ class StopEditsTest {
         assertNull(mapLatLon(Double.NaN, 0.0))
         assertNull(mapLatLon(0.0, Double.POSITIVE_INFINITY))
     }
+
+    /** A station stays where it is (#987): the stop dragged away from it is no fuel stop, nor is one only ridden past. */
+    @Test
+    fun aFuelStopMovedOrRiddenThroughIsNoFuelStop() {
+        val fuel = Stop("Eni", b.point, plan = StopPlan(StopPlan.Purpose.FUEL))
+        val ride = stopsOnly(a, fuel, c)
+        assertNull(ride.withStopMoved(1, LatLon(45.3, 10.6)).stops[1].plan)
+        assertTrue(ride.canRideThrough(1))
+        val through = ride.withStopHere(1, false).stops[1]
+        assertNull(through.plan)
+        assertEquals(Stop.Kind.PASS, through.kind)
+        // What else is planned there stays.
+        val lunch = stopsOnly(a, fuel.copy(plan = StopPlan(StopPlan.Purpose.FUEL, time = 750)), c)
+        assertEquals(StopPlan(time = 750), lunch.withStopMoved(1, LatLon(45.3, 10.6)).stops[1].plan)
+        assertTrue(!lunch.canRideThrough(1))
+    }
 }

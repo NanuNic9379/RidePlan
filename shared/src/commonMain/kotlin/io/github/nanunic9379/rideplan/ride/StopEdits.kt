@@ -30,27 +30,34 @@ fun Ride.withStopAdded(point: LatLon): Ride {
 /**
  * Stop [index] dragged to [point]: its old name no longer applies and the route passes exactly there.
  * A stop with a plan (#10) or where the rider sleeps (#12) stays a real stop and keeps both:
- * the group still meets (or sleeps) there, just a bit further on.
+ * the group still meets (or sleeps) there, just a bit further on. A fuel stop does not: the station stays where it was.
  */
 fun Ride.withStopMoved(index: Int, point: LatLon): Ride {
     if (!stopsEditable || index !in stops.indices) return this
     val old = stops[index]
     if (old.point == point) return this
-    val real = old.plan != null || old.overnight
-    val moved = Stop(null, point, if (real) Stop.Kind.STOP else Stop.Kind.VIA, overnight = old.overnight, plan = old.plan)
+    val plan = old.plan.withoutFuel()
+    val real = plan != null || old.overnight
+    val moved = Stop(null, point, if (real) Stop.Kind.STOP else Stop.Kind.VIA, overnight = old.overnight, plan = plan)
     val fresh = stops.toMutableList().also { it[index] = moved }
     return copy(stops = fresh).unrouted()
 }
 
-/** "Stop here" or "Ride through" can be chosen for [index] (#1002): not for start, finish, a planned stop or an overnight one. */
+/** What is planned at a stop besides filling up; null when nothing is. */
+private fun StopPlan?.withoutFuel(): StopPlan? = if (this?.purpose == StopPlan.Purpose.FUEL) copy(purpose = null).normalized() else this
+
+/**
+ * "Stop here" or "Ride through" can be chosen for [index] (#1002): not for start, finish, a planned stop or an overnight
+ * one. A stop only to fill up can be ridden through: it is then no fuel stop any more.
+ */
 fun Ride.canRideThrough(index: Int): Boolean =
-    index in 1 until stops.lastIndex && stops[index].plan == null && !stops[index].overnight
+    index in 1 until stops.lastIndex && stops[index].plan.withoutFuel() == null && !stops[index].overnight
 
 /** Whether the ride stops at [index] or only passes there (#1002): by the town when the stop has a name, else on the exact point. */
 fun Ride.withStopHere(index: Int, stop: Boolean): Ride {
     if (!stopsEditable || !canRideThrough(index) || (stops[index].kind == Stop.Kind.STOP) == stop) return this
     val old = stops[index]
-    return copy(stops = stops.toMutableList().also { it[index] = old.copy(kind = old.kindFor(stop)) }).unrouted()
+    return copy(stops = stops.toMutableList().also { it[index] = old.copy(kind = old.kindFor(stop), plan = old.plan.takeIf { stop }) }).unrouted()
 }
 
 internal fun Stop.kindFor(stop: Boolean): Stop.Kind = when {

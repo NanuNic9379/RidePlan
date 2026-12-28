@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.StopTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -268,9 +269,9 @@ class RoutingAreasTest {
         val published = listOf(PublishedArea(italy, italyCells), PublishedArea(alps, alpsCells))
         val stops = listOf(Stop("Roma", rome), Stop("Innsbruck", innsbruck), Stop("Bolzano", bolzano))
         // Italy leaves out Innsbruck only; the Alps leave out Rome only: tie, first listed wins.
-        assertEquals(listOf(OutsideStop(2, "Innsbruck")), outsideStops(stops, published))
+        assertEquals(listOf(OutsideStop(StopTag(2, null), "Innsbruck")), outsideStops(stops, published))
         val madridStops = listOf(Stop("Roma", rome), Stop(null, madrid))
-        assertEquals(listOf(OutsideStop(2, null)), outsideStops(madridStops, published))
+        assertEquals(listOf(OutsideStop(StopTag(2, null), null)), outsideStops(madridStops, published))
         assertEquals(emptyList(), outsideStops(stops, emptyList<PublishedArea>()))
     }
 

@@ -1,5 +1,9 @@
 package io.github.nanunic9379.rideplan.ride
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -129,4 +133,13 @@ internal class DayEndPainter(
         /** The part of the image taken by the pointer. */
         private const val POINTER = 5f
     }
+}
+
+/**
+ * The map writes in the text size of the phone, but a sign has the size of a road sign: inside [content] its text keeps
+ * to the sign whatever that size is (#987).
+ */
+@Composable
+internal fun MapSignText(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1f), content = content)
 }
