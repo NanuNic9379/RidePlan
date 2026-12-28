@@ -72,6 +72,35 @@ class RoutingCellsTest {
         assertFalse(cell(17, 37) in ids)
     }
 
+    /** The published level 1 cells of Italy down to Apulia, west edge by row: the Adriatic has none (#998). */
+    private val adriatic = RoutingCells(
+        build = "1", osmDate = "2026-12-23T03:27:10Z", valhalla = "3.9.2",
+        packs = listOf(46 to 9..13, 45 to 6..13, 44 to 6..12, 43 to 7..13, 42 to 10..14, 41 to 12..16, 40 to 14..18)
+            .flatMap { (lat, lons) -> lons.map { pack(1, it, lat) } },
+    )
+
+    @Test
+    fun aLegOverTheSeaKeepsTheCellsThatLinkItsEnds() {
+        val ids = assertNotNull(adriatic.needed(listOf(LatLon(41.12, 16.87), LatLon(46.52, 13.34)))).map { it.id }.toSet()
+        // Pesaro and Rimini, far from the straight line over the Adriatic, are the only way north.
+        assertTrue(cell(12, 43) in ids, "Pesaro")
+        assertTrue(cell(12, 44) in ids, "Rimini")
+        // Nothing else is fetched for it: not the west coast.
+        assertFalse(cell(10, 43) in ids)
+        assertFalse(cell(9, 44) in ids)
+    }
+
+    @Test
+    fun aLegOverLandOrToAnIslandAddsNothing() {
+        fun plain(a: LatLon, b: LatLon) = adriatic.packs.filter { Corridor.near(a, b, it.bbox) }.map { it.id }.toSet()
+        val milan = LatLon(45.46, 9.19)
+        val bologna = LatLon(44.49, 11.34)
+        assertEquals(plain(milan, bologna), adriatic.needed(listOf(milan, bologna))!!.map { it.id }.toSet())
+        // Two cells with no way between them: only what is near the line.
+        val island = adriatic.copy(packs = listOf(pack(1, 9, 40), pack(1, 14, 40)))
+        assertEquals(2, island.needed(listOf(LatLon(40.5, 9.5), LatLon(40.5, 14.5)))!!.size)
+    }
+
     @Test
     fun marginGrowsWithLeg() {
         assertEquals(Corridor.MIN_MARGIN_KM, Corridor.marginKm(0.0))
