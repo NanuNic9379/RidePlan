@@ -143,8 +143,9 @@ class RouteService(context: Context) {
     /** Areas whose place index was already looked for in this run of the app (#90). */
     private val placesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
-    /** When the world file was last looked for (#90): at most every 10 minutes, so offline typing does not wait on the network each time. */
-    private var worldTriedAt = 0L
+    /** When the world file (#90) and the missing area indexes may be looked for again. */
+    @Volatile private var worldNextTry = 0L
+    @Volatile private var placesNextTry = 0L
 
     /** Areas whose road notes were already fetched in this run of the app. */
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -734,40 +735,45 @@ class RouteService(context: Context) {
     /**
      * The place index of one area (#90), checked with the SHA-256 of the manifest. Never fatal:
      * without it the search says the area has no offline places and offers the online search.
+     * False when the network gave no answer: worth another try.
      */
-    private fun downloadPlaces(area: AreaFiles, base: String, listed: PlaceIndexFile) {
-        placesTried += area.id
+    private fun downloadPlaces(area: AreaFiles, base: String, listed: PlaceIndexFile): Boolean {
         val part = File(area.root, PlaceIndex.FILE + ".part")
         try {
             area.root.mkdirs()
             val bytes = get(base + listed.file).use { RouteStream.readCapped(it, PlaceIndex.MAX_BYTES) }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            if (!listed.accepts(bytes.size.toLong(), sha)) return
+            if (!listed.accepts(bytes.size.toLong(), sha)) return true
             val first = GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() }
-            if (!PlaceIndex.readable(first)) return
-            part.writeBytes(bytes)
-            area.places.delete()
-            part.renameTo(area.places)
+            if (!PlaceIndex.readable(first)) return true
+            // A road data download may fetch the same list at the same time.
+            synchronized(placesTried) {
+                part.writeBytes(bytes)
+                part.renameTo(area.places)
+            }
+        } catch (e: NotFound) {
+            // Not published for this area: the old file (if any) stays.
         } catch (e: IOException) {
-            // Not published for this area, or no network: the old file (if any) stays.
+            return false
         } finally {
             part.delete()
         }
+        return true
     }
 
     /**
      * The world place index (#90): downloaded when the phone has none or the published one changed
-     * (world.json names its size and SHA-256), once per app run, never fatal: without it, or
-     * with a file that does not match, the old copy (if any) stays.
+     * (world.json names its size and SHA-256), never fatal: without it, or
+     * with a file that does not match, the old copy (if any) stays. False when the network gave no answer.
      */
-    private fun downloadWorldPlaces() {
+    private fun downloadWorldPlaces(): Boolean {
         try {
-            val listed = PlaceIndexFile.world(get(PlaceIndex.WORLD_URL + PlaceIndex.WORLD_MANIFEST).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()) ?: return
-            if (worldPlaces.isFile && runCatching { worldSha.readText().trim() }.getOrNull() == listed.sha256) return
+            val listed = PlaceIndexFile.world(get(PlaceIndex.WORLD_URL + PlaceIndex.WORLD_MANIFEST).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()) ?: return true
+            if (worldPlaces.isFile && runCatching { worldSha.readText().trim() }.getOrNull() == listed.sha256) return true
             val bytes = get(PlaceIndex.WORLD_URL + listed.file).use { RouteStream.readCapped(it, PlaceIndex.WORLD_MAX_BYTES) }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            if (!listed.accepts(bytes.size.toLong(), sha)) return
-            if (!PlaceIndex.readable(GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() })) return
+            if (!listed.accepts(bytes.size.toLong(), sha)) return true
+            if (!PlaceIndex.readable(GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() })) return true
             val part = File(dir, PlaceIndex.WORLD_FILE + ".part")
             try {
                 part.writeBytes(bytes)
@@ -775,62 +781,92 @@ class RouteService(context: Context) {
             } finally {
                 part.delete()
             }
+        } catch (e: NotFound) {
+            // Not published yet: the old copy (if any) stays.
         } catch (e: IOException) {
-            // Not published yet, or no network: the old copy (if any) stays.
+            return false
         }
+        return true
     }
 
+    /** A look for place lists is going on: never two at a time. */
+    private val placesRefreshing = java.util.concurrent.atomic.AtomicBoolean(false)
+
     /**
-     * Fetches the place indexes the phone does not have and a newer world file (#90), once per app run each (the world
-     * file again after 10 minutes if it could not be read). Called when the planning opens, so a search has them ready.
+     * Starts fetching, in the background, the place indexes the phone does not have and a newer world file (#90): once
+     * per app run each, the world file again after 10 minutes; without an answer from the network, again after a few
+     * seconds. Called when the planning opens and at every search, so nothing waits for it.
      */
-    fun refreshPlaces() = synchronized(placesTried) {
-        val releases = areas().associate { it.id to it.release }
+    fun refreshPlaces() {
         val now = System.currentTimeMillis()
-        if (now - worldTriedAt > WORLD_RETRY_MS) {
-            worldTriedAt = now
-            downloadWorldPlaces()
-        }
-        for (local in localAreas()) {
-            val area = files(local.id)
+        val world = now >= worldNextTry
+        val releases = areas().associate { it.id to it.release }
+        val missing = if (now < placesNextTry) emptyList() else localAreas().mapNotNull { local ->
             val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else null
-            if (area.places.isFile || local.id in placesTried || release == null || !RoutingAreas.RELEASE.matches(release)) continue
-            placesTried += local.id
-            val base = releaseUrl(release)
-            // The local manifest may predate #90: the published one says where the index is.
-            val listed = local.cells?.places ?: runCatching { manifest(base).places }.getOrNull()
-            listed?.let { downloadPlaces(area, base, it) }
+            if (files(local.id).places.isFile || local.id in placesTried || release == null || !RoutingAreas.RELEASE.matches(release)) null
+            else local to releaseUrl(release)
+        }
+        if (!world && missing.isEmpty() || !placesRefreshing.compareAndSet(false, true)) return
+        kotlin.concurrent.thread(isDaemon = true, name = "places") {
+            try {
+                if (world) worldNextTry = System.currentTimeMillis() + if (downloadWorldPlaces()) WORLD_RETRY_MS else NO_ANSWER_RETRY_MS
+                for ((local, base) in missing) {
+                    val answered = try {
+                        // The local manifest may predate #90: the published one says where the index is.
+                        val listed = local.cells?.places ?: manifest(base).places
+                        listed == null || downloadPlaces(files(local.id), base, listed)
+                    } catch (e: NotFound) {
+                        true
+                    } catch (e: IOException) {
+                        false
+                    } catch (e: IllegalArgumentException) {
+                        true // a manifest this version cannot read
+                    }
+                    if (answered) placesTried += local.id else placesNextTry = System.currentTimeMillis() + NO_ANSWER_RETRY_MS
+                }
+            } catch (e: Exception) {
+                // Never fatal: the lists on the phone stay.
+            } finally {
+                placesRefreshing.set(false)
+            }
         }
     }
 
     /**
      * Places named like [query] in the place index of every area on the phone and then in the
-     * world file (#90), offline, nearest to [near] first among equal matches. The network is never waited
-     * for, except with [fetch] on a phone that has no world file yet: without it most places are missing.
+     * world file (#90), offline, nearest to [near] first among equal matches. With [fetch] missing lists are
+     * looked for meanwhile ([refreshPlaces]); they are waited for only on a phone with no world file yet, for a
+     * moment when the areas know the place and longer when they do not. [isActive]: false when the rider typed on.
      */
     fun searchPlaces(query: String, near: LatLon?, fetch: Boolean, isActive: () -> Boolean = { true }): OfflinePlaces {
-        if (fetch && !worldPlaces.isFile) refreshPlaces()
-        val files = localAreas().map { files(it.id).places }.filter { it.isFile } + listOf(worldPlaces).filter { it.isFile }
-        val found = ArrayList<List<PlaceIndex.Hit>>()
-        var indexed = false
-        // The areas first, then the world file (the last one in the list): each place once.
-        for (file in files) {
-            val hits = try {
+        if (fetch) refreshPlaces()
+        val local = placesIn(localAreas().map { files(it.id).places }, query, near, isActive)
+        if (fetch && !worldPlaces.isFile) {
+            val until = System.currentTimeMillis() + if (local.any { it.isNotEmpty() }) SHORT_WAIT_MS else LONG_WAIT_MS
+            while (placesRefreshing.get() && !worldPlaces.isFile && System.currentTimeMillis() < until) {
+                if (!isActive()) throw CancellationException("search cancelled")
+                Thread.sleep(100)
+            }
+        }
+        val all = local + placesIn(listOf(worldPlaces), query, near, isActive)
+        return OfflinePlaces(PlaceIndex.merge(all).map { it.toResult() }, indexed = all.isNotEmpty())
+    }
+
+    /** What each of [files] that is there and can be read has for [query]. */
+    private fun placesIn(files: List<File>, query: String, near: LatLon?, isActive: () -> Boolean): List<List<PlaceIndex.Hit>> =
+        files.filter { it.isFile }.mapNotNull { file ->
+            try {
                 GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { lines ->
                     var n = 0
                     // The rider typed on: this search is no longer wanted.
                     PlaceIndex.search(lines.onEach { if (n++ % 4096 == 0 && !isActive()) throw CancellationException("search cancelled") }, query, near)
                 }
             } catch (e: IOException) {
-                continue
+                null
             } catch (e: IllegalArgumentException) {
-                continue // a format this version cannot read: as if there were none
+                null // a format this version cannot read: as if there were none
             }
-            indexed = true
-            found += hits
         }
-        return OfflinePlaces(PlaceIndex.merge(found).map { it.toResult() }, indexed)
-    }
 
     /**
      * The town next to each of [points] (#612), offline from the place indexes already on the
@@ -1457,6 +1493,9 @@ class RouteService(context: Context) {
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         private const val WORLD_RETRY_MS = 600_000L
+        private const val NO_ANSWER_RETRY_MS = 15_000L
+        private const val SHORT_WAIT_MS = 3_000L
+        private const val LONG_WAIT_MS = 30_000L
         /** Areas whose published list is read for one ride (each is one small request). */
         const val MAX_AREAS_TRIED = 4
         /** Times the areas to read are worked out again after some had no usable build. */

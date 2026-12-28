@@ -247,6 +247,7 @@ class PlaceIndexTest {
             )
         }
         assertEquals("izmir", PlaceIndex.fold("İzmir"))
+        assertEquals(PlaceIndex.fold("Βόλος"), PlaceIndex.fold("ΒΌΛΟΣ"))
         assertTrue(!PlaceIndex.Mention("bormio").isIn("broken line bormio"))
     }
 }

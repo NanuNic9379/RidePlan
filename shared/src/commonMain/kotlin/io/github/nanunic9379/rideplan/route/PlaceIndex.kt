@@ -302,6 +302,8 @@ object PlaceIndex {
         all("æ", "ae")
         all("œ", "oe")
         all("'’`", "")
+        // The sigma that ends a Greek word: capitals have only one.
+        all("ς", "σ")
     }
 
     /** [plainOf] of the Latin letters, worked out once: after [FOLD], which it reads. */
