@@ -2675,8 +2675,14 @@
     <string name="mnt_edit_preview_km">Prossimo intervento a %1$s</string>
     <string name="mnt_edit_preview_warn">Ti avviso %1$s prima.</string>
     <string name="mnt_edit_needs_interval">Scrivi i km o un numero di mesi.</string>
-    <string name="mnt_garage_due">%1$d scaduti</string>
-    <string name="mnt_garage_soon">%1$d in scadenza</string>
+    <plurals name="mnt_garage_due">
+        <item quantity="one">%1$d scaduto</item>
+        <item quantity="other">%1$d scaduti</item>
+    </plurals>
+    <plurals name="mnt_garage_soon">
+        <item quantity="one">%1$d in scadenza</item>
+        <item quantity="other">%1$d in scadenza</item>
+    </plurals>
     <string name="mnt_notifications_title">Avvisi di manutenzione</string>
     <string name="mnt_notifications_text">Un avviso quando una voce sta per scadere o è scaduta, a fine giro e quando apri l'app. Mai mentre guidi. Tutto è calcolato sul telefono. Il permesso di notifica si chiede quando lo accendi.</string>
     <string name="mnt_notice_soon_title">%1$s: in scadenza</string>

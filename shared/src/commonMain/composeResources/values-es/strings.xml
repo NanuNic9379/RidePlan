@@ -2682,8 +2682,16 @@
     <string name="mnt_edit_preview_km">Próximo mantenimiento a %1$s</string>
     <string name="mnt_edit_preview_warn">Te aviso %1$s antes.</string>
     <string name="mnt_edit_needs_interval">Escribe los km o un número de meses.</string>
-    <string name="mnt_garage_due">%1$d vencidos</string>
-    <string name="mnt_garage_soon">%1$d próximos</string>
+    <plurals name="mnt_garage_due">
+        <item quantity="one">%1$d vencido</item>
+        <item quantity="many">%1$d vencidos</item>
+        <item quantity="other">%1$d vencidos</item>
+    </plurals>
+    <plurals name="mnt_garage_soon">
+        <item quantity="one">%1$d próximo</item>
+        <item quantity="many">%1$d próximos</item>
+        <item quantity="other">%1$d próximos</item>
+    </plurals>
     <string name="mnt_notifications_title">Avisos de mantenimiento</string>
     <string name="mnt_notifications_text">Un aviso cuando un elemento está próximo o vencido, al terminar una ruta y cuando abres la app. Nunca mientras conduces. Todo se calcula en tu teléfono. El permiso de notificaciones se pide al activarlo.</string>
     <string name="mnt_notice_soon_title">%1$s: próximo</string>
