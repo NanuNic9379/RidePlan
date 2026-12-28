@@ -2675,8 +2675,14 @@
     <string name="mnt_edit_preview_km">Next service at %1$s</string>
     <string name="mnt_edit_preview_warn">You are told %1$s before.</string>
     <string name="mnt_edit_needs_interval">Write a distance or a number of months.</string>
-    <string name="mnt_garage_due">%1$d overdue</string>
-    <string name="mnt_garage_soon">%1$d coming up</string>
+    <plurals name="mnt_garage_due">
+        <item quantity="one">%1$d overdue</item>
+        <item quantity="other">%1$d overdue</item>
+    </plurals>
+    <plurals name="mnt_garage_soon">
+        <item quantity="one">%1$d coming up</item>
+        <item quantity="other">%1$d coming up</item>
+    </plurals>
     <string name="mnt_notifications_title">Maintenance notices</string>
     <string name="mnt_notifications_text">A notice when an item is coming up or overdue, after a ride and when you open the app. Never while you ride. Everything is worked out on your phone. The notification permission is asked when you turn this on.</string>
     <string name="mnt_notice_soon_title">%1$s: coming up</string>

@@ -2681,8 +2681,16 @@
     <string name="mnt_edit_preview_km">Prochain entretien à %1$s</string>
     <string name="mnt_edit_preview_warn">Tu es prévenu %1$s avant.</string>
     <string name="mnt_edit_needs_interval">Indique des km ou un nombre de mois.</string>
-    <string name="mnt_garage_due">%1$d en retard</string>
-    <string name="mnt_garage_soon">%1$d bientôt</string>
+    <plurals name="mnt_garage_due">
+        <item quantity="one">%1$d en retard</item>
+        <item quantity="many">%1$d en retard</item>
+        <item quantity="other">%1$d en retard</item>
+    </plurals>
+    <plurals name="mnt_garage_soon">
+        <item quantity="one">%1$d bientôt</item>
+        <item quantity="many">%1$d bientôt</item>
+        <item quantity="other">%1$d bientôt</item>
+    </plurals>
     <string name="mnt_notifications_title">Avis d'entretien</string>
     <string name="mnt_notifications_text">Un avis quand un élément approche ou est en retard, après une sortie et quand tu ouvres l'appli. Jamais pendant que tu roules. Tout est calculé sur ton téléphone. L'autorisation de notification est demandée quand tu l'actives.</string>
     <string name="mnt_notice_soon_title">%1$s : bientôt</string>
