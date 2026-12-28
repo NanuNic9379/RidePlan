@@ -1945,7 +1945,8 @@ class MainActivity : ComponentActivity() {
             }
             main
         }
-        if (rides.ride === ride) {
+        // Equal is enough: a copy of the same ride (saved, renamed back) must not cost a second calculation.
+        if (rides.ride == ride) {
             // The options asked for stay with the ride (#64): saved, shared and reopened with it.
             val alternatives = outcome.result.alternatives.map { alternative ->
                 ride.routed(alternative, data, outcome.options).copy(sharedOptions = asked)
