@@ -665,7 +665,7 @@ class NavigationSession(
         if (toRider != null && reachedRider) {
             speak(Announcement.Arrived(StopMark(0, Stop(toRider.nickname, toRider.target), u.alongM, arrival = true, finish = false)))
             endDetour()
-        } else if (u.reroute && rerouteJob?.isActive != true && detourJob?.isActive != true) reroute(fix, u)
+        } else if (u.reroute && rerouteJob?.isActive != true && detourJob?.isActive != true) reroute(fix, u, joinIfNone = true)
         followGuide(fix, u)
         applySaver()
         // Sharing stops at the finish (#199); the fix that reached it is not sent.
@@ -1115,10 +1115,11 @@ class NavigationSession(
         held = null
         detour = null
         detourRoutedTo = null
-        navigator = planned.also { it.joinHere() }
+        navigator = planned
     }
 
-    private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop>? = null) {
+    /** [joinIfNone]: without a road to the beginning of a ride not begun, follow the ride's own road from here. */
+    private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop>? = null, joinIfNone: Boolean = false) {
         val d = detour
         // Off the road of a detour: a new one to the same place, with the detour's options.
         val to = stops ?: d?.let { GroupDetour.stops(it, held?.route?.ride?.stops ?: original.stops) } ?: navigator.remainingStops()
@@ -1134,7 +1135,7 @@ class NavigationSession(
             if (fresh == null || fresh.straightLines) {
                 rerouteFailed = true
                 // No road to the beginning of the ride (#988): better its own road from here than no guidance.
-                navigator.joinHere()
+                if (joinIfNone && d == null) navigator.joinHere()
                 publishNotice()
                 return@launch
             }

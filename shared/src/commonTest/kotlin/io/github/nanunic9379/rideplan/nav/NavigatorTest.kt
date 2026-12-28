@@ -484,6 +484,36 @@ class NavigatorTest {
     }
 
     @Test
+    fun aStreetIntoTownAndBackOutDoesNotSkipTheStopAtItsEnd() {
+        // 2 km in, the stop, the same street back, drawn 3 m aside; the bike keeps to the side of the way back.
+        val shape = (0..20).map { at(it * 100.0) } + (19 downTo 0).map { at(it * 100.0, 3.0) }
+        val ride = routedRide(shape, listOf(Stop("A", at(0.0)), Stop("Town", at(2_000.0)), Stop("B", at(0.0, 3.0))), maneuvers = emptyList())
+        val nav = Navigator(NavRoute(ride))
+        var t = 0L
+        for (m in 0..1_800 step 20) nav.update(fix(at(m.toDouble(), 3.0), t++))
+        assertEquals("Town", nav.nextStop?.stop?.name)
+        // Parked there: still on its way in.
+        repeat(5) { near(1_800.0, nav.update(fix(at(1_800.0, 3.0), t++, speed = 0.0)).alongM, 5.0) }
+        // On to the stop, then back out.
+        for (m in 1_800..2_000 step 20) nav.update(fix(at(m.toDouble(), 3.0), t++))
+        assertNull(nav.nextStop)
+        var last: NavUpdate? = null
+        for (m in 1_980 downTo 1_500 step 20) last = nav.update(fix(at(m.toDouble(), 3.0), t++))
+        near(2_503.0, last!!.alongM, 5.0)
+    }
+
+    @Test
+    fun turningRoundBeforeTheStopFollowsTheWayBack() {
+        val shape = (0..20).map { at(it * 100.0) } + (19 downTo 0).map { at(it * 100.0, 3.0) }
+        val nav = Navigator(NavRoute(routedRide(shape, listOf(Stop("A", at(0.0)), Stop("Town", at(2_000.0)), Stop("B", at(0.0, 3.0))), maneuvers = emptyList())))
+        var t = 0L
+        for (m in 1_000..1_900 step 20) nav.update(fix(at(m.toDouble()), t++))
+        var last: NavUpdate? = null
+        for (m in 1_880 downTo 1_600 step 20) last = nav.update(fix(at(m.toDouble(), 3.0), t++))
+        near(2_403.0, last!!.alongM, 5.0)
+    }
+
+    @Test
     fun rerouteAtTheStartKeepsEveryStop() {
         val nav = Navigator(NavRoute(tourRide()))
         nav.update(fix(at(0.0), 0))

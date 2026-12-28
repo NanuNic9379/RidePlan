@@ -445,11 +445,25 @@ class Navigator(
         // Forwards first: at the turning point of an out-and-back road both passes are equally
         // close, and the rider is on the one ahead.
         val forward = line.snap(fix.point, last - 20, last + ahead)
-        if (forward != null && forward.offset <= limit) return forward
+        if (forward != null && forward.offset <= limit) return nearerPass(fix, last, forward, limit) ?: forward
         val window = line.snap(fix.point, last - 150, last + ahead)
         if (window != null && window.offset <= limit) return window
         // A shortcut or a long GPS gap: the first later stretch of road that is close enough.
         return line.firstNear(fix.point, limit, last - 150) ?: window
+    }
+
+    /**
+     * A street ridden into town and back out has both passes within reach: the closest one is a matter of
+     * centimetres, and the wrong one skips the stop at its end (#1001). The pass before [found] wins, unless the
+     * bike moves the way of the later one, as after turning round.
+     */
+    private fun nearerPass(fix: Fix, last: Double, found: Snap, limit: Double): Snap? {
+        val line = route.line
+        val first = line.firstNear(fix.point, limit, (last - 20).coerceAtLeast(0.0)) ?: return null
+        if (found.along - first.along < PASSES_APART_M || first.offset > found.offset + SAME_STREET_M) return null
+        val heading = movedBearing(fix) ?: fix.bearing?.takeIf { (fix.speedMps ?: 0.0) > 1.5 } ?: return first
+        fun off(at: Double) = kotlin.math.abs(RiderMotion.angleDelta(heading, line.bearingAt(at)))
+        return first.takeIf { off(first.along) <= off(found.along) }
     }
 
     /** Direction from the last fix to [fix], once the two are far enough apart to trust it. */
@@ -515,6 +529,12 @@ class Navigator(
 
         /** The last part of the ride, where nobody begins it. */
         const val FINAL_SHARE = 0.1
+
+        /** Two places of the line this far apart along it are two passes, not one. */
+        const val PASSES_APART_M = 60.0
+
+        /** Two passes this close to each other are on the same street. */
+        const val SAME_STREET_M = 15.0
 
         /** A maneuver this close behind is already done. */
         const val PASSED_M = 5.0
