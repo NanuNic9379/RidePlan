@@ -558,7 +558,7 @@ fun NavigationScreen(
         else io.github.nanunic9379.rideplan.route.RidePlanAdvisor.plan(
             known, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),
             io.github.nanunic9379.rideplan.route.FuelModel.fullLegKm(fuelBike),
-            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, known),
+            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, known, routeIndex.lengthKm),
         ).stops
     }
     SideEffect {
@@ -572,10 +572,10 @@ fun NavigationScreen(
             ?.let { s -> plannedStops.firstOrNull { it.station.station == s } }
     }
     val cheapHint = (update?.alongM ?: 0.0).let { along ->
-        // A planned stop in the window replaces the cheap-fuel hint: one stop, not two.
-        if (plannedAhead != null) {
-            // The card is about the price: a stop without one is only spoken and named in the range warning.
-            if (!plannedAhead.station.hasPrice || plannedAhead.station.price.id in dismissedCheap) null
+        // A planned stop in the window replaces the cheap-fuel hint: one stop, not two. The card is about the price, so
+        // a planned stop without one does not.
+        if (plannedAhead != null && plannedAhead.station.hasPrice) {
+            if (plannedAhead.station.price.id in dismissedCheap) null
             else CheapFuelHint(io.github.nanunic9379.rideplan.route.PlannedStop(plannedAhead.station, 0.0, 0.0), 0.0, planned = true)
         } else {
             io.github.nanunic9379.rideplan.route.CheapFuel.hint(
@@ -587,13 +587,13 @@ fun NavigationScreen(
     }
     // One voice line, once, 10 km before the planned stop.
     val plannedAwayKm = plannedAhead?.let { it.km - (update?.alongM ?: 0.0) / 1000 }
-    LaunchedEffect(plannedAhead?.station?.price?.id, plannedAwayKm != null && plannedAwayKm <= PLANNED_VOICE_KM) {
+    LaunchedEffect(plannedAhead?.station?.station?.station?.point, plannedAwayKm != null && plannedAwayKm <= PLANNED_VOICE_KM) {
         val stop = plannedAhead ?: return@LaunchedEffect
         val away = plannedAwayKm ?: return@LaunchedEffect
         if (away > PLANNED_VOICE_KM || session.muted) return@LaunchedEffect
         session.voice.say(
             getString(Res.string.ride_plan_voice, spokenText(away.coerceAtLeast(0.0) * 1000, units)),
-            VoiceKind.PLANNED_FUEL, key = "plan:${stop.station.price.id}", validUntilAlongM = stop.km * 1000,
+            VoiceKind.PLANNED_FUEL, key = "plan:${stop.station.station.station.point}", validUntilAlongM = stop.km * 1000,
         )
     }
     val nextFuel = plannedAhead?.station?.station

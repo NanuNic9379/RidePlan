@@ -3615,6 +3615,8 @@
     <string name="ride_plan_stop_row_free">Benzina a %1$s, %2$s</string>
     <string name="ride_plan_stop_meta_free">%1$s</string>
     <string name="ride_plan_stop_meta_day_free">Giorno %1$d · %2$s</string>
+    <string name="ride_plan_why_price_some">Prezzo: il più basso tra quelli noti dal %1$s al %2$s; per altri distributori il prezzo non è noto.</string>
+    <string name="ride_plan_why_price_unknown">Prezzo: non noto per questo distributore.</string>
     <string name="ride_plan_why_price_none">Prezzo: per questo tratto non ci sono prezzi, quindi è l’ultimo distributore da %1$s a %2$s prima della riserva.</string>
     <string name="ride_plan_end_moved">Fine tappa spostata</string>
     <string name="ride_plan_day_end_name">Fine tappa %1$s</string>

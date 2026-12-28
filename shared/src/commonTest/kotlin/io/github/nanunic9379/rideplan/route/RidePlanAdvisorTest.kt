@@ -83,6 +83,35 @@ class RidePlanAdvisorTest {
     }
 
     @Test
+    fun aStationPassedTwiceCountsOnBothPasses() {
+        // Out and back over 400 km: one priced station at km 150, passed again at km 250.
+        val there = st(1, 150.0, 1.8)
+        val back = there.station.copy(km = 250.0)
+        val known = RidePlanAdvisor.stations(listOf(there), listOf(there.station, back))
+        assertEquals(listOf(150.0, 250.0), known.map { it.km })
+        assertTrue(known.all { it.hasPrice })
+        val plan = RidePlanAdvisor.plan(known, one(400.0), 280.0)
+        assertEquals(250.0, plan.stops.single().km)
+        assertTrue(plan.gaps.isEmpty())
+    }
+
+    @Test
+    fun aStopOnTheWayBackIsNotCountedOnTheWayOut() {
+        val line = (0..100).map { LatLon(45.0, 9.0 + it * 0.01) } + (99 downTo 0).map { LatLon(45.0, 9.0 + it * 0.01) }
+        val p = LatLon(45.0, 9.8)
+        val total = RouteKm.of(line)
+        fun pass(km: Double) = StationOnRide(FuelStation(p), km, 0.0)
+        val known = RidePlanAdvisor.unpriced(listOf(pass(total * 0.4), pass(total * 0.6)))
+        fun ride(vararg inner: LatLon) = Ride("r", line, listOf(Stop(null, line.first())) + inner.map { Stop(null, it) } + Stop(null, line.last()), Ride.Source.GPX)
+        assertEquals(total * 0.6, RidePlanAdvisor.riderFuelStops(ride(line[100], p), known, total).single().km)
+        assertEquals(total * 0.4, RidePlanAdvisor.riderFuelStops(ride(p, line[100]), known, total).single().km)
+    }
+
+    private object RouteKm {
+        fun of(line: List<LatLon>) = line.zipWithNext { a, b -> io.github.nanunic9379.rideplan.ride.distanceKm(a, b) }.sum()
+    }
+
+    @Test
     fun aPriceTooOldStillSaysThereIsAStation() {
         val old = all.map { it.copy(ageDays = 400) }
         val known = RidePlanAdvisor.stations(old, all.map { it.station })

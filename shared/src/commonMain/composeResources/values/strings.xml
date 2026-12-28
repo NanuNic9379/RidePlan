@@ -3616,6 +3616,8 @@
     <string name="ride_plan_stop_row_free">Fuel at %1$s, %2$s</string>
     <string name="ride_plan_stop_meta_free">%1$s</string>
     <string name="ride_plan_stop_meta_day_free">Day %1$d · %2$s</string>
+    <string name="ride_plan_why_price_some">Price: the lowest known from %1$s to %2$s; other stations there have no known price.</string>
+    <string name="ride_plan_why_price_unknown">Price: not known for this station.</string>
     <string name="ride_plan_why_price_none">Price: no prices for this stretch, so this is the last station from %1$s to %2$s before the reserve point.</string>
     <string name="ride_plan_end_moved">Day end moved</string>
     <string name="ride_plan_day_end_name">End of day %1$s</string>

@@ -79,6 +79,8 @@ import io.github.nanunic9379.rideplan.resources.ride_plan_stop_row_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_day_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_none
+import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_some
+import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_unknown
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
@@ -389,8 +391,10 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
                 val to = distanceNumber(stop.dayKm(stop.reserveKm))
                 Text(
                     when {
-                        !s.hasPrice -> stringResource(Res.string.ride_plan_why_price_none, from, to)
                         stop.why == FuelStopWhy.MOVED_EARLIER -> stringResource(Res.string.ride_plan_why_price_earlier, from, to)
+                        !s.hasPrice && stop.choices.none { it.hasPrice || it.km > s.km } -> stringResource(Res.string.ride_plan_why_price_none, from, to)
+                        !s.hasPrice -> stringResource(Res.string.ride_plan_why_price_unknown)
+                        stop.choices.any { !it.hasPrice } -> stringResource(Res.string.ride_plan_why_price_some, from, to)
                         stop.choices.size <= 1 -> stringResource(Res.string.ride_plan_why_price_one, from, to)
                         else -> pluralStringResource(Res.plurals.ride_plan_why_price_many, stop.choices.size, stop.choices.size, from, to)
                     },
