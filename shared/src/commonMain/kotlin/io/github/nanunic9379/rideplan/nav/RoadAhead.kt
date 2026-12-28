@@ -50,7 +50,7 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         val out = ArrayList<List<LatLon>>()
         var start = fromM.coerceAtLeast(0.0)
         val end = toM.coerceAtMost(line.length)
-        var k = again.binarySearch(floor(start / STEP_M).toInt()).let { if (it < 0) -it - 1 else it }
+        var k = again.firstFrom(floor(start / STEP_M).toInt())
         while (k < again.size) {
             val here = again[k] * STEP_M
             if (here - STEP_M / 2 >= end) break
@@ -87,7 +87,7 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         val out = ArrayList<List<LatLon>>()
         val from = maxOf(fromM, riderToM, 0.0)
         val end = toM.coerceAtMost(line.length)
-        var k = usedLater.binarySearch(floor(from / STEP_M).toInt()).let { if (it < 0) -it - 1 else it }
+        var k = usedLater.firstFrom(floor(from / STEP_M).toInt())
         var first = -1
         var last = -1
         fun close() {
@@ -97,8 +97,8 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         while (k < usedLater.size && usedLater[k] * STEP_M - STEP_M / 2 < end) {
             val i = usedLater[k++]
             // Not drawn on the road itself: behind the rider, or a return of its own.
-            val before = again.binarySearch(i)
-            if (before >= 0 && (behind(before, riderFromM, riderToM) || later(before, riderToM))) continue
+            val before = again.firstFrom(i)
+            if (before < again.size && again[before] == i && (behind(before, riderFromM, riderToM) || later(before, riderToM))) continue
             if (first >= 0 && i - last > JOIN) close()
             if (first < 0) first = i
             last = i
@@ -227,4 +227,15 @@ private fun RouteLine.samples(stepM: Double, n: Int): List<LatLon> {
         val b = points[i + 1]
         LatLon(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
     }
+}
+
+/** The position of the first of these ascending numbers that is [value] or more; the size when there is none. */
+private fun IntArray.firstFrom(value: Int): Int {
+    var low = 0
+    var high = size
+    while (low < high) {
+        val mid = (low + high) / 2
+        if (this[mid] < value) low = mid + 1 else high = mid
+    }
+    return low
 }
