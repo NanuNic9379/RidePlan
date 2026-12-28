@@ -101,11 +101,20 @@ class RoadSoFar(private val show: (List<List<LatLon>>) -> Unit) {
 
     private val pieces = HashMap<Pair<Int, Int>, Piece>()
 
+    private companion object {
+        /** Two pieces this near are drawn as one road. */
+        const val JOINED_KM = 0.1
+    }
+
     /** The leg [leg] of the part of the ride in the area [area] is [shape]. */
     fun found(area: Int, leg: Int, shape: List<LatLon>) {
         val at = area to leg
-        if (pieces[at]?.road == shape) return
+        val old = pieces[at]
+        if (old?.road == shape) return
         pieces[at] = Piece(shape, simplifyLine(shape, DRAW_TOLERANCE_M))
+        // The junction moved: the road of the next area still starts from the old place, until it is found again.
+        val next = area + 1 to 0
+        if (old != null && area to leg + 1 !in pieces && pieces[next]?.let { distanceKm(it.road.first(), shape.last()) > JOINED_KM } == true) pieces.remove(next)
         show(pieces.entries.sortedWith(compareBy({ it.key.first }, { it.key.second })).map { it.value.drawn })
     }
 }

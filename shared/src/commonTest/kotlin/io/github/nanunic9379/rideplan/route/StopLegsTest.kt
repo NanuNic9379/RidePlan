@@ -78,9 +78,10 @@ class StopLegsTest {
         road.found(1, 0, c)
         road.found(0, 0, a)
         road.found(0, 1, b)
-        // The same again shows nothing new; a junction moved changes its piece.
+        // The same again shows nothing new. A junction moved: the next area still starts from the old one, so it goes until found again.
         road.found(0, 0, a)
         road.found(0, 1, d)
-        assertEquals(listOf(listOf(c), listOf(a, c), listOf(a, b, c), listOf(a, d, c)), seen)
+        road.found(1, 0, c.drop(1) + at(4))
+        assertEquals(listOf(listOf(c), listOf(a, c), listOf(a, b, c), listOf(a, d), listOf(a, d, listOf(at(3), at(4)))), seen)
     }
 }

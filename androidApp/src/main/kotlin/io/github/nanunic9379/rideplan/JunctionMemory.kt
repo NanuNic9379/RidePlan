@@ -11,7 +11,8 @@ import java.security.MessageDigest
 /**
  * Where a ride passed from one area of road data to the next, kept in [file] (#989): looking for a good place takes
  * seconds and the same ride is calculated many times. A place is known by the stops before and after it, the
- * preferences and the build of the data, all in one hash: the file says nothing about where the rider goes.
+ * preferences and the data on the phone, all in one hash. The places themselves are near the borders of the areas, up
+ * to a few hundred km from any stop; "Delete all data" removes them ([clear]).
  */
 internal class JunctionMemory(private val file: File) {
     private val known: LinkedHashMap<String, LatLon> by lazy {
@@ -45,6 +46,13 @@ internal class JunctionMemory(private val file: File) {
             part.writeText(JSONObject().apply { known.forEach { (key, at) -> put(key, JSONArray(listOf(at.lat, at.lon))) } }.toString())
             part.renameTo(file)
         }
+    }
+
+    /** Forgets everything, also what is only in memory. */
+    @Synchronized
+    fun clear() {
+        known.clear()
+        file.delete()
     }
 
     private fun key(legs: List<AreaLeg>, stops: List<Stop>, data: List<String>, options: String, k: Int): String {
