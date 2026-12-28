@@ -466,9 +466,10 @@ fun App(
         // The ride day can change on the ride's page (#79): the ride on the map follows it, so the
         // next save or share does not bring back the old day.
         val savedDay = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.date
-        LaunchedEffect(rides.savedId, savedDay) {
+        val daySync = remember(rides.savedId) { io.github.nanunic9379.rideplan.ride.SavedDaySync(savedDay) }
+        LaunchedEffect(daySync, savedDay) {
             val shown = rides.ride
-            if (rides.savedId != null && shown != null && shown.date != savedDay) rides.ride = shown.copy(date = savedDay)
+            if (daySync.follows(shown?.date, savedDay) && rides.savedId != null && shown != null) rides.ride = shown.copy(date = savedDay)
         }
         // Rides recorded in the background on a road already saved become another time done of it, once (#577).
         val recognise = settings?.recogniseRides == true && !settings.outingsRecognised

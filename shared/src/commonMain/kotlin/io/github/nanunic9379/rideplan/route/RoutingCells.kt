@@ -71,8 +71,9 @@ data class RoutingCells(
 ) {
     /**
      * The packs a ride needs: the cells near the straight line between consecutive stops, with a
-     * margin because the real road (especially with curves) strays from the straight line, plus
-     * the main-road blocks that contain them.
+     * margin because the real road (especially with curves) strays from the straight line, the cells
+     * that link them over land where the line crosses the sea ([CellLinks]), plus the main-road blocks
+     * that contain them.
      * Null if a stop falls outside every published cell.
      */
     fun needed(points: List<LatLon>, deferDetails: Boolean = false): List<RoutingPack>? {
@@ -89,20 +90,22 @@ data class RoutingCells(
         if (points.isEmpty()) return emptyList()
         val cells = packs.filter { it.level == 1 }
         val legs = if (points.size == 1) listOf(points[0] to points[0]) else points.zipWithNext()
-        val chosen = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
+        val near = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
+        val linked = CellLinks.missing(cells, near, legs)
+        val chosen = if (linked.isEmpty()) near else cells.filter { it in near || it in linked }
         val bases = packs.filter { it.level == 0 && chosen.any(it::containsCenterOf) }
         // Format 1 has no level 2 packs: the cell pack holds the local roads too.
         val details = packs.filter { d -> d.level == 2 && chosen.any { it.cellNumber == d.cellNumber } }
         if (!deferDetails) return bases + chosen + details
         // Route first (#898): local roads only where the route starts, ends or turns, and in
         // full on a short leg, which stays near its stops anyway.
-        val near = details.filter { d ->
+        val atStops = details.filter { d ->
             legs.any { (a, b) ->
                 (distanceKm(a, b) <= SHORT_LEG_KM && Corridor.near(a, b, d.bbox)) ||
                     Corridor.near(a, a, d.bbox, STOP_DETAIL_KM) || Corridor.near(b, b, d.bbox, STOP_DETAIL_KM)
             }
         }
-        return bases + chosen + near
+        return bases + chosen + atStops
     }
 
     /**

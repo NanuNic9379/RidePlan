@@ -1143,6 +1143,9 @@ class RouteService(context: Context) {
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
                 allowHardExclusions = true,
+                // 500 km by default for a motorcycle, 5000 for a car: a longer leg had to be cut at an
+                // arbitrary place, which could be at sea (#998). [LongRoute] stays for what is even longer.
+                motorcycle = base.serviceLimits?.motorcycle?.copy(maxDistance = MAX_ROUTE_M),
             ),
         )
         val manager = ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir))
@@ -1438,6 +1441,8 @@ class RouteService(context: Context) {
     }
 
     private companion object {
+        /** The longest route asked of the engine in one piece, as the crow flies. */
+        const val MAX_ROUTE_M = 2_000_000
         const val CELLS_ID = "cells"
         const val CELLS_PREFIX = "cells-"
         /** The index is a few kB per area: anything this big is not one. */
