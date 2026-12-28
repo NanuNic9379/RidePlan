@@ -44,6 +44,13 @@ class StopTagsTest {
         assertTrue(""""n":"2","f":"0","e":"1"""" in json)
     }
 
+    @Test
+    fun stopsAtTheSamePlaceShareOneSign() {
+        val stops = listOf(stop("Home", 41.0), stop("Pass", 41.5), stop("Eni", 41.0, fuel), stop("Home", 41.0005))
+        assertEquals(listOf("1·3", "2", "A", "1·3"), StopTags.signs(stops.map { it.point }, stopTags(stops)))
+        assertTrue(""""n":"1·3","f":"0","e":"1","w":"1"""" in stopsJson(stops))
+    }
+
     /** The last handle is on top: the finish of a loop stays under its start, fuel stops under the other stops. */
     @Test
     fun theHandlesFollowWhatTheMapShows() {

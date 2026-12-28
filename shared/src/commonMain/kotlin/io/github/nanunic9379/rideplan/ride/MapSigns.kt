@@ -22,15 +22,24 @@ internal const val STOP_TEXT_SP = 14
 /** The room kept free around a sign on the map: with less the signs would touch. */
 internal val SignPadding = DpPadding(1.dp, 1.dp, 1.dp, 1.dp)
 
-/** The white circle of a stop the rider chose (#987): its number is written over it by the map. */
+/** The size of the sign that holds the longest of [texts]: as tall as the others, wider for "1·5". */
+internal fun sharedSignSize(texts: List<String>): DpSize =
+    DpSize(maxOf(StopSignSize.width, (12 + 8 * (texts.maxOfOrNull { it.length } ?: 0)).dp), StopSignSize.height)
+
+/**
+ * The white circle of a stop the rider chose (#987): its number is written over it by the map. Wider than tall it is a
+ * capsule, for the stops that share a place.
+ */
 internal object StopSignPainter : Painter() {
     override val intrinsicSize: Size get() = Size.Unspecified
 
     override fun DrawScope.onDraw() {
-        val line = size.width * 2.5f / 28f
-        val radius = (size.width - line) / 2
-        drawCircle(Color.White, radius)
-        drawCircle(Brand.Ink, radius, style = Stroke(line))
+        val line = size.height * 2.5f / 28f
+        val at = Offset(line / 2, line / 2)
+        val box = Size(size.width - line, size.height - line)
+        val round = CornerRadius(box.height / 2)
+        drawRoundRect(Color.White, at, box, round)
+        drawRoundRect(Brand.Ink, at, box, round, style = Stroke(line))
     }
 }
 

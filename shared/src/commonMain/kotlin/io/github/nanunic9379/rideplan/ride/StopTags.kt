@@ -22,6 +22,18 @@ object StopTags {
     fun letter(position: Int): Char = 'A' + position % 26
 
     /**
+     * What the sign of each stop says when the stops are at [points]: numbered stops at the same place share one sign
+     * ("1·5" where a loop starts and ends), as one would cover the other at every zoom.
+     */
+    fun signs(points: List<LatLon>, tags: List<StopTag>): List<String> = tags.indices.map { i ->
+        if (tags[i].number == null) return@map tags[i].text
+        tags.indices.filter { tags[it].number != null && distanceKm(points[i], points[it]) <= SAME_PLACE_KM }
+            .joinToString("·") { tags[it].text }
+    }
+
+    private const val SAME_PLACE_KM = 0.15
+
+    /**
      * The order in which the touch handles are put on the map, the last one on top: where they cover each other a tap
      * goes to the sign the map shows, start and finish first, then the other stops, then the fuel stops (#987).
      */

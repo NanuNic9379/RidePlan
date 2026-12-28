@@ -70,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.card_collapse
@@ -698,18 +699,27 @@ fun RideLayers(
     StopSigns("ride-stops-fuel", stops, isFuel, FuelSignPainter)
     DayEndSigns(days)
     // The other stops have their number (#300), as in the stop list and the toolbar.
-    StopSigns("ride-stops", stops, !isFuel and !isEnd, StopSignPainter)
-    StopSigns("ride-stops-ends", stops, isEnd, StopSignPainter)
+    val isWide = feature["w"] eq const("1")
+    val wideSize = remember(ride.stops) { sharedSignSize(StopTags.signs(ride.stops.map { it.point }, stopTags(ride.stops))) }
+    StopSigns("ride-stops", stops, !isFuel and !isEnd and !isWide, StopSignPainter)
+    StopSigns("ride-stops-ends", stops, isEnd and !isWide, StopSignPainter)
+    StopSigns("ride-stops-shared", stops, isWide, StopSignPainter, wideSize)
 }
 
 /** The signs of the stops that [filter] lets through: [sign] with the number or letter over it. */
 @Composable
-private fun StopSigns(id: String, stops: GeoJsonSource, filter: Expression<BooleanValue>, sign: Painter) {
+private fun StopSigns(
+    id: String,
+    stops: GeoJsonSource,
+    filter: Expression<BooleanValue>,
+    sign: Painter,
+    size: DpSize = StopSignSize,
+) {
     SymbolLayer(
         id = id,
         source = stops,
         filter = filter,
-        iconImage = image(sign, size = StopSignSize),
+        iconImage = image(sign, size = size),
         iconPadding = const(SignPadding),
         textField = format(span(feature["n"].asString())),
         // A font of the map style: it is in the saved offline map too.
@@ -1404,12 +1414,17 @@ internal fun linesJson(lines: List<List<LatLon>>): String =
     lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it) }
 
 /** Like [pointsJson], with the [StopTag] of each stop as the "n" property and "f" = "1" for a fuel stop, "e" = "1" for start and finish. */
-internal fun stopsJson(stops: List<Stop>): String =
-    stopTags(stops).withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, tag) ->
+internal fun stopsJson(stops: List<Stop>): String {
+    val tags = stopTags(stops)
+    val signs = StopTags.signs(stops.map { it.point }, tags)
+    return tags.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, tag) ->
         val p = stops[i].point
         val end = i == 0 || i == stops.lastIndex
-        """{"type":"Feature","properties":{"n":"${tag.text}","f":"${if (tag.letter != null) 1 else 0}","e":"${if (end) 1 else 0}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+        // A sign shared by stops at the same place is wider.
+        val wide = if (signs[i] != tag.text) ""","w":"1"""" else ""
+        """{"type":"Feature","properties":{"n":"${signs[i]}","f":"${if (tag.letter != null) 1 else 0}","e":"${if (end) 1 else 0}"$wide},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     }
+}
 
 internal fun pointsJson(points: List<LatLon>): String =
     points.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") {
