@@ -545,7 +545,7 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
                 size = it.size
             }
             // Touches never reach the app under the tour: being hit on top of it is enough. Nothing is consumed
-            // here, or a finger that moves a little would cancel the scroll and the buttons of the card (#989).
+            // here, or a finger that moves a little would cancel the scroll and the buttons of the card (#991).
             .pointerInput(Unit) {},
     ) {
         Dim(spot)
@@ -694,7 +694,7 @@ private fun Picture(step: TourStep, mock: TourMock?, modifier: Modifier) {
  * Progress, Skip, title, text and Back/Next. The title and text are a polite live region, so
  * TalkBack reads each new step (not the function fold); the buttons are at least [Touch.Min] tall. At the end of the
  * basics ([offersMore]) a first button goes on into "More features" and Done ends the tour.
- * [top] and the words scroll; the buttons stay in view under them, however long the step is (#989).
+ * [top] and the words scroll; the buttons stay in view under them, however long the step is (#991).
  */
 @Composable
 private fun StepContent(

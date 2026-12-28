@@ -24,7 +24,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The guided tour answers real fingers (#989): they always move a little, and a long step scrolls. */
+/** The guided tour answers real fingers (#991): they always move a little, and a long step scrolls. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "en-w411dp-h700dp-xxhdpi")
