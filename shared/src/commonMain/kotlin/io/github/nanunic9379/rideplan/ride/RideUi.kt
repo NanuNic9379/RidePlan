@@ -1408,10 +1408,17 @@ internal fun alternativesJson(ride: Ride): String {
 
 internal const val EMPTY_FEATURES = """{"type":"FeatureCollection","features":[]}"""
 
-internal fun lineJson(points: List<LatLon>): String =
-    points.joinToString(",", """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[""", "]}}") {
-        "[${it.lon.coord6()},${it.lat.coord6()}]"
+internal fun lineJson(points: List<LatLon>): String = buildString(points.size * 24 + 100) {
+    append("""{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[""")
+    points.forEachIndexed { i, p ->
+        append(if (i == 0) "[" else ",[")
+        coord6(p.lon)
+        append(',')
+        coord6(p.lat)
+        append(']')
     }
+    append("]}}")
+}
 
 /** Several [lineJson] in one source. */
 internal fun linesJson(lines: List<List<LatLon>>): String =

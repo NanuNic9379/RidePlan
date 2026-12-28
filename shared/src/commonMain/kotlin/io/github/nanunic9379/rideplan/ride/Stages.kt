@@ -252,8 +252,13 @@ internal class Polyline(val points: List<LatLon>) {
     fun pointAt(pos: Double): LatLon {
         if (points.size == 1 || pos <= 0) return points.first()
         if (pos >= length) return points.last()
+        // The first segment that ends at [pos] or after it: a long road has more than a hundred thousand.
         var j = 0
-        while (j < points.size - 2 && cum[j + 1] < pos) j++
+        var end = points.size - 2
+        while (j < end) {
+            val mid = (j + end) / 2
+            if (cum[mid + 1] < pos) j = mid + 1 else end = mid
+        }
         val seg = cum[j + 1] - cum[j]
         val t = if (seg > 0) ((pos - cum[j]) / seg).coerceIn(0.0, 1.0) else 0.0
         return lerp(points[j], points[j + 1], t)
@@ -273,7 +278,19 @@ internal class Polyline(val points: List<LatLon>) {
         var best = Double.MAX_VALUE
         var bestSeg = fromSeg.coerceIn(0, points.size - 2)
         var bestPos = cum[bestSeg]
-        for (j in fromSeg.coerceIn(0, points.size - 2) until points.size - 1) {
+        // The road is at least this near: a segment surely farther is passed over without working out its distance.
+        // Every stop of a long ride looks at the whole road, and doing it in full froze the app (#1019).
+        var near = Double.MAX_VALUE
+        for (j in bestSeg until points.size step SAMPLE) near = minOf(near, distanceKm(p, points[j]))
+        near += 1e-6
+        val lonKm = LON_KM * minOf(minCos, cos(p.lat * kotlin.math.PI / 180))
+        for (j in bestSeg until points.size - 1) {
+            val a = points[j]
+            val b = points[j + 1]
+            if (LAT_KM * maxOf(minOf(a.lat, b.lat) - p.lat, p.lat - maxOf(a.lat, b.lat)) > near) continue
+            // Beyond half a turn the short way is the other one.
+            val lonAway = maxOf(minOf(a.lon, b.lon) - p.lon, p.lon - maxOf(a.lon, b.lon))
+            if (lonAway < 180 && lonKm * lonAway > near) continue
             val t = segmentT(points[j], points[j + 1], p)
             val q = lerp(points[j], points[j + 1], t)
             val d = distanceKm(p, q)
@@ -284,6 +301,18 @@ internal class Polyline(val points: List<LatLon>) {
             }
         }
         return bestSeg to bestPos
+    }
+
+    /** The smallest cosine of the latitudes of the line: how short a degree of longitude gets. */
+    private val minCos by lazy { points.maxOfOrNull { abs(it.lat) }?.let { cos(it * kotlin.math.PI / 180) } ?: 1.0 }
+
+    private companion object {
+        /** One point in this many is measured first, to know how near the road is. */
+        const val SAMPLE = 64
+
+        /** Never more than the real distance: km for a degree of latitude, and of longitude at the equator (a chord is up to pi/2 shorter than its arc). */
+        const val LAT_KM = 111.0
+        const val LON_KM = 70.0
     }
 
     private fun segmentT(a: LatLon, b: LatLon, p: LatLon): Double {

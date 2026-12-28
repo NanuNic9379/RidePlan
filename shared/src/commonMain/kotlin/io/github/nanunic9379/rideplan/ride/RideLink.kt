@@ -457,27 +457,32 @@ object RideLink {
         balancedSplits: Boolean = false,
     ): List<Int> {
         if (track.size <= 2) return track.indices.toList()
+        val levels = douglasPeucker(track, initialToleranceKm, balancedSplits)
         var tolerance = initialToleranceKm
-        while (true) {
-            val keep = douglasPeucker(track, tolerance, balancedSplits)
-            if (keep.size <= maxPoints) return keep
-            tolerance *= 1.5
-        }
+        while (levels.count { it > tolerance } > maxPoints) tolerance *= 1.5
+        return track.indices.filter { levels[it] > tolerance }
     }
 
-    private fun douglasPeucker(points: List<LatLon>, tolKm: Double, balancedSplits: Boolean = false): List<Int> {
-        val keep = BooleanArray(points.size)
-        keep[0] = true
-        keep[points.lastIndex] = true
-        val stack = ArrayDeque(listOf(0 to points.lastIndex))
+    /**
+     * For each point the tolerance, in km, under which it is kept; 0 for those left out already with [tolKm]. Where a
+     * stretch is split does not depend on the tolerance, so one pass answers for every larger one: a point stays as long
+     * as its own split and all those around it do. On a road of thousands of km a pass for each tolerance froze the app.
+     */
+    private fun douglasPeucker(points: List<LatLon>, tolKm: Double, balancedSplits: Boolean): DoubleArray {
+        val keep = DoubleArray(points.size)
+        keep[0] = Double.POSITIVE_INFINITY
+        keep[points.lastIndex] = Double.POSITIVE_INFINITY
+        val stack = ArrayDeque(listOf(Triple(0, points.lastIndex, Double.POSITIVE_INFINITY)))
         while (stack.isNotEmpty()) {
-            val (a, b) = stack.removeLast()
+            val (a, b, around) = stack.removeLast()
             var worst = -1
             var worstD = tolKm
+            val offset = Offset(points[a], points[b])
             for (i in a + 1 until b) {
-                val d = offsetKm(points[i], points[a], points[b])
+                val d = offset.km(points[i])
                 if (d > worstD) { worst = i; worstD = d }
             }
+            val level = minOf(worstD, around)
             if (worst >= 0) {
                 // Split nearly balanced when a zig-zag puts the farthest point at an endpoint.
                 // This keeps the scan bounded by O(n log n) instead of quadratic on noisy GPX.
@@ -488,40 +493,45 @@ object RideLink {
                     if (midpoint != worst) {
                         // Preserve the actual over-tolerance point, then add a balanced
                         // subdivision so pathological tracks do not create deep scans.
-                        keep[worst] = true
-                        keep[midpoint] = true
+                        keep[worst] = level
+                        keep[midpoint] = level
                         val left = minOf(worst, midpoint)
                         val right = maxOf(worst, midpoint)
-                        stack += a to left
-                        stack += left to right
-                        stack += right to b
+                        stack += Triple(a, left, level)
+                        stack += Triple(left, right, level)
+                        stack += Triple(right, b, level)
                     } else {
-                        keep[worst] = true
-                        stack += a to worst
-                        stack += worst to b
+                        keep[worst] = level
+                        stack += Triple(a, worst, level)
+                        stack += Triple(worst, b, level)
                     }
                 } else {
-                    keep[worst] = true
-                    stack += a to worst
-                    stack += worst to b
+                    keep[worst] = level
+                    stack += Triple(a, worst, level)
+                    stack += Triple(worst, b, level)
                 }
             }
         }
-        return points.indices.filter { keep[it] }
+        return keep
     }
 
-    /** Distance of [p] from segment [a]-[b], on a plane: fine for a few km. */
-    private fun offsetKm(p: LatLon, a: LatLon, b: LatLon): Double {
-        val k = 111.32
-        val c = cos(a.lat * kotlin.math.PI / 180)
-        val bx = (b.lon - a.lon) * k * c
-        val by = (b.lat - a.lat) * k
-        val px = (p.lon - a.lon) * k * c
-        val py = (p.lat - a.lat) * k
-        val len2 = bx * bx + by * by
-        val t = if (len2 == 0.0) 0.0 else ((px * bx + py * by) / len2).coerceIn(0.0, 1.0)
-        val dx = px - t * bx
-        val dy = py - t * by
-        return sqrt(dx * dx + dy * dy)
+    private fun offsetKm(p: LatLon, a: LatLon, b: LatLon): Double = Offset(a, b).km(p)
+
+    /** Distances from the segment [a]-[b], on a plane: fine for a few km. What does not depend on the point is worked out once. */
+    private class Offset(private val a: LatLon, b: LatLon) {
+        private val k = 111.32
+        private val c = cos(a.lat * kotlin.math.PI / 180)
+        private val bx = (b.lon - a.lon) * k * c
+        private val by = (b.lat - a.lat) * k
+        private val len2 = bx * bx + by * by
+
+        fun km(p: LatLon): Double {
+            val px = (p.lon - a.lon) * k * c
+            val py = (p.lat - a.lat) * k
+            val t = if (len2 == 0.0) 0.0 else ((px * bx + py * by) / len2).coerceIn(0.0, 1.0)
+            val dx = px - t * bx
+            val dy = py - t * by
+            return sqrt(dx * dx + dy * dy)
+        }
     }
 }
