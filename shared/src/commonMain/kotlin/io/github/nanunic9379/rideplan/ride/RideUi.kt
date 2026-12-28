@@ -657,7 +657,7 @@ private val StopStroke = Brand.Ink
 fun RideLayers(
     ride: Ride,
     oldRoute: List<LatLon> = emptyList(),
-    /** Signs that belong among the stops (the proposed fuel stops): over the road, giving way to the stops of the ride. */
+    /** Signs that belong among the stops (the proposed fuel stops): over the road, giving way to the signs of the ride. */
     amongStops: @Composable () -> Unit = {},
 ) {
     // The other route choices, drawn quietly under the chosen one (#300).
@@ -679,9 +679,12 @@ fun RideLayers(
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
     // Seen from afar the signs would cover each other: each point always has a small dot, and its sign only where there
-    // is room (#987). The map gives the room from the last layer to the first: start and finish, stops, fuel, days.
+    // is room (#987). The map gives the room from the last layer to the first: start and finish, stops, days, fuel.
     val isFuel = feature["f"] eq const("1")
     val isEnd = feature["e"] eq const("1")
+    val days = rememberDayEnds(ride)
+    // Under the dot of a stop: a day that ends at one shows the stop, with the moon beside it.
+    DayEndDots(days)
     CircleLayer(
         id = "ride-stop-dots",
         source = stops,
@@ -690,10 +693,10 @@ fun RideLayers(
         strokeColor = const(StopStroke),
         strokeWidth = const(1.5.dp),
     )
-    DayEndLayers(ride)
     amongStops()
     // A fuel stop is a square with a letter, as in the plan that suggested it.
     StopSigns("ride-stops-fuel", stops, isFuel, FuelSignPainter)
+    DayEndSigns(days)
     // The other stops have their number (#300), as in the stop list and the toolbar.
     StopSigns("ride-stops", stops, !isFuel and !isEnd, StopSignPainter)
     StopSigns("ride-stops-ends", stops, isEnd, StopSignPainter)
@@ -707,11 +710,13 @@ private fun StopSigns(id: String, stops: GeoJsonSource, filter: Expression<Boole
         source = stops,
         filter = filter,
         iconImage = image(sign, size = StopSignSize),
+        iconPadding = const(SignPadding),
         textField = format(span(feature["n"].asString())),
         // A font of the map style: it is in the saved offline map too.
         textFont = const(listOf("Noto Sans Regular")),
-        textSize = const(13.sp),
+        textSize = const(STOP_TEXT_SP.sp),
         textColor = const(StopStroke),
+        textPadding = const(0.dp),
     )
 }
 

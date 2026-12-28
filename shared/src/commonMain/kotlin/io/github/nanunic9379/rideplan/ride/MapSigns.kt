@@ -11,9 +11,16 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.ui.Brand
+import org.maplibre.compose.util.DpPadding
 
 /** The size of the sign of a stop on the map, the same for both shapes. */
 internal val StopSignSize = DpSize(28.dp, 28.dp)
+
+/** The size of the number or letter written on a sign. */
+internal const val STOP_TEXT_SP = 14
+
+/** The room kept free around a sign on the map: with less the signs would touch. */
+internal val SignPadding = DpPadding(1.dp, 1.dp, 1.dp, 1.dp)
 
 /** The white circle of a stop the rider chose (#987): its number is written over it by the map. */
 internal object StopSignPainter : Painter() {
@@ -42,37 +49,63 @@ internal object FuelSignPainter : Painter() {
 }
 
 /**
- * The dark label of a day's end (#987): a line from the point on the road to a pill with a moon. "Day 2" is written in
- * the pill by the map, in the [textWidth] dp left for it.
+ * The dark label of a day's end (#987): a pill with a moon, beside the point on the road and pointing at it. The day is
+ * written in it by the map, in the [textWidth] dp left for it. A [compact] one is the small chip seen from afar. With
+ * [west] it stands on the left of its point instead of the right.
  */
-internal class DayEndPainter(private val textWidth: Float) : Painter() {
-    val dpSize = DpSize((LEAD + TEXT_START + textWidth + END).dp, HEIGHT.dp)
+internal class DayEndPainter(
+    private val textWidth: Float,
+    private val compact: Boolean,
+    private val west: Boolean,
+) : Painter() {
+    private val height = if (compact) 24f else 30f
+
+    /** From the edge of the pill to the text: the moon is in between. */
+    private val textStart = if (compact) 22f else 29f
+    private val width = POINTER + textStart + textWidth + if (compact) 8f else 12f
+
+    val dpSize = DpSize(width.dp, height.dp)
+
+    /** Where the edge of the image nearest to the point stands, in dp from the point. */
+    val offset: Float = if (west) -GAP else GAP
 
     /** Where the middle of the text is, in dp from the point on the road. */
-    val textCenter: Float = LEAD + TEXT_START + textWidth / 2
+    val textCenter: Float =
+        if (west) -(GAP + width) + textStart + textWidth / 2 else GAP + POINTER + textStart + textWidth / 2
 
     override val intrinsicSize: Size get() = Size.Unspecified
 
     override fun DrawScope.onDraw() {
-        val dp = size.height / HEIGHT
+        val dp = size.height / height
         val middle = size.height / 2
-        drawLine(Ink, Offset(0f, middle), Offset((LEAD + 8f) * dp, middle), strokeWidth = 3f * dp)
         val line = 2f * dp
-        val at = Offset(LEAD * dp + line / 2, line / 2)
-        val box = Size(size.width - LEAD * dp - line, size.height - line)
+        val left = if (west) 0f else POINTER * dp
+        val at = Offset(left + line / 2, line / 2)
+        val box = Size(size.width - POINTER * dp - line, size.height - line)
         val round = CornerRadius(box.height / 2)
+        // The pointer to the dot: its base is inside the pill.
+        val tip = if (west) size.width else 0f
+        val base = if (west) size.width - (POINTER + 3f) * dp else (POINTER + 3f) * dp
+        val pointer = Path().apply {
+            moveTo(tip, middle)
+            lineTo(base, middle - 7f * dp)
+            lineTo(base, middle + 7f * dp)
+            close()
+        }
+        drawPath(pointer, Color.White)
         drawRoundRect(Ink, at, box, round)
         drawRoundRect(Color.White, at, box, round, style = Stroke(line))
         // The moon: a disc with a bite taken by a second one.
-        val x = (LEAD + 10f) * dp
-        val y = middle - 8f * dp
+        val scale = if (compact) 0.8f * dp else dp
+        val x = left + (if (compact) 7f else 10f) * dp
+        val y = middle - 8f * scale
         val moon = Path().apply {
-            moveTo(x + 9f * dp, y + 1.5f * dp)
-            cubicTo(x + 4.6f * dp, y + 0.9f * dp, x + 0.8f * dp, y + 4.2f * dp, x + 0.8f * dp, y + 8.4f * dp)
-            cubicTo(x + 0.8f * dp, y + 12.4f * dp, x + 4f * dp, y + 15.4f * dp, x + 7.9f * dp, y + 15.4f * dp)
-            cubicTo(x + 10.8f * dp, y + 15.4f * dp, x + 13.3f * dp, y + 13.7f * dp, x + 14.5f * dp, y + 11f * dp)
-            cubicTo(x + 11.2f * dp, y + 11.6f * dp, x + 8f * dp, y + 9.6f * dp, x + 7.4f * dp, y + 6.4f * dp)
-            cubicTo(x + 7f * dp, y + 4.6f * dp, x + 7.6f * dp, y + 2.8f * dp, x + 9f * dp, y + 1.5f * dp)
+            moveTo(x + 9f * scale, y + 1.5f * scale)
+            cubicTo(x + 4.6f * scale, y + 0.9f * scale, x + 0.8f * scale, y + 4.2f * scale, x + 0.8f * scale, y + 8.4f * scale)
+            cubicTo(x + 0.8f * scale, y + 12.4f * scale, x + 4f * scale, y + 15.4f * scale, x + 7.9f * scale, y + 15.4f * scale)
+            cubicTo(x + 10.8f * scale, y + 15.4f * scale, x + 13.3f * scale, y + 13.7f * scale, x + 14.5f * scale, y + 11f * scale)
+            cubicTo(x + 11.2f * scale, y + 11.6f * scale, x + 8f * scale, y + 9.6f * scale, x + 7.4f * scale, y + 6.4f * scale)
+            cubicTo(x + 7f * scale, y + 4.6f * scale, x + 7.6f * scale, y + 2.8f * scale, x + 9f * scale, y + 1.5f * scale)
             close()
         }
         drawPath(moon, FuelLetterColor)
@@ -80,13 +113,11 @@ internal class DayEndPainter(private val textWidth: Float) : Painter() {
 
     companion object {
         val Ink = Color(0xFF1B1A17)
-        const val HEIGHT = 30f
 
-        /** From the point on the road to the pill. */
-        private const val LEAD = 16f
+        /** From the point on the road to the label: clear of the sign of a stop at that very point. */
+        const val GAP = 17f
 
-        /** From the edge of the pill to the text: the moon is in between. */
-        private const val TEXT_START = 29f
-        private const val END = 12f
+        /** The part of the image taken by the pointer. */
+        private const val POINTER = 5f
     }
 }

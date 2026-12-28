@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,6 +40,8 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
@@ -53,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.stop_edit_ride_through_point_hin
 import io.github.nanunic9379.rideplan.resources.stop_edit_stop_here
 import io.github.nanunic9379.rideplan.resources.stop_edit_stop_here_hint
 import io.github.nanunic9379.rideplan.resources.stop_edit_title
+import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -106,7 +112,8 @@ fun rememberStopInteractions(onAdd: ((LatLon) -> Unit)?, onTapMap: (LatLon?) -> 
 /**
  * A 48 dp handle on every stop (usable with gloves): tap to select it; hold for a second and
  * drag to move it. Moving before the hold completes is left to the map, so a pan cannot move a stop.
- * The stop itself is drawn by [RideLayers]; the handle shows a ring only while selected or dragged.
+ * The stop itself is drawn by [RideLayers]. While selected or dragged the handle draws its sign over everything, with a
+ * ring of the same shape: the map may have had no room for it (#987).
  */
 @Composable
 fun MapOverlayScope.StopHandles(
@@ -119,7 +126,8 @@ fun MapOverlayScope.StopHandles(
     val move by rememberUpdatedState(onMove)
     val select by rememberUpdatedState(onSelect)
     val tags = remember(stops) { stopTags(stops) }
-    stops.forEachIndexed { i, stop ->
+    StopTags.handleOrder(tags).forEach { i ->
+        val stop = stops[i]
         key(i, stop.point) {
             var drag by remember { mutableStateOf(Offset.Zero) }
             var dragging by remember { mutableStateOf(false) }
@@ -183,15 +191,35 @@ fun MapOverlayScope.StopHandles(
                     .clickable(role = Role.Button) { select(i) },
                 contentAlignment = Alignment.Center,
             ) {
-                if (dragging || selected == i) {
-                    Box(
-                        Modifier
-                            .size(if (dragging) 30.dp else 24.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), CircleShape)
-                            .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                    )
-                }
+                if (dragging || selected == i) SelectedSign(tags[i], dragging)
             }
+        }
+    }
+}
+
+/** The sign of the selected stop, inside a ring of its own shape; a little larger while it is dragged. */
+@Composable
+private fun SelectedSign(tag: StopTag, dragging: Boolean) {
+    val fuel = tag.letter != null
+    val size = if (dragging) 34.dp else 30.dp
+    val ring = if (fuel) RoundedCornerShape(12.dp) else CircleShape
+    val density = LocalDensity.current
+    Box(
+        Modifier
+            .size(size + 12.dp)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), ring)
+            .border(3.dp, MaterialTheme.colorScheme.primary, ring),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Image(if (fuel) FuelSignPainter else StopSignPainter, contentDescription = null, Modifier.fillMaxSize())
+            // As large as on the map, whatever the text size of the phone: the sign does not grow with it.
+            Text(
+                tag.text,
+                color = if (fuel) FuelLetterInk else Brand.Ink,
+                fontSize = with(density) { STOP_TEXT_SP.dp.toSp() },
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }

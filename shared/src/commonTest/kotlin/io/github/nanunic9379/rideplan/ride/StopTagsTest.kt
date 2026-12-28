@@ -44,6 +44,15 @@ class StopTagsTest {
         assertTrue(""""n":"2","f":"0","e":"1"""" in json)
     }
 
+    /** The last handle is on top: the finish of a loop stays under its start, fuel stops under the other stops. */
+    @Test
+    fun theHandlesFollowWhatTheMapShows() {
+        val tags = StopTags.of(listOf(false, true, false, true, false, false))
+        assertEquals(listOf(3, 1, 4, 2, 5, 0), StopTags.handleOrder(tags))
+        assertEquals(listOf(0), StopTags.handleOrder(StopTags.of(listOf(false))))
+        assertEquals(emptyList(), StopTags.handleOrder(emptyList()))
+    }
+
     private val line = (0..10).map { LatLon(41.0 + it / 10.0, 12.0) }
     private fun ride(vararg stops: Stop) = Ride("Ride", line, stops.toList(), Ride.Source.PLANNED, route = RouteInfo(111.0, 3600.0, "cells", "d", "e"))
     private fun station(lat: Double, km: Double) = StationOnRide(FuelStation(LatLon(lat, 12.0), "Eni", null), km, 0.0)

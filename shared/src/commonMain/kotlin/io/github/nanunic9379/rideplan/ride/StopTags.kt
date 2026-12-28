@@ -21,6 +21,16 @@ object StopTags {
     /** The letter of the fuel stop at [position] (0 = first): A to Z, then again from A. */
     fun letter(position: Int): Char = 'A' + position % 26
 
+    /**
+     * The order in which the touch handles are put on the map, the last one on top: where they cover each other a tap
+     * goes to the sign the map shows, start and finish first, then the other stops, then the fuel stops (#987).
+     */
+    fun handleOrder(tags: List<StopTag>): List<Int> {
+        val (ends, between) = tags.indices.partition { it == 0 || it == tags.lastIndex }
+        val (fuel, numbered) = between.partition { tags[it].letter != null }
+        return fuel.asReversed() + numbered.asReversed() + ends.asReversed()
+    }
+
     /** The tags of a ride of which [fuel] says, stop by stop, whether it is a fuel stop. */
     fun of(fuel: List<Boolean>): List<StopTag> {
         var numbers = 0
