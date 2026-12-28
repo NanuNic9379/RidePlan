@@ -40,8 +40,9 @@ import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
 import io.github.nanunic9379.rideplan.route.EnginePool
-import io.github.nanunic9379.rideplan.route.LegCache
 import io.github.nanunic9379.rideplan.route.LegKey
+import io.github.nanunic9379.rideplan.route.RoadCache
+import io.github.nanunic9379.rideplan.route.WalkKey
 import io.github.nanunic9379.rideplan.route.LongRoute
 import io.github.nanunic9379.rideplan.route.RoadSoFar
 import io.github.nanunic9379.rideplan.route.StopLegs
@@ -1024,6 +1025,8 @@ class RouteService(context: Context) {
         soFar: RoadSoFar? = null,
         /** Which of the areas the ride crosses this is, for [soFar]. */
         area: Int = 0,
+        /** Seconds of riding before it, in the areas already crossed. */
+        riddenBefore: Double = 0.0,
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
@@ -1031,6 +1034,8 @@ class RouteService(context: Context) {
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
             // uses cheap trial routings (the shape and the ferries); the legs are then finished.
             val legs = data.parts.map { it.leg }
+            val seconds = DoubleArray(legs.size)
+            fun before(index: Int) = seconds.take(index).sum()
             val across = AcrossRoute.route(
                 legs, areas(), junctionHints.toMap(),
                 finish = { index, leg, found ->
@@ -1038,13 +1043,15 @@ class RouteService(context: Context) {
                     when {
                         // Nothing more to ask of the engine: the trial routing is the route.
                         !instructions && !fast -> found.copy(maneuvers = emptyList())
-                        // The trial is the default routing, still in [legCache]: only the road walk is added.
-                        else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
+                        // The trial is the default routing: only the road walk is added.
+                        !fast -> walked(found, data.parts[index].data, options, priority, cancelled)
+                        else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled, riddenBefore = before(index))
                     }
                 },
             ) { index, leg ->
                 logLeg(index, leg, data.parts[index].data)
-                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index)
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index, riddenBefore = before(index))
+                    .also { seconds[index] = it.seconds }
             }
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
@@ -1054,37 +1061,46 @@ class RouteService(context: Context) {
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
         val legs = StopLegs.of(ride.stops)
-        var ridden = 0.0
+        var ridden = riddenBefore
         val parts = try {
             legs.mapIndexed { i, leg ->
                 val legStops = ride.stops.subList(leg.first, leg.last + 1)
                 val key = LegKey(
                     data.dataId, legStops.map { it.point }, legStops.map { it.kind }, options, language, ride.avoid.map { it.area },
                     day = ride.date.takeIf { options.byRideDate },
-                    hoursOn = if (ride.date != null && options.byRideDate) StopLegs.hoursOn(ridden) else 0,
+                    minutesOn = if (ride.date != null && options.byRideDate) StopLegs.minutesOn(ridden) else 0,
                     heading = startHeading.takeIf { i == 0 },
                     alternatives = alternatives && instructions && ride.stops.size == 2,
-                    fastest = !trial && FastestRoute.applies(legStops, options),
+                    fastest = if (!trial && FastestRoute.applies(legStops, options)) legs.size else 0,
                 )
-                val entry = legCache.get(key) ?: LegCache.Entry(routeLeg(key, legStops, ride, valhalla, data, priority, cancelled), walked = false).also { legCache.put(key, it) }
-                ridden += entry.result.seconds
-                soFar?.found(area, i, entry.result.shape)
-                key to entry
+                val road = legCache.get(key) ?: routeLeg(key, legStops, ride, valhalla, data, priority, cancelled).also { legCache.put(key, it) }
+                ridden += road.seconds
+                soFar?.found(area, i, road.shape)
+                road
             }
         } catch (e: ValhallaException) {
             throw RouteException(RouteError.ENGINE, e.message.orEmpty().take(120))
         }
-        // Speed limits (#31): only for the route that is ridden, once per leg, after the whole road is on the map. Any
-        // failure only leaves the limits out: the route itself is fine.
-        val done = if (!instructions || trial) parts.map { (_, entry) -> entry.result } else parts.map { (key, entry) ->
-            if (entry.walked) entry.result
-            else withRoads(entry.result, valhalla, options, priority, cancelled).also { legCache.put(key, LegCache.Entry(it, walked = true)) }
-        }
-        return StopLegs.join(done, legs)
+        val road = StopLegs.join(parts, legs)
+        // Speed limits (#31): only for the route that is ridden. Any failure only leaves the limits out: the route itself is fine.
+        return if (!instructions || trial) road else walked(road, data, options, priority, cancelled)
+    }
+
+    /**
+     * [road], in the one area of [data], with the limits, surfaces, tolls and bans of the roads it follows. Walked whole,
+     * not leg by leg: a stop on a banned road, or two stops a few metres apart, must not hide anything (#989).
+     */
+    private fun walked(road: ValhallaRoute.Result, data: RoutingData, options: RouteOptions, priority: RoutePriority, cancelled: () -> Boolean): ValhallaRoute.Result {
+        val key = WalkKey(data.dataId, options, road)
+        // A walk that failed is tried again the next time.
+        return walkCache.get(key) ?: withRoads(road, engineFor(data), options, priority, cancelled).also { if (it.roadsWalked) walkCache.put(key, it) }
     }
 
     /** The legs routed before, for the next computation of a ride that has them too (#989). */
-    private val legCache = LegCache()
+    private val legCache = RoadCache<LegKey>()
+
+    /** The roads walked before, one per area, for the same. */
+    private val walkCache = RoadCache<WalkKey>()
 
     /** The road of one leg of [ride], from the engine. */
     private fun routeLeg(
@@ -1117,7 +1133,7 @@ class RouteService(context: Context) {
                             alternatives = if (withAlternatives) 2 else 0,
                             highwayBias = highwayBias,
                             day = ride.date,
-                            hoursOn = key.hoursOn,
+                            minutesOn = key.minutesOn,
                         ),
                     )
                 } catch (e: ValhallaException) {
@@ -1136,12 +1152,12 @@ class RouteService(context: Context) {
                 }
             }
             val default = leg(null)
-            if (!key.fastest) return@compute default
+            if (key.fastest == 0) return@compute default
             // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
             val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
                 try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
             }
-            FastestRoute.pick(listOf(default) + extra, withAlternatives)
+            FastestRoute.pick(listOf(default) + extra, withAlternatives, tieS = FastestRoute.TIE_S / key.fastest)
         } }
     }
 
@@ -1248,6 +1264,7 @@ class RouteService(context: Context) {
     private fun closeEngine() {
         // Called when the road data on the phone changes: the legs found with the old data go too.
         legCache.clear()
+        walkCache.clear()
         engines.closeAll()
     }
 

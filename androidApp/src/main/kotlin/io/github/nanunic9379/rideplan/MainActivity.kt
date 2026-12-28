@@ -1929,6 +1929,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun compute(ride: Ride, data: RoutingData) {
+        // Before the state, which shows it: the road of another ride must not appear under this one.
+        rides.roadSoFar = emptyList()
         rides.route = RouteState.Computing
         // Under 150 cc the bike forbids motorways, whatever the preferences say. The bike is the
         // one chosen for this ride, else the default one (#102).
@@ -1944,7 +1946,6 @@ class MainActivity : ComponentActivity() {
         val ztlLanguage = java.util.Locale.getDefault().language
         // The road shows leg by leg while it is being found (#989): only the first time, a second try would take it back.
         var firstTry = true
-        rides.roadSoFar = emptyList()
         fun routeAround(opts: RouteOptions, cancelled: () -> Boolean): ValhallaRoute.Result {
             val show: ((List<List<LatLon>>) -> Unit)? = if (firstTry) ({ road -> if (!cancelled()) rides.roadSoFar = road }) else null
             firstTry = false

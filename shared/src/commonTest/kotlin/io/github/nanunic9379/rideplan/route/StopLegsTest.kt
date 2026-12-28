@@ -15,7 +15,7 @@ class StopLegsTest {
     private fun stop(i: Int, kind: Stop.Kind = Stop.Kind.STOP) = Stop("S$i", at(i), kind)
     private fun part(vararg i: Int) = ValhallaRoute.Result(i.map(::at), km = (i.size - 1) * 10.0, seconds = (i.size - 1) * 600.0, legSeconds = listOf((i.size - 1) * 600.0))
     private fun key(i: Int, options: RouteOptions = RouteOptions()) =
-        LegKey("cells-1", listOf(at(i), at(i + 1)), listOf(Stop.Kind.STOP, Stop.Kind.STOP), options, "it-IT", emptyList(), null, 0, null, false, false)
+        LegKey("cells-1", listOf(at(i), at(i + 1)), listOf(Stop.Kind.STOP, Stop.Kind.STOP), options, "it-IT", emptyList(), null, 0, null, false, 0)
 
     @Test
     fun aLegGoesFromStopToStop() {
@@ -36,16 +36,18 @@ class StopLegsTest {
 
     @Test
     fun aLaterLegLeavesLaterAlsoOnTheNextDay() {
-        assertEquals(2, StopLegs.hoursOn(2 * 3600 + 3500.0))
+        assertEquals(0, StopLegs.minutesOn(200.0))
+        assertEquals(180, StopLegs.minutesOn(2 * 3600 + 55 * 60.0))
+        assertEquals(165, StopLegs.minutesOn(2 * 3600 + 50 * 60.0))
         assertEquals("2026-12-28T09:00", ValhallaRoute.dateTime(20815))
-        assertEquals("2026-12-28T11:00", ValhallaRoute.dateTime(20815, 2))
-        assertEquals("2026-12-29T01:00", ValhallaRoute.dateTime(20815, 16))
+        assertEquals("2026-12-28T11:00", ValhallaRoute.dateTime(20815, 120))
+        assertEquals("2026-12-29T01:15", ValhallaRoute.dateTime(20815, 16 * 60 + 15))
     }
 
     @Test
     fun aLegIsFoundAgainOnlyForTheSameQuestion() {
-        val cache = LegCache()
-        cache.put(key(0), LegCache.Entry(part(0, 1), walked = false))
+        val cache = RoadCache<LegKey>()
+        cache.put(key(0), part(0, 1))
         assertNotNull(cache.get(key(0)))
         assertNull(cache.get(key(1)))
         assertNull(cache.get(key(0, RouteOptions(avoidTolls = true))))
@@ -55,18 +57,18 @@ class StopLegsTest {
 
     @Test
     fun theLegsNotUsedForLongestAreDropped() {
-        val cache = LegCache(maxPoints = 5)
-        cache.put(key(0), LegCache.Entry(part(0, 1), walked = false))
-        cache.put(key(1), LegCache.Entry(part(1, 2), walked = false))
+        val cache = RoadCache<LegKey>(maxPoints = 5)
+        cache.put(key(0), part(0, 1))
+        cache.put(key(1), part(1, 2))
         cache.get(key(0))
-        cache.put(key(2), LegCache.Entry(part(2, 3), walked = false))
+        cache.put(key(2), part(2, 3))
         assertNull(cache.get(key(1)))
         assertNotNull(cache.get(key(0)))
         assertNotNull(cache.get(key(2)))
-        // Put again with its limits: still counted once.
-        cache.put(key(2), LegCache.Entry(part(2, 3), walked = true))
-        assertTrue(cache.get(key(2))!!.walked)
+        // Put again: still counted once.
+        cache.put(key(2), part(2, 3))
         assertNotNull(cache.get(key(0)))
+        assertNotNull(cache.get(key(2)))
     }
 
     @Test

@@ -19,22 +19,22 @@ class EnginePoolTest {
         assertEquals(listOf("open it 40", "open alps 40", "open de 40"), log)
     }
 
-    /** The first engine is opened at the first stop, before the other areas are known: it is not opened again. */
+    /** One engine has all the memory; when the ride reaches another area they share it, before the calculation. */
     @Test
     fun theEnginesTogetherKeepTheMemoryOfOne() {
         pool.prepare(setOf("it"))
         use("it")
-        pool.prepare(setOf("it", "alps"))
-        use("alps")
-        pool.prepare(setOf("it", "alps", "de"))
-        use("de")
-        use("it")
-        assertEquals(listOf("open it 60", "open alps 60", "open de 20"), log)
-        // The next ride is in one area: the other engines go, its own stays.
         pool.prepare(setOf("it"))
         use("it")
-        assertEquals(listOf("close alps", "close de"), log.takeLast(2))
-        assertEquals(setOf("it"), pool.ids)
+        pool.prepare(setOf("it", "alps"))
+        use("it")
+        use("alps")
+        use("it")
+        assertEquals(listOf("open it 120", "close it", "open it 60", "open alps 60"), log)
+        pool.prepare(setOf("alps"))
+        use("alps")
+        assertEquals(listOf("close it", "close alps", "open alps 120"), log.takeLast(3))
+        assertEquals(setOf("alps"), pool.ids)
     }
 
     @Test
