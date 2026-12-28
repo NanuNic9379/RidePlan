@@ -39,7 +39,11 @@ import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
+import io.github.nanunic9379.rideplan.route.LegCache
+import io.github.nanunic9379.rideplan.route.LegKey
 import io.github.nanunic9379.rideplan.route.LongRoute
+import io.github.nanunic9379.rideplan.route.RoadSoFar
+import io.github.nanunic9379.rideplan.route.StopLegs
 import io.github.nanunic9379.rideplan.route.StopWindows
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RoadNotes
@@ -494,6 +498,8 @@ class RouteService(context: Context) {
         } finally {
             installing -= plan.packs.map { PackRef(plan.area, it.id) }.toSet()
             staging.deleteRecursively()
+            // A ride routed while the packs were arriving did not have all of their roads.
+            closeEngine()
         }
     }
 
@@ -924,6 +930,8 @@ class RouteService(context: Context) {
         alternatives: Boolean = false,
         priority: RoutePriority = RoutePriority.PLANNING,
         cancelled: () -> Boolean = { false },
+        /** Told the road found so far, each time another leg is ready (#989). */
+        onRoad: ((List<List<LatLon>>) -> Unit)? = null,
     ): ValhallaRoute.Result {
         // A planning computation steps aside for a waiting reroute and starts again after it:
         // same result, only later. The engine itself cannot be interrupted, so cancellation and
@@ -931,7 +939,7 @@ class RouteService(context: Context) {
         while (true) {
             try {
                 return gate.run(priority, cancelled) {
-                    synchronized(this) { routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled) }
+                    synchronized(this) { routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar)) }
                 }
             } catch (_: RoutePreempted) {
                 Thread.yield()
@@ -976,6 +984,9 @@ class RouteService(context: Context) {
         priority: RoutePriority,
         cancelled: () -> Boolean,
         trial: Boolean = false,
+        soFar: RoadSoFar? = null,
+        /** Which of the areas the ride crosses this is, for [soFar]. */
+        area: Int = 0,
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
@@ -991,14 +1002,13 @@ class RouteService(context: Context) {
                     when {
                         // Nothing more to ask of the engine: the trial routing is the route.
                         !instructions && !fast -> found.copy(maneuvers = emptyList())
-                        // The trial is the default routing: only the road walk is added, no second routing.
-                        !fast -> withRoads(found, engineFor(data.parts[index].data), options, priority, cancelled)
+                        // The trial is the default routing, still in [legCache]: only the road walk is added.
                         else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
                     }
                 },
             ) { index, leg ->
                 logLeg(index, leg, data.parts[index].data)
-                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true)
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index)
             }
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
@@ -1007,58 +1017,96 @@ class RouteService(context: Context) {
         }
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
-        val result = try {
-            // More stops than the engine takes in one request (#631): routed window by window.
-            StopWindows.compute(ride.stops) { windowStops, isFirst -> LongRoute.compute(
-                stops = windowStops,
-                isDistanceLimit = { error ->
-                    error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
-                },
-                startHeading = startHeading.takeIf { isFirst },
-                isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
-            ) { stops, heading ->
-                val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
-                fun leg(highwayBias: Double?): ValhallaRoute.Result {
-                    checkpoint(priority, cancelled)
-                    val response = try {
-                        valhalla.routeRaw(
-                            ValhallaRoute.request(
-                                stops, options, language, heading, ride.avoid.map { it.area },
-                                alternatives = if (withAlternatives) 2 else 0,
-                                highwayBias = highwayBias,
-                                day = ride.date,
-                            ),
-                        )
-                    } catch (e: ValhallaException) {
-                        // 44x: no route; 17x: stop far from any road or in an unconnected area.
-                        val message = e.message.orEmpty()
-                        logLegFailure(data, stops, message)
-                        if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
-                            throw RouteException(RouteError.NO_ROUTE, message)
-                        }
-                        throw e
-                    }
-                    return try {
-                        ValhallaRoute.parse(response)
-                    } catch (e: Exception) {
-                        throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
-                    }
-                }
-                val default = leg(null)
-                if (trial || !FastestRoute.applies(stops, options)) return@compute default
-                // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
-                val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
-                    try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
-                }
-                FastestRoute.pick(listOf(default) + extra, withAlternatives)
-            } }
+        val legs = StopLegs.of(ride.stops)
+        var ridden = 0.0
+        val parts = try {
+            legs.mapIndexed { i, leg ->
+                val legStops = ride.stops.subList(leg.first, leg.last + 1)
+                val key = LegKey(
+                    data.dataId, legStops.map { it.point }, legStops.map { it.kind }, options, language, ride.avoid.map { it.area },
+                    day = ride.date.takeIf { options.byRideDate },
+                    hoursOn = if (ride.date != null && options.byRideDate) StopLegs.hoursOn(ridden) else 0,
+                    heading = startHeading.takeIf { i == 0 },
+                    alternatives = alternatives && instructions && ride.stops.size == 2,
+                    fastest = !trial && FastestRoute.applies(legStops, options),
+                )
+                val entry = legCache.get(key) ?: LegCache.Entry(routeLeg(key, legStops, ride, valhalla, data, priority, cancelled), walked = false).also { legCache.put(key, it) }
+                ridden += entry.result.seconds
+                soFar?.found(area, i, entry.result.shape)
+                key to entry
+            }
         } catch (e: ValhallaException) {
             throw RouteException(RouteError.ENGINE, e.message.orEmpty().take(120))
         }
-        // Speed limits (#31): only for the route that is ridden, once per computation. Any
+        // Speed limits (#31): only for the route that is ridden, once per leg, after the whole road is on the map. Any
         // failure only leaves the limits out: the route itself is fine.
-        if (!instructions || trial) return result
-        return withRoads(result, valhalla, options, priority, cancelled)
+        val done = if (!instructions || trial) parts.map { (_, entry) -> entry.result } else parts.map { (key, entry) ->
+            if (entry.walked) entry.result
+            else withRoads(entry.result, valhalla, options, priority, cancelled).also { legCache.put(key, LegCache.Entry(it, walked = true)) }
+        }
+        return StopLegs.join(done, legs)
+    }
+
+    /** The legs routed before, for the next computation of a ride that has them too (#989). */
+    private val legCache = LegCache()
+
+    /** The road of one leg of [ride], from the engine. */
+    private fun routeLeg(
+        key: LegKey,
+        legStops: List<Stop>,
+        ride: Ride,
+        valhalla: Valhalla,
+        data: RoutingData,
+        priority: RoutePriority,
+        cancelled: () -> Boolean,
+    ): ValhallaRoute.Result {
+        val options = key.options
+        val language = key.language
+        // More stops than the engine takes in one request (#631): routed window by window.
+        return StopWindows.compute(legStops) { windowStops, isFirst -> LongRoute.compute(
+            stops = windowStops,
+            isDistanceLimit = { error ->
+                error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
+            },
+            startHeading = key.heading.takeIf { isFirst },
+            isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
+        ) { stops, heading ->
+            val withAlternatives = key.alternatives && stops.size == 2
+            fun leg(highwayBias: Double?): ValhallaRoute.Result {
+                checkpoint(priority, cancelled)
+                val response = try {
+                    valhalla.routeRaw(
+                        ValhallaRoute.request(
+                            stops, options, language, heading, ride.avoid.map { it.area },
+                            alternatives = if (withAlternatives) 2 else 0,
+                            highwayBias = highwayBias,
+                            day = ride.date,
+                            hoursOn = key.hoursOn,
+                        ),
+                    )
+                } catch (e: ValhallaException) {
+                    // 44x: no route; 17x: stop far from any road or in an unconnected area.
+                    val message = e.message.orEmpty()
+                    logLegFailure(data, stops, message)
+                    if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
+                        throw RouteException(RouteError.NO_ROUTE, message)
+                    }
+                    throw e
+                }
+                return try {
+                    ValhallaRoute.parse(response)
+                } catch (e: Exception) {
+                    throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
+                }
+            }
+            val default = leg(null)
+            if (!key.fastest) return@compute default
+            // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
+            val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
+                try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
+            }
+            FastestRoute.pick(listOf(default) + extra, withAlternatives)
+        } }
     }
 
     /** [result] with the speed limits, surfaces, tolls and motorroads of the roads it follows (#31, #9, #77); also for its alternatives. */
@@ -1127,7 +1175,7 @@ class RouteService(context: Context) {
         }
         markUsed(data)
         engine?.let { if (engineData == data.dataId) return it }
-        closeEngine()
+        releaseEngine()
         val base = when (data) {
             is RoutingData.Region -> ValhallaConfigFactory.usingTileExtract(tar(data.region).absolutePath)
             // Tile directory: drop tile_extract, otherwise the engine first looks for the default tar.
@@ -1163,6 +1211,13 @@ class RouteService(context: Context) {
 
     @Synchronized
     private fun closeEngine() {
+        // Called when the road data on the phone changes: the legs found with the old data go too.
+        legCache.clear()
+        releaseEngine()
+    }
+
+    @Synchronized
+    private fun releaseEngine() {
         engine?.close()
         engine = null
         engineData = null

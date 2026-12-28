@@ -225,7 +225,10 @@ object ValhallaRoute {
     const val DEPARTURE_TIME = "09:00"
 
     /** Valhalla `date_time.value` of [day] (days since 1970-01-01): "2026-12-24T09:00". */
-    fun dateTime(day: Int): String = io.github.nanunic9379.rideplan.ride.RideDate.iso(day) + "T" + DEPARTURE_TIME
+    fun dateTime(day: Int, hoursOn: Int = 0): String {
+        val hour = DEPARTURE_TIME.substringBefore(':').toInt() + hoursOn
+        return io.github.nanunic9379.rideplan.ride.RideDate.iso(day + hour / 24) + "T" + (hour % 24).toString().padStart(2, '0') + ":" + DEPARTURE_TIME.substringAfter(':')
+    }
 
     /** `top_speed` of the moped profile (20 to 120, default 45): what a bike under 150 cc really does (#77). */
     const val MOPED_TOP_SPEED_KMH = 110
@@ -253,6 +256,8 @@ object ValhallaRoute {
         highwayBias: Double? = null,
         /** The ride day (#150, [Ride.date]): with [RouteOptions.byRideDate] it becomes Valhalla `date_time`. */
         day: Int? = null,
+        /** With [day]: whole hours of riding before the first of [stops] ([StopLegs.hoursOn]). */
+        hoursOn: Int = 0,
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
@@ -278,7 +283,7 @@ object ValhallaRoute {
             // Depart at (type 1) that local time of the first stop: weekday-dependent restrictions apply.
             put("date_time", buildJsonObject {
                 put("type", 1)
-                put("value", dateTime(day))
+                put("value", dateTime(day, hoursOn))
             })
         }
         if (alternatives > 0 && stops.size == 2) put("alternates", alternatives.coerceIn(1, 3))

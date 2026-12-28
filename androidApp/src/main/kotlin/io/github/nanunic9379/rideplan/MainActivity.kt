@@ -1923,8 +1923,13 @@ class MainActivity : ComponentActivity() {
         val zones = if (asked.avoidZtl) withContext(Dispatchers.IO) { router.roadNotes(fetch = false)?.ztl.orEmpty() } else emptyList()
         val ztlAt = ZtlTime.of((ride.date?.let { it * 86_400_000L } ?: (System.currentTimeMillis() / 86_400_000L * 86_400_000L)), localMinutesOfDay())
         val ztlLanguage = java.util.Locale.getDefault().language
+        // The road shows leg by leg while it is being found (#989): only the first time, a second try would take it back.
+        var firstTry = true
+        rides.roadSoFar = emptyList()
         fun routeAround(opts: RouteOptions, cancelled: () -> Boolean): ValhallaRoute.Result {
-            val first = router.route(ride, data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled)
+            val show: ((List<List<LatLon>>) -> Unit)? = if (firstTry) ({ road -> if (!cancelled()) rides.roadSoFar = road }) else null
+            firstTry = false
+            val first = router.route(ride, data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled, onRoad = show)
             if (zones.isEmpty()) return first
             val around = ZtlAvoid.around(first, { it.shape }, zones, ride.avoid, bike.ztlVehicle, ztlAt, ztlLanguage) { avoid ->
                 runCatching { router.route(ride.copy(avoid = avoid), data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled) }.getOrNull()
