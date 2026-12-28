@@ -66,6 +66,61 @@ class RidePlanAdvisorTest {
     }
 
     @Test
+    fun stationsWithoutAPriceCountWhereNoneHasOne() {
+        // Prices only on the first day, as on a ride from Italy to Sweden (#1008).
+        val priced = all.filter { it.km <= 400.0 }
+        val days = listOf(DaySpan(1, 0.0, 400.0), DaySpan(2, 400.0, 1200.0))
+        val before = RidePlanAdvisor.plan(priced, days, 280.0)
+        assertTrue(before.stopsOfDay(2).isEmpty() && before.gaps.isNotEmpty())
+        val known = RidePlanAdvisor.stations(priced, all.map { it.station })
+        assertEquals(all.size, known.size)
+        val plan = RidePlanAdvisor.plan(known, days, 280.0)
+        assertTrue(plan.gaps.isEmpty())
+        assertTrue(plan.stopsOfDay(1).all { it.station.hasPrice })
+        // The last one before each reserve point.
+        assertEquals(listOf(680.0, 960.0), plan.stopsOfDay(2).map { it.km })
+        assertFalse(plan.stopsOfDay(2).any { it.station.hasPrice })
+    }
+
+    @Test
+    fun aStationPassedTwiceCountsOnBothPasses() {
+        // Out and back over 400 km: one priced station at km 150, passed again at km 250.
+        val there = st(1, 150.0, 1.8)
+        val back = there.station.copy(km = 250.0)
+        val known = RidePlanAdvisor.stations(listOf(there), listOf(there.station, back))
+        assertEquals(listOf(150.0, 250.0), known.map { it.km })
+        assertTrue(known.all { it.hasPrice })
+        val plan = RidePlanAdvisor.plan(known, one(400.0), 280.0)
+        assertEquals(250.0, plan.stops.single().km)
+        assertTrue(plan.gaps.isEmpty())
+    }
+
+    @Test
+    fun aStopOnTheWayBackIsNotCountedOnTheWayOut() {
+        val line = (0..100).map { LatLon(45.0, 9.0 + it * 0.01) } + (99 downTo 0).map { LatLon(45.0, 9.0 + it * 0.01) }
+        val p = LatLon(45.0, 9.8)
+        val total = RouteKm.of(line)
+        fun pass(km: Double) = StationOnRide(FuelStation(p), km, 0.0)
+        val known = RidePlanAdvisor.unpriced(listOf(pass(total * 0.4), pass(total * 0.6)))
+        fun ride(vararg inner: LatLon) = Ride("r", line, listOf(Stop(null, line.first())) + inner.map { Stop(null, it) } + Stop(null, line.last()), Ride.Source.GPX)
+        assertEquals(total * 0.6, RidePlanAdvisor.riderFuelStops(ride(line[100], p), known, total).single().km)
+        assertEquals(total * 0.4, RidePlanAdvisor.riderFuelStops(ride(p, line[100]), known, total).single().km)
+    }
+
+    private object RouteKm {
+        fun of(line: List<LatLon>) = line.zipWithNext { a, b -> io.github.nanunic9379.rideplan.ride.distanceKm(a, b) }.sum()
+    }
+
+    @Test
+    fun aPriceTooOldStillSaysThereIsAStation() {
+        val old = all.map { it.copy(ageDays = 400) }
+        val known = RidePlanAdvisor.stations(old, all.map { it.station })
+        assertEquals(all.size, known.size)
+        assertFalse(known.any { it.hasPrice })
+        assertEquals(280.0, RidePlanAdvisor.plan(known, one(400.0), 280.0).stops.single().km)
+    }
+
+    @Test
     fun windowWithoutStationsMovesTheStopEarlier() {
         val few = listOf(st(1, 214.0, 1.8), st(2, 330.0, 1.7))
         val s = RidePlanAdvisor.plan(few, one(400.0), 280.0).stops.single()

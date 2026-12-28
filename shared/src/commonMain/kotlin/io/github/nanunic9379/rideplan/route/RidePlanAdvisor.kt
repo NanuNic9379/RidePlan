@@ -5,6 +5,7 @@ import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.ride.stopsEditable
+import kotlin.math.abs
 
 /** The station has a price; a station of the no-price fallback ([RidePlanAdvisor.unpriced]) has none. */
 val PricedStation.hasPrice: Boolean get() = !price.perLitre.isNaN()
@@ -93,6 +94,9 @@ object RidePlanAdvisor {
     /** A stop this close to a station (km) is that station. */
     private const val SAME_PLACE_KM = 0.05
 
+    /** The same station at km this close is one pass of the ride. */
+    private const val SAME_PASS_KM = 1.0
+
     /**
      * The plan of a ride. [days]: the spans of the days (one span for the whole ride). [fullLegKm]: [FuelModel.fullLegKm],
      * null for a bike without a range (no plan). [riderStops]: stations the rider already has as stops. [chosen]: the
@@ -169,6 +173,20 @@ object RidePlanAdvisor {
         PricedStation(s, StationPrice(-(i + 1), s.station.point, Double.NaN, "", ""), 0)
     }
 
+    /**
+     * The stations the plan chooses from (#1008): the [priced] ones, and every other station of the [road] with no price
+     * said, as prices are known only in some countries. With both in a window the priced ones win.
+     */
+    fun stations(priced: List<PricedStation>, road: List<StationOnRide>): List<PricedStation> {
+        // A price too old to use still says that there is a station.
+        val usable = FuelPlanner.candidates(priced)
+        val byPoint = usable.groupBy { it.station.station.point }
+        // A road ridden twice passes the station twice, and the price was matched to one pass only.
+        val rest = road.filter { s -> byPoint[s.station.point].orEmpty().none { abs(it.km - s.km) < SAME_PASS_KM } }
+        val (priceKnown, unknown) = rest.partition { it.station.point in byPoint }
+        return (usable + priceKnown.map { byPoint.getValue(it.station.point).first().copy(station = it) } + unpriced(unknown)).sortedBy { it.km }
+    }
+
     /** The days of [ride] in km of a route of [totalKm]: its stages when it is split into days, else one span. */
     fun days(ride: Ride, totalKm: Double = ride.lengthKm): List<DaySpan> {
         if (totalKm <= 0) return emptyList()
@@ -180,13 +198,16 @@ object RidePlanAdvisor {
     }
 
     /** The stations of [priced] that [ride] already has as a stop in between (a fuel stop the rider added or saved). */
-    fun riderFuelStops(ride: Ride, priced: List<PricedStation>): List<PricedStation> {
+    fun riderFuelStops(ride: Ride, priced: List<PricedStation>, totalKm: Double = ride.lengthKm): List<PricedStation> {
         val inner = ride.stops.drop(1).dropLast(1)
         if (inner.isEmpty() || priced.isEmpty()) return emptyList()
-        return inner.mapNotNull { stop ->
-            priced.filter { distanceKm(it.station.station.point, stop.point) < SAME_PLACE_KM }
-                .minByOrNull { distanceKm(it.station.station.point, stop.point) }
-        }.distinctBy { it.price.id }
+        val near = inner.map { stop -> priced.filter { distanceKm(it.station.station.point, stop.point) < SAME_PLACE_KM } }
+        if (near.all { it.isEmpty() }) return emptyList()
+        val kms = FuelAlong.stopKms(ride.line, ride.stops.map { it.point }, totalKm)
+        return inner.indices.mapNotNull { i ->
+            // On a road ridden twice: the pass of the stop.
+            near[i].minWithOrNull(compareBy({ distanceKm(it.station.station.point, inner[i].point) }, { abs(it.km - kms[i + 1]) }))
+        }.distinctBy { it.price.id to it.km }
     }
 
     /**

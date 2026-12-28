@@ -79,6 +79,8 @@ import io.github.nanunic9379.rideplan.resources.ride_plan_stop_row_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_day_free
 import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_none
+import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_some
+import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_unknown
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
@@ -165,14 +167,14 @@ internal fun LetterBadge(letter: Char, size: Dp = 24.dp) {
 
 /**
  * The "No station between km 230 and 280: fill up at km 214, Lucera." lines: a stop that had to move earlier, and the
- * windows with no station at all. Empty when the plan has none.
+ * windows with no station at all; only of [day] when given. Empty when the plan has none.
  */
 @Composable
-private fun noStationLines(plan: RidePlan): List<String> {
-    val moved = plan.stops.filter { it.why == FuelStopWhy.MOVED_EARLIER }.map { s ->
+private fun noStationLines(plan: RidePlan, day: Int? = null): List<String> {
+    val moved = plan.stops.filter { it.why == FuelStopWhy.MOVED_EARLIER && (day == null || it.day == day) }.map { s ->
         stringResource(Res.string.ride_plan_no_station, planKm(s.dayKm(s.windowFromKm)), distanceNumber(s.dayKm(s.reserveKm)), planKm(s.dayKm()), stationName(s.station))
     }
-    val gaps = plan.gaps.map { g ->
+    val gaps = plan.gaps.filter { day == null || it.day == day }.map { g ->
         val start = plan.days.firstOrNull { it.day == g.day }?.startKm ?: 0.0
         stringResource(Res.string.ride_plan_gap, planKm(g.fromKm - start), distanceNumber(g.toKm - start))
     }
@@ -286,10 +288,13 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
                         )
                     }
                     val stops = plan.stopsOfDay(day.day)
-                    if (stops.isEmpty() && several) {
+                    val missing = if (several) noStationLines(plan, day.day) else emptyList()
+                    if (stops.isEmpty() && missing.isEmpty() && several) {
                         Text(stringResource(Res.string.ride_plan_day_no_fuel), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                     }
                     stops.forEach { s -> StopRow(s) { onOpenStop(s.slot) } }
+                    // Under its day: the km are counted from its start (#1008).
+                    missing.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant) }
                     if (onGoDay != null && (state == null || state == DayProgress.State.NEXT)) {
                         FilledTonalButton(onClick = { onGoDay(day.day) }, modifier = Modifier.heightIn(min = Touch.Min)) {
                             Text(stringResource(Res.string.ride_plan_go_day, day.day))
@@ -297,7 +302,7 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
                     }
                 }
             }
-            noStationLines(plan).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant) }
+            if (!several) noStationLines(plan).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant) }
         }
         Text(
             stringResource(if (plan.days.size > 1) Res.string.ride_plan_footer_days else Res.string.ride_plan_footer_one),
@@ -386,8 +391,10 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
                 val to = distanceNumber(stop.dayKm(stop.reserveKm))
                 Text(
                     when {
-                        !s.hasPrice -> stringResource(Res.string.ride_plan_why_price_none, from, to)
                         stop.why == FuelStopWhy.MOVED_EARLIER -> stringResource(Res.string.ride_plan_why_price_earlier, from, to)
+                        !s.hasPrice && stop.choices.none { it.hasPrice || it.km > s.km } -> stringResource(Res.string.ride_plan_why_price_none, from, to)
+                        !s.hasPrice -> stringResource(Res.string.ride_plan_why_price_unknown)
+                        stop.choices.any { !it.hasPrice } -> stringResource(Res.string.ride_plan_why_price_some, from, to)
                         stop.choices.size <= 1 -> stringResource(Res.string.ride_plan_why_price_one, from, to)
                         else -> pluralStringResource(Res.plurals.ride_plan_why_price_many, stop.choices.size, stop.choices.size, from, to)
                     },
@@ -409,7 +416,7 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
                     Row(Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(Res.string.ride_plan_other_name, stationName(o), planKm(stop.dayKm(o.km))), style = MaterialTheme.typography.bodyMedium)
-                            Text(priceLine(o), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                            if (o.hasPrice) Text(priceLine(o), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                         FilledTonalButton(onClick = { onUse(o) }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_use)) }
                     }

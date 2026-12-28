@@ -1070,11 +1070,9 @@ private fun MapScreen(
         if (planRide == null || plan != null || planRide.straightLines || planSettings?.suggestSplit == false && planProposal != null) null
         else io.github.nanunic9379.rideplan.ride.PlanDays.of(planRide, planInputs)
     }
-    // Stations of the plan: priced ones, else (no prices for the ride) every station of the road with no price said.
+    // Stations of the plan: the priced ones and the others of the road, with no price said.
     val planStations = remember(cheapPricing, planFuelView) {
-        val priced = cheapPricing?.priced.orEmpty()
-        if (priced.isNotEmpty()) priced
-        else (planFuelView as? io.github.nanunic9379.rideplan.ride.FuelView.Ready)?.let { RidePlanAdvisor.unpriced(it.report.stations) }.orEmpty()
+        RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), (planFuelView as? io.github.nanunic9379.rideplan.ride.FuelView.Ready)?.report?.stations.orEmpty())
     }
     // The plan is made again when the rider removes or changes a stop: the remaining stops and the days move with it.
     val fuelPlan = remember(ride, planStations, cheapBike, planRide, plannedDays, planChosen, planDismissed, planSettings?.suggestFuelStops, plan != null) {

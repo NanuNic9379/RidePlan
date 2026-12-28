@@ -3634,6 +3634,8 @@
     <string name="ride_plan_stop_row_free">Combustible en %1$s, %2$s</string>
     <string name="ride_plan_stop_meta_free">%1$s</string>
     <string name="ride_plan_stop_meta_day_free">Día %1$d · %2$s</string>
+    <string name="ride_plan_why_price_some">Precio: el más bajo conocido de %1$s a %2$s; de otras gasolineras no se conoce el precio.</string>
+    <string name="ride_plan_why_price_unknown">Precio: no se conoce para esta gasolinera.</string>
     <string name="ride_plan_why_price_none">Precio: no hay precios para este tramo, así que es la última gasolinera de %1$s a %2$s antes del punto de reserva.</string>
     <string name="ride_plan_end_moved">Final del día movido</string>
     <string name="ride_plan_day_end_name">Fin del día %1$s</string>

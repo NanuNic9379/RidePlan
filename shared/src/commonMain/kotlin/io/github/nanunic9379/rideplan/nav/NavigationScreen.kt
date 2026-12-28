@@ -226,6 +226,7 @@ import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.ride.linesJson
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ride.pointsJson
+import io.github.nanunic9379.rideplan.route.hasPrice
 import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.LowRangeWarning
@@ -551,12 +552,13 @@ fun NavigationScreen(
     }
     // The Ride plan's stops (planned for this route, the rider's own fuel stops included): the one in the reserve window
     // is the stop of the hint, the voice and the break card, instead of another station.
-    val plannedStops = remember(cheapPricing, fuelBike, navRide, routeIndex, suggestFuelStops) {
+    val plannedStops = remember(cheapPricing, fuelStops, fuelBike, navRide, routeIndex, suggestFuelStops) {
+        val known = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), fuelStops.orEmpty())
         if (!suggestFuelStops || cheapPricing == null) emptyList()
         else io.github.nanunic9379.rideplan.route.RidePlanAdvisor.plan(
-            cheapPricing.priced, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),
+            known, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),
             io.github.nanunic9379.rideplan.route.FuelModel.fullLegKm(fuelBike),
-            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, cheapPricing.priced),
+            riderStops = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.riderFuelStops(navRide, known, routeIndex.lengthKm),
         ).stops
     }
     SideEffect {
@@ -570,8 +572,9 @@ fun NavigationScreen(
             ?.let { s -> plannedStops.firstOrNull { it.station.station == s } }
     }
     val cheapHint = (update?.alongM ?: 0.0).let { along ->
-        // A planned stop in the window replaces the cheap-fuel hint: one stop, not two.
-        if (plannedAhead != null) {
+        // A planned stop in the window replaces the cheap-fuel hint: one stop, not two. The card is about the price, so
+        // a planned stop without one does not.
+        if (plannedAhead != null && plannedAhead.station.hasPrice) {
             if (plannedAhead.station.price.id in dismissedCheap) null
             else CheapFuelHint(io.github.nanunic9379.rideplan.route.PlannedStop(plannedAhead.station, 0.0, 0.0), 0.0, planned = true)
         } else {
@@ -584,13 +587,13 @@ fun NavigationScreen(
     }
     // One voice line, once, 10 km before the planned stop.
     val plannedAwayKm = plannedAhead?.let { it.km - (update?.alongM ?: 0.0) / 1000 }
-    LaunchedEffect(plannedAhead?.station?.price?.id, plannedAwayKm != null && plannedAwayKm <= PLANNED_VOICE_KM) {
+    LaunchedEffect(plannedAhead?.station?.station?.station?.point, plannedAwayKm != null && plannedAwayKm <= PLANNED_VOICE_KM) {
         val stop = plannedAhead ?: return@LaunchedEffect
         val away = plannedAwayKm ?: return@LaunchedEffect
         if (away > PLANNED_VOICE_KM || session.muted) return@LaunchedEffect
         session.voice.say(
             getString(Res.string.ride_plan_voice, spokenText(away.coerceAtLeast(0.0) * 1000, units)),
-            VoiceKind.PLANNED_FUEL, key = "plan:${stop.station.price.id}", validUntilAlongM = stop.km * 1000,
+            VoiceKind.PLANNED_FUEL, key = "plan:${stop.station.station.station.point}", validUntilAlongM = stop.km * 1000,
         )
     }
     val nextFuel = plannedAhead?.station?.station
