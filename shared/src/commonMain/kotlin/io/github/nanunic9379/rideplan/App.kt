@@ -316,6 +316,11 @@ fun App(
             liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
             liveShare.lastStop = null
         }
+        // Only now: the end of the navigation before would turn it into a timed sharing again.
+        if (rides.navigating) {
+            rides.sharingFor?.takeIf { it == rides.savedId }?.let { liveShare?.resumeNavigationSharing(it) }
+            rides.sharingFor = null
+        }
     }
     val settings = store?.data?.settings
     // The road-condition reports live in their own file but travel with the backup and go with a wipe (#732).
@@ -632,7 +637,7 @@ fun App(
                                     rides.savedId = id
                                     rides.approachTo = null
                                     rides.navigateWhenRouted = true
-                                    liveShare?.resumeNavigationSharing(id)
+                                    rides.sharingFor = id
                                 }
                             }
                         },
@@ -727,7 +732,9 @@ fun App(
                             val day = store.time()
                             store.update { data ->
                                 val used = bike ?: data.defaultBike
+                                // Done, also when it was not ended on the very finish: the next time it starts from its beginning (#988).
                                 data.markRidden(id, day, used?.name, note, bikeId = used?.id, surface = surface)
+                                    .let { if (rides.navDay == null) it.clearBegun(id) else it }
                             }
                             // The road and the curves follow a moment later: the analysis runs off the main thread.
                             notices.launch {

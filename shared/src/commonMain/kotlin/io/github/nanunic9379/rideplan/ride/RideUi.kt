@@ -370,6 +370,8 @@ class RideScreenState {
      * shares with this group only and goes to the member like "Go to this rider" (#407). Dropped when navigation ends.
      */
     var goThere by mutableStateOf<io.github.nanunic9379.rideplan.live.GoThereTarget?>(null)
+    /** The saved ride that follows the way to its start (#990): once its navigation runs it takes the sharing over. */
+    var sharingFor by mutableStateOf<String?>(null)
     /** Navigation starts by itself as soon as the ride on screen has its road. */
     var navigateWhenRouted by mutableStateOf(false)
     /**
