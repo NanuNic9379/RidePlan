@@ -624,6 +624,12 @@ private fun RidingSettings(
             onChecked = { v -> store.editSettings { copy(autoRecenter = v) } },
         )
         SettingDivider()
+        SettingRow(
+            SettingEntries.AutoNextStop,
+            checked = s.autoNextStop,
+            onChecked = { v -> store.editSettings { copy(autoNextStop = v) } },
+        )
+        SettingDivider()
         val saverChoices = BatterySaverMode.entries
         ChoiceSettingRow(
             SettingEntries.BatterySaver,

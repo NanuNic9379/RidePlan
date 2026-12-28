@@ -424,6 +424,8 @@ fun NavigationScreen(
     onDayDone: ((Int) -> Unit)? = null,
     /** The ride was not ridden yet (#988), see [Navigator]. Read when navigation starts. */
     notBegun: Boolean = false,
+    /** Setting "Go on to the next stop by itself" (#1001). */
+    autoNextStop: Boolean = true,
     /** Enough of the ride was ridden to call it begun (#988). */
     onBegun: () -> Unit = {},
     /** The road is the one the group of [savedId] rides; false on the way to its start, to a member, or home (#990). */
@@ -466,6 +468,7 @@ fun NavigationScreen(
             shareId = savedId,
             batterySaver = batterySaver,
             notBegun = notBegun,
+            autoNextStop = autoNextStop,
             onBegun = { latestBegun() },
         )
     }
@@ -945,6 +948,13 @@ fun NavigationScreen(
                 topInset = bannerBottom,
                 zones = rideZones,
             )
+            if (autoNextStop) LaunchedEffect(session) { while (true) { delay(1000); session.checkNearStop() } }
+            if (rideOn) session.nearStop?.let { near ->
+                NearStopCard(
+                    near, onNotYet = session::keepNearStop, onGo = session::leaveNearStop,
+                    modifier = Modifier.align(Alignment.BottomStart).then(panel).padding(bottom = RideDisplayControlsHeight + 8.dp),
+                )
+            }
             if (rideOn && reportCapture != null) ReportOverlay(reportCapture, RideDisplayControlsHeight)
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
             if (rideOn && friends != null && friends.friends.isNotEmpty()) FriendEdgeIndicators(

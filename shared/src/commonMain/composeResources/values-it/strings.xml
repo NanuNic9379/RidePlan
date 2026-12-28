@@ -3997,4 +3997,20 @@
     <string name="keep_sharing_snackbar">Condivisione con %1$s ancora attiva fino alle %2$s</string>
     <string name="whats_new_1546_keep_sharing">Quando la navigazione finisce, il gruppo continua a vederti per il tempo scelto e puoi fermarti quando vuoi: notifica, chip in alto e Stop restano visibili. Interruttore in Impostazioni, Gruppi e condivisione.</string>
     <string name="whats_new_1548_existing_groups">“Giro insieme” ora elenca i gruppi che hai già accanto a “Nuovo gruppo”, così puoi condividere un altro giro con gli stessi amici. Su un giro che ha già un gruppo, Cambia lo sposta su un altro. Un interruttore in Impostazioni, Gruppi e condivisione, “Proponi i gruppi esistenti”, lo spegne.</string>
+    <string name="near_stop_next">Poi si va a %1$s</string>
+    <string name="near_stop_next_unnamed">Poi si va alla prossima tappa</string>
+    <string name="near_stop_reached">%1$s risulta raggiunta.</string>
+    <string name="near_stop_reached_unnamed">Questa tappa risulta raggiunta.</string>
+    <string name="near_stop_not_yet">Non ancora</string>
+    <string name="near_stop_go">Vai ora</string>
+    <string name="auto_next_stop_title">Vai da solo alla tappa dopo</string>
+    <string name="auto_next_stop_text">Se ti fermi entro 500 m da una tappa, dopo 60 secondi il navigatore passa alla successiva.</string>
+    <string name="settings_syn_auto_next_stop">tappa, raggiunta, salta, successiva, conto alla rovescia, vicino</string>
+    <string name="stop_edit_stop_here">Mi fermo</string>
+    <string name="stop_edit_ride_through">Ci passo</string>
+    <string name="stop_edit_stop_here_hint">Ti porta fino al punto scelto.</string>
+    <string name="stop_edit_ride_through_hint">La strada attraversa la zona o le gira intorno, senza sosta.</string>
+    <string name="stop_edit_ride_through_point_hint">La strada passa da questo punto, senza sosta.</string>
+    <string name="whats_new_1575_near_stop">Ti sei fermato vicino a una tappa ma non proprio sul punto? Dopo 60 secondi il navigatore passa alla successiva. “Non ancora” lo trattiene. Si spegne in Impostazioni, In sella.</string>
+    <string name="whats_new_1575_stop_or_through">Tocca una tappa sulla mappa per scegliere “Mi fermo” o “Ci passo”.</string>
 </resources>

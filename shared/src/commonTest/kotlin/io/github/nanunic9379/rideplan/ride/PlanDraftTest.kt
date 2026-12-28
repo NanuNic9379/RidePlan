@@ -184,4 +184,19 @@ class PlanDraftTest {
         val ride = PlanDraft().withTap(como).withTap(menaggio).ride()
         assertEquals(Ride.Source.PLANNED, SavedRide.from(ride, "p", 1).toRide().source)
     }
+
+    @Test
+    fun aPointCanBeAStopOrOnlyPassedThrough() {
+        val d = PlanDraft().withTap(como).withPlace("Menaggio", menaggio).withTap(lecco).withTap(colico)
+        assertEquals(listOf(Stop.Kind.STOP, Stop.Kind.STOP, Stop.Kind.VIA, Stop.Kind.STOP), d.stops.map { it.kind })
+        val changed = d.withStopHere(1, false).withStopHere(2, true)
+        assertEquals(listOf(Stop.Kind.STOP, Stop.Kind.PASS, Stop.Kind.STOP, Stop.Kind.STOP), changed.stops.map { it.kind })
+        // It follows the point, and Undo takes it back.
+        assertEquals(Stop.Kind.PASS, changed.withReordered(1, 2).stops[2].kind)
+        assertEquals(Stop.Kind.VIA, changed.undone().stops[2].kind)
+        // Start and finish are always stops; the same choice again changes nothing.
+        assertEquals(d, d.withStopHere(0, false).withStopHere(3, false).withStopHere(1, true))
+        // The other way round leaves an unnamed point where it was: passed exactly there.
+        assertEquals(Stop.Kind.VIA, changed.withStopHere(2, false).stops[2].kind)
+    }
 }

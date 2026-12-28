@@ -102,6 +102,8 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1545_riding_to_you
 import io.github.nanunic9379.rideplan.resources.whats_new_1546_keep_sharing
 import io.github.nanunic9379.rideplan.resources.whats_new_1547_go_there_shares
 import io.github.nanunic9379.rideplan.resources.whats_new_1548_existing_groups
+import io.github.nanunic9379.rideplan.resources.whats_new_1575_near_stop
+import io.github.nanunic9379.rideplan.resources.whats_new_1575_stop_or_through
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -642,6 +644,14 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1548,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_1548_existing_groups)),
+        ),
+        // By a stop but not on its point, a countdown goes on to the next one (#1001); "Stop here" or "Ride through" on the tapped stop (#1002).
+        WhatsNewRelease(
+            1575,
+            listOf(
+                Highlight(AppIcons.Pin, Res.string.whats_new_1575_near_stop),
+                Highlight(AppIcons.Route, Res.string.whats_new_1575_stop_or_through),
+            ),
         ),
     )
 

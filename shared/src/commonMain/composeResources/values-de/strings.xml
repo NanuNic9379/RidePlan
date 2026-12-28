@@ -3997,4 +3997,20 @@
     <string name="keep_sharing_snackbar">Du teilst weiter mit %1$s bis %2$s</string>
     <string name="whats_new_1546_keep_sharing">Wenn die Navigation endet, sieht dich deine Gruppe für die gewählte Zeit weiter, und du kannst jederzeit stoppen: Benachrichtigung, Chip oben und Stopp bleiben sichtbar. Schalter unter Einstellungen, Gruppen und Teilen.</string>
     <string name="whats_new_1548_existing_groups">„Gemeinsam fahren“ listet jetzt die Gruppen auf, die du schon hast, neben „Neue Gruppe“, damit du eine weitere Fahrt mit denselben Freunden teilen kannst. Bei einer Fahrt mit Gruppe wechselst du mit Ändern zu einer anderen. Ein Schalter unter Einstellungen, Gruppen und Teilen, „Vorhandene Gruppen anbieten“, schaltet es ab.</string>
+    <string name="near_stop_next">Dann weiter nach %1$s</string>
+    <string name="near_stop_next_unnamed">Dann weiter zum nächsten Stopp</string>
+    <string name="near_stop_reached">%1$s gilt als erreicht.</string>
+    <string name="near_stop_reached_unnamed">Dieser Stopp gilt als erreicht.</string>
+    <string name="near_stop_not_yet">Noch nicht</string>
+    <string name="near_stop_go">Jetzt weiter</string>
+    <string name="auto_next_stop_title">Von selbst zum nächsten Stopp</string>
+    <string name="auto_next_stop_text">Hältst du höchstens 500 m vor einem Stopp an, geht die Navigation nach 60 Sekunden zum nächsten weiter.</string>
+    <string name="settings_syn_auto_next_stop">Stopp, erreicht, überspringen, nächster, Countdown, Nähe</string>
+    <string name="stop_edit_stop_here">Hier anhalten</string>
+    <string name="stop_edit_ride_through">Durchfahren</string>
+    <string name="stop_edit_stop_here_hint">Die Route führt dich bis zum gewählten Punkt.</string>
+    <string name="stop_edit_ride_through_hint">Die Straße führt durch die Gegend oder um sie herum, ohne Halt.</string>
+    <string name="stop_edit_ride_through_point_hint">Die Straße führt über diesen Punkt, ohne Halt.</string>
+    <string name="whats_new_1575_near_stop">In der Nähe eines Stopps geparkt, aber nicht genau dort? Nach 60 Sekunden geht die Navigation zum nächsten weiter. „Noch nicht“ hält sie zurück. Schalter in den Einstellungen unter Fahren.</string>
+    <string name="whats_new_1575_stop_or_through">Tippe auf der Karte auf einen Stopp und wähle „Hier anhalten“ oder „Durchfahren“.</string>
 </resources>

@@ -258,6 +258,12 @@ class Navigator(
     /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
     fun secondsBetween(fromM: Double, toM: Double): Double? = route.time?.ridingSeconds(fromM, toM)
 
+    /** The stop to reach after [mark], the finish included. */
+    fun stopAfter(mark: StopMark): StopMark? = route.stops.firstOrNull { it.index > mark.index && it.arrival }
+
+    /** Everything after [mark], to compute a road that leaves it behind (#1001). */
+    fun stopsAfter(mark: StopMark): List<Stop> = route.stops.filter { it.index > mark.index }.map { it.stop }
+
     /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
     fun skipNextStop(): StopMark? {
         val mark = nextStop ?: return null
@@ -424,7 +430,8 @@ class Navigator(
     fun remainingStops(excludingStopIndex: Int? = null): List<Stop> {
         fromBeginning()?.let { all -> return all.filter { it.index != excludingStopIndex }.map { it.value } }
         val at = referenceAlong()
-        val ahead = route.stops.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
+        // A stop already passed or counted as reached (#1001) does not come back.
+        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
     }
 

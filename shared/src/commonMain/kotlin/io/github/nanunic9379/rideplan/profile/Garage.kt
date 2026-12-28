@@ -621,6 +621,8 @@ data class AppSettings(
     val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
+    /** By a stop but not on its point, go on to the next one after a countdown (#1001). */
+    val autoNextStop: Boolean = true,
     /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */
     val pictureInPicture: Boolean = true,
     /** Warnings before tight hairpins during navigation. */

@@ -3998,4 +3998,20 @@
     <string name="keep_sharing_snackbar">Still sharing with %1$s until %2$s</string>
     <string name="whats_new_1546_keep_sharing">When navigation ends, your group keeps seeing you for the time you chose, and you can stop any time: a notification, a chip on top and Stop stay visible. Switch in Settings, Groups and sharing.</string>
     <string name="whats_new_1548_existing_groups">“Ride together” now lists the groups you already have next to “New group”, so you can share another ride with the same friends. On a ride that already has a group, Change moves it to another one. A switch in Settings, Groups and sharing, “Offer existing groups”, turns it off.</string>
+    <string name="near_stop_next">Then on to %1$s</string>
+    <string name="near_stop_next_unnamed">Then on to the next stop</string>
+    <string name="near_stop_reached">%1$s counts as reached.</string>
+    <string name="near_stop_reached_unnamed">This stop counts as reached.</string>
+    <string name="near_stop_not_yet">Not yet</string>
+    <string name="near_stop_go">Go now</string>
+    <string name="auto_next_stop_title">Go on to the next stop by itself</string>
+    <string name="auto_next_stop_text">If you stop within 500 m of a stop, after 60 seconds navigation moves on to the next one.</string>
+    <string name="settings_syn_auto_next_stop">stop, reached, skip, next, countdown, near, waypoint</string>
+    <string name="stop_edit_stop_here">Stop here</string>
+    <string name="stop_edit_ride_through">Ride through</string>
+    <string name="stop_edit_stop_here_hint">The route takes you to the chosen point.</string>
+    <string name="stop_edit_ride_through_hint">The road goes through the area or around it, without a stop.</string>
+    <string name="stop_edit_ride_through_point_hint">The road passes on this point, without a stop.</string>
+    <string name="whats_new_1575_near_stop">Parked near a stop but not exactly on it? After a 60 second countdown navigation goes on to the next one. “Not yet” holds it back. Switch in Settings, Riding.</string>
+    <string name="whats_new_1575_stop_or_through">Tap a stop on the map to choose “Stop here” or “Ride through”.</string>
 </resources>

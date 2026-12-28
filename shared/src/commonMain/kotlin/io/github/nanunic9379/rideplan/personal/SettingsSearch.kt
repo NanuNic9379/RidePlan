@@ -92,6 +92,8 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_road_reports
 import io.github.nanunic9379.rideplan.resources.average_speed_warning_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_average_speed
 import io.github.nanunic9379.rideplan.resources.auto_data_title
+import io.github.nanunic9379.rideplan.resources.auto_next_stop_text
+import io.github.nanunic9379.rideplan.resources.auto_next_stop_title
 import io.github.nanunic9379.rideplan.resources.auto_recenter_text
 import io.github.nanunic9379.rideplan.resources.auto_recenter_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_body
@@ -181,6 +183,7 @@ import io.github.nanunic9379.rideplan.resources.rides_filters_help
 import io.github.nanunic9379.rideplan.resources.settings_syn_rides_filters
 import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_data
+import io.github.nanunic9379.rideplan.resources.settings_syn_auto_next_stop
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_recenter
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_ride
 import io.github.nanunic9379.rideplan.resources.settings_syn_background_data
@@ -365,6 +368,10 @@ object SettingEntries {
     val AutoRecenter = SettingEntry(
         "auto_recenter", SettingsSection.RIDING, Res.string.auto_recenter_title, Res.string.auto_recenter_text, Res.string.settings_syn_auto_recenter,
         toggle = switchOf({ it.autoRecenter }) { copy(autoRecenter = it) },
+    )
+    val AutoNextStop = SettingEntry(
+        "auto_next_stop", SettingsSection.RIDING, Res.string.auto_next_stop_title, Res.string.auto_next_stop_text, Res.string.settings_syn_auto_next_stop,
+        toggle = switchOf({ it.autoNextStop }) { copy(autoNextStop = it) },
     )
     val BatterySaver = SettingEntry("battery_saver", SettingsSection.RIDING, Res.string.battery_saver_title, Res.string.battery_saver_note, Res.string.settings_syn_battery_saver)
     val Pip = SettingEntry(
@@ -684,7 +691,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         // Riding
-        Emergency, BreakReminder, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, Hairpin, AverageSpeed, RoadReports, Voice, VoiceHeadset, VoiceOfflineModel, NowPlaying, NowPlayingReset,
+        Emergency, BreakReminder, AutoRecenter, AutoNextStop, BatterySaver, RideDisplay, RideMaintenance, Hairpin, AverageSpeed, RoadReports, Voice, VoiceHeadset, VoiceOfflineModel, NowPlaying, NowPlayingReset,
         RoadReportsVoice, RoadReportData, RideLayouts, Pip,
         // Planning
         Loop, ShareMany, RiderPace, RideHints, RideHintsVoice, SheetRoads, Weather, Sunset, Cold, SuggestDays, DayByDay, SuggestFuelStops, CheapFuel, Prices, Toll,
