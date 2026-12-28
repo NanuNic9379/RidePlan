@@ -1283,6 +1283,9 @@ class RouteService(context: Context) {
         // Hard exclusions carry the motorway ban under 150 cc (#8): off by default in Valhalla.
         // Tile cache sized to the phone (#111): Valhalla's default of 1 GB is too much for 3 GB.
         val config = base.copy(
+            // The engine compares the tiles it finds level by level and refuses a ride whose stops have local roads in
+            // two separate places. With the road first (#898) that is every long ride: the main roads join them.
+            loki = base.loki?.copy(useConnectivity = false),
             mjolnir = base.mjolnir?.copy(maxCacheSize = cacheBytes),
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
