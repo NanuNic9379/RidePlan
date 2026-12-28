@@ -12,7 +12,10 @@ import kotlin.math.floor
  * So the road just behind the rider never looks "to ride" because of a return hours later, and the return
  * does once it is the nearer one, as right after turning round.
  *
- * Building it looks at the whole ride once; [pieces] is then cheap.
+ * A return that is still behind another pass to ride first is not drawn there but beside the road ([returns]), so the
+ * direction to follow now is told from the later one.
+ *
+ * Building it looks at the whole ride once; [pieces] and [returns] are then cheap.
  *
  * [before]: the road ridden before [line] was joined, as after a new road from where the rider is.
  */
@@ -20,11 +23,14 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
     /** The samples that lie on a road used before, in order, and for each the samples of all the passes before it. */
     private val again: IntArray
     private val passes: Array<IntArray>
+    /** The samples on a road the ride uses again later, in order. */
+    private val usedLater: IntArray
 
     init {
         val found = findPasses()
         again = found.keys.toIntArray()
         passes = found.values.toTypedArray()
+        usedLater = passes.flatMap { p -> p.filter { it >= 0 } }.distinct().sorted().toIntArray()
     }
 
     /**
@@ -39,14 +45,47 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         while (k < again.size) {
             val here = again[k] * STEP_M
             if (here - STEP_M / 2 >= end) break
-            // Ridden more recently than it will be ridden again.
-            if (here > riderToM && passes[k].any { it * STEP_M < riderToM && it * STEP_M + here > 2 * riderFromM }) {
+            if (hidden(k, riderFromM, riderToM)) {
                 line.between(start, minOf(here - STEP_M / 2, end)).let { if (it.size >= 2) out += it }
                 start = maxOf(start, here + STEP_M / 2)
             }
             k++
         }
         line.between(start, end).let { if (it.size >= 2) out += it }
+        return out
+    }
+
+    /** The [k]th sample of [again] was ridden more recently than it will be ridden again, or is ridden before: that pass is drawn. */
+    private fun hidden(k: Int, riderFromM: Double, riderToM: Double): Boolean {
+        val here = again[k] * STEP_M
+        return here > riderToM && passes[k].any { val p = it * STEP_M; p >= riderToM || p + here > 2 * riderFromM }
+    }
+
+    /**
+     * The road between [fromM] and [toM] metres that the ride uses again later, to draw the return beside it: in the
+     * direction of the pass to ride first, with the rider between [riderFromM] and [riderToM].
+     */
+    fun returns(fromM: Double, toM: Double, riderFromM: Double = fromM, riderToM: Double = riderFromM): List<List<LatLon>> {
+        val out = ArrayList<List<LatLon>>()
+        val from = maxOf(fromM, riderToM, 0.0)
+        val end = toM.coerceAtMost(line.length)
+        var k = usedLater.binarySearch(floor(from / STEP_M).toInt()).let { if (it < 0) -it - 1 else it }
+        var first = -1
+        var last = -1
+        fun close() {
+            if (first >= 0) line.between(maxOf(first * STEP_M - STEP_M / 2, from), minOf(last * STEP_M + STEP_M / 2, end)).let { if (it.size >= 2) out += it }
+            first = -1
+        }
+        while (k < usedLater.size && usedLater[k] * STEP_M - STEP_M / 2 < end) {
+            val i = usedLater[k++]
+            // Not drawn on the road itself: behind the rider, or a return of its own.
+            val before = again.binarySearch(i)
+            if (before >= 0 && hidden(before, riderFromM, riderToM)) continue
+            if (first >= 0 && i - last > JOIN) close()
+            if (first < 0) first = i
+            last = i
+        }
+        close()
         return out
     }
 
@@ -103,6 +142,8 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         private const val SAME_ROAD_M = 12.0
         private const val APART = 2
         private const val MIN_SHARED = 3
+        /** A shorter hole, in samples, is where the two passes were sampled at different points. */
+        private const val JOIN = 3
         /** About 22 m: neighbouring cells hold everything within [SAME_ROAD_M]. */
         private const val CELL_DEG = 0.0002
     }

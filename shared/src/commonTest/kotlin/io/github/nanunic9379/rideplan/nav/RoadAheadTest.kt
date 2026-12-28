@@ -93,6 +93,36 @@ class RoadAheadTest {
     }
 
     @Test
+    fun theReturnIsBesideTheRoadToRideFirst() {
+        // Out and back over 10 km, the rider at 4 km.
+        val beside = outAndBack.returns(4_000.0, 20_000.0).single()
+        assertEquals(6_000.0, RouteLine(beside).length, 60.0)
+        // In the direction of the ride now, from the rider on.
+        assertTrue(beside.first().lat < beside.last().lat)
+        assertEquals(at(4_000.0).lat, beside.first().lat, 0.0003)
+        // On the road itself only the pass to ride first.
+        val length = outAndBack.pieces(4_000.0, 20_000.0, 4_000.0).sumOf { RouteLine(it).length }
+        assertEquals(6_000.0, length, 100.0)
+        // On the way back there is nothing left to tell apart.
+        assertTrue(outAndBack.returns(12_000.0, 20_000.0).isEmpty())
+        assertTrue(outAndBack.shows(12_000.0, 5_000.0))
+    }
+
+    @Test
+    fun ofThreePassesTheReturnIsDrawnOnce() {
+        val road = RoadAhead(RouteLine((0..100).map { at(it * 100.0) } + (99 downTo 0).map { at(it * 100.0) } + (1..100).map { at(it * 100.0) }))
+        assertEquals(6_000.0, road.returns(4_000.0, 30_000.0).sumOf { RouteLine(it).length }, 60.0)
+        // Riding back at 15 km: the third pass is beside the second.
+        assertEquals(5_000.0, road.returns(15_000.0, 30_000.0).sumOf { RouteLine(it).length }, 60.0)
+    }
+
+    @Test
+    fun aLoopHasNoReturn() {
+        val loop = RouteLine((0..50).map { at(it * 100.0) } + (0..50).map { at(5_000.0, it * 100.0) } + (50 downTo 0).map { at(it * 100.0, 5_000.0) })
+        assertTrue(RoadAhead(loop).returns(0.0, loop.length).isEmpty())
+    }
+
+    @Test
     fun theLegsOfAHairpinAreTwoRoads() {
         // Two legs 16 m apart.
         val road = RoadAhead(RouteLine((0..30).map { at(it * 20.0) } + (30 downTo 0).map { at(it * 20.0, 16.0) }))
