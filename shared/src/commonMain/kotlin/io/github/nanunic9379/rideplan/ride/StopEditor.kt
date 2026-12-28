@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.positionChange
@@ -208,6 +209,9 @@ private fun SelectedSign(tag: StopTag, dragging: Boolean) {
         Modifier
             .size(size + 12.dp)
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), ring)
+            // White outside the colour: the ring is seen on the dark map too.
+            .border(1.5.dp, Color.White, ring)
+            .padding(1.5.dp)
             .border(3.dp, MaterialTheme.colorScheme.primary, ring),
         contentAlignment = Alignment.Center,
     ) {

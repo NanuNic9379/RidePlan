@@ -15,6 +15,7 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.day_title
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 import org.maplibre.compose.expressions.dsl.asString
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.eq
@@ -50,7 +51,8 @@ private const val SIDE_LOOK_KM = 20.0
 
 /** True when the label of a day ending at [end] goes west of its point: most of the [road] around it lies east. */
 internal fun dayLabelWest(end: LatLon, road: List<LatLon>): Boolean =
-    road.filter { distanceKm(end, it) <= SIDE_LOOK_KM }.sumOf { it.lon - end.lon } > 0.0
+    // The latitude first: a long road has tens of thousands of points, most of them far.
+    road.filter { abs(it.lat - end.lat) < 0.2 && distanceKm(end, it) <= SIDE_LOOK_KM }.sumOf { it.lon - end.lon } > 0.0
 
 /** A day end as the map draws it: the [number] of the day, its [name] ("Day 2") and the side of its label. */
 internal data class DayLabel(val number: Int, val name: String, val point: LatLon, val west: Boolean)
