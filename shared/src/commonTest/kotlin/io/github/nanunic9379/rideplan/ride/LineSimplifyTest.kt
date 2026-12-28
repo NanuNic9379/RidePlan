@@ -50,6 +50,10 @@ class LineSimplifyTest {
         assertEquals("15.123457", 15.1234567891.coord6())
         assertEquals("15.0", 15.0.coord6())
         assertEquals("-3.5", (-3.5).coord6())
+        assertEquals("0.0", (-0.0000001).coord6())
+        assertEquals("-0.000012", (-0.0000123).coord6())
+        assertEquals("16.0", 15.9999999.coord6())
+        assertEquals("9.050403", 9.0504030.coord6())
     }
 
     @Test

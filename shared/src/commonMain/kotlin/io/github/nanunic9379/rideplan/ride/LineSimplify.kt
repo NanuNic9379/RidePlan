@@ -59,7 +59,21 @@ internal fun simplifyLine(points: List<LatLon>, toleranceM: Double): List<LatLon
 private const val PI_OVER_180 = 0.017453292519943295
 
 /** A coordinate to 6 decimals (about 0.1 m): the rest only makes the GeoJSON longer. */
-internal fun Double.coord6(): String {
-    val r = round(this * 1_000_000.0) / 1_000_000.0
-    return if (abs(r) < 1e15 && r == round(r)) r.toLong().toString() + ".0" else r.toString()
+internal fun Double.coord6(): String = buildString { coord6(this@coord6) }
+
+/** Adds [value] as [Double.coord6] writes it. Digit by digit: a long road has tens of thousands, and formatting a Double is slow. */
+internal fun StringBuilder.coord6(value: Double) {
+    val millionths = round(value * 1_000_000.0)
+    if (!(abs(millionths) < 1e15)) { append(value); return }
+    var n = millionths.toLong()
+    if (n < 0) { append('-'); n = -n }
+    append(n / 1_000_000).append('.')
+    var rest = (n % 1_000_000).toInt()
+    if (rest == 0) { append('0'); return }
+    var digit = 100_000
+    while (rest > 0) {
+        append('0' + rest / digit)
+        rest %= digit
+        digit /= 10
+    }
 }
