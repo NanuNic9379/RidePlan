@@ -320,6 +320,8 @@ object DayMoves {
         val town: String? = null,
         val point: LatLon? = null,
         val insertAt: Int = -1,
+        /** What the ride stop [index] is called when it has no name. */
+        val tag: StopTag? = null,
     )
 
     /** How far from the end (as a share of the day) a stop may be to be offered. */
@@ -336,11 +338,12 @@ object DayMoves {
             i != 0 && i != ride.stops.lastIndex && ride.stops[i].kind == Stop.Kind.STOP &&
                 stopKm.getOrNull(i)?.let { it > lo && it < hi || i == stage.endStop } == true
         }
+        val tags = stopTags(ride.stops)
         val stops = near.map { i ->
             // A stop in a town is shown with the town's name: "Albergo Sole, Foggia".
             val town = towns.filter { abs(it.km - stopKm[i]) <= Stages.WALK_KM }.minByOrNull { abs(it.km - stopKm[i]) }?.name
                 ?: stage.endTown.takeIf { i == stage.endStop }
-            Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop, town)
+            Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop, town, tag = tags[i])
         }
         // A town too close to a stop of the ride is that stop: not offered twice.
         val offered = towns.filter { t ->

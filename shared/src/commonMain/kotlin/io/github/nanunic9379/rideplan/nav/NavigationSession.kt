@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.ride.StopTag
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -207,12 +209,12 @@ sealed interface VoiceResult {
 
 /** What the voice answers to a command (#227); the screen turns it into words in the app language. */
 sealed interface VoiceReply {
-    data class NextStop(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?) : VoiceReply
+    data class NextStop(val name: String?, val tag: StopTag, val distanceM: Double, val seconds: Double?) : VoiceReply
     data object NoNextStop : VoiceReply
     data class NearestFuel(val label: String?, val distanceM: Double) : VoiceReply
     data object NoFuel : VoiceReply
     data class HowFar(val remainingM: Double, val seconds: Double?) : VoiceReply
-    data class Skipped(val name: String?, val number: Int) : VoiceReply
+    data class Skipped(val name: String?, val tag: StopTag) : VoiceReply
     data object VoiceOn : VoiceReply
     /** The position is now sent to the ride group (#199). */
     data object SharingOn : VoiceReply
@@ -674,7 +676,7 @@ class NavigationSession(
         val current = update ?: return
         // The station is placed along the planned road: not on a detour.
         if (!navigator.route.canReroute || rerouting || detour != null) return
-        val stop = Stop(at.station.label, at.station.point, Stop.Kind.STOP)
+        val stop = Stop(at.station.label, at.station.point, Stop.Kind.STOP, plan = StopPlan(StopPlan.Purpose.FUEL))
         reroute(fix, current, navigator.remainingStopsWith(stop, at.km * 1000))
     }
 
@@ -970,7 +972,7 @@ class NavigationSession(
                 val mark = navigator.nextStop
                 if (u == null) reply(VoiceReply.NoPosition)
                 else if (mark == null) reply(VoiceReply.NoNextStop)
-                else reply(VoiceReply.NextStop(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), navigator.secondsBetween(u.alongM, mark.along)))
+                else reply(VoiceReply.NextStop(mark.stop.name, navigator.tagOf(mark), (mark.along - u.alongM).coerceAtLeast(0.0), navigator.secondsBetween(u.alongM, mark.along)))
             }
             VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, navigator.etaSecondsToFinish(u.alongM)))
             VoiceCommand.NEAREST_FUEL -> {
@@ -987,7 +989,11 @@ class NavigationSession(
             VoiceCommand.SKIP_STOP -> {
                 val mark = navigator.nextStop
                 if (mark == null) reply(VoiceReply.NoNextStop)
-                else { skipNextStop(); reply(VoiceReply.Skipped(mark.stop.name, mark.index + 1)) }
+                else {
+                    val tag = navigator.tagOf(mark)
+                    skipNextStop()
+                    reply(VoiceReply.Skipped(mark.stop.name, tag))
+                }
             }
             // The silence is the answer: a spoken "muted" would break the silence asked for.
             VoiceCommand.MUTE -> if (!muted) toggleMute()

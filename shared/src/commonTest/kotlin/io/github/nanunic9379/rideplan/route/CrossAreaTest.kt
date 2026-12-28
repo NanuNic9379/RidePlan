@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.StopTag
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -396,7 +397,7 @@ class CrossAreaTest {
         val italyOnly = published.take(1)
         assertNull(RoutingAreas.download(italyOnly, emptyList(), listOf(milan, lugano)))
         val stops = listOf(Stop("Milano", milan), Stop("Lugano", lugano))
-        assertEquals(listOf(OutsideStop(2, "Lugano")), outsideStops(stops, italyOnly))
+        assertEquals(listOf(OutsideStop(StopTag(2, null), "Lugano")), outsideStops(stops, italyOnly))
     }
 
     @Test
@@ -412,7 +413,7 @@ class CrossAreaTest {
         val published = listOf(PublishedArea(fallback, AreaFixtures.italyCells))
         assertNull(RoutingAreas.download(published, emptyList(), listOf(milan, lugano)))
         val stops = listOf(Stop("Milano", milan), Stop("Lugano", lugano))
-        assertEquals(listOf(OutsideStop(2, "Lugano")), outsideStops(stops, published))
+        assertEquals(listOf(OutsideStop(StopTag(2, null), "Lugano")), outsideStops(stops, published))
         // A ride inside Italy is as before.
         assertIs<CellsDownload>(RoutingAreas.download(published, emptyList(), listOf(milan, LatLon(45.5, 10.5))))
     }
@@ -429,7 +430,7 @@ class CrossAreaTest {
         val pub = listOf(PublishedArea(west, westCells), PublishedArea(east, eastCells))
         assertNull(RoutingAreas.download(pub, emptyList(), listOf(a, a2, b)))
         val stops = listOf(Stop("A", a), Stop("A2", a2), Stop("B", b))
-        assertEquals(listOf(OutsideStop(3, "B")), outsideStops(stops, pub))
+        assertEquals(listOf(OutsideStop(StopTag(3, null), "B")), outsideStops(stops, pub))
     }
 
     @Test

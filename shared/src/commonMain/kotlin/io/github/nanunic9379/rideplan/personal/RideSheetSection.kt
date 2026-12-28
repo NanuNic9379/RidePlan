@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.ride.stopTagText
+import io.github.nanunic9379.rideplan.ride.stopTags
+import io.github.nanunic9379.rideplan.ride.StopTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -180,7 +183,7 @@ fun RideSheetSection(
     editing?.let { i ->
         val stop = ride.stops.getOrNull(i)
         if (stop == null) editing = null else StopPlanDialog(
-            title = stopRole(i, ride.stops.size) + (stop.name?.let { " · " + it.substringBefore(',') } ?: ""),
+            title = stopRole(i, stopTags(ride.stops)) + (stop.name?.let { " · " + it.substringBefore(',') } ?: ""),
             initial = stop.plan,
             onDismiss = { editing = null },
             onSave = { plan -> editing = null; store.update { it.setStopPlan(saved.id, i, plan, now) } },
@@ -205,10 +208,11 @@ fun RideSheetSection(
         Text(stringResource(Res.string.version_note_add))
     }
     Text(stringResource(Res.string.sheet_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val tags = remember(ride.stops) { stopTags(ride.stops) }
     Column {
         ride.stops.forEachIndexed { i, stop ->
             if (i != 0 && i != ride.stops.lastIndex && stop.plan == null && stop.kind != Stop.Kind.STOP) return@forEachIndexed
-            SheetRow(i, ride.stops.size, stop, table.rows[i]) { editing = i }
+            SheetRow(i, tags, stop, table.rows[i]) { editing = i }
         }
     }
     val totals = stringResource(Res.string.sheet_totals, durationText(table.ridingSeconds), durationText(table.totalSeconds))
@@ -313,7 +317,7 @@ fun RideSheetSection(
 }
 
 @Composable
-private fun SheetRow(index: Int, count: Int, stop: Stop, row: Timetable.Row, onClick: () -> Unit) {
+private fun SheetRow(index: Int, tags: List<StopTag>, stop: Stop, row: Timetable.Row, onClick: () -> Unit) {
     val plan = stop.plan
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val h24 = is24HourClock()
@@ -336,11 +340,11 @@ private fun SheetRow(index: Int, count: Int, stop: Stop, row: Timetable.Row, onC
         if (!large) time(Modifier.width(if (h24) 64.dp else 96.dp))
         Column(Modifier.weight(1f)) {
             if (large) time(Modifier)
-            val head = listOfNotNull(plan?.purpose?.let { purposeText(it) }, stopRole(index, count)).joinToString(" · ")
+            val head = listOfNotNull(plan?.purpose?.takeIf { tags[index].letter == null }?.let { purposeText(it) }, stopRole(index, tags)).joinToString(" · ")
             Text(head, style = MaterialTheme.typography.titleMedium)
             stop.name?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             val extra = listOfNotNull(
-                plan?.pauseMinutes?.takeIf { it > 0 && index != count - 1 }?.let { stringResource(Res.string.sheet_pause, it) },
+                plan?.pauseMinutes?.takeIf { it > 0 && index != tags.lastIndex }?.let { stringResource(Res.string.sheet_pause, it) },
                 if (row.late) stringResource(Res.string.sheet_late) else null,
                 plan?.note?.ifBlank { null },
             )
@@ -351,10 +355,10 @@ private fun SheetRow(index: Int, count: Int, stop: Stop, row: Timetable.Row, onC
 }
 
 @Composable
-internal fun stopRole(index: Int, count: Int): String = when {
+internal fun stopRole(index: Int, tags: List<StopTag>): String = when {
     index == 0 -> stringResource(Res.string.detail_stop_start)
-    index == count - 1 -> stringResource(Res.string.detail_stop_finish)
-    else -> stringResource(Res.string.detail_stop_n, index + 1)
+    index == tags.lastIndex -> stringResource(Res.string.detail_stop_finish)
+    else -> stopTagText(tags[index])
 }
 
 @Composable

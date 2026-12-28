@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.cockpit
 
+import io.github.nanunic9379.rideplan.ride.StopTag
 import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.live.FriendsConfig
 import io.github.nanunic9379.rideplan.nav.BatteryLevel
@@ -22,6 +23,8 @@ data class NavInput(
     val dayEnd: io.github.nanunic9379.rideplan.nav.DayEnd? = null,
     val rangeLeftKm: Double?,
     val paused: Boolean,
+    /** What [nextStop] is called when it has no name. */
+    val nextStopTag: StopTag? = null,
 )
 
 /**
@@ -45,6 +48,7 @@ fun NavigationSession.cockpitNav(): NavInput {
         update = u,
         fixAgeMs = fixAgeMs(),
         nextStop = mark,
+        nextStopTag = mark?.let(navigator::tagOf),
         nextStopSeconds = if (u != null && mark != null) navigator.secondsBetween(u.alongM, mark.along) else null,
         pauseMinutes = navigator.pauseMinutesAhead(),
         dayEnd = u?.let { navigator.dayEnd(it.alongM) },
@@ -112,7 +116,7 @@ object CockpitSnapshotProvider {
             put(
                 CockpitWidgets.NextStop,
                 CockpitValue.of(
-                    NextStopInfo(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), nav.nextStopSeconds, mark.stop.plan?.time),
+                    NextStopInfo(mark.stop.name, nav.nextStopTag ?: StopTag(mark.index + 1, null), (mark.along - u.alongM).coerceAtLeast(0.0), nav.nextStopSeconds, mark.stop.plan?.time),
                     CockpitSource.ROUTE, at, estimated = nav.nextStopSeconds != null,
                 ),
             )

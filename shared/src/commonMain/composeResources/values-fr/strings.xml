@@ -157,6 +157,11 @@
         <item quantity="many">%1$d étapes</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d plein</item>
+        <item quantity="many">%1$d pleins</item>
+        <item quantity="other">%1$d pleins</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Coller un lien</string>
     <string name="home_empty_title">Pas encore de balade</string>
@@ -196,6 +201,7 @@
     <string name="stat_longest">Plus longue balade</string>
     <string name="detail_stop_start">Départ</string>
     <string name="detail_stop_n">Étape %1$d</string>
+    <string name="fuel_stop_n">Plein %1$s</string>
     <string name="detail_stop_finish">Arrivée</string>
     <string name="detail_stop_from_start">%1$s depuis le départ</string>
     <string name="unit_km">km</string>

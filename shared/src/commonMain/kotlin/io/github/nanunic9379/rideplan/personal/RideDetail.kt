@@ -1,5 +1,9 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.ride.stopTagText
+import io.github.nanunic9379.rideplan.ride.stopTags
+import io.github.nanunic9379.rideplan.ride.StopTag
+import io.github.nanunic9379.rideplan.ride.LetterBadge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,7 +73,6 @@ import io.github.nanunic9379.rideplan.resources.detail_received
 import io.github.nanunic9379.rideplan.resources.detail_sheet_row_sub
 import io.github.nanunic9379.rideplan.resources.detail_stop_finish
 import io.github.nanunic9379.rideplan.resources.detail_stop_from_start
-import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.detail_stop_start
 import io.github.nanunic9379.rideplan.resources.detail_take_me_locating
 import io.github.nanunic9379.rideplan.resources.detail_take_me_there
@@ -84,7 +87,7 @@ import io.github.nanunic9379.rideplan.resources.menu_rename
 import io.github.nanunic9379.rideplan.resources.menu_undo_done
 import io.github.nanunic9379.rideplan.resources.nostr_section
 import io.github.nanunic9379.rideplan.resources.preview_save
-import io.github.nanunic9379.rideplan.resources.ride_stops
+import io.github.nanunic9379.rideplan.ride.stopCountText
 import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.sheet_title
@@ -489,7 +492,7 @@ fun RideDetailPage(
             saved.seconds?.let { RideFigure(durationText(it.toDouble()), null) }
             if (saved.stops.isNotEmpty()) {
                 Text(
-                    pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size),
+                    stopCountText(saved.stops.map { it.toStop() }),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -580,7 +583,7 @@ fun RideDetailPage(
                                 AppIcons.Pin,
                                 stringResource(Res.string.route_stops_title),
                                 subtitle = if (names.size >= 2) names.joinToString(" → ")
-                                else pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size),
+                                else stopCountText(saved.stops.map { it.toStop() }),
                                 onClick = { sheet = row },
                             )
                         }
@@ -661,8 +664,9 @@ private fun Stops(saved: SavedRide) {
         if (saved.track.size >= 4 || saved.routeShape != null) StopDistances.along(saved.shape, saved.stops.map { LatLon(it.lat, it.lon) })
         else saved.stops.map { null }
     }
+    val tags = remember(saved.stops) { stopTags(saved.stops.map { it.toStop() }) }
     Column {
-        saved.stops.forEachIndexed { i, stop -> StopRow(i, saved.stops.size, stop.name, stop.lat, stop.lon, alongKm[i]) }
+        saved.stops.forEachIndexed { i, stop -> StopRow(i, tags, stop.name, stop.lat, stop.lon, alongKm[i]) }
     }
 }
 
@@ -671,11 +675,11 @@ private fun Stops(saved: SavedRide) {
  * then how far from the start and the coordinates, small. No place name is made up.
  */
 @Composable
-private fun StopRow(index: Int, count: Int, name: String?, lat: Double, lon: Double, alongKm: Double?) {
+private fun StopRow(index: Int, tags: List<StopTag>, name: String?, lat: Double, lon: Double, alongKm: Double?) {
     val role = when {
         index == 0 -> stringResource(Res.string.detail_stop_start)
-        index == count - 1 -> stringResource(Res.string.detail_stop_finish)
-        else -> stringResource(Res.string.detail_stop_n, index + 1)
+        index == tags.lastIndex -> stringResource(Res.string.detail_stop_finish)
+        else -> stopTagText(tags[index])
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
@@ -684,9 +688,10 @@ private fun StopRow(index: Int, count: Int, name: String?, lat: Double, lon: Dou
     ) {
         // As on the map: white with a dark ring, the finish all dark.
         val ink = MaterialTheme.colorScheme.onSurface
-        val finish = index == count - 1 && count > 1
+        val finish = index == tags.lastIndex && index > 0
         Box(Modifier.padding(top = 4.dp).size(24.dp), contentAlignment = Alignment.Center) {
-            Box(
+            val letter = tags[index].letter
+            if (letter != null) LetterBadge(letter) else Box(
                 Modifier.size(12.dp)
                     .background(if (finish) ink else MaterialTheme.colorScheme.surface, CircleShape)
                     .border(2.5.dp, ink, CircleShape),

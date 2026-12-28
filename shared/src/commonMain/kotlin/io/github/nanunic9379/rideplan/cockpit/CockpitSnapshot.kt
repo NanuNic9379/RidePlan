@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.cockpit
 
+import io.github.nanunic9379.rideplan.ride.StopTag
 import io.github.nanunic9379.rideplan.route.TurnSign
 
 /** The next maneuver as a cockpit value: the arrow, how far, and the road to take. */
@@ -7,7 +8,7 @@ data class NextTurnInfo(val sign: TurnSign, val distanceM: Double, val street: S
 
 /** The next stop of the ride. [seconds]: riding time to it, null when the route has no time. */
 /** [plannedMinutes]: the time of day planned for the stop (minutes since midnight), null without a plan. */
-data class NextStopInfo(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?, val plannedMinutes: Int? = null)
+data class NextStopInfo(val name: String?, val tag: StopTag, val distanceM: Double, val seconds: Double?, val plannedMinutes: Int? = null)
 
 /**
  * Time to where the Arrival points (the finish, or tonight's stop on a multi-day ride): [remainingSeconds] of

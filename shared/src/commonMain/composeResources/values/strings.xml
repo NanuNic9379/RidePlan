@@ -157,6 +157,10 @@
         <item quantity="one">%1$d stop</item>
         <item quantity="other">%1$d stops</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d fuel stop</item>
+        <item quantity="other">%1$d fuel stops</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Paste a link</string>
     <string name="home_empty_title">No rides yet</string>
@@ -196,6 +200,7 @@
     <string name="stat_longest">Longest ride</string>
     <string name="detail_stop_start">Start</string>
     <string name="detail_stop_n">Stop %1$d</string>
+    <string name="fuel_stop_n">Fuel stop %1$s</string>
     <string name="detail_stop_finish">Finish</string>
     <string name="detail_stop_from_start">%1$s from start</string>
     <string name="unit_km">km</string>

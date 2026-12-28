@@ -79,8 +79,8 @@ internal fun planContext(ride: Ride, inputs: PlanInputs, day: RideDayClock = rid
     )
 }
 
-/** One place of a day: its [name] (a stop's name, a town) or null, then the kilometre and the ride stop [index] when it is one. */
-data class PlanPlace(val name: String?, val km: Double, val index: Int?)
+/** One place of a day: its [name] (a stop's name, a town) or null, then the kilometre, the ride stop [index] when it is one and its [tag]. */
+data class PlanPlace(val name: String?, val km: Double, val index: Int?, val tag: StopTag? = null)
 
 /**
  * One day of the plan (#829): where it starts and ends, the figures with the rider's pace, the arrival and the sunset
@@ -162,6 +162,7 @@ object PlanDays {
             else DayVerdict(v.day, v.dateDay, v.plan, v.sunsetMillis, v.arriveMillis + extra.toLong(), v.dark, v.darkMinutes, v.lightLeftMinutes, v.leaveEarlierMinutes, v.cold, v.lowestC)
         }
         val reasons = DayEndReasons.of(stages, verdicts, stopKm, day.offset, ctx.fuel, inputs.paceFactor, ctx.marginMinutes, shift)
+        val tags = stopTags(ride.stops)
         val rows = stages.mapIndexed { i, stage ->
             val v = verdicts.firstOrNull { it.day == stage.day }
             val last = i == stages.lastIndex
@@ -171,8 +172,8 @@ object PlanDays {
             val arrive = v?.arriveMillis?.let { SunsetWatch.clockMinutes(it, day.offset) }
             PlanDay(
                 day = stage.day,
-                from = place(stage, start = true),
-                to = place(stage, start = false),
+                from = place(stage, start = true, tags),
+                to = place(stage, start = false, tags),
                 startKm = stage.startKm,
                 endKm = stage.endKm,
                 seconds = stage.seconds * inputs.paceFactor,
@@ -187,7 +188,7 @@ object PlanDays {
         return PlannedDays(ride, stages, rows, shift, stopKm)
     }
 
-    internal fun place(stage: Stage, start: Boolean): PlanPlace {
+    internal fun place(stage: Stage, start: Boolean, tags: List<StopTag>): PlanPlace {
         val stop = if (start) stage.stops.firstOrNull() else stage.stops.lastOrNull()
         val index = if (start) stage.startStop else stage.endStop
         val town = if (start) stage.startTown else stage.endTown
@@ -197,7 +198,7 @@ object PlanDays {
             name != null -> name
             else -> town
         }
-        return PlanPlace(label, if (start) stage.startKm else stage.endKm, index)
+        return PlanPlace(label, if (start) stage.startKm else stage.endKm, index, index?.let(tags::getOrNull))
     }
 
     /**
@@ -247,7 +248,7 @@ object PlanDays {
         val next = stages[day]
         return io.github.nanunic9379.rideplan.nav.DayDone(
             day, stages.size, next.seconds.takeIf { it > 0 }?.times(pace),
-            nextFrom = place(next, start = true).name, nextTo = place(next, start = false).name,
+            nextFrom = place(next, start = true, emptyList()).name, nextTo = place(next, start = false, emptyList()).name,
         )
     }
 

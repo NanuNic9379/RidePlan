@@ -1,5 +1,13 @@
 package io.github.nanunic9379.rideplan
 
+import org.maplibre.compose.expressions.dsl.image
+import io.github.nanunic9379.rideplan.ride.FuelSignPainter
+import io.github.nanunic9379.rideplan.ride.StopSignSize
+import io.github.nanunic9379.rideplan.ride.SignPadding
+import io.github.nanunic9379.rideplan.ride.STOP_TEXT_SP
+import io.github.nanunic9379.rideplan.ride.FuelLetterColor
+import org.maplibre.compose.layers.FeaturesClickHandler
+import io.github.nanunic9379.rideplan.ride.FuelLetterInk
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -134,34 +142,38 @@ internal fun plannedStopsJson(stops: List<io.github.nanunic9379.rideplan.route.F
     }
 }
 
-private val LetterFill = Color(0xFFFFD27A)
-private val LetterInk = Color(0xFF241A12)
-
-/** The planned fuel stops on the route preview: an amber marker with its letter. A tap gives the slot to [onTap]. */
+/**
+ * The planned fuel stops on the route preview: the amber square with its letter, the same sign a fuel stop of the ride
+ * has, where there is room for it, and always its dot (#987). A tap on either gives the slot to [onTap].
+ */
 @Composable
 internal fun PlannedFuelLayers(json: String, onTap: (Int) -> Unit) {
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    val tap: FeaturesClickHandler = { features ->
+        val tapped = features.firstOrNull()?.properties?.get("s")?.jsonPrimitive?.intOrNull
+        if (tapped == null) ClickResult.Pass else { onTap(tapped); ClickResult.Consume }
+    }
     CircleLayer(
-        id = "planned-fuel-markers",
+        id = "planned-fuel-dots",
         source = source,
-        color = const(LetterFill),
-        radius = const(13.dp),
-        strokeColor = const(LetterInk),
-        strokeWidth = const(2.dp),
+        color = const(FuelLetterColor),
+        radius = const(4.dp),
+        strokeColor = const(FuelLetterInk),
+        strokeWidth = const(1.5.dp),
+        hitPadding = 16.dp,
+        onClick = tap,
     )
     SymbolLayer(
         id = "planned-fuel-letters",
         source = source,
+        iconImage = image(FuelSignPainter, size = StopSignSize),
+        iconPadding = const(SignPadding),
         textField = format(span(feature["l"].asString())),
         textFont = const(listOf("Noto Sans Regular")),
-        textSize = const(14.sp),
-        textColor = const(LetterInk),
-        textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
+        textSize = const(STOP_TEXT_SP.sp),
+        textColor = const(FuelLetterInk),
+        textPadding = const(0.dp),
         hitPadding = 10.dp,
-        onClick = { features ->
-            val tapped = features.firstOrNull()?.properties?.get("s")?.jsonPrimitive?.intOrNull
-            if (tapped == null) ClickResult.Pass else { onTap(tapped); ClickResult.Consume }
-        },
+        onClick = tap,
     )
 }

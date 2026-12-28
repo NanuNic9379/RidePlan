@@ -1,5 +1,15 @@
 package io.github.nanunic9379.rideplan.ride
 
+import org.maplibre.compose.sources.GeoJsonSource
+import org.maplibre.compose.expressions.value.BooleanValue
+import org.maplibre.compose.expressions.dsl.switch
+import org.maplibre.compose.expressions.dsl.condition
+import org.maplibre.compose.expressions.dsl.and
+import org.maplibre.compose.expressions.ast.Expression
+import androidx.compose.ui.graphics.painter.Painter
+import org.maplibre.compose.expressions.dsl.not
+import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.dsl.eq
 import io.github.nanunic9379.rideplan.personal.TourChapter
 import io.github.nanunic9379.rideplan.personal.TourTarget
 import io.github.nanunic9379.rideplan.personal.tourTarget
@@ -60,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.card_collapse
@@ -119,7 +130,6 @@ import io.github.nanunic9379.rideplan.resources.ride_source_gpx
 import io.github.nanunic9379.rideplan.resources.ride_source_kml
 import io.github.nanunic9379.rideplan.resources.ride_source_link
 import io.github.nanunic9379.rideplan.resources.ride_source_planned
-import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.ride_straight_lines_note
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_confirm
@@ -162,7 +172,6 @@ import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.expressions.dsl.const
@@ -646,7 +655,14 @@ private val StopStroke = Brand.Ink
  * being calculated (or cannot be) the stops are shown alone, never joined by straight lines.
  */
 @Composable
-fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList(), soFar: List<List<LatLon>> = emptyList()) {
+fun RideLayers(
+    ride: Ride,
+    oldRoute: List<LatLon> = emptyList(),
+    /** The road found so far while it is being calculated (#989). */
+    soFar: List<List<LatLon>> = emptyList(),
+    /** Signs that belong among the stops (the proposed fuel stops): over the road, giving way to the signs of the ride. */
+    amongStops: @Composable () -> Unit = {},
+) {
     // The other route choices, drawn quietly under the chosen one (#300).
     // Built once per track, not on every recomposition: for a long ride the JSON is megabytes (#173).
     // The road before an update, grey under everything else (#159).
@@ -662,32 +678,60 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList(), soFar: List<Lis
     val found = soFar.takeIf { ride.straightLines }.orEmpty()
     val roadGeoJson = remember(ride.track, ride.straightLines, found) { if (found.isEmpty()) roadJson(ride) else linesJson(found) }
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadGeoJson))
-    val stopsJson = remember(ride.stops) { numberedPointsJson(ride.stops.map { it.point }) }
+    val stopsJson = remember(ride.stops) { stopsJson(ride.stops) }
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(stopsJson))
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
+    // Seen from afar the signs would cover each other: each point always has a small dot, and its sign only where there
+    // is room (#987). The map gives the room from the last layer to the first: start and finish, stops, days, fuel.
+    val isFuel = feature["f"] eq const("1")
+    val isEnd = feature["e"] eq const("1")
+    val days = rememberDayEnds(ride)
+    // Under the dot of a stop: a day that ends at one shows the stop, with the moon beside it.
+    DayEndDots(days)
     CircleLayer(
-        id = "ride-stops",
+        id = "ride-stop-dots",
         source = stops,
-        color = const(StopFill),
-        radius = const(10.dp),
+        color = switch(condition(isFuel, const(FuelLetterColor)), fallback = const(StopFill)),
+        radius = const(4.dp),
         strokeColor = const(StopStroke),
-        strokeWidth = const(2.5.dp),
+        strokeWidth = const(1.5.dp),
     )
-    // Each stop carries its number in the ride (#300), as in the stop list and the toolbar.
+    amongStops()
+    // A fuel stop is a square with a letter, as in the plan that suggested it.
+    StopSigns("ride-stops-fuel", stops, isFuel, FuelSignPainter)
+    DayEndSigns(days)
+    // The other stops have their number (#300), as in the stop list and the toolbar.
+    val isWide = feature["w"] eq const("1")
+    val wideSize = remember(ride.stops) { sharedSignSize(StopTags.signs(ride.stops.map { it.point }, stopTags(ride.stops))) }
+    StopSigns("ride-stops", stops, !isFuel and !isEnd and !isWide, StopSignPainter)
+    StopSigns("ride-stops-ends", stops, isEnd and !isWide, StopSignPainter)
+    StopSigns("ride-stops-shared", stops, isWide, StopSignPainter, wideSize)
+}
+
+/** The signs of the stops that [filter] lets through: [sign] with the number or letter over it. */
+@Composable
+private fun StopSigns(
+    id: String,
+    stops: GeoJsonSource,
+    filter: Expression<BooleanValue>,
+    sign: Painter,
+    size: DpSize = StopSignSize,
+) {
     SymbolLayer(
-        id = "ride-stop-numbers",
+        id = id,
         source = stops,
+        filter = filter,
+        iconImage = image(sign, size = size),
+        iconPadding = const(SignPadding),
         textField = format(span(feature["n"].asString())),
         // A font of the map style: it is in the saved offline map too.
         textFont = const(listOf("Noto Sans Regular")),
-        textSize = const(11.sp),
+        textSize = const(STOP_TEXT_SP.sp),
         textColor = const(StopStroke),
-        textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
+        textPadding = const(0.dp),
     )
-    DayEndLayers(ride)
 }
 
 /**
@@ -1064,7 +1108,7 @@ private fun RideFigures(ride: Ride) {
     val km = io.github.nanunic9379.rideplan.personal.distanceText(ride.lengthKm)
     val distance = if (ride.straightLines) stringResource(Res.string.ride_km_straight, km) else km
     val time = ride.route?.let { durationText(it.seconds) }
-    val stops = if (ride.stops.size > 2) pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size) else null
+    val stops = if (ride.stops.size > 2) stopCountText(ride.stops) else null
     FlowRow(itemVerticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(time ?: distance, style = MaterialTheme.typography.headlineMedium.merge(io.github.nanunic9379.rideplan.ui.TabularFigures), fontWeight = FontWeight.Bold)
         Text(
@@ -1298,7 +1342,7 @@ internal fun stats(ride: Ride): String {
     val parts = buildList {
         add(if (ride.straightLines) stringResource(Res.string.ride_km_straight, km) else km)
         ride.route?.let { add(durationText(it.seconds)) }
-        if (ride.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size))
+        if (ride.stops.isNotEmpty()) add(stopCountText(ride.stops))
     }
     return parts.joinToString(" · ")
 }
@@ -1373,11 +1417,18 @@ internal fun lineJson(points: List<LatLon>): String =
 internal fun linesJson(lines: List<List<LatLon>>): String =
     lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it) }
 
-/** Like [pointsJson], with the 1-based position of each point as the "n" property. */
-internal fun numberedPointsJson(points: List<LatLon>): String =
-    points.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, p) ->
-        """{"type":"Feature","properties":{"n":"${i + 1}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+/** Like [pointsJson], with the [StopTag] of each stop as the "n" property and "f" = "1" for a fuel stop, "e" = "1" for start and finish. */
+internal fun stopsJson(stops: List<Stop>): String {
+    val tags = stopTags(stops)
+    val signs = StopTags.signs(stops.map { it.point }, tags)
+    return tags.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, tag) ->
+        val p = stops[i].point
+        val end = i == 0 || i == stops.lastIndex
+        // A sign shared by stops at the same place is wider.
+        val wide = if (signs[i] != tag.text) ""","w":"1"""" else ""
+        """{"type":"Feature","properties":{"n":"${signs[i]}","f":"${if (tag.letter != null) 1 else 0}","e":"${if (end) 1 else 0}"$wide},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     }
+}
 
 internal fun pointsJson(points: List<LatLon>): String =
     points.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") {

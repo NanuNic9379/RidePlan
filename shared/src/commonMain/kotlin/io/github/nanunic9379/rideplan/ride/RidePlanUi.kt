@@ -56,7 +56,6 @@ import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.distanceUnit
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.day_on_road
-import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.ride_plan_add
 import io.github.nanunic9379.rideplan.resources.ride_plan_move_none
 import io.github.nanunic9379.rideplan.resources.ride_plan_move_title
@@ -443,7 +442,7 @@ class PlanDaysInput(
 /** A place of a day: its name, else the stop number, else where on the road. */
 @Composable
 private fun placeText(p: PlanPlace): String =
-    p.name ?: p.index?.let { stringResource(Res.string.detail_stop_n, it + 1) } ?: stringResource(Res.string.day_on_road, planKm(p.km))
+    p.name ?: p.tag?.let { stopTagText(it) } ?: stringResource(Res.string.day_on_road, planKm(p.km))
 
 /** "405 km · 5 h 16 · arrive 15:30 · sunset 17:02": the day's figures with the rider's pace. */
 @Composable
@@ -513,7 +512,7 @@ private fun moveLabel(c: DayMoves.Candidate): String {
         name != null && c.town != null && !name.contains(c.town, ignoreCase = true) -> "$name, ${c.town}"
         name != null -> name
         c.town != null -> c.town
-        c.index != null -> stringResource(Res.string.detail_stop_n, c.index + 1)
+        c.tag != null -> stopTagText(c.tag)
         else -> stringResource(Res.string.day_on_road, planKm(c.km))
     }
     return "${place.take(28)} \u00B7 ${planKm(c.km)}"
@@ -572,7 +571,7 @@ internal fun planReasonLines(reason: DayEndReason, planned: PlannedDays): List<P
             }
         }
         if (coldNotes.isEmpty()) reason.cold?.let { c ->
-            val name = planned.ride.stops.getOrNull(c.stop)?.name?.substringBefore(',') ?: stringResource(Res.string.detail_stop_n, c.stop + 1)
+            val name = planned.ride.stops.getOrNull(c.stop)?.name?.substringBefore(',') ?: stopTagText(stopTags(planned.ride.stops).getOrNull(c.stop) ?: StopTag(c.stop + 1, null))
             add(
                 AppIcons.Snowflake to stringResource(
                     Res.string.ride_plan_reason_cold,

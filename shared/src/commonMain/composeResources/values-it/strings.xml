@@ -156,6 +156,10 @@
         <item quantity="one">%1$d tappa</item>
         <item quantity="other">%1$d tappe</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d rifornimento</item>
+        <item quantity="other">%1$d rifornimenti</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Incolla un link</string>
     <string name="home_empty_title">Ancora nessun giro</string>
@@ -195,6 +199,7 @@
     <string name="stat_longest">Giro più lungo</string>
     <string name="detail_stop_start">Partenza</string>
     <string name="detail_stop_n">Tappa %1$d</string>
+    <string name="fuel_stop_n">Rifornimento %1$s</string>
     <string name="detail_stop_finish">Arrivo</string>
     <string name="detail_stop_from_start">%1$s dalla partenza</string>
     <string name="unit_km">km</string>
@@ -3560,7 +3565,7 @@
     <string name="ride_plan_others">Altri distributori nella finestra</string>
     <string name="ride_plan_use">Usa</string>
     <string name="ride_plan_remove">Rimuovi questa sosta</string>
-    <string name="ride_plan_stop_title">Sosta carburante %1$s: %2$s</string>
+    <string name="ride_plan_stop_title">Rifornimento %1$s: %2$s</string>
     <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
     <string name="ride_plan_stop_meta_day">Giorno %1$d · %2$s · %3$s €/l</string>
     <string name="ride_plan_day_header">Giorno %1$d · %2$s · %3$s</string>

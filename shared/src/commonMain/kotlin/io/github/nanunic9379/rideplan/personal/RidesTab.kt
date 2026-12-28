@@ -149,7 +149,7 @@ import io.github.nanunic9379.rideplan.resources.nav_rides
 import io.github.nanunic9379.rideplan.resources.nav_you
 import io.github.nanunic9379.rideplan.resources.new_ride_explore
 import io.github.nanunic9379.rideplan.resources.plan_on_map
-import io.github.nanunic9379.rideplan.resources.ride_stops
+import io.github.nanunic9379.rideplan.ride.stopCountText
 import io.github.nanunic9379.rideplan.resources.rides_empty_filter
 import io.github.nanunic9379.rideplan.resources.rides_custom_cancel
 import io.github.nanunic9379.rideplan.resources.rides_custom_from
@@ -643,7 +643,7 @@ fun EmptyState(title: String, text: String) {
 private fun rideLine(saved: SavedRide, withStops: Boolean): String = buildList {
     add(distanceText(saved.km))
     saved.seconds?.let { add(durationText(it.toDouble())) }
-    if (withStops && saved.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size))
+    if (withStops && saved.stops.isNotEmpty()) add(stopCountText(saved.stops.map { it.toStop() }))
 }.joinToString(" · ")
 
 /**

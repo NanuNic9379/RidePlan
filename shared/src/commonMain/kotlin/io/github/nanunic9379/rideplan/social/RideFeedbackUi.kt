@@ -125,7 +125,7 @@ import io.github.nanunic9379.rideplan.resources.feedback_write_first
 import io.github.nanunic9379.rideplan.resources.feedback_write_hint
 import io.github.nanunic9379.rideplan.resources.feedback_your_rating
 import io.github.nanunic9379.rideplan.resources.feedback_you
-import io.github.nanunic9379.rideplan.resources.ride_stops
+import io.github.nanunic9379.rideplan.ride.stopCountText
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -283,7 +283,7 @@ fun SharedRidePage(nostr: NostrService, store: ProfileStore, rides: RideScreenSt
         val figures = buildList {
             add(distanceNumber(saved.km) + " " + distanceUnit())
             saved.seconds?.let { add(durationText(it.toDouble())) }
-            if (saved.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size))
+            if (saved.stops.isNotEmpty()) add(stopCountText(saved.stops.map { it.toStop() }))
             add(stringResource(Res.string.feedback_shared_by, authorName))
         }
         Text(figures.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

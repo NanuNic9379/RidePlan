@@ -194,7 +194,7 @@ class StagesSharingTest {
     fun noDayEndsForADayTrip() {
         val plain = trip.copy(dayCap = null, stops = stops.map { it.copy(overnight = false) })
         assertTrue(dayEnds(plain).isEmpty())
-        assertEquals(EMPTY_FEATURES, dayEndsJson(dayEnds(plain)))
+        assertEquals(EMPTY_FEATURES, dayEndsJson(dayEnds(plain).map { DayLabel(it.first, "Day ${it.first}", it.second, false) }))
         // A cap the trip never reaches: one day, no marker.
         assertTrue(dayEnds(trip.copy(dayCap = DayCap(DayCap.Unit.KM, 1000.0), stops = stops.map { it.copy(overnight = false) })).isEmpty())
     }
@@ -214,10 +214,20 @@ class StagesSharingTest {
 
     @Test
     fun dayEndsJsonShape() {
-        val json = dayEndsJson(listOf(2 to LatLon(40.5, 16.25)))
+        val json = dayEndsJson(listOf(DayLabel(2, "Day 2", LatLon(40.5, 16.25), true)))
         assertEquals(
-            """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"day":"2"},"geometry":{"type":"Point","coordinates":[16.25,40.5]}}]}""",
+            """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"day":"Day 2","num":"2","west":"1"},"geometry":{"type":"Point","coordinates":[16.25,40.5]}}]}""",
             json,
         )
+    }
+
+    /** A day label stands where the road around its point is not. */
+    @Test
+    fun dayLabelsKeepOffTheRoad() {
+        val end = LatLon(41.0, 12.0)
+        assertTrue(dayLabelWest(end, listOf(end, LatLon(41.0, 12.1), LatLon(41.05, 12.1))))
+        assertFalse(dayLabelWest(end, listOf(LatLon(41.0, 11.9), end)))
+        // Far stretches do not count.
+        assertFalse(dayLabelWest(end, listOf(LatLon(41.0, 11.9), LatLon(41.0, 14.0))))
     }
 }

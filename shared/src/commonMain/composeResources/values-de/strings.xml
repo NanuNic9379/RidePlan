@@ -156,6 +156,10 @@
         <item quantity="one">%1$d Stopp</item>
         <item quantity="other">%1$d Stopps</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d Tankstopp</item>
+        <item quantity="other">%1$d Tankstopps</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Link einfügen</string>
     <string name="home_empty_title">Noch keine Tour</string>
@@ -195,6 +199,7 @@
     <string name="stat_longest">Längste Tour</string>
     <string name="detail_stop_start">Start</string>
     <string name="detail_stop_n">Halt %1$d</string>
+    <string name="fuel_stop_n">Tankstopp %1$s</string>
     <string name="detail_stop_finish">Ziel</string>
     <string name="detail_stop_from_start">%1$s ab Start</string>
     <string name="unit_km">km</string>

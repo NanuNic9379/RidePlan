@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.ride.StopTag
+import io.github.nanunic9379.rideplan.resources.fuel_stop_n
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_stop_number
@@ -28,10 +30,14 @@ import io.github.nanunic9379.rideplan.resources.voice_skipped
 import org.jetbrains.compose.resources.getString
 import kotlin.math.roundToInt
 
+/** "Stop 3" or "Fuel stop A", for a stop without a name. */
+private suspend fun stopText(tag: StopTag): String =
+    if (tag.letter != null) getString(Res.string.fuel_stop_n, tag.letter.toString()) else getString(Res.string.nav_stop_number, tag.number ?: 0)
+
 /** What the voice says in answer to a command (#227), in the app language and [units]. */
 internal suspend fun voiceText(reply: VoiceReply, units: Units): String = when (reply) {
     is VoiceReply.NextStop -> {
-        val name = reply.name ?: getString(Res.string.nav_stop_number, reply.number)
+        val name = reply.name ?: stopText(reply.tag)
         val distance = spokenText(reply.distanceM, units)
         reply.seconds?.let { getString(Res.string.voice_next_stop, name, distance, spokenDuration(it)) }
             ?: getString(Res.string.voice_next_stop_no_time, name, distance)
@@ -47,7 +53,7 @@ internal suspend fun voiceText(reply: VoiceReply, units: Units): String = when (
         reply.seconds?.let { getString(Res.string.voice_how_far, distance, spokenDuration(it)) }
             ?: getString(Res.string.voice_how_far_no_time, distance)
     }
-    is VoiceReply.Skipped -> getString(Res.string.voice_skipped, reply.name ?: getString(Res.string.nav_stop_number, reply.number))
+    is VoiceReply.Skipped -> getString(Res.string.voice_skipped, reply.name ?: stopText(reply.tag))
     VoiceReply.VoiceOn -> getString(Res.string.voice_on)
     VoiceReply.SharingOn -> getString(Res.string.voice_sharing_on)
     VoiceReply.SharingOff -> getString(Res.string.voice_sharing_off)

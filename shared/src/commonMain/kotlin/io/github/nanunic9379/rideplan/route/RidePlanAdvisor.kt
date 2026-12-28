@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.ride.stopTags
+import io.github.nanunic9379.rideplan.ride.StopTags
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -63,6 +66,25 @@ data class RidePlan(val legKm: Double, val days: List<DaySpan>, val stops: List<
     /** The card is shown only when there is something to suggest or to warn about. */
     val needed: Boolean get() = suggested.isNotEmpty() || gaps.isNotEmpty()
 
+    /**
+     * The same plan with letters that fit a ride of [rideStops] (#987): a fuel stop the ride has keeps the letter it has
+     * on the map and in the lists, the others take the ones after it, so no letter is there twice.
+     */
+    fun lettered(rideStops: List<Stop>): RidePlan {
+        val own = stopTags(rideStops).withIndex().filter { it.value.letter != null }.map { it.index }.toMutableList()
+        if (own.isEmpty()) return this
+        val tags = stopTags(rideStops)
+        var next = own.size
+        return copy(
+            stops = stops.map { s ->
+                val at = if (!s.kept) null
+                else own.firstOrNull { distanceKm(rideStops[it].point, s.station.station.station.point) < RidePlanAdvisor.SAME_PLACE_KM }
+                if (at != null) own.remove(at)
+                s.copy(letter = at?.let { tags[it].letter } ?: StopTags.letter(next++))
+            },
+        )
+    }
+
     fun stopsOfDay(day: Int): List<FuelStopPlan> = stops.filter { it.day == day }
 
     companion object {
@@ -92,7 +114,7 @@ object RidePlanAdvisor {
 
 
     /** A stop this close to a station (km) is that station. */
-    private const val SAME_PLACE_KM = 0.05
+    internal const val SAME_PLACE_KM = 0.05
 
     /** The same station at km this close is one pass of the ride. */
     private const val SAME_PASS_KM = 1.0
@@ -161,7 +183,7 @@ object RidePlanAdvisor {
                 reserve = cursor + leg
             }
         }
-        return RidePlan(leg, days, raw.mapIndexed { i, s -> s.copy(letter = 'A' + i % 26) }, gaps)
+        return RidePlan(leg, days, raw.mapIndexed { i, s -> s.copy(letter = StopTags.letter(i)) }, gaps)
     }
 
     /**
@@ -249,7 +271,7 @@ fun Ride.withFuelStopsAdded(at: List<StationOnRide>): Ride {
     var added = 0
     for (s in fresh) {
         val index = (1 until stops.lastIndex).count { kms[it] <= s.km } + 1 + added
-        out.add(index, Stop(s.station.label, s.station.point, Stop.Kind.STOP))
+        out.add(index, Stop(s.station.label, s.station.point, Stop.Kind.STOP, plan = StopPlan(StopPlan.Purpose.FUEL)))
         added++
     }
     return copy(stops = out).unrouted()

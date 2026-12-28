@@ -157,6 +157,11 @@
         <item quantity="many">%1$d paradas</item>
         <item quantity="other">%1$d paradas</item>
     </plurals>
+    <plurals name="ride_fuel_stops">
+        <item quantity="one">%1$d repostaje</item>
+        <item quantity="many">%1$d repostajes</item>
+        <item quantity="other">%1$d repostajes</item>
+    </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Pegar un enlace</string>
     <string name="home_empty_title">Aún no hay rutas</string>
@@ -196,6 +201,7 @@
     <string name="stat_longest">Ruta más larga</string>
     <string name="detail_stop_start">Salida</string>
     <string name="detail_stop_n">Parada %1$d</string>
+    <string name="fuel_stop_n">Parada de combustible %1$s</string>
     <string name="detail_stop_finish">Llegada</string>
     <string name="detail_stop_from_start">%1$s desde la salida</string>
     <string name="unit_km">km</string>
