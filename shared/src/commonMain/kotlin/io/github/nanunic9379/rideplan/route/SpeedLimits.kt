@@ -167,14 +167,11 @@ object ValhallaSpeedLimits {
      * matched shape in the response; [offsetM] is where the piece starts on the whole route.
      * A missing `speed_limit` (no `maxspeed` tag) and "unlimited" give no stretch.
      */
-    fun parse(json: String, offsetM: Double): List<SpeedLimit> {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val shape = Polyline.decode(root.getValue("shape").jsonPrimitive.content, 6)
-        val along = DoubleArray(shape.size)
-        for (i in 1 until shape.size) along[i] = along[i - 1] + distanceKm(shape[i - 1], shape[i]) * 1000
-        val edges = root["edges"] as? JsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.jsonObject
+    fun parse(json: String, offsetM: Double): List<SpeedLimit> = parse(WalkAnswer(json), offsetM)
+
+    internal fun parse(answer: WalkAnswer, offsetM: Double): List<SpeedLimit> {
+        val along = answer.along
+        return answer.edges.mapNotNull { edge ->
             val kmh = edge["speed_limit"]?.jsonPrimitive?.intOrNull?.takeIf { it in 1..MAX_KMH } ?: return@mapNotNull null
             val begin = edge["begin_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
             val end = edge["end_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null

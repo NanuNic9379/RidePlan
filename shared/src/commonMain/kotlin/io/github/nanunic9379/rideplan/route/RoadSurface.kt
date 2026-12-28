@@ -144,11 +144,12 @@ data class RoadAttributes(
 object ValhallaRoadAttributes {
     fun compute(shape: List<LatLon>, engine: (String) -> String): RoadAttributes {
         val pieces = ValhallaSpeedLimits.walk(shape, engine) { json, offset ->
+            val answer = WalkAnswer(json)
             Piece(
-                ValhallaSpeedLimits.parse(json, offset),
-                ValhallaRoadSurface.parse(json, offset),
-                ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(json, offset)),
-                ValhallaRoadToll.parse(json, offset),
+                ValhallaSpeedLimits.parse(answer, offset),
+                ValhallaRoadSurface.parse(answer, offset),
+                ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(answer, offset)),
+                ValhallaRoadToll.parse(answer, offset),
             )
         }
         if (pieces.isEmpty()) return RoadAttributes.NONE
@@ -187,14 +188,11 @@ object ValhallaRoadSurface {
      * The unpaved stretches in one response. Shape indices of the edges refer to the matched
      * shape in the response; [offsetM] is where the piece starts on the whole route.
      */
-    fun parse(json: String, offsetM: Double): List<RoughStretch> {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val shape = Polyline.decode(root.getValue("shape").jsonPrimitive.content, 6)
-        val along = DoubleArray(shape.size)
-        for (i in 1 until shape.size) along[i] = along[i - 1] + distanceKm(shape[i - 1], shape[i]) * 1000
-        val edges = root["edges"] as? JsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.jsonObject
+    fun parse(json: String, offsetM: Double): List<RoughStretch> = parse(WalkAnswer(json), offsetM)
+
+    internal fun parse(answer: WalkAnswer, offsetM: Double): List<RoughStretch> {
+        val along = answer.along
+        return answer.edges.mapNotNull { edge ->
             val kind = classify(edge["surface"]?.jsonPrimitive?.contentOrNull, edge["unpaved"]?.jsonPrimitive?.booleanOrNull)
                 ?: return@mapNotNull null
             val begin = edge["begin_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null

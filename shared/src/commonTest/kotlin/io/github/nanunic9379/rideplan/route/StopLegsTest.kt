@@ -4,7 +4,6 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Stop
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -72,15 +71,16 @@ class StopLegsTest {
     }
 
     @Test
-    fun aPieceFoundAgainTakesBackWhatCameAfterIt() {
+    fun theRoadSoFarIsInRideOrder() {
         val seen = ArrayList<List<List<LatLon>>>()
         val road = RoadSoFar { seen += it }
         val a = listOf(at(0), at(1)); val b = listOf(at(1), at(2)); val c = listOf(at(2), at(3)); val d = listOf(at(1), at(3))
+        road.found(1, 0, c)
         road.found(0, 0, a)
         road.found(0, 1, b)
-        road.found(1, 0, c)
+        // The same again shows nothing new; a junction moved changes its piece.
+        road.found(0, 0, a)
         road.found(0, 1, d)
-        assertEquals(listOf(listOf(a), listOf(a, b), listOf(a, b, c), listOf(a, d)), seen)
-        assertNotEquals(seen[1], seen[3])
+        assertEquals(listOf(listOf(c), listOf(a, c), listOf(a, b, c), listOf(a, d, c)), seen)
     }
 }

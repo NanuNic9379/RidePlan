@@ -53,14 +53,11 @@ object ValhallaRoadToll {
      * The edges flagged `toll`. Shape indices of the edges refer to the matched shape in the
      * response; [offsetM] is where the piece starts on the whole route.
      */
-    fun parse(json: String, offsetM: Double): List<TollStretch> {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val shape = Polyline.decode(root.getValue("shape").jsonPrimitive.content, 6)
-        val along = DoubleArray(shape.size)
-        for (i in 1 until shape.size) along[i] = along[i - 1] + distanceKm(shape[i - 1], shape[i]) * 1000
-        val edges = root["edges"] as? JsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.jsonObject
+    fun parse(json: String, offsetM: Double): List<TollStretch> = parse(WalkAnswer(json), offsetM)
+
+    internal fun parse(answer: WalkAnswer, offsetM: Double): List<TollStretch> {
+        val along = answer.along
+        return answer.edges.mapNotNull { edge ->
             if (edge["toll"]?.jsonPrimitive?.booleanOrNull != true) return@mapNotNull null
             val begin = edge["begin_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
             val end = edge["end_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
