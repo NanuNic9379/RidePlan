@@ -2674,8 +2674,14 @@
     <string name="mnt_edit_preview_km">Nächste Wartung bei %1$s</string>
     <string name="mnt_edit_preview_warn">Du wirst %1$s vorher gewarnt.</string>
     <string name="mnt_edit_needs_interval">Schreibe Kilometer oder eine Anzahl Monate.</string>
-    <string name="mnt_garage_due">%1$d überfällig</string>
-    <string name="mnt_garage_soon">%1$d bald fällig</string>
+    <plurals name="mnt_garage_due">
+        <item quantity="one">%1$d überfällig</item>
+        <item quantity="other">%1$d überfällig</item>
+    </plurals>
+    <plurals name="mnt_garage_soon">
+        <item quantity="one">%1$d bald fällig</item>
+        <item quantity="other">%1$d bald fällig</item>
+    </plurals>
     <string name="mnt_notifications_title">Wartungshinweise</string>
     <string name="mnt_notifications_text">Ein Hinweis, wenn ein Punkt bald fällig oder überfällig ist: nach einer Fahrt und wenn du die App öffnest. Nie während du fährst. Alles wird auf deinem Handy berechnet. Die Benachrichtigungserlaubnis wird beim Einschalten erfragt.</string>
     <string name="mnt_notice_soon_title">%1$s: bald fällig</string>
