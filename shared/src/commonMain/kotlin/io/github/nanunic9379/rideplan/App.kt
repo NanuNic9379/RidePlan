@@ -1110,10 +1110,15 @@ private fun MapScreen(
         if (ride == null && offroad) OffroadLayers(roadColors)
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
-        if (ride != null) { RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
+        if (ride != null) {
+            RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()) {
+                if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
+            }
+            RoadNotesLayers(ride, roadNotes)
+            RoadConditionLayers(conditionItems)
+        }
         // Only the planned stops are drawn; the price chips of every station come back with "Show all stations".
         if (cheapJson != null && planSettings?.showAllStations == true) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
-        if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         if (friends != null || groupMembers.isNotEmpty()) {

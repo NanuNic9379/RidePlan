@@ -28,7 +28,7 @@ class RideLayersTest {
     @Test
     fun stopsAreNumberedFromOne() {
         val json = stopsJson(stops)
-        assertTrue(""""n":"1","f":"0"},"geometry":{"type":"Point","coordinates":[15.0,40.0]""" in json)
-        assertTrue(""""n":"2","f":"0"},"geometry":{"type":"Point","coordinates":[16.0,40.5]""" in json)
+        assertTrue(""""n":"1","f":"0","e":"1"},"geometry":{"type":"Point","coordinates":[15.0,40.0]""" in json)
+        assertTrue(""""n":"2","f":"0","e":"1"},"geometry":{"type":"Point","coordinates":[16.0,40.5]""" in json)
     }
 }

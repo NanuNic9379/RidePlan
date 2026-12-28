@@ -40,8 +40,8 @@ class StopTagsTest {
     @Test
     fun theMapTellsFuelStopsApart() {
         val json = stopsJson(listOf(stop("Start", 41.0), stop("Eni", 41.2, fuel), stop("End", 42.0)))
-        assertTrue(""""n":"A","f":"1"""" in json)
-        assertTrue(""""n":"2","f":"0"""" in json)
+        assertTrue(""""n":"A","f":"1","e":"0"""" in json)
+        assertTrue(""""n":"2","f":"0","e":"1"""" in json)
     }
 
     private val line = (0..10).map { LatLon(41.0 + it / 10.0, 12.0) }

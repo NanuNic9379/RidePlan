@@ -10,12 +10,26 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.ui.Brand
+
+/** The size of the sign of a stop on the map, the same for both shapes. */
+internal val StopSignSize = DpSize(28.dp, 28.dp)
+
+/** The white circle of a stop the rider chose (#987): its number is written over it by the map. */
+internal object StopSignPainter : Painter() {
+    override val intrinsicSize: Size get() = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        val line = size.width * 2.5f / 28f
+        val radius = (size.width - line) / 2
+        drawCircle(Color.White, radius)
+        drawCircle(Brand.Ink, radius, style = Stroke(line))
+    }
+}
 
 /** The rounded amber square of a fuel stop (#987): its letter is written over it by the map. */
 internal object FuelSignPainter : Painter() {
-    val Size = DpSize(28.dp, 28.dp)
-
-    override val intrinsicSize: Size get() = androidx.compose.ui.geometry.Size.Unspecified
+    override val intrinsicSize: Size get() = Size.Unspecified
 
     override fun DrawScope.onDraw() {
         val line = size.width * 2.5f / 28f
