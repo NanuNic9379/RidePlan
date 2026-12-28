@@ -47,6 +47,17 @@ class RoadAheadTest {
     }
 
     @Test
+    fun theTailNeverCoversTheWayBack() {
+        assertEquals(4_775.0, outAndBack.tailFrom(5_000.0, 225.0))
+        // 100 m after turning round at 10 km: only those 100 m are behind.
+        assertEquals(10_000.0, outAndBack.tailFrom(10_100.0, 225.0), 30.0)
+        assertEquals(10_000.0, outAndBack.tailFrom(10_040.0, 225.0), 30.0)
+        assertEquals(9_765.0, outAndBack.tailFrom(9_990.0, 225.0))
+        assertEquals(10_775.0, outAndBack.tailFrom(11_000.0, 225.0))
+        assertEquals(0.0, outAndBack.tailFrom(75.0, 225.0))
+    }
+
+    @Test
     fun aCrossingIsNotTheSameRoad() {
         val eight = (0..20).map { at(it * 100.0) } + (1..10).map { at(2_000.0, it * 100.0) } + (1..10).map { at(2_000.0 - it * 100, 1_000.0) } +
             (9 downTo -10).map { at(1_000.0, it * 100.0) }

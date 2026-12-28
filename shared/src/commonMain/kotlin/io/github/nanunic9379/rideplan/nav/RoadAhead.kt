@@ -49,6 +49,17 @@ class RoadAhead(private val line: RouteLine) {
         return pieces.filter { it.size >= 2 }
     }
 
+    /**
+     * From where the road up to [atM] can be painted as ridden without hiding what comes next: [backM] metres
+     * behind, less where the ride turns round and those metres are the next to ride.
+     */
+    fun tailFrom(atM: Double, backM: Double): Double {
+        // The turning point lies halfway between the two passes, which begin a little apart.
+        val turn = repeats.filter { it.from - it.back.first() < 2 * MIN_APART_M + STEP_M }
+            .map { (it.from + it.back.first()) / 2 }.lastOrNull { it <= atM }
+        return maxOf(atM - backM, turn ?: 0.0, 0.0)
+    }
+
     private fun findRepeats(): List<Repeat> {
         if (line.points.size < 2 || line.length < MIN_APART_M) return emptyList()
         val n = floor(line.length / STEP_M).toInt() + 1

@@ -1373,18 +1373,20 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     val all = remember(line) { GeoJsonData.JsonString(line.points.lineGeoJson()) }
     val step by remember(line) { derivedStateOf { (pose.alongM / PROGRESS_STEP_M).toLong() } }
     val road by produceState<RoadAhead?>(null, line) { value = withContext(Dispatchers.Default) { RoadAhead(line) } }
-    // The road ahead and the metres it starts from: they change together.
+    // The road ahead and where its painted end begins: they change together.
     val drawn by produceState(DrawnAhead(line, 0.0, all), line, road, step) {
         val from = step * PROGRESS_STEP_M
         value = withContext(Dispatchers.Default) {
             val pieces = road?.from(from) ?: listOf(line.between(from, line.length))
-            DrawnAhead(line, from, GeoJsonData.JsonString(linesJson(pieces)))
+            // The map takes a moment longer for the long road than for the short tail: overlap them, or a gap shows.
+            val tailFrom = road?.tailFrom(from, 3 * PROGRESS_STEP_M) ?: from
+            DrawnAhead(line, tailFrom, GeoJsonData.JsonString(linesJson(pieces)))
         }
     }
     val ahead = drawn.data
     val nearStep by remember(line) { derivedStateOf { (pose.alongM / TAIL_STEP_M).toLong() } }
     val tailData = remember(drawn, nearStep) {
-        GeoJsonData.JsonString((if (drawn.line === line) line.between(drawn.fromM, pose.alongM) else emptyList()).lineGeoJson())
+        GeoJsonData.JsonString((if (drawn.line === line) line.between(drawn.tailFromM, pose.alongM) else emptyList()).lineGeoJson())
     }
     val tail = rememberGeoJsonSource(tailData)
     val ridden = rememberGeoJsonSource(all)
@@ -1406,8 +1408,8 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     RiderDot(pose, showDot)
 }
 
-/** The road ahead as drawn now: the pieces of [line] from [fromM] metres on. */
-private class DrawnAhead(val line: RouteLine, val fromM: Double, val data: GeoJsonData)
+/** The road ahead of [line] as drawn now, and from which metre the ridden colour is painted over it. */
+private class DrawnAhead(val line: RouteLine, val tailFromM: Double, val data: GeoJsonData)
 
 /** The position dot: its own composable, so only it is redrawn on every frame. */
 @Composable
