@@ -137,9 +137,9 @@ fun Bike.withSuggestedValues(): Bike {
     )
 }
 
-/** Takes back [markedDone]: the intervals, the logbook and the odometer as they were in [before]. */
+/** Takes back [markedDone]: the intervals and the logbook as in [before]. The odometer stays: "Done" does not move it, a ride may have (#1006). */
 fun Bike.undoDone(before: Bike): Bike =
-    copy(maintenance = before.maintenance, maintenanceLog = before.maintenanceLog, odometerKm = before.odometerKm)
+    copy(maintenance = before.maintenance, maintenanceLog = before.maintenanceLog)
 
 /** "Remind me after [km] km": the item stays quiet until the odometer has moved that far. */
 fun Bike.snoozed(task: MaintenanceTask, km: Int = SNOOZE_KM): Bike =

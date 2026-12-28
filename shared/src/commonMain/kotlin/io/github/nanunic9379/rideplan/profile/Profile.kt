@@ -418,6 +418,8 @@ data class ProfileData(
     val circuits: List<io.github.nanunic9379.rideplan.log.Circuit> = emptyList(),
     /** Rides already added to a bike's odometer (#573), see [RideOdometer]: never counted twice, kept after the outing is deleted. */
     val odometerCounted: List<String> = emptyList(),
+    /** The km of detected rides not saved yet, already on an odometer (#1006); see [countOdometerLive]. */
+    val odometerLives: List<OdometerLive> = emptyList(),
     /**
      * Road-condition reports (#732), only inside a backup file: on the phone they live in their own
      * file ([io.github.nanunic9379.rideplan.route.RoadConditionStore]) and this stays empty.

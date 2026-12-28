@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The notice that the tank is probably at the reserve (#878). Off until the rider turns it on for the bike; sent once
- * per tank; looked for after a ride is recorded and when the app opens, never while navigating. The text has no
+ * per tank; looked for during and after a detected ride (#1006) and when the app opens, never while navigating. The text has no
  * figures and no place: a notice on a lock screen is seen by others. Everything is computed on the phone.
  */
 object FuelReserveNotifier {
