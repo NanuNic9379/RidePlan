@@ -307,7 +307,8 @@ fun App(
         SideEffect {
             liveShare.keepAfterNavigation = duration.takeIf { keep }
             liveShare.roomNameOf = { id ->
-                platform?.nostr?.groups?.groupFor(id)?.name?.takeIf { it.isNotBlank() }
+                // The id of a saved ride, or of the group itself on the way to a rider ("Go there").
+                platform?.nostr?.groups?.resolve(id)?.name?.takeIf { it.isNotBlank() }
                     ?: navigatedTitle.takeIf { id == navigatedId }
             }
         }

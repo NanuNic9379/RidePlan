@@ -229,7 +229,7 @@ class UpdateChannelsTest {
     }
 
     @Test
-    fun `the shown version is the declared one, else the APK name, else the tag`() {
+    fun `the shown version is the declared one else the APK name else the tag`() {
         val tag = "v0.3.1297"
         assertEquals("0.3.0", UpdateRules.displayVersion("0.3.0", "RidePlan-9.9.9-arm64-v8a.apk", tag))
         assertEquals("0.3.0", UpdateRules.displayVersion(null, "RidePlan-0.3.0-arm64-v8a.apk", tag))

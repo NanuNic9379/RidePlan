@@ -70,7 +70,7 @@ class WidgetEmptyStatesTest {
     }
 
     @Test
-    fun `a group needs a filled lead, two details and one reason`() {
+    fun `a group needs a filled lead two details and one reason`() {
         val details = List(3) { empty(WidgetEmpty.NO_NEXT_RIDE) }
         assertNull(WidgetEmptyStates.group(empty(WidgetEmpty.NO_FUEL_DATA), details))
         assertNull(WidgetEmptyStates.group(WidgetSlotState.Filled, details.take(1)))

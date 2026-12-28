@@ -21,7 +21,7 @@ class PlaceShortcutTest {
     }
 
     @Test
-    fun `an intent resolves to a place, a missing place or nothing`() {
+    fun `an intent resolves to a place a missing place or nothing`() {
         assertIs<PlaceShortcut.Target.Open>(PlaceShortcut.resolve("a", places, true))
         assertEquals(PlaceShortcut.Target.Missing, PlaceShortcut.resolve("zzz", places, true))
         assertEquals(PlaceShortcut.Target.None, PlaceShortcut.resolve(null, places, true))
