@@ -13,7 +13,7 @@ class RoadAheadTest {
 
     /** Whether the place [northM] is drawn as "to ride" with the rider [atM] along. */
     private fun RoadAhead.shows(atM: Double, northM: Double, eastM: Double = 0.0): Boolean =
-        from(atM).any { piece -> RouteLine(piece).snap(at(northM, eastM))!!.offset < 5.0 }
+        pieces(atM, line.length, atM).any { piece -> RouteLine(piece).snap(at(northM, eastM))!!.offset < 5.0 }
 
     /** 10 km north and back on the same road. */
     private val outAndBack = RoadAhead(RouteLine((0..100).map { at(it * 100.0) } + (99 downTo 0).map { at(it * 100.0) }))
@@ -47,14 +47,43 @@ class RoadAheadTest {
     }
 
     @Test
-    fun theTailNeverCoversTheWayBack() {
-        assertEquals(4_775.0, outAndBack.tailFrom(5_000.0, 225.0))
-        // 100 m after turning round at 10 km: only those 100 m are behind.
-        assertEquals(10_000.0, outAndBack.tailFrom(10_100.0, 225.0), 30.0)
-        assertEquals(10_000.0, outAndBack.tailFrom(10_040.0, 225.0), 30.0)
-        assertEquals(9_765.0, outAndBack.tailFrom(9_990.0, 225.0))
-        assertEquals(10_775.0, outAndBack.tailFrom(11_000.0, 225.0))
-        assertEquals(0.0, outAndBack.tailFrom(75.0, 225.0))
+    fun aShortSpurToAStopAndBack() {
+        // 1 km north, 120 m into a side road and back, 1 km further north.
+        val spur = (0..10).map { at(it * 100.0) } + listOf(at(1_000.0, 60.0), at(1_000.0, 120.0), at(1_000.0, 60.0)) + (10..20).map { at(it * 100.0) }
+        val road = RoadAhead(RouteLine(spur))
+        // Riding in: behind is ridden, although the way out is seconds away.
+        assertFalse(road.shows(1_100.0, 1_000.0, 50.0))
+        assertTrue(road.shows(1_060.0, 1_000.0, 100.0))
+        // Riding out: the rest of the spur is to ride.
+        assertTrue(road.shows(1_140.0, 1_000.0, 60.0))
+        assertFalse(road.shows(1_180.0, 1_000.0, 110.0))
+    }
+
+    @Test
+    fun aRoadRiddenThreeTimes() {
+        // North, back, north again.
+        val road = RoadAhead(RouteLine((0..100).map { at(it * 100.0) } + (99 downTo 0).map { at(it * 100.0) } + (1..100).map { at(it * 100.0) }))
+        assertFalse(road.shows(4_000.0, 3_000.0))
+        assertTrue(road.shows(4_000.0, 5_000.0))
+        // After the second turn, at 20 km.
+        assertTrue(road.shows(20_050.0, 200.0))
+        assertFalse(road.shows(20_500.0, 400.0))
+    }
+
+    @Test
+    fun theLegsOfAHairpinAreTwoRoads() {
+        // Two legs 16 m apart.
+        val road = RoadAhead(RouteLine((0..30).map { at(it * 20.0) } + (30 downTo 0).map { at(it * 20.0, 16.0) }))
+        assertTrue(road.shows(560.0, 500.0, 16.0))
+        assertEquals(1, road.pieces(560.0, 5_000.0, 560.0).size)
+    }
+
+    @Test
+    fun farAwayTheRiderMayBeAnywhereInTheStep() {
+        // Computed for the rider between 4 and 5 km: the way back over any of it stays out.
+        val far = outAndBack.pieces(6_500.0, 20_000.0, 4_000.0, 5_000.0)
+        assertFalse(far.any { RouteLine(it).snap(at(4_900.0))!!.offset < 5.0 })
+        assertTrue(far.any { RouteLine(it).snap(at(9_000.0))!!.offset < 5.0 })
     }
 
     @Test
@@ -62,16 +91,16 @@ class RoadAheadTest {
         val eight = (0..20).map { at(it * 100.0) } + (1..10).map { at(2_000.0, it * 100.0) } + (1..10).map { at(2_000.0 - it * 100, 1_000.0) } +
             (9 downTo -10).map { at(1_000.0, it * 100.0) }
         val road = RoadAhead(RouteLine(eight))
-        assertEquals(1, road.from(1_500.0).size)
+        assertEquals(1, road.pieces(1_500.0, 10_000.0, 1_500.0).size)
     }
 
     @Test
     fun withoutRepeatsItIsTheRestOfTheLine() {
         val line = RouteLine((0..100).map { at(it * 100.0) })
-        val rest = RoadAhead(line).from(2_550.0).single()
+        val rest = RoadAhead(line).pieces(2_550.0, line.length, 2_550.0).single()
         assertTrue(abs(RouteLine(rest).length - 7_450.0) < 1.0)
         assertEquals(line.points.last(), rest.last())
-        assertTrue(RoadAhead(line).from(line.length).isEmpty())
+        assertTrue(RoadAhead(line).pieces(line.length, line.length, line.length).isEmpty())
         assertTrue(line.between(50.0, 50.0).isEmpty())
         assertEquals(3, line.between(50.0, 150.0).size)
     }
@@ -80,7 +109,7 @@ class RoadAheadTest {
     fun aRideAcrossEuropeIsStillQuick() {
         val line = RouteLine((0..200_000).map { at(it * 20.0) })
         val began = kotlin.time.TimeSource.Monotonic.markNow()
-        RoadAhead(line).from(100_000.0)
+        RoadAhead(line).pieces(100_000.0, line.length, 97_000.0, 98_000.0)
         assertTrue(began.elapsedNow().inWholeSeconds < 5, "took ${began.elapsedNow()}")
     }
 }

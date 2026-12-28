@@ -1367,36 +1367,37 @@ suspend fun emergencyTexts() = EmergencyTexts(
 /** Road, stops and your position. */
 @Composable
 private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
-    // The whole road is drawn once in the "ridden" colour; the part still ahead is redrawn on top as
-    // the rider moves, in steps and off the main thread so long rides do not drop frames. The short
-    // stretch ridden since the last step is painted over it, up to the rider (#1003).
+    // The whole road is drawn once in the "ridden" colour, and the road still to ride over it, in two
+    // parts (#1003): the next kilometres, a short line that follows the rider closely, and the rest, built
+    // off the main thread and only now and then so long rides do not drop frames.
     val all = remember(line) { GeoJsonData.JsonString(line.points.lineGeoJson()) }
-    val step by remember(line) { derivedStateOf { (pose.alongM / PROGRESS_STEP_M).toLong() } }
-    val road by produceState<RoadAhead?>(null, line) { value = withContext(Dispatchers.Default) { RoadAhead(line) } }
-    // The road ahead and where its painted end begins: they change together.
-    val drawn by produceState(DrawnAhead(line, 0.0, all), line, road, step) {
-        val from = step * PROGRESS_STEP_M
+    val built by produceState<RoadAhead?>(null, line) { value = withContext(Dispatchers.Default) { RoadAhead(line) } }
+    // The state keeps the old value for a moment after a new route.
+    val road = built?.takeIf { it.line === line }
+    val step by remember(line) { derivedStateOf { (pose.alongM / FAR_STEP_M).toLong() } }
+    val farBuilt by produceState<FarRoad?>(null, line, road, step) {
+        val rider = step * FAR_STEP_M
+        val from = rider + NEAR_ROAD_M
         value = withContext(Dispatchers.Default) {
-            val pieces = road?.from(from) ?: listOf(line.between(from, line.length))
-            // The map takes a moment longer for the long road than for the short tail: overlap them, or a gap shows.
-            val tailFrom = road?.tailFrom(from, 3 * PROGRESS_STEP_M) ?: from
-            DrawnAhead(line, tailFrom, GeoJsonData.JsonString(linesJson(pieces)))
+            val pieces = road?.pieces(from, line.length, rider, rider + FAR_STEP_M) ?: listOf(line.between(from, line.length)).filter { it.size >= 2 }
+            FarRoad(line, from, GeoJsonData.JsonString(linesJson(pieces)))
         }
     }
-    val ahead = drawn.data
-    val nearStep by remember(line) { derivedStateOf { (pose.alongM / TAIL_STEP_M).toLong() } }
-    val tailData = remember(drawn, nearStep) {
-        GeoJsonData.JsonString((if (drawn.line === line) line.between(drawn.tailFromM, pose.alongM) else emptyList()).lineGeoJson())
+    val far = farBuilt?.takeIf { it.line === line } ?: remember(line) { FarRoad(line, pose.alongM + NEAR_ROAD_M, all) }
+    val nearStep by remember(line) { derivedStateOf { (pose.alongM / NEAR_STEP_M).toLong() } }
+    val nearData = remember(far, road, nearStep) {
+        val at = pose.alongM
+        GeoJsonData.JsonString(linesJson(road?.pieces(at, far.fromM, at) ?: listOf(line.between(at, far.fromM)).filter { it.size >= 2 }))
     }
-    val tail = rememberGeoJsonSource(tailData)
     val ridden = rememberGeoJsonSource(all)
-    val remaining = rememberGeoJsonSource(ahead)
+    val farRoad = rememberGeoJsonSource(far.data)
+    val nearRoad = rememberGeoJsonSource(nearData)
     val stopsData = remember(ride) { GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })) }
     val stops = rememberGeoJsonSource(stopsData)
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
-    LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
-    LineLayer(id = "nav-tail", source = tail, color = const(NavColors.Ridden), width = const(6.dp))
+    LineLayer(id = "nav-route", source = farRoad, color = const(NavColors.Route), width = const(6.dp))
+    LineLayer(id = "nav-route-near", source = nearRoad, color = const(NavColors.Route), width = const(6.dp))
     // The road back to a GPX track (#108), under the stops and the rider.
     val backData = remember(guide) { GeoJsonData.JsonString(guide.lineGeoJson()) }
     val back = rememberGeoJsonSource(backData)
@@ -1408,8 +1409,8 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     RiderDot(pose, showDot)
 }
 
-/** The road ahead of [line] as drawn now, and from which metre the ridden colour is painted over it. */
-private class DrawnAhead(val line: RouteLine, val tailFromM: Double, val data: GeoJsonData)
+/** The road to ride of [line] from [fromM] metres on, as drawn now. */
+private class FarRoad(val line: RouteLine, val fromM: Double, val data: GeoJsonData)
 
 /** The position dot: its own composable, so only it is redrawn on every frame. */
 @Composable
@@ -1458,11 +1459,14 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 /** Where the follow link goes in its share text (#453). */
 private const val FOLLOW_LINK_SLOT = "@@link@@"
-/** The remaining-route line is rebuilt every this many metres (battery: it is a whole GeoJSON string). */
-private const val PROGRESS_STEP_M = 75.0
+/** The road far ahead is rebuilt every this many metres (battery: on a long ride it is a big GeoJSON string). */
+private const val FAR_STEP_M = 1_000.0
 
-/** The stretch just ridden follows the rider in steps smaller than the position dot. */
-private const val TAIL_STEP_M = 3.0
+/** Up to here ahead of the rider the road is drawn closely; at least a step more than [FAR_STEP_M]. */
+private const val NEAR_ROAD_M = 2_500.0
+
+/** The near road starts at the rider in steps smaller than the position dot. */
+private const val NEAR_STEP_M = 3.0
 private const val RECENTER_MS = 700.0
 
 /** Quiet time after the last map gesture before the camera goes back to the rider (#423). */

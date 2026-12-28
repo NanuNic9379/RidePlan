@@ -12,56 +12,45 @@ import kotlin.math.floor
  * So the road just behind the rider never looks "to ride" because of a return hours later, and the return
  * does once it is the nearer one, as right after turning round.
  *
- * Building it looks at the whole ride once; [from] is then cheap.
+ * Building it looks at the whole ride once; [pieces] is then cheap.
  */
-class RoadAhead(private val line: RouteLine) {
-    /** Metres [from]..[to] of the line lie on a road used before, [back] tells where for each of its samples. */
-    private class Repeat(val from: Double, val to: Double, val back: DoubleArray)
+class RoadAhead(val line: RouteLine) {
+    /** The samples that lie on a road used before, in order, and for each the samples of all the passes before it. */
+    private val again: IntArray
+    private val passes: Array<IntArray>
 
-    private val repeats: List<Repeat> = findRepeats()
-
-    /** The pieces to draw as "to ride" with the rider [atM] metres along. */
-    fun from(atM: Double): List<List<LatLon>> {
-        val at = atM.coerceIn(0.0, line.length)
-        val pieces = ArrayList<List<LatLon>>()
-        var start = at
-        for (r in repeats) {
-            if (r.to <= at) continue
-            var hiddenFrom: Double? = null
-            for (k in r.back.indices) {
-                val here = r.from + k * STEP_M
-                val before = r.back[k]
-                // Ridden more recently than it will be ridden again.
-                val hidden = here > at && before < at && at - before < here - at
-                if (hidden && hiddenFrom == null) hiddenFrom = here
-                if (!hidden && hiddenFrom != null) {
-                    pieces += line.between(start, hiddenFrom)
-                    start = here
-                    hiddenFrom = null
-                }
-            }
-            if (hiddenFrom != null) {
-                pieces += line.between(start, hiddenFrom)
-                start = r.to
-            }
-        }
-        pieces += line.between(start, line.length)
-        return pieces.filter { it.size >= 2 }
+    init {
+        val found = findPasses()
+        again = found.keys.toIntArray()
+        passes = found.values.toTypedArray()
     }
 
     /**
-     * From where the road up to [atM] can be painted as ridden without hiding what comes next: [backM] metres
-     * behind, less where the ride turns round and those metres are the next to ride.
+     * What to draw as "to ride" between [fromM] and [toM] metres, with the rider somewhere between [riderFromM]
+     * and [riderToM]: what one of those positions would show as just ridden is left out.
      */
-    fun tailFrom(atM: Double, backM: Double): Double {
-        // The turning point lies halfway between the two passes, which begin a little apart.
-        val turn = repeats.filter { it.from - it.back.first() < 2 * MIN_APART_M + STEP_M }
-            .map { (it.from + it.back.first()) / 2 }.lastOrNull { it <= atM }
-        return maxOf(atM - backM, turn ?: 0.0, 0.0)
+    fun pieces(fromM: Double, toM: Double, riderFromM: Double, riderToM: Double = riderFromM): List<List<LatLon>> {
+        val out = ArrayList<List<LatLon>>()
+        var start = fromM.coerceAtLeast(0.0)
+        val end = toM.coerceAtMost(line.length)
+        var k = again.binarySearch(floor(start / STEP_M).toInt()).let { if (it < 0) -it - 1 else it }
+        while (k < again.size) {
+            val here = again[k] * STEP_M
+            if (here - STEP_M / 2 >= end) break
+            // Ridden more recently than it will be ridden again.
+            if (here > riderToM && passes[k].any { it * STEP_M < riderToM && it * STEP_M + here > 2 * riderFromM }) {
+                line.between(start, minOf(here - STEP_M / 2, end)).let { if (it.size >= 2) out += it }
+                start = maxOf(start, here + STEP_M / 2)
+            }
+            k++
+        }
+        line.between(start, end).let { if (it.size >= 2) out += it }
+        return out
     }
 
-    private fun findRepeats(): List<Repeat> {
-        if (line.points.size < 2 || line.length < MIN_APART_M) return emptyList()
+    private fun findPasses(): Map<Int, IntArray> {
+        val found = LinkedHashMap<Int, IntArray>()
+        if (line.points.size < 2) return found
         val n = floor(line.length / STEP_M).toInt() + 1
         val points = line.samples(STEP_M, n)
         // Of the place nearest a pole, so that a cell is nowhere narrower.
@@ -69,41 +58,46 @@ class RoadAhead(private val line: RouteLine) {
         fun row(p: LatLon) = floor(p.lat / CELL_DEG).toLong()
         fun col(p: LatLon) = floor(p.lon * kx / CELL_DEG).toLong()
         fun key(r: Long, c: Long) = r * 100_000_000L + c
-        val seen = HashMap<Long, MutableList<Int>>()
-        val back = IntArray(n) { -1 }
-        val apart = (MIN_APART_M / STEP_M).toInt()
+        // The samples of a cell as a chain: the last one, then the one before each.
+        val last = HashMap<Long, Int>()
+        val before = IntArray(n) { -1 }
+        val run = ArrayList<Pair<Int, IntArray>>()
+        fun endRun() {
+            // A crossing is not the same road.
+            if (run.size >= MIN_SHARED) run.forEach { (i, p) -> found[i] = p }
+            run.clear()
+        }
         for (i in 0 until n) {
             val p = points[i]
-            // The latest earlier pass; samples too close along the ride are the same pass.
-            if (i >= apart) {
-                val old = i - apart
-                seen.getOrPut(key(row(points[old]), col(points[old]))) { ArrayList(2) } += old
-                for (r in row(p) - 1..row(p) + 1) for (c in col(p) - 1..col(p) + 1) {
-                    seen[key(r, c)]?.forEach { if (it > back[i] && distanceKm(points[it], p) * 1000 <= SAME_ROAD_M) back[i] = it }
+            // Samples too close along the ride are the same pass.
+            val old = i - APART
+            if (old >= 0) {
+                val k = key(row(points[old]), col(points[old]))
+                before[old] = last[k] ?: -1
+                last[k] = old
+            }
+            var hits: MutableList<Int>? = null
+            for (r in row(p) - 1..row(p) + 1) for (c in col(p) - 1..col(p) + 1) {
+                var j = last[key(r, c)] ?: -1
+                while (j >= 0) {
+                    if (distanceKm(points[j], p) * 1000 <= SAME_ROAD_M) (hits ?: ArrayList<Int>().also { hits = it }) += j
+                    j = before[j]
                 }
             }
+            hits?.let { run += i to it.toIntArray() } ?: endRun()
         }
-        val out = ArrayList<Repeat>()
-        var i = 0
-        while (i < n) {
-            if (back[i] < 0) { i++; continue }
-            val first = i
-            while (i < n && back[i] >= 0) i++
-            // A crossing is not the same road.
-            if ((i - first) * STEP_M >= MIN_SHARED_M) {
-                out += Repeat(first * STEP_M, minOf(i * STEP_M, line.length), DoubleArray(i - first) { back[first + it] * STEP_M })
-            }
-        }
-        return out
+        endRun()
+        return found
     }
 
     companion object {
-        const val STEP_M = 25.0
-        private const val SAME_ROAD_M = 18.0
-        private const val MIN_APART_M = 200.0
-        private const val MIN_SHARED_M = 75.0
-        /** About 33 m: neighbouring cells hold everything within [SAME_ROAD_M]. */
-        private const val CELL_DEG = 0.0003
+        const val STEP_M = 20.0
+        /** The same road is the same line; the rest is the distance between samples. */
+        private const val SAME_ROAD_M = 12.0
+        private const val APART = 2
+        private const val MIN_SHARED = 3
+        /** About 22 m: neighbouring cells hold everything within [SAME_ROAD_M]. */
+        private const val CELL_DEG = 0.0002
     }
 }
 
