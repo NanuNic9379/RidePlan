@@ -116,6 +116,7 @@ import io.github.nanunic9379.rideplan.profile.ztlVehicle
 import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
+import io.github.nanunic9379.rideplan.route.RouteInfo
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.SpeedLimits
 import io.github.nanunic9379.rideplan.route.RouteSettings
@@ -1931,7 +1932,7 @@ class MainActivity : ComponentActivity() {
             avoidUsed = around.avoid
             return around.result
         }
-        val (outcome, baseline) = withContext(Dispatchers.Default) {
+        val outcome = withContext(Dispatchers.Default) {
             val job = coroutineContext.job
             val cancelled = { !job.isActive }
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
@@ -1942,22 +1943,33 @@ class MainActivity : ComponentActivity() {
                 options = asked.forBike(bike)
                 main = CurvesFallback.route(options) { routeAround(it, cancelled) }
             }
-            // Unless this is already the fastest route, also compute it (#30): the ride sheet and
-            // the route settings tell how much longer the ride gets. Same data, no instructions:
-            // one more local computation. If it fails it does not matter: the ride stays valid.
-            val fast = RidingMode.FAST.options.forBike(bike)
-            val base = if (options == fast) null
-            else runCatching { router.route(ride, data, fast, instructions = false, cancelled = cancelled) }.getOrNull()
-            main to base
+            main
         }
         if (rides.ride === ride) {
             // The options asked for stay with the ride (#64): saved, shared and reopened with it.
             val alternatives = outcome.result.alternatives.map { alternative ->
                 ride.routed(alternative, data, outcome.options).copy(sharedOptions = asked)
             }
-            rides.ride = ride.copy(avoid = avoidUsed).routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, baseline, outcome.loweredFrom)
+            val shown = ride.copy(avoid = avoidUsed).routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, loweredFrom = outcome.loweredFrom)
                 .copy(sharedOptions = asked, routeAlternatives = alternatives, routeChoiceIndex = 0)
+            rides.ride = shown
             rides.route = RouteState.Idle
+            // Unless this is already the fastest route, also compute it (#30): the ride sheet and
+            // the route settings tell how much longer the ride gets. Same data, no instructions:
+            // one more local computation, on a long ride as slow as the first, so the road is shown
+            // before it (#991). If it fails it does not matter: the ride stays valid.
+            val fast = RidingMode.FAST.options.forBike(bike)
+            if (options == fast) return
+            val base = withContext(Dispatchers.Default) {
+                val job = coroutineContext.job
+                runCatching { router.route(ride, data, fast, instructions = false, cancelled = { !job.isActive || rides.navigating }) }.getOrNull()
+            } ?: return
+            // Never under a navigation: a new ride object would start it again.
+            // The ride may have got a name or a day meanwhile: what counts is that its road is still this one.
+            val now = rides.ride
+            if (now != null && now.route === shown.route && !rides.navigating) {
+                rides.ride = now.copy(route = now.route?.copy(baseline = RouteInfo.Baseline(base.km, base.seconds)))
+            }
         } else {
             // The ride changed meanwhile (a stop tapped while planning, #33, or edited during a
             // download): route the ride now on screen instead of leaving "Calculating" behind.
