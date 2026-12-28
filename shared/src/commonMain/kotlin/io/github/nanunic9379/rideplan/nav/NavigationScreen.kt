@@ -429,6 +429,7 @@ fun NavigationScreen(
     notBegun: Boolean = false,
     /** Setting "Go on to the next stop by itself" (#1001). */
     autoNextStop: Boolean = true,
+    nextStopWaitS: Int = 60,
     /** Enough of the ride was ridden to call it begun (#988). */
     onBegun: () -> Unit = {},
     /** The road is the one the group of [savedId] rides; false on the way to its start, to a member, or home (#990). */
@@ -472,6 +473,7 @@ fun NavigationScreen(
             batterySaver = batterySaver,
             notBegun = notBegun,
             autoNextStop = autoNextStop,
+            nextStopWaitS = nextStopWaitS,
             onBegun = { latestBegun() },
         )
     }
@@ -714,7 +716,7 @@ fun NavigationScreen(
         ),
     ) {
         ZtlZonesLayer(allZtl, ztlVehicle)
-        NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
+        NavLayers(session.ride, session.navigator.route.line, session.riddenBefore, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
         AverageSpeedLayer(averageSpeed)
         SpeedCameraLayer(cameras)
@@ -1392,12 +1394,12 @@ suspend fun emergencyTexts() = EmergencyTexts(
 
 /** Road, stops and your position. */
 @Composable
-private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
+private fun NavLayers(ride: Ride, line: RouteLine, before: RiddenBefore, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
     // The whole road is drawn once in the "ridden" colour, and the road still to ride over it, in two
     // parts (#1003): the next kilometres, a short line that follows the rider closely, and the rest, built
     // off the main thread and only now and then so long rides do not drop frames.
     val all = remember(line) { GeoJsonData.JsonString(line.points.lineGeoJson()) }
-    val built by produceState<RoadAhead?>(null, line) { value = withContext(Dispatchers.Default) { RoadAhead(line) } }
+    val built by produceState<RoadAhead?>(null, line, before) { value = withContext(Dispatchers.Default) { RoadAhead(line, before) } }
     // The state keeps the old value for a moment after a new route.
     val road = built?.takeIf { it.line === line }
     val step by remember(line) { derivedStateOf { (pose.alongM / FAR_STEP_M).toLong() } }
@@ -1760,7 +1762,7 @@ internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? =
     // Valhalla says "Continue for 12 kilometers": in miles the app says it itself (#15).
     is Announcement.Continue -> a.distanceM?.takeIf { units == Units.MILES }
         ?.let { getString(Res.string.nav_say_continue, spokenText(it, units)) } ?: a.text
-    is Announcement.NearStop -> a.stop.stop.name?.let { getString(Res.string.near_stop_say, it.substringBefore(',')) } ?: getString(Res.string.near_stop_say_unnamed)
+    is Announcement.NearStop -> a.stop.stop.name?.let { getString(Res.string.near_stop_say, it.substringBefore(','), a.seconds) } ?: getString(Res.string.near_stop_say_unnamed, a.seconds)
     is Announcement.Arrived -> when {
         a.stop.finish -> getString(Res.string.nav_say_finish)
         a.stop.stop.name != null -> getString(Res.string.nav_say_stop, a.stop.stop.name)

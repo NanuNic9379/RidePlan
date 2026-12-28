@@ -4005,15 +4005,17 @@
     <string name="near_stop_not_yet">Not yet</string>
     <string name="near_stop_go">Go now</string>
     <string name="auto_next_stop_title">Go on to the next stop by itself</string>
-    <string name="auto_next_stop_text">If you stop within 500 m of a stop, after 60 seconds navigation moves on to the next one.</string>
+    <string name="auto_next_stop_text">If you stop within 500 m of a stop, a countdown starts and then navigation moves on to the next one.</string>
+    <string name="next_stop_wait_title">Wait before going on</string>
+    <string name="next_stop_wait_text">How long the countdown near a stop lasts.</string>
     <string name="settings_syn_auto_next_stop">stop, reached, skip, next, countdown, near, waypoint</string>
     <string name="stop_edit_stop_here">Stop here</string>
     <string name="stop_edit_ride_through">Ride through</string>
     <string name="stop_edit_stop_here_hint">The route takes you to the chosen point.</string>
     <string name="stop_edit_ride_through_hint">The road goes through the area or around it, without a stop.</string>
     <string name="stop_edit_ride_through_point_hint">The road passes on this point, without a stop.</string>
-    <string name="whats_new_1575_near_stop">Parked near a stop but not exactly on it? After a 60 second countdown navigation goes on to the next one. “Not yet” holds it back. Switch in Settings, Riding.</string>
+    <string name="whats_new_1575_near_stop">Parked near a stop but not exactly on it? After a countdown navigation goes on to the next one. “Not yet” holds it back. Switch it off or choose the seconds in Settings, Riding.</string>
     <string name="whats_new_1575_stop_or_through">Tap a stop on the map to choose “Stop here” or “Ride through”.</string>
-    <string name="near_stop_say">%1$s is close. In one minute, on to the next stop.</string>
-    <string name="near_stop_say_unnamed">The stop is close. In one minute, on to the next one.</string>
+    <string name="near_stop_say">%1$s is close. In %2$d seconds, on to the next stop.</string>
+    <string name="near_stop_say_unnamed">The stop is close. In %1$d seconds, on to the next one.</string>
 </resources>

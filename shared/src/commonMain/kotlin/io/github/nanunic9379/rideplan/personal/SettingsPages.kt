@@ -1,6 +1,9 @@
 package io.github.nanunic9379.rideplan.personal
 
 
+import io.github.nanunic9379.rideplan.profile.NEXT_STOP_WAITS
+import io.github.nanunic9379.rideplan.profile.nextStopWait
+import io.github.nanunic9379.rideplan.resources.emergency_seconds
 import io.github.nanunic9379.rideplan.resources.settings_group_rides
 import io.github.nanunic9379.rideplan.resources.settings_group_groups
 import io.github.nanunic9379.rideplan.resources.settings_group_privacy
@@ -629,6 +632,13 @@ private fun RidingSettings(
             checked = s.autoNextStop,
             onChecked = { v -> store.editSettings { copy(autoNextStop = v) } },
         )
+        SettingDivider()
+        ChoiceSettingRow(
+            SettingEntries.NextStopWait,
+            NEXT_STOP_WAITS.map { stringResource(Res.string.emergency_seconds, it) },
+            NEXT_STOP_WAITS.indexOf(s.nextStopWait),
+            enabled = s.autoNextStop,
+        ) { i -> store.editSettings { copy(nextStopWaitS = NEXT_STOP_WAITS[i]) } }
         SettingDivider()
         val saverChoices = BatterySaverMode.entries
         ChoiceSettingRow(

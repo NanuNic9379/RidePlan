@@ -122,7 +122,7 @@ sealed interface Announcement {
     data class Turn(val maneuver: Maneuver, val stage: Stage, val distanceM: Int) : Announcement
 
     /** By [stop] without reaching its point (#1001): in a minute guidance goes on to the next one. */
-    data class NearStop(val stop: StopMark) : Announcement
+    data class NearStop(val stop: StopMark, val seconds: Int) : Announcement
 
     /** Right after a maneuver, when the next one is far: "Continue for 12 km". [distanceM]: to the next maneuver, to say it in miles (#15). */
     data class Continue(val text: String, val distanceM: Double? = null) : Announcement

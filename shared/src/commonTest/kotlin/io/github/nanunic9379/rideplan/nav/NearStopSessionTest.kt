@@ -52,8 +52,8 @@ class NearStopSessionTest {
     @AfterTest
     fun cancelScope() = scope.cancel()
 
-    private fun parkedBefore(phone: Phone, on: Boolean = true): NavigationSession {
-        val s = NavigationSession(road(stops), phone, scope, say = { null }, clock = { now }, autoNextStop = on).also { it.start() }
+    private fun parkedBefore(phone: Phone, on: Boolean = true, waitS: Int = 60): NavigationSession {
+        val s = NavigationSession(road(stops), phone, scope, say = { null }, clock = { now }, autoNextStop = on, nextStopWaitS = waitS).also { it.start() }
         (0..47).forEach { fix(phone, at(it * 100.0), 20.0) }
         return s
     }
@@ -76,6 +76,29 @@ class NearStopSessionTest {
         // The road is computed once, without the stop and the point before it.
         assertEquals(listOf(listOf<String?>("Peschici", "End")), p.asked)
         assertEquals("Peschici", s.navigator.nextStop?.stop?.name)
+    }
+
+    @Test
+    fun theWaitIsTheOneChosen() {
+        val p = Phone()
+        val s = parkedBefore(p, waitS = 120)
+        repeat(20) { fix(p, at(4_700.0), 0.0) }
+        assertEquals(120, s.nearStop?.seconds)
+        repeat(60) { fix(p, at(4_700.0), 0.0) }
+        assertNotNull(s.nearStop)
+        repeat(60) { fix(p, at(4_700.0), 0.0) }
+        assertEquals("Peschici", s.navigator.nextStop?.stop?.name)
+    }
+
+    @Test
+    fun theNewRoadKnowsWhatWasRiddenBefore() {
+        val p = Phone()
+        val s = parkedBefore(p)
+        repeat(20) { fix(p, at(4_700.0), 0.0) }
+        s.leaveNearStop()
+        val before = RouteLine(s.riddenBefore.points)
+        assertEquals(4_700.0, before.length, 20.0)
+        assertEquals(at(4_700.0).lat, before.points.last().lat, 0.0002)
     }
 
     @Test

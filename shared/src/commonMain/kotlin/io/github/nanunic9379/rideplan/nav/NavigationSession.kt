@@ -338,6 +338,8 @@ class NavigationSession(
     notBegun: Boolean = false,
     /** By a stop but not on its point, it counts as reached after a countdown (#1001). */
     private val autoNextStop: Boolean = false,
+    /** Seconds by a stop before going on to the next one. */
+    private val nextStopWaitS: Int = 60,
     /** Enough of the ride was ridden to call it begun (#988), see [BegunMeter]. Once per navigation. */
     private val onBegun: () -> Unit = {},
 ) {
@@ -363,7 +365,7 @@ class NavigationSession(
         private set
     private var alertJob: Job? = null
     private val begun = BegunMeter()
-    private val nearCountdown = NearStopCountdown()
+    private val nearCountdown = NearStopCountdown(nextStopWaitS * 1000L)
     /** The countdown by a stop (#1001); null when there is none. */
     var nearStop by mutableStateOf<NearStop?>(null)
         private set
@@ -371,6 +373,11 @@ class NavigationSession(
         private set
     var update by mutableStateOf<NavUpdate?>(null)
         private set
+    /** The road ridden before the current one was joined (#1003). */
+    internal var riddenBefore by mutableStateOf(RiddenBefore.NONE)
+        private set
+    /** The positions since the rider left the road. */
+    private val offRoad = mutableListOf<LatLon>()
     var muted by mutableStateOf(false)
     /** Every spoken line goes through here; its once-per-ride keys live as long as the session, re-routes included. */
     val voice = VoiceBus(
@@ -488,6 +495,8 @@ class NavigationSession(
         private set
     /** The planned route, on hold while a [detour] is followed. */
     private var held: Navigator? = null
+    /** Where the rider left it, in metres. */
+    private var heldAtM = 0.0
     private var detourJob: Job? = null
     /** Where the road of a detour to a rider was computed to, and when (fix time). */
     private var detourRoutedTo: LatLon? = null
@@ -617,8 +626,8 @@ class NavigationSession(
         val road = if (mark == null || u == null || !u.onRoute) null else mark.along - u.alongM
         val left = nearCountdown.update(clock(), mark?.stop?.point, distance, road, moving)
         // Said too: the phone may be in a pocket or behind another app.
-        if (nearStop == null && mark != null && left != null && left > 0) speak(Announcement.NearStop(mark))
-        nearStop = if (mark == null || left == null) null else NearStop(mark, distance, left, navigator.stopAfter(mark)?.stop?.name)
+        if (nearStop == null && mark != null && left != null && left > 0) speak(Announcement.NearStop(mark, nextStopWaitS))
+        nearStop = if (mark == null || left == null) null else NearStop(mark, distance, left, navigator.stopAfter(mark)?.stop?.name, nextStopWaitS)
         if (left == 0) leaveNearStop()
     }
 
@@ -693,6 +702,7 @@ class NavigationSession(
             limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
         }
         if (u.onRoute) rerouteFailed = false
+        if (u.onRoute) offRoad.clear() else if (offRoad.lastOrNull()?.let { distanceKm(it, fix.point) * 1000 > OFF_ROAD_STEP_M } != false) offRoad += fix.point
         if (begun.onUpdate(u.alongM.takeIf { u.onRoute && detour == null }, navigator.route.line.length)) onBegun()
         var finished = false
         // On the way to a rider (#407) their place is not the finish: reaching them brings the group route back.
@@ -1095,7 +1105,7 @@ class NavigationSession(
         detourJob = scope.launch {
             val fresh = routeDetour(fix, moved) ?: return@launch
             if (detour != moved) return@launch
-            navigator = Navigator(NavRoute(fresh))
+            follow(Navigator(NavRoute(fresh)))
             lastFix?.let(::onFix)
         }
     }
@@ -1120,10 +1130,13 @@ class NavigationSession(
                 publishNotice()
                 return@launch
             }
-            if (held == null) held = navigator
+            if (held == null) {
+                held = navigator
+                heldAtM = update?.alongM ?: 0.0
+            }
             detour = next
             rerouteFailed = false
-            navigator = Navigator(NavRoute(fresh))
+            follow(Navigator(NavRoute(fresh)))
             lastFix?.let(::onFix)
         }
     }
@@ -1164,7 +1177,14 @@ class NavigationSession(
         held = null
         detour = null
         detourRoutedTo = null
-        navigator = planned
+        follow(planned, heldAtM)
+    }
+
+    /** Guidance goes on along the road of [next], joined at its metre [atM]; the road ridden so far is kept for the map. */
+    private fun follow(next: Navigator, atM: Double = 0.0) {
+        riddenBefore = riddenBefore.then(navigator.route.line, update?.alongM ?: 0.0, offRoad, atM)
+        offRoad.clear()
+        navigator = next
     }
 
     /** [joinIfNone]: without a road to the beginning of a ride not begun, follow the ride's own road from here. */
@@ -1189,7 +1209,7 @@ class NavigationSession(
                 return@launch
             }
             rerouteFailed = false
-            navigator = Navigator(NavRoute(fresh))
+            follow(Navigator(NavRoute(fresh)))
             // On the way to the start nothing of the ride is ridden yet.
             val start = original.stops.firstOrNull()?.point
             begun.newRoad(if (d == null && to.size > 1 && to.first().point == start) navigator.route.stops.firstOrNull()?.along ?: 0.0 else 0.0)
@@ -1200,6 +1220,7 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
+        const val OFF_ROAD_STEP_M = 15.0
         /** Moving without a position for longer (a tunnel): the countdown by a stop waits. */
         const val NEAR_STOP_FIX_MS = 10_000L
         const val GUIDE_RETRY_MS = 10_000L

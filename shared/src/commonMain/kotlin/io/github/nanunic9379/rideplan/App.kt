@@ -70,6 +70,7 @@ import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.WelcomeScreen
 import io.github.nanunic9379.rideplan.personal.withTankLitres
 import io.github.nanunic9379.rideplan.personal.LocalUnits
+import io.github.nanunic9379.rideplan.profile.nextStopWait
 import io.github.nanunic9379.rideplan.resources.pin_fuel
 import io.github.nanunic9379.rideplan.resources.pin_charging
 import io.github.nanunic9379.rideplan.resources.pin_viewpoint
@@ -650,6 +651,7 @@ fun App(
                         breakReminderMinutes = settings?.breakReminderMinutes ?: 120,
                         autoRecenter = settings?.autoRecenter ?: true,
                         autoNextStop = settings?.autoNextStop ?: true,
+                        nextStopWaitS = settings?.nextStopWait ?: 60,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
                         ztlVehicle = store?.data?.bikeFor(ride).ztlVehicle,

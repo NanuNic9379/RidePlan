@@ -13,8 +13,10 @@ import kotlin.math.floor
  * does once it is the nearer one, as right after turning round.
  *
  * Building it looks at the whole ride once; [pieces] is then cheap.
+ *
+ * [before]: the road ridden before [line] was joined, as after a new road from where the rider is.
  */
-class RoadAhead(val line: RouteLine) {
+class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
     /** The samples that lie on a road used before, in order, and for each the samples of all the passes before it. */
     private val again: IntArray
     private val passes: Array<IntArray>
@@ -51,8 +53,13 @@ class RoadAhead(val line: RouteLine) {
     private fun findPasses(): Map<Int, IntArray> {
         val found = LinkedHashMap<Int, IntArray>()
         if (line.points.size < 2) return found
-        val n = floor(line.length / STEP_M).toInt() + 1
-        val points = line.samples(STEP_M, n)
+        // The road ridden before comes first in the list, its end at the metre where the line was joined.
+        val past = before?.takeIf { it.points.size >= 2 }?.let { RouteLine(it.points.asReversed()) }
+            ?.let { it.samples(STEP_M, floor(it.length / STEP_M).toInt() + 1).asReversed() }.orEmpty()
+        val joined = floor((before?.joinedAtM ?: 0.0) / STEP_M).toInt()
+        val points = past + line.samples(STEP_M, floor(line.length / STEP_M).toInt() + 1)
+        val n = points.size
+        fun metre(i: Int) = if (i < past.size) joined - (past.size - 1 - i) else i - past.size
         // Of the place nearest a pole, so that a cell is nowhere narrower.
         val kx = points.minOf { cos(it.lat * PI / 180) }.coerceAtLeast(0.1)
         fun row(p: LatLon) = floor(p.lat / CELL_DEG).toLong()
@@ -64,7 +71,7 @@ class RoadAhead(val line: RouteLine) {
         val run = ArrayList<Pair<Int, IntArray>>()
         fun endRun() {
             // A crossing is not the same road.
-            if (run.size >= MIN_SHARED) run.forEach { (i, p) -> found[i] = p }
+            if (run.size >= MIN_SHARED) run.forEach { (i, p) -> if (i >= past.size) found[metre(i)] = p }
             run.clear()
         }
         for (i in 0 until n) {
@@ -80,7 +87,7 @@ class RoadAhead(val line: RouteLine) {
             for (r in row(p) - 1..row(p) + 1) for (c in col(p) - 1..col(p) + 1) {
                 var j = last[key(r, c)] ?: -1
                 while (j >= 0) {
-                    if (distanceKm(points[j], p) * 1000 <= SAME_ROAD_M) (hits ?: ArrayList<Int>().also { hits = it }) += j
+                    if (distanceKm(points[j], p) * 1000 <= SAME_ROAD_M) (hits ?: ArrayList<Int>().also { hits = it }) += metre(j)
                     j = before[j]
                 }
             }
@@ -98,6 +105,21 @@ class RoadAhead(val line: RouteLine) {
         private const val MIN_SHARED = 3
         /** About 22 m: neighbouring cells hold everything within [SAME_ROAD_M]. */
         private const val CELL_DEG = 0.0002
+    }
+}
+
+/** The road ridden before the rider joined the current one at its metre [joinedAtM], oldest first. */
+class RiddenBefore(val points: List<LatLon>, val joinedAtM: Double) {
+    /** With the part of [line] ridden up to [toM] and then [offRoad], for the next road, joined at [joinedAtM] of it. */
+    fun then(line: RouteLine, toM: Double, offRoad: List<LatLon>, joinedAtM: Double): RiddenBefore {
+        val all = RouteLine(points + line.between(this.joinedAtM.coerceAtMost(toM), toM) + offRoad)
+        return RiddenBefore(all.between(all.length - KEEP_M, all.length), joinedAtM)
+    }
+
+    companion object {
+        val NONE = RiddenBefore(emptyList(), 0.0)
+        /** What was ridden earlier than this is not kept. */
+        const val KEEP_M = 100_000.0
     }
 }
 

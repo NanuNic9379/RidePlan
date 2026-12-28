@@ -43,7 +43,7 @@ fun NearStopCard(near: NearStop, onNotYet: () -> Unit, onGo: () -> Unit, modifie
                 // The seconds are for the eye: read aloud one by one they would cover the turns.
                 Box(Modifier.size(64.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        progress = { near.secondsLeft * 1000f / NearStopCountdown.COUNT_MS },
+                        progress = { near.secondsLeft.toFloat() / near.seconds },
                         modifier = Modifier.size(64.dp),
                         strokeWidth = 6.dp,
                         trackColor = MaterialTheme.colorScheme.outlineVariant,

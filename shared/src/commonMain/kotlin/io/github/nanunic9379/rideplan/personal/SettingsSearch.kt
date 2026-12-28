@@ -183,6 +183,8 @@ import io.github.nanunic9379.rideplan.resources.rides_filters_help
 import io.github.nanunic9379.rideplan.resources.settings_syn_rides_filters
 import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_data
+import io.github.nanunic9379.rideplan.resources.next_stop_wait_text
+import io.github.nanunic9379.rideplan.resources.next_stop_wait_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_next_stop
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_recenter
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_ride
@@ -372,6 +374,9 @@ object SettingEntries {
     val AutoNextStop = SettingEntry(
         "auto_next_stop", SettingsSection.RIDING, Res.string.auto_next_stop_title, Res.string.auto_next_stop_text, Res.string.settings_syn_auto_next_stop,
         toggle = switchOf({ it.autoNextStop }) { copy(autoNextStop = it) },
+    )
+    val NextStopWait = SettingEntry(
+        "next_stop_wait", SettingsSection.RIDING, Res.string.next_stop_wait_title, Res.string.next_stop_wait_text, Res.string.settings_syn_auto_next_stop,
     )
     val BatterySaver = SettingEntry("battery_saver", SettingsSection.RIDING, Res.string.battery_saver_title, Res.string.battery_saver_note, Res.string.settings_syn_battery_saver)
     val Pip = SettingEntry(
@@ -691,7 +696,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         // Riding
-        Emergency, BreakReminder, AutoRecenter, AutoNextStop, BatterySaver, RideDisplay, RideMaintenance, Hairpin, AverageSpeed, RoadReports, Voice, VoiceHeadset, VoiceOfflineModel, NowPlaying, NowPlayingReset,
+        Emergency, BreakReminder, AutoRecenter, AutoNextStop, NextStopWait, BatterySaver, RideDisplay, RideMaintenance, Hairpin, AverageSpeed, RoadReports, Voice, VoiceHeadset, VoiceOfflineModel, NowPlaying, NowPlayingReset,
         RoadReportsVoice, RoadReportData, RideLayouts, Pip,
         // Planning
         Loop, ShareMany, RiderPace, RideHints, RideHintsVoice, SheetRoads, Weather, Sunset, Cold, SuggestDays, DayByDay, SuggestFuelStops, CheapFuel, Prices, Toll,

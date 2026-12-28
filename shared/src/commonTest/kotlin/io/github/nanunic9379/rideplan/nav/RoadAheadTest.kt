@@ -71,6 +71,28 @@ class RoadAheadTest {
     }
 
     @Test
+    fun aNewRoadRemembersTheOneRiddenBefore() {
+        // Ridden from 0 to 5 km, then a new road: on to 6 km and back to the start.
+        val back = RouteLine((50..60).map { at(it * 100.0) } + (59 downTo 0).map { at(it * 100.0) })
+        assertTrue(RoadAhead(back).shows(0.0, 4_800.0))
+        val ridden = RiddenBefore.NONE.then(RouteLine((0..100).map { at(it * 100.0) }), 5_000.0, emptyList(), 0.0)
+        val road = RoadAhead(back, ridden)
+        assertFalse(road.shows(0.0, 4_800.0))
+        assertTrue(road.shows(0.0, 5_300.0))
+        assertFalse(road.shows(900.0, 4_800.0))
+        // After turning round the way back is to ride.
+        assertTrue(road.shows(1_100.0, 4_800.0))
+    }
+
+    @Test
+    fun onlyTheLastPartRiddenIsKept() {
+        val line = RouteLine((0..200).map { at(it * 1_000.0) })
+        assertEquals(100_000.0, RouteLine(RiddenBefore.NONE.then(line, 150_000.0, emptyList(), 0.0).points).length, 50.0)
+        // Joined at 140 km: the part before was not ridden.
+        assertEquals(10_000.0, RouteLine(RiddenBefore(emptyList(), 140_000.0).then(line, 150_000.0, emptyList(), 0.0).points).length, 50.0)
+    }
+
+    @Test
     fun theLegsOfAHairpinAreTwoRoads() {
         // Two legs 16 m apart.
         val road = RoadAhead(RouteLine((0..30).map { at(it * 20.0) } + (30 downTo 0).map { at(it * 20.0, 16.0) }))

@@ -4004,15 +4004,17 @@
     <string name="near_stop_not_yet">Non ancora</string>
     <string name="near_stop_go">Vai ora</string>
     <string name="auto_next_stop_title">Vai da solo alla tappa dopo</string>
-    <string name="auto_next_stop_text">Se ti fermi entro 500 m da una tappa, dopo 60 secondi il navigatore passa alla successiva.</string>
+    <string name="auto_next_stop_text">Se ti fermi entro 500 m da una tappa, parte un conto alla rovescia e poi il navigatore passa alla successiva.</string>
+    <string name="next_stop_wait_title">Attesa prima di passare oltre</string>
+    <string name="next_stop_wait_text">Quanto dura il conto alla rovescia vicino a una tappa.</string>
     <string name="settings_syn_auto_next_stop">tappa, raggiunta, salta, successiva, conto alla rovescia, vicino</string>
     <string name="stop_edit_stop_here">Mi fermo</string>
     <string name="stop_edit_ride_through">Ci passo</string>
     <string name="stop_edit_stop_here_hint">Ti porta fino al punto scelto.</string>
     <string name="stop_edit_ride_through_hint">La strada attraversa la zona o le gira intorno, senza sosta.</string>
     <string name="stop_edit_ride_through_point_hint">La strada passa da questo punto, senza sosta.</string>
-    <string name="whats_new_1575_near_stop">Ti sei fermato vicino a una tappa ma non proprio sul punto? Dopo 60 secondi il navigatore passa alla successiva. “Non ancora” lo trattiene. Si spegne in Impostazioni, In sella.</string>
+    <string name="whats_new_1575_near_stop">Ti sei fermato vicino a una tappa ma non proprio sul punto? Dopo un conto alla rovescia il navigatore passa alla successiva. “Non ancora” lo trattiene. Si spegne, o si scelgono i secondi, in Impostazioni, In sella.</string>
     <string name="whats_new_1575_stop_or_through">Tocca una tappa sulla mappa per scegliere “Mi fermo” o “Ci passo”.</string>
-    <string name="near_stop_say">%1$s è vicina. Tra un minuto si va alla prossima tappa.</string>
-    <string name="near_stop_say_unnamed">La tappa è vicina. Tra un minuto si va alla prossima.</string>
+    <string name="near_stop_say">%1$s è vicina. Tra %2$d secondi si va alla prossima tappa.</string>
+    <string name="near_stop_say_unnamed">La tappa è vicina. Tra %1$d secondi si va alla prossima.</string>
 </resources>
