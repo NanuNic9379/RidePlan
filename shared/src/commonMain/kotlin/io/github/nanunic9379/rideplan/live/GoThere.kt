@@ -19,7 +19,7 @@ object GoThere {
     fun shareGroup(switchOn: Boolean, info: MemberCardInfo): String? = info.groupId?.takeIf { switchOn && it.isNotBlank() }
 
     /**
-     * The id whose group a navigation shares with and shows on the map (#988): the group of "Go there",
+     * The id whose group a navigation shares with and shows on the map (#990): the group of "Go there",
      * else the ride the rider is taken to the start of ([approachTo]), else the ride itself, else the group
      * still being shared with after the last ride ([sharedNow]). Without any group, [savedId].
      */

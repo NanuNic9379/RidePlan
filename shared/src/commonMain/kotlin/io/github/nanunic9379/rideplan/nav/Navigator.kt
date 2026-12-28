@@ -202,7 +202,7 @@ class Navigator(
     val route: NavRoute,
     private val config: NavConfig = NavConfig(),
     /**
-     * The rider has not reached any stop of this ride yet (#987): a start next to its final stretch
+     * The rider has not reached any stop of this ride yet (#988): a start next to its final stretch
      * is a ride to begin, not one almost over. False for a road computed again on the way.
      */
     private val notBegun: Boolean = false,
@@ -377,7 +377,7 @@ class Navigator(
         along ?: lastFix?.let { route.line.snap(it.point) }?.along ?: 0.0
 
     /**
-     * Where a ride not begun yet is joined (#987) from [point], whose closest place on the line is
+     * Where a ride not begun yet is joined (#988) from [point], whose closest place on the line is
      * [nearest]. Null: at that place, as for a start beside the middle of the track.
      */
     private fun beginning(point: LatLon, nearest: Snap): Beginning? {
@@ -495,7 +495,7 @@ class Navigator(
     }
 
     companion object {
-        /** A start this close to the first stop is "around the start" (#987)... */
+        /** A start this close to the first stop is "around the start" (#988)... */
         const val NEAR_START_M = 5_000.0
 
         /** ...when the ride is at least this many times longer than the way to the first stop. */

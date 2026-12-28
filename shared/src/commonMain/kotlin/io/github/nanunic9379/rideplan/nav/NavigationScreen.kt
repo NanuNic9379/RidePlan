@@ -422,7 +422,7 @@ fun NavigationScreen(
     dayByDay: Boolean = true,
     /** The rider arrived at the end of day [DayDone.day]: the ride remembers it as done. */
     onDayDone: ((Int) -> Unit)? = null,
-    /** No stop of this ride was reached yet (#987), see [Navigator]. Read when navigation starts. */
+    /** No stop of this ride was reached yet (#988), see [Navigator]. Read when navigation starts. */
     notBegun: Boolean = true,
     /** A stop was reached; true at the finish. */
     onStopReached: (Boolean) -> Unit = {},

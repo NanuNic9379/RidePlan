@@ -334,7 +334,7 @@ class NavigationSession(
     private val shareId: String? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
-    /** No stop of the ride was reached before this navigation (#987), see [Navigator]. */
+    /** No stop of the ride was reached before this navigation (#988), see [Navigator]. */
     notBegun: Boolean = true,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */

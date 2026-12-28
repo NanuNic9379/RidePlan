@@ -415,7 +415,7 @@ class NavigatorTest {
 
     @Test
     fun aRideNotBegunStartedByItsFinishLeadsToItsStart() {
-        // The first stop in town was removed (#987): the ride starts 30 km away and ends here.
+        // The first stop in town was removed (#988): the ride starts 30 km away and ends here.
         val shape = (0..300).map { at(30_000.0 - it * 100) }
         val ride = routedRide(shape, listOf(Stop("Mount", at(30_000.0)), Stop("Coast", at(15_000.0)), Stop("Town", at(0.0))), maneuvers = emptyList())
         val nav = Navigator(NavRoute(ride), notBegun = true)
@@ -434,7 +434,7 @@ class NavigatorTest {
 
     @Test
     fun theReportedLoopLeadsToItsFirstStopHoweverManyTownStopsAreRemoved() {
-        // Barletta - Gargano - Barletta (#987), town centres, straight lines between them.
+        // Barletta - Gargano - Barletta (#988), town centres, straight lines between them.
         val start = Stop("Coast road", LatLon(41.330, 16.258))
         val mount = Stop("Monte Sant'Angelo", LatLon(41.705, 15.961))
         val vieste = Stop("Vieste", LatLon(41.882, 16.171))
