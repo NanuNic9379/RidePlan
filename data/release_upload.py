@@ -70,7 +70,12 @@ def is_fatal(text):
     return bool(FATAL.search(text)) or ("HTTP 422" in text and "already_exists" not in text)
 
 
-def call(args, run=gh, sleep=time.sleep, attempts=ATTEMPTS, log=print):
+def note(*args, **kwargs):
+    """Prints to stderr: the stdout of the callers may be captured as data (#986)."""
+    print(*args, file=sys.stderr, **kwargs)
+
+
+def call(args, run=gh, sleep=time.sleep, attempts=ATTEMPTS, log=note):
     """Run `gh args`; retry what can pass; returns the CompletedProcess or exits after the last attempt."""
     for attempt in range(attempts):
         r = run(*args)
@@ -80,7 +85,7 @@ def call(args, run=gh, sleep=time.sleep, attempts=ATTEMPTS, log=print):
         if attempt == attempts - 1 or is_fatal(text):
             sys.exit(f"gh {' '.join(args[:3])} failed: {text.strip()[:500]}")
         pause = wait_seconds(attempt, text)
-        log(f"  attempt {attempt + 1}/{attempts} failed ({text.strip()[:160]}); waiting {pause} s", flush=True)
+        log(f"  attempt {attempt + 1}/{attempts} failed ({' '.join(text.split())[:160]}); waiting {pause} s", flush=True)
         sleep(pause)
 
 

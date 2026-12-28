@@ -2,6 +2,8 @@
 
   python3 -m unittest discover -s data
 """
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -85,6 +87,16 @@ class UploadTest(unittest.TestCase):
         for over in ({"digest": "sha256:" + "0" * 64}, {"digest": None}, {"state": "starter"}, {"size": 99}):
             gh = FakeGh(assets=[self.asset(a, **over)])
             self.assertEqual((1, 0), self.run_upload(gh, [a]), over)
+
+    def test_retry_notes_stay_out_of_stdout(self):
+        """routing_areas.py plan prints data a workflow captures: a note on stdout broke it (#986)."""
+        answers = [subprocess.CompletedProcess([], 1, '{\n  "message": "x"\n}', "HTTP 504"),
+                   subprocess.CompletedProcess([], 0, "ok", "")]
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            release_upload.call(["api", "x"], run=lambda *a: answers.pop(0), sleep=lambda s: None)
+        self.assertEqual("", out.getvalue())
+        self.assertEqual(1, err.getvalue().count("\n"))
 
     def test_rate_limit_waits_and_retries(self):
         a = self.file("a.zip")
