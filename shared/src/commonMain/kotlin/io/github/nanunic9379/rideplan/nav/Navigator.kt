@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.ride.stopTags
+import io.github.nanunic9379.rideplan.ride.StopTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -368,6 +370,9 @@ class Navigator(
 
     /** Where to rejoin the track from [point] (#108): the nearest point ahead of where it was left. */
     fun rejoinFrom(point: LatLon): Rejoin? = TrackGuide.rejoin(route.line, point, along)
+
+    /** What [mark] is called: its number in the ride, or its letter when it is a fuel stop (#987). */
+    fun tagOf(mark: StopMark): StopTag = stopTags(route.ride.stops).getOrNull(mark.index) ?: StopTag(mark.index + 1, null)
 
     /** [remainingStops] with [station] added where it falls along the road, [stationM] from the start (#109). */
     fun remainingStopsWith(station: Stop, stationM: Double): List<Stop> {

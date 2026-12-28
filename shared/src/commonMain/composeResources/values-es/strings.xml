@@ -196,6 +196,7 @@
     <string name="stat_longest">Ruta más larga</string>
     <string name="detail_stop_start">Salida</string>
     <string name="detail_stop_n">Parada %1$d</string>
+    <string name="fuel_stop_n">Parada de combustible %1$s</string>
     <string name="detail_stop_finish">Llegada</string>
     <string name="detail_stop_from_start">%1$s desde la salida</string>
     <string name="unit_km">km</string>

@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.ride.stopTags
 import io.github.nanunic9379.rideplan.resources.open_link_label
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.clickable
@@ -174,7 +175,7 @@ internal fun heightText(m: Double): String =
 
 @Composable
 internal fun stopName(ride: Ride, index: Int): String =
-    ride.stops.getOrNull(index)?.name?.substringBefore(',')?.takeIf { it.isNotBlank() } ?: stopRole(index, ride.stops.size)
+    ride.stops.getOrNull(index)?.name?.substringBefore(',')?.takeIf { it.isNotBlank() } ?: stopRole(index, stopTags(ride.stops))
 
 /** Millimetres with one decimal at most, no locale: "0", "1.2". */
 private fun mmText(mm: Double): String {

@@ -336,6 +336,7 @@ object RideSheet {
         val avoided = ride.avoid.filterNot { a -> a.area.any { p -> zones.any { it.contains(p) } } }
         labels.avoiding?.let { line -> avoided.forEach { sb.append(line(it.name ?: labels.unnamedRoad)).append('\n') } }
         sb.append('\n')
+        val tags = stopTags(ride.stops)
         ride.stops.forEachIndexed { i, stop ->
             val row = table.rows[i]
             val plan = stop.plan
@@ -347,12 +348,12 @@ object RideSheet {
                 stop.name != null -> stop.name.substringBefore(',').trim()
                 i == 0 -> labels.start
                 i == ride.stops.lastIndex -> labels.finish
-                else -> labels.stop(i + 1)
+                else -> tags[i].number?.let(labels.stop)
             }
             val time = row.arrival?.let { (if (row.estimated) labels.approx else "") + labels.clock(it) }
             sb.append(time ?: "--:--").append("  ")
             plan?.purpose?.let { sb.append(labels.purpose(it)).append(" · ") }
-            sb.append(place)
+            sb.append(place ?: tags[i].text)
             if (plan != null && plan.pauseMinutes > 0 && i != ride.stops.lastIndex) sb.append(" (").append(labels.pause(plan.pauseMinutes)).append(')')
             if (row.late) sb.append(" ").append(labels.late)
             sb.append('\n')

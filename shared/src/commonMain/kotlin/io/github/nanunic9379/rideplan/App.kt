@@ -1086,7 +1086,7 @@ private fun MapScreen(
             dismissed = planDismissed,
             enabled = planSettings?.suggestFuelStops == true && planStations.isNotEmpty(),
             reserveZoneKm = io.github.nanunic9379.rideplan.route.FuelModel.reserveKm(cheapBike),
-        )
+        ).lettered(ride.stops)
     }
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
     // After a route update (#159): the old road in grey and a banner, until hidden.

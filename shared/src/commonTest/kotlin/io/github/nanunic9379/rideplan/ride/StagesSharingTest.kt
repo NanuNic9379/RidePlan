@@ -194,7 +194,7 @@ class StagesSharingTest {
     fun noDayEndsForADayTrip() {
         val plain = trip.copy(dayCap = null, stops = stops.map { it.copy(overnight = false) })
         assertTrue(dayEnds(plain).isEmpty())
-        assertEquals(EMPTY_FEATURES, dayEndsJson(dayEnds(plain)))
+        assertEquals(EMPTY_FEATURES, dayEndsJson(dayEnds(plain).map { "Day ${it.first}" to it.second }))
         // A cap the trip never reaches: one day, no marker.
         assertTrue(dayEnds(trip.copy(dayCap = DayCap(DayCap.Unit.KM, 1000.0), stops = stops.map { it.copy(overnight = false) })).isEmpty())
     }
@@ -214,9 +214,9 @@ class StagesSharingTest {
 
     @Test
     fun dayEndsJsonShape() {
-        val json = dayEndsJson(listOf(2 to LatLon(40.5, 16.25)))
+        val json = dayEndsJson(listOf("Day 2" to LatLon(40.5, 16.25)))
         assertEquals(
-            """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"day":"2"},"geometry":{"type":"Point","coordinates":[16.25,40.5]}}]}""",
+            """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"day":"Day 2"},"geometry":{"type":"Point","coordinates":[16.25,40.5]}}]}""",
             json,
         )
     }

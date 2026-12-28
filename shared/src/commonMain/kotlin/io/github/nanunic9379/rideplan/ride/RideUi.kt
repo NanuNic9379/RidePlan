@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.ride
 
+import org.maplibre.compose.expressions.dsl.not
+import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.expressions.dsl.eq
 import io.github.nanunic9379.rideplan.personal.TourChapter
 import io.github.nanunic9379.rideplan.personal.TourTarget
 import io.github.nanunic9379.rideplan.personal.tourTarget
@@ -658,18 +661,29 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
     LineLayer(id = "ride-alt", source = others, color = const(Color(0xFF6B7280)), width = const(3.dp))
     val roadGeoJson = remember(ride.track, ride.straightLines) { roadJson(ride) }
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadGeoJson))
-    val stopsJson = remember(ride.stops) { numberedPointsJson(ride.stops.map { it.point }) }
+    val stopsJson = remember(ride.stops) { stopsJson(ride.stops) }
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(stopsJson))
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
+    val isFuel = feature["f"] eq const("1")
     CircleLayer(
         id = "ride-stops",
         source = stops,
+        filter = !isFuel,
         color = const(StopFill),
-        radius = const(10.dp),
+        radius = const(12.dp),
         strokeColor = const(StopStroke),
         strokeWidth = const(2.5.dp),
+    )
+    // A fuel stop is a square with a letter (#987), as in the plan that suggested it.
+    SymbolLayer(
+        id = "ride-stops-fuel",
+        source = stops,
+        filter = isFuel,
+        iconImage = image(FuelSignPainter, size = FuelSignPainter.Size),
+        iconAllowOverlap = const(true),
+        iconIgnorePlacement = const(true),
     )
     // Each stop carries its number in the ride (#300), as in the stop list and the toolbar.
     SymbolLayer(
@@ -678,7 +692,7 @@ fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
         textField = format(span(feature["n"].asString())),
         // A font of the map style: it is in the saved offline map too.
         textFont = const(listOf("Noto Sans Regular")),
-        textSize = const(11.sp),
+        textSize = const(13.sp),
         textColor = const(StopStroke),
         textAllowOverlap = const(true),
         textIgnorePlacement = const(true),
@@ -1369,10 +1383,11 @@ internal fun lineJson(points: List<LatLon>): String =
 internal fun linesJson(lines: List<List<LatLon>>): String =
     lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it) }
 
-/** Like [pointsJson], with the 1-based position of each point as the "n" property. */
-internal fun numberedPointsJson(points: List<LatLon>): String =
-    points.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, p) ->
-        """{"type":"Feature","properties":{"n":"${i + 1}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+/** Like [pointsJson], with the [StopTag] of each stop as the "n" property and "f" = "1" for a fuel stop. */
+internal fun stopsJson(stops: List<Stop>): String =
+    stops.zip(stopTags(stops)).joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (stop, tag) ->
+        val p = stop.point
+        """{"type":"Feature","properties":{"n":"${tag.text}","f":"${if (tag.letter != null) 1 else 0}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     }
 
 internal fun pointsJson(points: List<LatLon>): String =

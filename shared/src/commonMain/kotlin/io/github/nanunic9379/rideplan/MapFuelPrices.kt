@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan
 
+import org.maplibre.compose.expressions.dsl.image
+import io.github.nanunic9379.rideplan.ride.FuelSignPainter
+import io.github.nanunic9379.rideplan.ride.FuelLetterInk
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -134,28 +137,20 @@ internal fun plannedStopsJson(stops: List<io.github.nanunic9379.rideplan.route.F
     }
 }
 
-private val LetterFill = Color(0xFFFFD27A)
-private val LetterInk = Color(0xFF241A12)
-
-/** The planned fuel stops on the route preview: an amber marker with its letter. A tap gives the slot to [onTap]. */
+/** The planned fuel stops on the route preview: the amber square with its letter, the same sign a fuel stop of the ride has. A tap gives the slot to [onTap]. */
 @Composable
 internal fun PlannedFuelLayers(json: String, onTap: (Int) -> Unit) {
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
-    CircleLayer(
-        id = "planned-fuel-markers",
-        source = source,
-        color = const(LetterFill),
-        radius = const(13.dp),
-        strokeColor = const(LetterInk),
-        strokeWidth = const(2.dp),
-    )
     SymbolLayer(
         id = "planned-fuel-letters",
         source = source,
+        iconImage = image(FuelSignPainter, size = FuelSignPainter.Size),
+        iconAllowOverlap = const(true),
+        iconIgnorePlacement = const(true),
         textField = format(span(feature["l"].asString())),
         textFont = const(listOf("Noto Sans Regular")),
         textSize = const(14.sp),
-        textColor = const(LetterInk),
+        textColor = const(FuelLetterInk),
         textAllowOverlap = const(true),
         textIgnorePlacement = const(true),
         hitPadding = 10.dp,

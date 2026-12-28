@@ -195,6 +195,7 @@
     <string name="stat_longest">Längste Tour</string>
     <string name="detail_stop_start">Start</string>
     <string name="detail_stop_n">Halt %1$d</string>
+    <string name="fuel_stop_n">Tankstopp %1$s</string>
     <string name="detail_stop_finish">Ziel</string>
     <string name="detail_stop_from_start">%1$s ab Start</string>
     <string name="unit_km">km</string>

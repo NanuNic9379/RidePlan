@@ -1,0 +1,41 @@
+package io.github.nanunic9379.rideplan.ride
+
+import androidx.compose.runtime.Composable
+import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.detail_stop_n
+import io.github.nanunic9379.rideplan.resources.fuel_stop_n
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * What a stop is called on the map and in the lists (#987): a [number] for a place the rider chose, a [letter] for a
+ * fuel stop. Fuel stops are not counted in the numbers. Exactly one of the two is set.
+ */
+data class StopTag(val number: Int?, val letter: Char?) {
+    val text: String get() = letter?.toString() ?: number.toString()
+}
+
+/** A stop only to fill up. The start and the finish of a ride keep their number whatever is done there: see [stopTags]. */
+val Stop.isFuel: Boolean get() = plan?.purpose == StopPlan.Purpose.FUEL
+
+object StopTags {
+    /** The letter of the fuel stop at [position] (0 = first): A to Z, then again from A. */
+    fun letter(position: Int): Char = 'A' + position % 26
+
+    /** The tags of a ride of which [fuel] says, stop by stop, whether it is a fuel stop. */
+    fun of(fuel: List<Boolean>): List<StopTag> {
+        var numbers = 0
+        var letters = 0
+        return fuel.mapIndexed { i, f ->
+            if (f && i != 0 && i != fuel.lastIndex) StopTag(null, letter(letters++)) else StopTag(++numbers, null)
+        }
+    }
+}
+
+/** The tag of each stop, in ride order. */
+fun stopTags(stops: List<Stop>): List<StopTag> = StopTags.of(stops.map { it.isFuel })
+
+/** "Stop 3" or "Fuel stop A". */
+@Composable
+internal fun stopTagText(tag: StopTag): String =
+    if (tag.letter != null) stringResource(Res.string.fuel_stop_n, tag.letter.toString())
+    else stringResource(Res.string.detail_stop_n, tag.number ?: 0)

@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -203,6 +204,6 @@ fun Ride.withRefuelStop(at: StationOnRide): Ride {
     if (stops.any { distanceKm(it.point, at.station.point) < 0.03 }) return this
     val kms = FuelAlong.stopKms(line, stops.map { it.point }, lengthKm)
     val index = (1 until stops.lastIndex).count { kms[it] <= at.km } + 1
-    val fresh = stops.toMutableList().also { it.add(index, Stop(at.station.label, at.station.point, Stop.Kind.STOP)) }
+    val fresh = stops.toMutableList().also { it.add(index, Stop(at.station.label, at.station.point, Stop.Kind.STOP, plan = StopPlan(StopPlan.Purpose.FUEL))) }
     return copy(stops = fresh).unrouted()
 }

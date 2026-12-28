@@ -196,6 +196,7 @@
     <string name="stat_longest">Longest ride</string>
     <string name="detail_stop_start">Start</string>
     <string name="detail_stop_n">Stop %1$d</string>
+    <string name="fuel_stop_n">Fuel stop %1$s</string>
     <string name="detail_stop_finish">Finish</string>
     <string name="detail_stop_from_start">%1$s from start</string>
     <string name="unit_km">km</string>

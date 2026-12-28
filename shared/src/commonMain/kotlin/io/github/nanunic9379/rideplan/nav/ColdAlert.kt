@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.ride.stopTags
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,7 @@ internal fun ColdBanner(
 
 @Composable
 private fun coldLine(ride: Ride, hint: ColdAhead.Hint): String {
-    val name = ride.stops.getOrNull(hint.stop)?.name?.substringBefore(',')?.takeIf { it.isNotBlank() } ?: stopRole(hint.stop, ride.stops.size)
+    val name = ride.stops.getOrNull(hint.stop)?.name?.substringBefore(',')?.takeIf { it.isNotBlank() } ?: stopRole(hint.stop, stopTags(ride.stops))
     return stringResource(Res.string.nav_cold_line, temperatureShort(hint.tempC), name, distanceText(hint.km))
 }
 

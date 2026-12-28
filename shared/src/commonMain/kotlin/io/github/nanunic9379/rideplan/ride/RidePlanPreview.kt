@@ -67,7 +67,7 @@ fun RidePlanSheetPreview() {
     }
 }
 
-private fun place(name: String?, km: Double, index: Int? = null) = PlanPlace(name, km, index)
+private fun place(name: String?, km: Double, index: Int? = null) = PlanPlace(name, km, index, index?.let { StopTag(it + 1, null) })
 
 private fun exampleDay(day: Int, from: PlanPlace, to: PlanPlace, startKm: Double, endKm: Double, seconds: Double, arrive: Int, sunset: Int, reason: DayEndReason?, moves: List<DayMoves.Candidate> = emptyList()) =
     PlanDay(day, from, to, startKm, endKm, seconds, 9 * 60, arrive, sunset, reason == null, reason, moves)

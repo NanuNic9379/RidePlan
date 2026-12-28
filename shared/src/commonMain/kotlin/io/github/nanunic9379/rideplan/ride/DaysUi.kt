@@ -48,7 +48,6 @@ import io.github.nanunic9379.rideplan.resources.days_overnights
 import io.github.nanunic9379.rideplan.resources.days_overnights_hint
 import io.github.nanunic9379.rideplan.resources.days_share_all
 import io.github.nanunic9379.rideplan.resources.days_title
-import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
@@ -203,10 +202,11 @@ private fun CapPicker(cap: DayCap, enabled: Boolean, onChange: (DayCap) -> Unit)
 private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Unit) {
     val items = ride.stops.withIndex().filter { (i, s) -> i != 0 && i != ride.stops.lastIndex && (s.name != null || s.overnight) }
     if (items.isEmpty()) return
+    val tags = stopTags(ride.stops)
     Text(stringResource(Res.string.days_overnights), style = MaterialTheme.typography.labelLarge)
     Text(stringResource(Res.string.days_overnights_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     MultiChoiceGrid(
-        items.map { (i, s) -> s.name?.substringBefore(',')?.take(28) ?: stringResource(Res.string.detail_stop_n, i + 1) },
+        items.map { (i, s) -> s.name?.substringBefore(',')?.take(28) ?: stopTagText(tags[i]) },
         selected = { items[it].value.overnight },
         columns = 2,
         enabled = enabled,
@@ -221,11 +221,12 @@ private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Uni
 @Composable
 private fun DayRow(ride: Ride, day: Stage, fallbackName: String, share: ((List<Pair<String, String>>) -> Unit)?, zones: List<PrivateZone>, identity: ShareIdentity?) {
     val dayName = stringResource(Res.string.day_title, day.day)
+    val tags = remember(ride.stops) { stopTags(ride.stops) }
     val from = day.stops.first().name?.substringBefore(',')
-        ?: day.startStop?.let { stringResource(Res.string.detail_stop_n, it + 1) }
+        ?: day.startStop?.let(tags::getOrNull)?.let { stopTagText(it) }
         ?: stringResource(Res.string.day_on_road, distanceText(day.startKm))
     val to = day.stops.last().name?.substringBefore(',')
-        ?: day.endStop?.let { stringResource(Res.string.detail_stop_n, it + 1) }
+        ?: day.endStop?.let(tags::getOrNull)?.let { stopTagText(it) }
         ?: stringResource(Res.string.day_on_road, distanceText(day.endKm))
     val figures = listOf(dayName, distanceText(day.km), stringResource(Res.string.day_time_estimate, durationText(day.seconds)))
     Row(Modifier.fillMaxWidth().heightIn(min = Touch.Min), verticalAlignment = Alignment.CenterVertically) {

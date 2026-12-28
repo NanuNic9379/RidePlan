@@ -196,6 +196,7 @@
     <string name="stat_longest">Plus longue balade</string>
     <string name="detail_stop_start">Départ</string>
     <string name="detail_stop_n">Étape %1$d</string>
+    <string name="fuel_stop_n">Plein %1$s</string>
     <string name="detail_stop_finish">Arrivée</string>
     <string name="detail_stop_from_start">%1$s depuis le départ</string>
     <string name="unit_km">km</string>

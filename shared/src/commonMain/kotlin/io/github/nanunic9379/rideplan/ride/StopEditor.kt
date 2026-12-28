@@ -118,12 +118,13 @@ fun MapOverlayScope.StopHandles(
 ) {
     val move by rememberUpdatedState(onMove)
     val select by rememberUpdatedState(onSelect)
+    val tags = remember(stops) { stopTags(stops) }
     stops.forEachIndexed { i, stop ->
         key(i, stop.point) {
             var drag by remember { mutableStateOf(Offset.Zero) }
             var dragging by remember { mutableStateOf(false) }
             val position = Position(longitude = stop.point.lon, latitude = stop.point.lat)
-            val label = stringResource(Res.string.stop_edit_title, i + 1, stops.size)
+            val label = stopTitle(tags, i)
             Box(
                 Modifier
                     .placedAt(position, Alignment.Center)
@@ -195,6 +196,13 @@ fun MapOverlayScope.StopHandles(
     }
 }
 
+/** "Stop 2 of 4", the fuel stops not counted, or "Fuel stop A" (#987). */
+@Composable
+private fun stopTitle(tags: List<StopTag>, index: Int): String {
+    val number = tags[index].number ?: return stopTagText(tags[index])
+    return stringResource(Res.string.stop_edit_title, number, tags.count { it.number != null })
+}
+
 /** What to do with the selected stop: move it earlier or later in the ride, or remove it. */
 @Composable
 fun StopToolbar(
@@ -214,7 +222,7 @@ fun StopToolbar(
     val stop = ride.stops.getOrNull(index) ?: return
     Card(modifier.widthIn(max = 360.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(Res.string.stop_edit_title, index + 1, ride.stops.size), style = MaterialTheme.typography.titleSmall)
+            Text(stopTitle(remember(ride.stops) { stopTags(ride.stops) }, index), style = MaterialTheme.typography.titleSmall)
             stop.name?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             if (onStopHere != null && ride.canRideThrough(index)) {
                 val stops = stop.kind == Stop.Kind.STOP
