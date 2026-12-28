@@ -189,7 +189,7 @@ fun PlanTopBar(
         val query = placeQuery.trim()
         // Only the offline index runs by itself: the online search waits for a tap.
         if (!canSearchOffline || query.isBlank() || query == lastSearchedQuery) return@LaunchedEffect
-        delay(1_000)
+        delay(400)
         if (query != placeQuery.trim() || query == lastSearchedQuery) return@LaunchedEffect
         lookUp(query, PlaceSource.OFFLINE)
     }
