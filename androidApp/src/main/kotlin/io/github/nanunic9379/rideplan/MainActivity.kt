@@ -1958,7 +1958,7 @@ class MainActivity : ComponentActivity() {
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:
             // one more local computation, on a long ride as slow as the first, so the road is shown
-            // before it (#991). If it fails it does not matter: the ride stays valid.
+            // before it (#989). If it fails it does not matter: the ride stays valid.
             val fast = RidingMode.FAST.options.forBike(bike)
             if (options == fast) return
             val base = withContext(Dispatchers.Default) {
