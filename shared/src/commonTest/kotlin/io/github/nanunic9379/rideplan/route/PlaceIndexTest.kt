@@ -233,4 +233,21 @@ class PlaceIndexTest {
         assertTrue(found.hits.isEmpty())
         assertTrue(found.indexed)
     }
+
+    /** The quick test on the whole line says the same as folding each name. */
+    @Test
+    fun aLineIsKeptWhenOneOfItsNamesHasTheWord() {
+        val names = listOf("Gänserndorf", "Straße|Strasse", "L'Aquila|L’Aquila", "Reggio nell'Emilia", "İzmir", "Aabenraa", "Ærø", "Sankt Pölten", "Αθήνα", "Bari|Stoccolma")
+        val words = listOf("ganserndorf", "se", "strasse", "laquila", "aquila", "nellemilia", "izmir", "abe", "aabe", "aero", "polten", "αθήνα", "αθ", "stoccolma", "baristoccolma", "town", "46")
+        for (name in names) for (word in words) {
+            assertEquals(
+                name.split('|').any { PlaceIndex.fold(it).contains(word) },
+                PlaceIndex.Mention(word).isIn("46.1\t10.2\ttown\t\t$name"),
+                "$word in $name",
+            )
+        }
+        assertEquals("izmir", PlaceIndex.fold("İzmir"))
+        assertEquals(PlaceIndex.fold("Βόλος"), PlaceIndex.fold("ΒΌΛΟΣ"))
+        assertTrue(!PlaceIndex.Mention("bormio").isIn("broken line bormio"))
+    }
 }
