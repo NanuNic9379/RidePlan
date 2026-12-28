@@ -121,12 +121,11 @@ object ValhallaTrackCheck {
     /** The legal match of one piece: the ways it used and the part of the track it covers. */
     data class Legal(val fromM: Double, val toM: Double, val ways: Set<Long>)
 
-    fun parseOpen(json: String, offsetM: Double): List<Edge> {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val along = along(root.getValue("shape").jsonPrimitive.content)
-        val edges = root["edges"] as? JsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.jsonObject
+    fun parseOpen(json: String, offsetM: Double): List<Edge> = parseOpen(WalkAnswer(json), offsetM)
+
+    internal fun parseOpen(answer: WalkAnswer, offsetM: Double): List<Edge> {
+        val along = answer.along
+        return answer.edges.mapNotNull { edge ->
             val begin = edge["begin_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
             val end = edge["end_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
             if (begin !in along.indices || end !in along.indices || end <= begin) return@mapNotNull null

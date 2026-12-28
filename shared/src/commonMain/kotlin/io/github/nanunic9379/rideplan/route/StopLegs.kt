@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.route
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.DRAW_TOLERANCE_M
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.ride.simplifyLine
 import kotlin.math.roundToInt
 
@@ -20,7 +21,16 @@ object StopLegs {
      */
     fun minutesOn(seconds: Double): Int = (seconds / 60 / STEP_MIN).roundToInt().coerceAtLeast(0) * STEP_MIN
 
-    private const val STEP_MIN = 15
+    const val STEP_MIN = 15
+
+    /** Leaving this many steps earlier or later is as good, while a road is only being tried. */
+    const val NEAR_STEPS = 3
+
+    /** Whether [road] begins at [point], and not on the road next to it. */
+    fun startsAt(road: ValhallaRoute.Result, point: LatLon): Boolean =
+        road.shape.firstOrNull()?.let { distanceKm(it, point) * 1000 <= SAME_PLACE_M } == true
+
+    private const val SAME_PLACE_M = 3.0
 
     /** The road of the whole ride from the one of each leg. */
     fun join(parts: List<ValhallaRoute.Result>, legs: List<IntRange>): ValhallaRoute.Result =
@@ -82,21 +92,29 @@ class RoadCache<K : Any>(private val maxPoints: Int = 400_000) {
 }
 
 /**
- * The road found so far while a ride is being routed (#989): the pieces in ride order. A piece found again (a junction
- * between two areas was moved) takes the place of the old one and of all those after it. Simplified for the map here, once, off the main thread.
+ * The road found so far while a ride is being routed (#989): the pieces in ride order, however they come, as the areas
+ * are routed at the same time. A piece found again (a junction between two areas was moved) takes the place of the old
+ * one. Simplified for the map here, once, off the main thread. Not thread-safe.
  */
 class RoadSoFar(private val show: (List<List<LatLon>>) -> Unit) {
-    private val pieces = ArrayList<Pair<Int, List<LatLon>>>()
+    private class Piece(val road: List<LatLon>, val drawn: List<LatLon>)
+
+    private val pieces = HashMap<Pair<Int, Int>, Piece>()
+
+    private companion object {
+        /** Two pieces this near are drawn as one road. */
+        const val JOINED_KM = 0.1
+    }
 
     /** The leg [leg] of the part of the ride in the area [area] is [shape]. */
     fun found(area: Int, leg: Int, shape: List<LatLon>) {
-        val at = area * MAX_LEGS + leg
-        while (pieces.isNotEmpty() && pieces.last().first >= at) pieces.removeAt(pieces.lastIndex)
-        pieces += at to simplifyLine(shape, DRAW_TOLERANCE_M)
-        show(pieces.map { it.second })
-    }
-
-    private companion object {
-        const val MAX_LEGS = 100_000
+        val at = area to leg
+        val old = pieces[at]
+        if (old?.road == shape) return
+        pieces[at] = Piece(shape, simplifyLine(shape, DRAW_TOLERANCE_M))
+        // The junction moved: the road of the next area still starts from the old place, until it is found again.
+        val next = area + 1 to 0
+        if (old != null && area to leg + 1 !in pieces && pieces[next]?.let { distanceKm(it.road.first(), shape.last()) > JOINED_KM } == true) pieces.remove(next)
+        show(pieces.entries.sortedWith(compareBy({ it.key.first }, { it.key.second })).map { it.value.drawn })
     }
 }

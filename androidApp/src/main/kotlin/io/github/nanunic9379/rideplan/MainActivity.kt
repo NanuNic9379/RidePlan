@@ -1951,7 +1951,8 @@ class MainActivity : ComponentActivity() {
         val bike = store.data.bikeFor(ride)
         // The ban applies where a crossed country forbids the bike (#148): first the countries of
         // the stops, then, if the road wandered into another one, the countries of the road.
-        var options = asked.forBike(bike, MotorwayCountries.of(ride.stops.map { it.point }))
+        // Looked for only for such a bike: on a long ride it takes a second or more.
+        var options = if (bike?.avoidsMotorways != true) asked else asked.forBike(bike, MotorwayCountries.of(ride.stops.map { it.point }))
         // Restricted zones (#287): the engine does not read ZTL hours, so the app routes again with the zones that matter excluded.
         var avoidUsed = ride.avoid
         val zones = if (asked.avoidZtl) withContext(Dispatchers.IO) { router.roadNotes(fetch = false)?.ztl.orEmpty() } else emptyList()

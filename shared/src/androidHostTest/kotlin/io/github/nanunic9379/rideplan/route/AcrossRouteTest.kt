@@ -289,6 +289,35 @@ class AcrossRouteTest {
         assertEquals(chosen, again.legs.first().after)
     }
 
+    /** The same ride again (#989): the junctions found the first time are used as they are, even the least bad of a bad lot. */
+    @Test
+    fun settledJunctionsAreNotLookedForAgain() {
+        val legs = legsTo(lisbon)
+        val ride = listOf(bari, lisbon)
+        val all = legs.indices.filter { legs[it].after != null }.flatMap { k -> alternativesAfter(legs, k, legs[k].after!!) + legs[k].after!! }
+        val first = run(legs, lisbon, Coast(all))
+        val coast = Coast(all)
+        val settled = legs.indices.filter { legs[it].after != null }.associateWith { first.legs[it].after!! }
+        val again = AcrossRoute.route(legs, areas, settled = settled) { _, leg ->
+            val stops = leg.points(ride)
+            coast.route(leg, stops.first(), stops.last())
+        }
+        assertEquals(legs.size, coast.asked.size)
+        assertEquals(first.legs.map { it.after }, again.legs.map { it.after })
+    }
+
+    /** A ferry between two stops is the rider's way: the junction further on is not to blame. */
+    @Test
+    fun onlyAFerryNextToTheJunctionCounts() {
+        fun m(type: Int) = Maneuver(type, "", 0, 0)
+        val part = listOf(m(1), m(28), m(29), m(4), m(1), m(4), m(1), m(28), m(29), m(4))
+        assertTrue(AcrossRoute.usesFerry(AcrossRoute.afterJunction(part)))
+        assertTrue(AcrossRoute.usesFerry(AcrossRoute.beforeJunction(part)))
+        val middle = listOf(m(1), m(4), m(1), m(28), m(29), m(4), m(1), m(4))
+        assertTrue(!AcrossRoute.usesFerry(AcrossRoute.afterJunction(middle)))
+        assertTrue(!AcrossRoute.usesFerry(AcrossRoute.beforeJunction(middle)))
+    }
+
     @Test
     fun aLegThatFailsAfterASettledMovedJunctionStartsAtThatJunctionNotAtTheFirstOne() {
         val legs = legsTo(lisbon)

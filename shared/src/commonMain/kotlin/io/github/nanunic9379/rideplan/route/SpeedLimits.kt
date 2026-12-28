@@ -99,26 +99,28 @@ object ValhallaSpeedLimits {
     fun <T> walk(
         shape: List<LatLon>,
         engine: (String) -> String,
-        requestFor: (List<LatLon>) -> String = ::request,
+        requestFor: (List<LatLon>) -> String = { request(it) },
+        /** Runs the pieces, in any order or at the same time; back when all are done. Reading an answer takes longer than the engine. */
+        together: (List<() -> Unit>) -> Unit = { all -> all.forEach { it() } },
         read: (String, Double) -> T,
     ): List<T> {
         if (shape.size < 2) return emptyList()
         val along = DoubleArray(shape.size)
         for (i in 1 until shape.size) along[i] = along[i - 1] + distanceKm(shape[i - 1], shape[i]) * 1000
-        val out = ArrayList<T>()
-        fun walk(range: IntRange, splits: Int) {
+        fun walk(range: IntRange, splits: Int, out: MutableList<T>) {
             val piece = runCatching { read(engine(requestFor(shape.subList(range.first, range.last + 1))), along[range.first]) }
             when {
                 piece.isSuccess -> out += piece.getOrThrow()
                 splits > 0 && range.last - range.first >= MIN_SPLIT_POINTS -> {
                     val mid = (range.first + range.last) / 2
-                    walk(range.first..mid, splits - 1)
-                    walk(mid..range.last, splits - 1)
+                    walk(range.first..mid, splits - 1, out)
+                    walk(mid..range.last, splits - 1, out)
                 }
             }
         }
-        pieces(along).forEach { walk(it, SPLITS) }
-        return out
+        val found = pieces(along).map { it to ArrayList<T>() }
+        together(found.map { (range, out) -> { walk(range, SPLITS, out) } })
+        return found.flatMap { it.second }
     }
 
     /**
@@ -139,7 +141,7 @@ object ValhallaSpeedLimits {
     }
 
     /** The request for one piece: the exact road already computed, walked edge by edge. */
-    fun request(points: List<LatLon>): String = buildJsonObject {
+    fun request(points: List<LatLon>, bans: Boolean = true): String = buildJsonObject {
         put("encoded_polyline", Polyline.encode(points, 6))
         put("shape_match", "edge_walk")
         put("costing", "motorcycle")
@@ -147,12 +149,12 @@ object ValhallaSpeedLimits {
         put("shape_format", "polyline6")
         put("filters", buildJsonObject {
             put("attributes", buildJsonArray {
-                listOf(
+                listOfNotNull(
                     "edge.speed_limit", "edge.begin_shape_index", "edge.end_shape_index", "shape",
                     // Unpaved stretches (#9), read by ValhallaRoadSurface from the same walk.
                     "edge.surface", "edge.unpaved",
                     // The roads to check for a bike under 150 cc (#77), read by ValhallaMotorroads.
-                    "edge.way_id", "edge.road_class", "edge.names",
+                    "edge.way_id".takeIf { bans }, "edge.road_class".takeIf { bans }, "edge.names".takeIf { bans },
                     // Toll stretches (#404), read by ValhallaRoadToll from the same walk.
                     "edge.toll",
                 )
@@ -167,14 +169,11 @@ object ValhallaSpeedLimits {
      * matched shape in the response; [offsetM] is where the piece starts on the whole route.
      * A missing `speed_limit` (no `maxspeed` tag) and "unlimited" give no stretch.
      */
-    fun parse(json: String, offsetM: Double): List<SpeedLimit> {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val shape = Polyline.decode(root.getValue("shape").jsonPrimitive.content, 6)
-        val along = DoubleArray(shape.size)
-        for (i in 1 until shape.size) along[i] = along[i - 1] + distanceKm(shape[i - 1], shape[i]) * 1000
-        val edges = root["edges"] as? JsonArray ?: return emptyList()
-        return edges.mapNotNull { e ->
-            val edge = e.jsonObject
+    fun parse(json: String, offsetM: Double): List<SpeedLimit> = parse(WalkAnswer(json), offsetM)
+
+    internal fun parse(answer: WalkAnswer, offsetM: Double): List<SpeedLimit> {
+        val along = answer.along
+        return answer.edges.mapNotNull { edge ->
             val kmh = edge["speed_limit"]?.jsonPrimitive?.intOrNull?.takeIf { it in 1..MAX_KMH } ?: return@mapNotNull null
             val begin = edge["begin_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
             val end = edge["end_shape_index"]?.jsonPrimitive?.intOrNull ?: return@mapNotNull null
