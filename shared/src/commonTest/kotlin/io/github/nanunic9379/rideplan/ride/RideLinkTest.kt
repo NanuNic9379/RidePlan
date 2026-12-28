@@ -71,6 +71,49 @@ class RideLinkTest {
         assertNull(back.name)
     }
 
+    /** One pass for all the tolerances (#1019) keeps the points that a pass for each of them kept. */
+    @Test
+    fun simplifiedInOnePassAsInMany() {
+        val random = kotlin.random.Random(7)
+        repeat(20) { n ->
+            var lat = 41.0; var lon = 16.0; var heading = 0.0
+            val road = List(300 + n * 150) {
+                heading += random.nextDouble(-0.6, 0.6)
+                lat += 0.0004 * kotlin.math.cos(heading); lon += 0.0004 * sin(heading)
+                LatLon(lat, lon)
+            }
+            for (balanced in listOf(false, true)) {
+                var tolerance = 0.005
+                var expected = passFor(road, tolerance, balanced)
+                while (expected.size > 40) { tolerance *= 1.5; expected = passFor(road, tolerance, balanced) }
+                assertEquals(expected, RideLink.simplify(road, 40, 5.0, balanced))
+            }
+        }
+    }
+
+    /** Douglas-Peucker with one tolerance, written the plain way. */
+    private fun passFor(road: List<LatLon>, tolKm: Double, balanced: Boolean): List<LatLon> {
+        fun offset(p: LatLon, a: LatLon, b: LatLon): Double {
+            val k = 111.32; val c = kotlin.math.cos(a.lat * kotlin.math.PI / 180)
+            val bx = (b.lon - a.lon) * k * c; val by = (b.lat - a.lat) * k
+            val px = (p.lon - a.lon) * k * c; val py = (p.lat - a.lat) * k
+            val len2 = bx * bx + by * by
+            val t = if (len2 == 0.0) 0.0 else ((px * bx + py * by) / len2).coerceIn(0.0, 1.0)
+            return kotlin.math.sqrt((px - t * bx) * (px - t * bx) + (py - t * by) * (py - t * by))
+        }
+        val keep = mutableSetOf(0, road.lastIndex)
+        fun split(a: Int, b: Int) {
+            val worst = (a + 1 until b).maxByOrNull { offset(road[it], road[a], road[b]) } ?: return
+            if (offset(road[worst], road[a], road[b]) <= tolKm) return
+            val quarter = (b - a) / 4
+            val cuts = if (balanced && (worst - a < quarter || b - worst < quarter)) setOf(worst, a + (b - a) / 2).sorted() else listOf(worst)
+            keep += cuts
+            (listOf(a) + cuts + b).zipWithNext { from, to -> split(from, to) }
+        }
+        split(0, road.lastIndex)
+        return keep.sorted().map { road[it] }
+    }
+
     @Test
     fun brokenLink() {
         assertFailsWith<ImportException> { RideLink.decode(RideLink.PREFIX + "abc") }
