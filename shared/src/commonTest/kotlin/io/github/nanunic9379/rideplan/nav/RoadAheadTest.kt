@@ -117,6 +117,15 @@ class RoadAheadTest {
     }
 
     @Test
+    fun noHoleWhereTheReturnLeavesTheRoad() {
+        // 2 km north and on to the north-east; the way back turns off at 1 km, at a narrow angle, to the north-west.
+        val out = (0..40).map { at(it * 50.0) }
+        val back = (39 downTo 20).map { at(it * 50.0) } + (1..20).map { at(1_000.0 - it * 45.0, -it * 20.0) }
+        val road = RoadAhead(RouteLine(out + back))
+        for (m in 1..15) assertTrue(road.shows(300.0, 1_000.0 - m * 9.0, -m * 4.0), "$m")
+    }
+
+    @Test
     fun aLoopHasNoReturn() {
         val loop = RouteLine((0..50).map { at(it * 100.0) } + (0..50).map { at(5_000.0, it * 100.0) } + (50 downTo 0).map { at(it * 100.0, 5_000.0) })
         assertTrue(RoadAhead(loop).returns(0.0, loop.length).isEmpty())

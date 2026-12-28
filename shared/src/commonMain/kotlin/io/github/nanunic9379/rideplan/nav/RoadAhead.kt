@@ -45,7 +45,7 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         while (k < again.size) {
             val here = again[k] * STEP_M
             if (here - STEP_M / 2 >= end) break
-            if (hidden(k, riderFromM, riderToM)) {
+            if (behind(k, riderFromM, riderToM) || later(k, riderToM) && awayFromForks(k, riderToM)) {
                 line.between(start, minOf(here - STEP_M / 2, end)).let { if (it.size >= 2) out += it }
                 start = maxOf(start, here + STEP_M / 2)
             }
@@ -55,10 +55,19 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         return out
     }
 
-    /** The [k]th sample of [again] was ridden more recently than it will be ridden again, or is ridden before: that pass is drawn. */
-    private fun hidden(k: Int, riderFromM: Double, riderToM: Double): Boolean {
+    /** The [k]th sample of [again] was ridden more recently than it will be ridden again. */
+    private fun behind(k: Int, riderFromM: Double, riderToM: Double): Boolean {
         val here = again[k] * STEP_M
-        return here > riderToM && passes[k].any { val p = it * STEP_M; p >= riderToM || p + here > 2 * riderFromM }
+        return here > riderToM && passes[k].any { it * STEP_M < riderToM && it * STEP_M + here > 2 * riderFromM }
+    }
+
+    /** Another pass of the [k]th sample of [again] is still to ride before it: that one is on the road, this one beside it. */
+    private fun later(k: Int, riderToM: Double): Boolean =
+        again[k] * STEP_M > riderToM && passes[k].any { it * STEP_M >= riderToM }
+
+    /** Where two passes part the later one is drawn from a little before, or a hole shows at the fork. */
+    private fun awayFromForks(k: Int, riderToM: Double): Boolean = intArrayOf(k - FORK, k + FORK).all {
+        it in again.indices && again[it] - again[k] == it - k && later(it, riderToM)
     }
 
     /**
@@ -80,7 +89,7 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
             val i = usedLater[k++]
             // Not drawn on the road itself: behind the rider, or a return of its own.
             val before = again.binarySearch(i)
-            if (before >= 0 && hidden(before, riderFromM, riderToM)) continue
+            if (before >= 0 && (behind(before, riderFromM, riderToM) || later(before, riderToM))) continue
             if (first >= 0 && i - last > JOIN) close()
             if (first < 0) first = i
             last = i
@@ -142,6 +151,8 @@ class RoadAhead(val line: RouteLine, val before: RiddenBefore? = null) {
         private const val SAME_ROAD_M = 12.0
         private const val APART = 2
         private const val MIN_SHARED = 3
+        /** Samples at each end of a shared stretch: two roads that part slowly are [SAME_ROAD_M] apart only after a while. */
+        private const val FORK = 2
         /** A shorter hole, in samples, is where the two passes were sampled at different points. */
         private const val JOIN = 3
         /** About 22 m: neighbouring cells hold everything within [SAME_ROAD_M]. */
