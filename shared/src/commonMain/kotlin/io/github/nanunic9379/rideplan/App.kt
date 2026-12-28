@@ -1116,7 +1116,7 @@ private fun MapScreen(
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
         if (ride != null) {
             io.github.nanunic9379.rideplan.ride.MapSignText {
-                RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty()) {
+                RideLayers(ride, oldRouteView?.takeIf { it.showOld }?.oldShape.orEmpty(), if (rides.route == RouteState.Computing) rides.roadSoFar else emptyList()) {
                     if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
                 }
             }

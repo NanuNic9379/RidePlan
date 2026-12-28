@@ -225,7 +225,11 @@ object ValhallaRoute {
     const val DEPARTURE_TIME = "09:00"
 
     /** Valhalla `date_time.value` of [day] (days since 1970-01-01): "2026-12-24T09:00". */
-    fun dateTime(day: Int): String = io.github.nanunic9379.rideplan.ride.RideDate.iso(day) + "T" + DEPARTURE_TIME
+    fun dateTime(day: Int, minutesOn: Int = 0): String {
+        val minutes = DEPARTURE_TIME.substringBefore(':').toInt() * 60 + DEPARTURE_TIME.substringAfter(':').toInt() + minutesOn
+        val hour = minutes / 60
+        return io.github.nanunic9379.rideplan.ride.RideDate.iso(day + hour / 24) + "T" + (hour % 24).toString().padStart(2, '0') + ":" + (minutes % 60).toString().padStart(2, '0')
+    }
 
     /** `top_speed` of the moped profile (20 to 120, default 45): what a bike under 150 cc really does (#77). */
     const val MOPED_TOP_SPEED_KMH = 110
@@ -253,6 +257,8 @@ object ValhallaRoute {
         highwayBias: Double? = null,
         /** The ride day (#150, [Ride.date]): with [RouteOptions.byRideDate] it becomes Valhalla `date_time`. */
         day: Int? = null,
+        /** With [day]: minutes of riding before the first of [stops] ([StopLegs.minutesOn]). */
+        minutesOn: Int = 0,
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
@@ -278,7 +284,7 @@ object ValhallaRoute {
             // Depart at (type 1) that local time of the first stop: weekday-dependent restrictions apply.
             put("date_time", buildJsonObject {
                 put("type", 1)
-                put("value", dateTime(day))
+                put("value", dateTime(day, minutesOn))
             })
         }
         if (alternatives > 0 && stops.size == 2) put("alternates", alternatives.coerceIn(1, 3))
@@ -455,15 +461,15 @@ object FastestRoute {
 
     /**
      * The route to ride among [candidates] (the first one is the engine's default route): the
-     * quickest, except that among routes estimated about as quick (within [TIE_S] or [TIE_SHARE]
+     * quickest, except that among routes estimated about as quick (within [tieS] or [TIE_SHARE]
      * of the quickest, whichever is larger) the shortest wins, so a detour is not taken to
      * save a few seconds. With [withAlternatives] every other different route is kept as an
      * alternative, quickest first, at most [maxAlternatives]; without, none are.
      */
-    fun pick(candidates: List<ValhallaRoute.Result>, withAlternatives: Boolean, maxAlternatives: Int = 2): ValhallaRoute.Result {
+    fun pick(candidates: List<ValhallaRoute.Result>, withAlternatives: Boolean, maxAlternatives: Int = 2, tieS: Double = TIE_S): ValhallaRoute.Result {
         require(candidates.isNotEmpty())
         val quickest = candidates.minOf { it.seconds }
-        val tie = maxOf(TIE_S, quickest * TIE_SHARE)
+        val tie = maxOf(tieS, quickest * TIE_SHARE)
         // minWith keeps the first of equals: the engine's default when nothing is shorter.
         val best = candidates.filter { it.seconds <= quickest + tie }
             .minWith(compareBy<ValhallaRoute.Result>({ it.km }, { it.seconds }))

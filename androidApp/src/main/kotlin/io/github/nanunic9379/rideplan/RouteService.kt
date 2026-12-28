@@ -39,7 +39,13 @@ import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
+import io.github.nanunic9379.rideplan.route.EnginePool
+import io.github.nanunic9379.rideplan.route.LegKey
+import io.github.nanunic9379.rideplan.route.RoadCache
+import io.github.nanunic9379.rideplan.route.WalkKey
 import io.github.nanunic9379.rideplan.route.LongRoute
+import io.github.nanunic9379.rideplan.route.RoadSoFar
+import io.github.nanunic9379.rideplan.route.StopLegs
 import io.github.nanunic9379.rideplan.route.StopWindows
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RoadNotes
@@ -143,8 +149,9 @@ class RouteService(context: Context) {
     /** Areas whose place index was already looked for in this run of the app (#90). */
     private val placesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
-    /** When the world file was last looked for (#90): at most every 10 minutes, so offline typing does not wait on the network each time. */
-    private val worldTriedAt = java.util.concurrent.atomic.AtomicLong(0)
+    /** When the world file (#90) and the missing area indexes may be looked for again. */
+    @Volatile private var worldNextTry = 0L
+    @Volatile private var placesNextTry = 0L
 
     /** Areas whose road notes were already fetched in this run of the app. */
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -197,8 +204,44 @@ class RouteService(context: Context) {
         RoutingMemory.cacheBytes(if (manager != null) memory.totalMem else 0L, manager?.isLowRamDevice == true)
     }
 
-    private var engine: Valhalla? = null
-    private var engineData: String? = null
+    /** The engines in use, one for each area of the ride: none is closed while a road is being calculated (#989). */
+    private val engines by lazy { EnginePool<Valhalla>(tileCacheBytes) { it.close() } }
+
+    /** Writes the engines' configuration: one for all of them, as its first use takes most of the time of opening an engine. */
+    private val configs by lazy { ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir)) }
+
+    /**
+     * Gets ready what every engine needs (#989), before a road is asked for or while its data is being fetched:
+     * the library, more than 100 MB, and the writer of the configuration.
+     */
+    fun prepareEngine() {
+        runCatching {
+            System.loadLibrary("valhalla-wrapper")
+            synchronized(this) { if (engines.ids.isEmpty()) configs.writeConfig(ValhallaConfigFactory.usingTilesDir(dir.absolutePath)) }
+        }
+    }
+
+    /**
+     * Opens the engines for the stops chosen so far ([points]), so that the road does not wait for them (#989). With no
+     * stop yet, or no road data there, only [prepareEngine] is done. Gives way to a calculation.
+     */
+    fun warmUp(points: List<LatLon>, deferDetails: Boolean, cancelled: () -> Boolean) {
+        prepareEngine()
+        runCatching {
+            if (points.isEmpty()) return
+            val data = localData(points, strict = false, deferDetails = deferDetails) ?: return
+            val each = if (data is RoutingData.Across) data.parts.map { it.data } else listOf(data)
+            gate.run(RoutePriority.PLANNING, cancelled) {
+                synchronized(this) {
+                    engines.prepare(dataIds(data))
+                    each.forEach { checkpoint(RoutePriority.PLANNING, cancelled); engineFor(it) }
+                }
+            }
+        }
+    }
+
+    private fun dataIds(data: RoutingData): Set<String> =
+        if (data is RoutingData.Across) data.parts.mapTo(LinkedHashSet()) { it.data.dataId } else setOf(data.dataId)
 
     /** The areas with cells on the phone. */
     fun localAreas(compatibleOnly: Boolean = false): List<LocalArea> = areaIds().mapNotNull { id ->
@@ -494,6 +537,8 @@ class RouteService(context: Context) {
         } finally {
             installing -= plan.packs.map { PackRef(plan.area, it.id) }.toSet()
             staging.deleteRecursively()
+            // A ride routed while the packs were arriving did not have all of their roads.
+            closeEngine()
         }
     }
 
@@ -734,94 +779,138 @@ class RouteService(context: Context) {
     /**
      * The place index of one area (#90), checked with the SHA-256 of the manifest. Never fatal:
      * without it the search says the area has no offline places and offers the online search.
+     * False when the network gave no answer: worth another try.
      */
-    private fun downloadPlaces(area: AreaFiles, base: String, listed: PlaceIndexFile) {
-        placesTried += area.id
+    private fun downloadPlaces(area: AreaFiles, base: String, listed: PlaceIndexFile): Boolean {
         val part = File(area.root, PlaceIndex.FILE + ".part")
         try {
             area.root.mkdirs()
             val bytes = get(base + listed.file).use { RouteStream.readCapped(it, PlaceIndex.MAX_BYTES) }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            if (!listed.accepts(bytes.size.toLong(), sha)) return
+            if (!listed.accepts(bytes.size.toLong(), sha)) return true
             val first = GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() }
-            if (!PlaceIndex.readable(first)) return
-            part.writeBytes(bytes)
-            area.places.delete()
-            part.renameTo(area.places)
+            if (!PlaceIndex.readable(first)) return true
+            // A road data download may fetch the same list at the same time.
+            synchronized(placesTried) {
+                part.writeBytes(bytes)
+                part.renameTo(area.places)
+            }
+        } catch (e: NotFound) {
+            // Not published for this area: the old file (if any) stays.
         } catch (e: IOException) {
-            // Not published for this area, or no network: the old file (if any) stays.
+            return false
         } finally {
             part.delete()
         }
+        return true
     }
 
     /**
      * The world place index (#90): downloaded when the phone has none or the published one changed
-     * (world.json names its size and SHA-256), once per app run, never fatal: without it, or
-     * with a file that does not match, the old copy (if any) stays.
+     * (world.json names its size and SHA-256), never fatal: without it, or
+     * with a file that does not match, the old copy (if any) stays. False when the network gave no answer.
      */
-    private fun downloadWorldPlaces() {
+    private fun downloadWorldPlaces(): Boolean {
         try {
-            val listed = PlaceIndexFile.world(get(PlaceIndex.WORLD_URL + PlaceIndex.WORLD_MANIFEST).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()) ?: return
-            if (worldPlaces.isFile && runCatching { worldSha.readText().trim() }.getOrNull() == listed.sha256) return
+            val listed = PlaceIndexFile.world(get(PlaceIndex.WORLD_URL + PlaceIndex.WORLD_MANIFEST).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()) ?: return true
+            if (worldPlaces.isFile && runCatching { worldSha.readText().trim() }.getOrNull() == listed.sha256) return true
             val bytes = get(PlaceIndex.WORLD_URL + listed.file).use { RouteStream.readCapped(it, PlaceIndex.WORLD_MAX_BYTES) }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            if (!listed.accepts(bytes.size.toLong(), sha)) return
-            if (!PlaceIndex.readable(GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() })) return
+            if (!listed.accepts(bytes.size.toLong(), sha)) return true
+            if (!PlaceIndex.readable(GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() })) return true
             val part = File(dir, PlaceIndex.WORLD_FILE + ".part")
             try {
                 part.writeBytes(bytes)
-                worldPlaces.delete()
                 if (part.renameTo(worldPlaces)) worldSha.writeText(sha)
             } finally {
                 part.delete()
             }
+        } catch (e: NotFound) {
+            // Not published yet: the old copy (if any) stays.
         } catch (e: IOException) {
-            // Not published yet, or no network: the old copy (if any) stays.
+            return false
+        }
+        return true
+    }
+
+    /** A look for place lists is going on: never two at a time. */
+    private val placesRefreshing = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Starts fetching, in the background, the place indexes the phone does not have and a newer world file (#90): once
+     * per app run each, the world file again after 10 minutes; without an answer from the network, again after a few
+     * seconds. Called when the planning opens and at every search, so nothing waits for it.
+     */
+    fun refreshPlaces() {
+        val now = System.currentTimeMillis()
+        val world = now >= worldNextTry
+        val releases = areas().associate { it.id to it.release }
+        val missing = if (now < placesNextTry) emptyList() else localAreas().mapNotNull { local ->
+            val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else null
+            if (files(local.id).places.isFile || local.id in placesTried || release == null || !RoutingAreas.RELEASE.matches(release)) null
+            else local to releaseUrl(release)
+        }
+        if (!world && missing.isEmpty() || !placesRefreshing.compareAndSet(false, true)) return
+        kotlin.concurrent.thread(isDaemon = true, name = "places") {
+            try {
+                if (world) worldNextTry = System.currentTimeMillis() + if (downloadWorldPlaces()) WORLD_RETRY_MS else NO_ANSWER_RETRY_MS
+                for ((local, base) in missing) {
+                    val answered = try {
+                        // The local manifest may predate #90: the published one says where the index is.
+                        val listed = local.cells?.places ?: manifest(base).places
+                        listed == null || downloadPlaces(files(local.id), base, listed)
+                    } catch (e: NotFound) {
+                        true
+                    } catch (e: IOException) {
+                        false
+                    } catch (e: IllegalArgumentException) {
+                        true // a manifest this version cannot read
+                    }
+                    if (answered) placesTried += local.id else placesNextTry = System.currentTimeMillis() + NO_ANSWER_RETRY_MS
+                }
+            } catch (e: Exception) {
+                // Never fatal: the lists on the phone stay.
+            } finally {
+                placesRefreshing.set(false)
+            }
         }
     }
 
     /**
      * Places named like [query] in the place index of every area on the phone and then in the
-     * world file (#90), offline, nearest to [near] first among equal matches. With [fetch], an
-     * area with road data but no index yet (data downloaded before #90) looks for one in its
-     * Release, and the world file is downloaded or refreshed, once per app run each (the world file again after 10 minutes if it could not be read).
+     * world file (#90), offline, nearest to [near] first among equal matches. With [fetch] missing lists are
+     * looked for meanwhile ([refreshPlaces]); they are waited for only on a phone with no world file yet, for a
+     * moment when the areas know the place and longer when they do not. [isActive]: false when the rider typed on.
      */
-    fun searchPlaces(query: String, near: LatLon?, fetch: Boolean): OfflinePlaces {
-        val releases = areas().associate { it.id to it.release }
-        val files = ArrayList<File>()
-        for (local in localAreas()) {
-            val area = files(local.id)
-            val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else null
-            if (fetch && !area.places.isFile && local.id !in placesTried && release != null && RoutingAreas.RELEASE.matches(release)) {
-                placesTried += local.id
-                val base = releaseUrl(release)
-                // The local manifest may predate #90: the published one says where the index is.
-                val listed = local.cells?.places ?: runCatching { manifest(base).places }.getOrNull()
-                listed?.let { downloadPlaces(area, base, it) }
+    fun searchPlaces(query: String, near: LatLon?, fetch: Boolean, isActive: () -> Boolean = { true }): OfflinePlaces {
+        if (fetch) refreshPlaces()
+        val local = placesIn(localAreas().map { files(it.id).places }, query, near, isActive)
+        if (fetch && !worldPlaces.isFile) {
+            val until = System.currentTimeMillis() + if (local.any { it.isNotEmpty() }) SHORT_WAIT_MS else LONG_WAIT_MS
+            while (placesRefreshing.get() && !worldPlaces.isFile && System.currentTimeMillis() < until) {
+                if (!isActive()) throw CancellationException("search cancelled")
+                Thread.sleep(100)
             }
-            if (area.places.isFile) files += area.places
         }
-        val now = System.currentTimeMillis()
-        val last = worldTriedAt.get()
-        if (fetch && now - last > WORLD_RETRY_MS && worldTriedAt.compareAndSet(last, now)) downloadWorldPlaces()
-        if (worldPlaces.isFile) files += worldPlaces
-        val found = ArrayList<List<PlaceIndex.Hit>>()
-        var indexed = false
-        // The areas first, then the world file (the last one in the list): each place once.
-        for (file in files) {
-            val hits = try {
-                GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { PlaceIndex.search(it, query, near) }
-            } catch (e: IOException) {
-                continue
-            } catch (e: IllegalArgumentException) {
-                continue // a format this version cannot read: as if there were none
-            }
-            indexed = true
-            found += hits
-        }
-        return OfflinePlaces(PlaceIndex.merge(found).map { it.toResult() }, indexed)
+        val all = local + placesIn(listOf(worldPlaces), query, near, isActive)
+        return OfflinePlaces(PlaceIndex.merge(all).map { it.toResult() }, indexed = all.isNotEmpty())
     }
+
+    /** What each of [files] that is there and can be read has for [query]. */
+    private fun placesIn(files: List<File>, query: String, near: LatLon?, isActive: () -> Boolean): List<List<PlaceIndex.Hit>> =
+        files.filter { it.isFile }.mapNotNull { file ->
+            try {
+                GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { lines ->
+                    var n = 0
+                    // The rider typed on: this search is no longer wanted.
+                    PlaceIndex.search(lines.onEach { if (n++ % 4096 == 0 && !isActive()) throw CancellationException("search cancelled") }, query, near)
+                }
+            } catch (e: IOException) {
+                null
+            } catch (e: IllegalArgumentException) {
+                null // a format this version cannot read: as if there were none
+            }
+        }
 
     /**
      * The town next to each of [points] (#612), offline from the place indexes already on the
@@ -924,6 +1013,8 @@ class RouteService(context: Context) {
         alternatives: Boolean = false,
         priority: RoutePriority = RoutePriority.PLANNING,
         cancelled: () -> Boolean = { false },
+        /** Told the road found so far, each time another leg is ready (#989). */
+        onRoad: ((List<List<LatLon>>) -> Unit)? = null,
     ): ValhallaRoute.Result {
         // A planning computation steps aside for a waiting reroute and starts again after it:
         // same result, only later. The engine itself cannot be interrupted, so cancellation and
@@ -931,7 +1022,7 @@ class RouteService(context: Context) {
         while (true) {
             try {
                 return gate.run(priority, cancelled) {
-                    synchronized(this) { routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled) }
+                    synchronized(this) { engines.prepare(dataIds(data)); routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar)) }
                 }
             } catch (_: RoutePreempted) {
                 Thread.yield()
@@ -976,13 +1067,15 @@ class RouteService(context: Context) {
         priority: RoutePriority,
         cancelled: () -> Boolean,
         trial: Boolean = false,
+        soFar: RoadSoFar? = null,
+        /** Which of the areas the ride crosses this is, for [soFar]. */
+        area: Int = 0,
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
-            // uses cheap trial routings (the shape and the ferries); the legs are then finished from the last
-            // one back, so that the engine of the area the search ended in is still the one open.
+            // uses cheap trial routings (the shape and the ferries); the legs are then finished.
             val legs = data.parts.map { it.leg }
             val across = AcrossRoute.route(
                 legs, areas(), junctionHints.toMap(),
@@ -991,14 +1084,14 @@ class RouteService(context: Context) {
                     when {
                         // Nothing more to ask of the engine: the trial routing is the route.
                         !instructions && !fast -> found.copy(maneuvers = emptyList())
-                        // The trial is the default routing: only the road walk is added, no second routing.
-                        !fast -> withRoads(found, engineFor(data.parts[index].data), options, priority, cancelled)
+                        // The trial is the default routing: only the road walk is added.
+                        !fast -> walked(found, data.parts[index].data, options, priority, cancelled)
                         else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
                     }
                 },
             ) { index, leg ->
                 logLeg(index, leg, data.parts[index].data)
-                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true)
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true, soFar = soFar, area = index)
             }
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
@@ -1007,58 +1100,106 @@ class RouteService(context: Context) {
         }
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
-        val result = try {
-            // More stops than the engine takes in one request (#631): routed window by window.
-            StopWindows.compute(ride.stops) { windowStops, isFirst -> LongRoute.compute(
-                stops = windowStops,
-                isDistanceLimit = { error ->
-                    error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
-                },
-                startHeading = startHeading.takeIf { isFirst },
-                isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
-            ) { stops, heading ->
-                val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
-                fun leg(highwayBias: Double?): ValhallaRoute.Result {
-                    checkpoint(priority, cancelled)
-                    val response = try {
-                        valhalla.routeRaw(
-                            ValhallaRoute.request(
-                                stops, options, language, heading, ride.avoid.map { it.area },
-                                alternatives = if (withAlternatives) 2 else 0,
-                                highwayBias = highwayBias,
-                                day = ride.date,
-                            ),
-                        )
-                    } catch (e: ValhallaException) {
-                        // 44x: no route; 17x: stop far from any road or in an unconnected area.
-                        val message = e.message.orEmpty()
-                        logLegFailure(data, stops, message)
-                        if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
-                            throw RouteException(RouteError.NO_ROUTE, message)
-                        }
-                        throw e
-                    }
-                    return try {
-                        ValhallaRoute.parse(response)
-                    } catch (e: Exception) {
-                        throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
-                    }
-                }
-                val default = leg(null)
-                if (trial || !FastestRoute.applies(stops, options)) return@compute default
-                // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
-                val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
-                    try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
-                }
-                FastestRoute.pick(listOf(default) + extra, withAlternatives)
-            } }
+        val legs = StopLegs.of(ride.stops)
+        // Each area leaves at the time of the start: a ride across areas takes days, and nobody rides through the night.
+        var ridden = 0.0
+        val parts = try {
+            legs.mapIndexed { i, leg ->
+                val legStops = ride.stops.subList(leg.first, leg.last + 1)
+                val key = LegKey(
+                    data.dataId, legStops.map { it.point }, legStops.map { it.kind }, options, language, ride.avoid.map { it.area },
+                    day = ride.date.takeIf { options.byRideDate },
+                    minutesOn = if (ride.date != null && options.byRideDate) StopLegs.minutesOn(ridden) else 0,
+                    heading = startHeading.takeIf { i == 0 },
+                    alternatives = alternatives && instructions && ride.stops.size == 2,
+                    fastest = if (!trial && FastestRoute.applies(legStops, options)) legs.size else 0,
+                )
+                val road = legCache.get(key) ?: routeLeg(key, legStops, ride, valhalla, data, priority, cancelled).also { legCache.put(key, it) }
+                ridden += road.seconds
+                soFar?.found(area, i, road.shape)
+                road
+            }
         } catch (e: ValhallaException) {
             throw RouteException(RouteError.ENGINE, e.message.orEmpty().take(120))
         }
-        // Speed limits (#31): only for the route that is ridden, once per computation. Any
-        // failure only leaves the limits out: the route itself is fine.
-        if (!instructions || trial) return result
-        return withRoads(result, valhalla, options, priority, cancelled)
+        val road = StopLegs.join(parts, legs)
+        // Speed limits (#31): only for the route that is ridden. Any failure only leaves the limits out: the route itself is fine.
+        return if (!instructions || trial) road else walked(road, data, options, priority, cancelled)
+    }
+
+    /**
+     * [road], in the one area of [data], with the limits, surfaces, tolls and bans of the roads it follows. Walked whole,
+     * not leg by leg: a stop on a banned road, or two stops a few metres apart, must not hide anything (#989).
+     */
+    private fun walked(road: ValhallaRoute.Result, data: RoutingData, options: RouteOptions, priority: RoutePriority, cancelled: () -> Boolean): ValhallaRoute.Result {
+        val key = WalkKey(data.dataId, options, road)
+        // A walk that failed is tried again the next time.
+        return walkCache.get(key) ?: withRoads(road, engineFor(data), options, priority, cancelled).also { if (it.roadsWalked) walkCache.put(key, it) }
+    }
+
+    /** The legs routed before, for the next computation of a ride that has them too (#989). */
+    private val legCache = RoadCache<LegKey>()
+
+    /** The roads walked before, one per area, for the same. */
+    private val walkCache = RoadCache<WalkKey>()
+
+    /** The road of one leg of [ride], from the engine. */
+    private fun routeLeg(
+        key: LegKey,
+        legStops: List<Stop>,
+        ride: Ride,
+        valhalla: Valhalla,
+        data: RoutingData,
+        priority: RoutePriority,
+        cancelled: () -> Boolean,
+    ): ValhallaRoute.Result {
+        val options = key.options
+        val language = key.language
+        // More stops than the engine takes in one request (#631): routed window by window.
+        return StopWindows.compute(legStops) { windowStops, isFirst -> LongRoute.compute(
+            stops = windowStops,
+            isDistanceLimit = { error ->
+                error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
+            },
+            startHeading = key.heading.takeIf { isFirst },
+            isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
+        ) { stops, heading ->
+            val withAlternatives = key.alternatives && stops.size == 2
+            fun leg(highwayBias: Double?): ValhallaRoute.Result {
+                checkpoint(priority, cancelled)
+                val response = try {
+                    valhalla.routeRaw(
+                        ValhallaRoute.request(
+                            stops, options, language, heading, ride.avoid.map { it.area },
+                            alternatives = if (withAlternatives) 2 else 0,
+                            highwayBias = highwayBias,
+                            day = ride.date,
+                            minutesOn = key.minutesOn,
+                        ),
+                    )
+                } catch (e: ValhallaException) {
+                    // 44x: no route; 17x: stop far from any road or in an unconnected area.
+                    val message = e.message.orEmpty()
+                    logLegFailure(data, stops, message)
+                    if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
+                        throw RouteException(RouteError.NO_ROUTE, message)
+                    }
+                    throw e
+                }
+                return try {
+                    ValhallaRoute.parse(response)
+                } catch (e: Exception) {
+                    throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
+                }
+            }
+            val default = leg(null)
+            if (key.fastest == 0) return@compute default
+            // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
+            val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
+                try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
+            }
+            FastestRoute.pick(listOf(default) + extra, withAlternatives, tieS = FastestRoute.TIE_S / key.fastest)
+        } }
     }
 
     /** [result] with the speed limits, surfaces, tolls and motorroads of the roads it follows (#31, #9, #77); also for its alternatives. */
@@ -1113,6 +1254,7 @@ class RouteService(context: Context) {
     fun checkTrack(track: List<LatLon>, data: RoutingData, noMotorways: Boolean, cancelled: () -> Boolean = { false }): TrackBans? =
         gate.run(RoutePriority.PLANNING, cancelled) {
             synchronized(this) {
+                engines.prepare(dataIds(data))
                 val valhalla = engineFor(data)
                 ValhallaTrackCheck.check(track, noMotorways) {
                     if (cancelled()) throw CancellationException("track check cancelled")
@@ -1126,8 +1268,10 @@ class RouteService(context: Context) {
             "incompatible Valhalla data version ${data.valhalla}"
         }
         markUsed(data)
-        engine?.let { if (engineData == data.dataId) return it }
-        closeEngine()
+        return engines.get(data.dataId) { cacheBytes -> openEngine(data, cacheBytes) }
+    }
+
+    private fun openEngine(data: RoutingData, cacheBytes: Int): Valhalla {
         val base = when (data) {
             is RoutingData.Region -> ValhallaConfigFactory.usingTileExtract(tar(data.region).absolutePath)
             // Tile directory: drop tile_extract, otherwise the engine first looks for the default tar.
@@ -1139,7 +1283,7 @@ class RouteService(context: Context) {
         // Hard exclusions carry the motorway ban under 150 cc (#8): off by default in Valhalla.
         // Tile cache sized to the phone (#111): Valhalla's default of 1 GB is too much for 3 GB.
         val config = base.copy(
-            mjolnir = base.mjolnir?.copy(maxCacheSize = tileCacheBytes),
+            mjolnir = base.mjolnir?.copy(maxCacheSize = cacheBytes),
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
                 allowHardExclusions = true,
@@ -1148,24 +1292,21 @@ class RouteService(context: Context) {
                 motorcycle = base.serviceLimits?.motorcycle?.copy(maxDistance = MAX_ROUTE_M),
             ),
         )
-        val manager = ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir))
         return try {
-            Valhalla(app, config, manager)
+            Valhalla(app, config, configs)
         } catch (e: Exception) {
             // The engine writes its configuration first: on a full phone that is "no space" (#111).
             if (StorageFull.isNoSpace(e, dir.usableSpace)) throw RouteException(RouteError.NO_SPACE, e.javaClass.simpleName)
             throw e
-        }.also {
-            engine = it
-            engineData = data.dataId
         }
     }
 
     @Synchronized
     private fun closeEngine() {
-        engine?.close()
-        engine = null
-        engineData = null
+        // Called when the road data on the phone changes: the legs found with the old data go too.
+        legCache.clear()
+        walkCache.clear()
+        engines.closeAll()
     }
 
     private fun tar(region: RoutingRegion) = File(dir, region.id + ".tar")
@@ -1448,6 +1589,9 @@ class RouteService(context: Context) {
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         private const val WORLD_RETRY_MS = 600_000L
+        private const val NO_ANSWER_RETRY_MS = 15_000L
+        private const val SHORT_WAIT_MS = 3_000L
+        private const val LONG_WAIT_MS = 30_000L
         /** Areas whose published list is read for one ride (each is one small request). */
         const val MAX_AREAS_TRIED = 4
         /** Times the areas to read are worked out again after some had no usable build. */

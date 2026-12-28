@@ -302,6 +302,8 @@ class RideScreenState {
     var error by mutableStateOf<Throwable?>(null)
     /** Route calculation of the shown ride (#3). */
     var route by mutableStateOf<RouteState>(RouteState.Idle)
+    /** The road found so far while [route] is being calculated, leg by leg (#989): only to look at. */
+    var roadSoFar by mutableStateOf<List<List<LatLon>>>(emptyList())
     /** Route preferences (#4); they apply to all rides. A new rider starts on the default mode (#30). */
     var options by mutableStateOf(RidingMode.DEFAULT.options)
     /**
@@ -656,6 +658,8 @@ private val StopStroke = Brand.Ink
 fun RideLayers(
     ride: Ride,
     oldRoute: List<LatLon> = emptyList(),
+    /** The road found so far while it is being calculated (#989). */
+    soFar: List<List<LatLon>> = emptyList(),
     /** Signs that belong among the stops (the proposed fuel stops): over the road, giving way to the signs of the ride. */
     amongStops: @Composable () -> Unit = {},
 ) {
@@ -670,7 +674,9 @@ fun RideLayers(
     val others = rememberGeoJsonSource(GeoJsonData.JsonString(othersJson))
     LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
     LineLayer(id = "ride-alt", source = others, color = const(Color(0xFF6B7280)), width = const(3.dp))
-    val roadGeoJson = remember(ride.track, ride.straightLines) { roadJson(ride) }
+    // While the road is being calculated, the legs found so far (#989).
+    val found = soFar.takeIf { ride.straightLines }.orEmpty()
+    val roadGeoJson = remember(ride.track, ride.straightLines, found) { if (found.isEmpty()) roadJson(ride) else linesJson(found) }
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadGeoJson))
     val stopsJson = remember(ride.stops) { stopsJson(ride.stops) }
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(stopsJson))
