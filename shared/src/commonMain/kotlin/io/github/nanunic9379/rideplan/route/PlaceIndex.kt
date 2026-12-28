@@ -79,6 +79,7 @@ object PlaceIndex {
         val words = q.split(' ')
         // "Stelvio Pass" finds "Passo dello Stelvio": a generic word ending the query is dropped when nothing matches as typed.
         val loose = if (words.size > 1 && words.last() in GENERIC) words.dropLast(1) else null
+        val mention = Mention(words[0])
         val hits = ArrayList<Hit>()
         var first = true
         for (line in lines) {
@@ -87,6 +88,8 @@ object PlaceIndex {
                 first = false
                 continue
             }
+            // Cheap test first: nearly every line of the world file does not contain the first word at all.
+            if (!mention.isIn(line)) continue
             hits += hit(line, q, words, near, loose) ?: continue
             // Keep memory small on a very common word: the best ones survive the trimming.
             if (hits.size > limit * 50) best(hits, limit * 10).let { hits.clear(); hits += it }
@@ -148,9 +151,7 @@ object PlaceIndex {
         if (cols.size < 5) return null
         val names = cols[4].split('|').filter { it.isNotBlank() }
         if (names.isEmpty()) return null
-        // Cheap test first: most lines do not contain the first word at all.
         val folded = names.map(::fold)
-        if (folded.none { it.contains(words[0]) }) return null
         var match = 0
         var shown = names[0]
         folded.forEachIndexed { i, name ->
@@ -219,10 +220,9 @@ object PlaceIndex {
     fun fold(text: String): String {
         val out = StringBuilder(text.length)
         var space = true
-        for (c in text.lowercase()) {
-            val plain = FOLD[c] ?: c.toString()
-            for (p in plain) {
-                if (p.isLetterOrDigit()) {
+        for (c in text) {
+            for (p in plain(c)) {
+                if (p != ' ') {
                     out.append(p)
                     space = false
                 } else if (!space) {
@@ -233,6 +233,49 @@ object PlaceIndex {
         }
         return out.toString().trimEnd()
     }
+
+    /** What [c] becomes in a folded name: nothing, one or two characters; a space for what is not a letter or a digit. */
+    private fun plain(c: Char): String = if (c.code < PLAIN.size) PLAIN[c.code] else plainOf(c)
+
+    private fun plainOf(c: Char): String {
+        val lower = c.lowercaseChar()
+        return FOLD[lower] ?: if (lower.isLetterOrDigit()) lower.toString() else " "
+    }
+
+    /**
+     * Whether a line names a place with [word] (folded, no spaces) in it, without folding or splitting the line: the
+     * world file has more than 700,000 lines and is read at every search. The same answer as `fold(name).contains(word)`
+     * for any of its names, found by reading each character once (Knuth-Morris-Pratt).
+     */
+    internal class Mention(private val word: String) {
+        /** For each length matched so far, how much of the word still holds when the next character does not fit. */
+        private val back = IntArray(word.length).also { b ->
+            var k = 0
+            for (i in 1 until word.length) {
+                while (k > 0 && word[i] != word[k]) k = b[k - 1]
+                if (word[i] == word[k]) k++
+                b[i] = k
+            }
+        }
+
+        fun isIn(line: String): Boolean {
+            var at = 0
+            repeat(NAMES_COLUMN) { at = line.indexOf('\t', at) + 1; if (at == 0) return false }
+            var k = 0
+            for (i in at until line.length) {
+                val p = plain(line[i])
+                for (n in p.indices) {
+                    val c = p[n]
+                    while (k > 0 && c != word[k]) k = back[k - 1]
+                    if (c == word[k] && ++k == word.length) return true
+                }
+            }
+            return false
+        }
+    }
+
+    /** The names of a place come after its position, kind and height. */
+    private const val NAMES_COLUMN = 4
 
     private val FOLD: Map<Char, String> = buildMap {
         fun all(chars: String, plain: String) = chars.forEach { put(it, plain) }
@@ -259,7 +302,12 @@ object PlaceIndex {
         all("æ", "ae")
         all("œ", "oe")
         all("'’`", "")
+        // The sigma that ends a Greek word: capitals have only one.
+        all("ς", "σ")
     }
+
+    /** [plainOf] of the Latin letters, worked out once: after [FOLD], which it reads. */
+    private val PLAIN: Array<String> = Array(0x250) { plainOf(it.toChar()) }
 
     private fun km(a: LatLon, b: LatLon): Double {
         val x = (b.lon - a.lon) * cos((a.lat + b.lat) / 2 * PI / 180)

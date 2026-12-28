@@ -151,6 +151,8 @@ fun PlanTopBar(
     var placeQuery by remember { mutableStateOf("") }
     var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
+    /** Counts the searches: one that was cancelled ends after the next has begun, and must not say that it is over. */
+    var latest by remember { mutableStateOf(0) }
     /** What was searched last for the results on screen; null = nothing yet. */
     var searchedWith by remember { mutableStateOf<PlaceSource?>(null) }
     /** The offline search could look at a place index (false: no index on the phone for any area). */
@@ -163,12 +165,15 @@ fun PlanTopBar(
 
     suspend fun lookUp(query: String, source: PlaceSource) {
         lastSearchedQuery = query
+        val mine = ++latest
         searching = true
         try {
-            places = when (source) {
-                PlaceSource.OFFLINE -> offlineNow?.invoke(query)?.also { indexed = it.indexed }?.places.orEmpty()
+            val found = when (source) {
+                PlaceSource.OFFLINE -> offlineNow?.invoke(query)?.also { if (mine == latest) indexed = it.indexed }?.places.orEmpty()
                 PlaceSource.ONLINE -> onlineNow?.invoke(query).orEmpty()
             }
+            if (mine != latest) return
+            places = found
             searchedWith = source
         } catch (cancelled: CancellationException) {
             // Typing on cancels the search: nothing to say about it.
@@ -177,7 +182,7 @@ fun PlanTopBar(
             places = emptyList()
             searchedWith = source
         } finally {
-            searching = false
+            if (mine == latest) searching = false
         }
     }
 
@@ -189,7 +194,7 @@ fun PlanTopBar(
         val query = placeQuery.trim()
         // Only the offline index runs by itself: the online search waits for a tap.
         if (!canSearchOffline || query.isBlank() || query == lastSearchedQuery) return@LaunchedEffect
-        delay(1_000)
+        delay(400)
         if (query != placeQuery.trim() || query == lastSearchedQuery) return@LaunchedEffect
         lookUp(query, PlaceSource.OFFLINE)
     }

@@ -549,7 +549,10 @@ class MainActivity : ComponentActivity() {
             searchPlaces = ::searchPlaces,
             // Offline place index of the road data on the phone (#90); fetched only when downloads are allowed now.
             searchPlacesOffline = { query, near ->
-                withContext(Dispatchers.IO) { router.searchPlaces(query, near, fetch = !mustAskForMobile()) }
+                withContext(Dispatchers.IO) {
+                    val job = coroutineContext.job
+                    router.searchPlaces(query, near, fetch = !mustAskForMobile()) { job.isActive }
+                }
             },
             selectAlternative = { candidate ->
                 rides.ride?.let { current ->
@@ -860,6 +863,7 @@ class MainActivity : ComponentActivity() {
         moveShortcutsToInternalEntry()
         askMaintenancePermission()
         warmUpForStops()
+        refreshPlacesForPlanning()
         syncFollowedRidesCheck()
     }
 
@@ -1384,6 +1388,15 @@ class MainActivity : ComponentActivity() {
                     val job = coroutineContext.job
                     router.warmUp(points, defer) { !job.isActive }
                 }
+            }
+        }
+    }
+
+    /** The planning opened: the lists of places a search reads are fetched meanwhile, not when the rider searches (#90). */
+    private fun refreshPlacesForPlanning() {
+        lifecycleScope.launch {
+            snapshotFlow { rides.plan != null && !rides.navigating }.collect { planning ->
+                if (planning && !mustAskForMobile()) launch(Dispatchers.IO) { runCatching { router.refreshPlaces() } }
             }
         }
     }
