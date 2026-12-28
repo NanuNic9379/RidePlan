@@ -1498,8 +1498,8 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 /** Where the follow link goes in its share text (#453). */
 private const val FOLLOW_LINK_SLOT = "@@link@@"
-/** The road far ahead is rebuilt every this many metres (battery: on a long ride it is a big GeoJSON string). */
-private const val FAR_STEP_M = 1_000.0
+/** The road far ahead is rebuilt every this many metres: rarely, for the battery (on a long ride it is a big GeoJSON string), but a return over these metres is not drawn yet. */
+private const val FAR_STEP_M = 200.0
 
 /** From the middle of the road to the middle of the return drawn beside it. */
 private val LATER_OFFSET = 10.dp
