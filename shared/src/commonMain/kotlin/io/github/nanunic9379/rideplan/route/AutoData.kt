@@ -62,6 +62,9 @@ object AutoData {
     fun planPoints(ride: Ride): List<LatLon> =
         if (ride.track.size >= 2) sample(ride.track) else ride.stops.map { it.point }
 
+    /** The positions in [planPoints] of the fuel stops along the road (#1023); none along a drawn track. */
+    fun planFuel(ride: Ride): Set<Int> = if (ride.track.size >= 2) emptySet() else DataPoints.fuelIn(ride.stops)
+
     /**
      * Whether the navigation details (#898) may be fetched now: with "Wi-Fi only" ([wifiOnly])
      * not on a [metered] network, whatever the mobile-data limit says; they wait for Wi-Fi.
@@ -134,6 +137,13 @@ object AutoData {
         val step = (line.size - 1).toDouble() / (max - 1)
         return (0 until max).map { line[(it * step).toInt().coerceAtMost(line.lastIndex)] }.let { it.dropLast(1) + line.last() }
     }
+
+    /**
+     * The routes whose packs a ride with stops at [points] keeps (#1023): through all of them, and
+     * without the fuel stops at the positions [fuel], which is how its data was chosen.
+     */
+    fun corridors(points: List<LatLon>, fuel: Set<Int>): List<List<LatLon>> =
+        if (fuel.isEmpty()) listOf(points) else listOf(points, points.filterIndexed { i, _ -> i !in fuel })
 
     /**
      * The installed packs that [routes] (the ride on screen) need, area by area: the same

@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.routeFirst
+import io.github.nanunic9379.rideplan.route.DataPoints
 import io.github.nanunic9379.rideplan.route.LazyPieces
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -225,18 +226,19 @@ class Session(app: Application) : AndroidViewModel(app) {
     private fun today(): Int = java.time.LocalDate.now().toEpochDay().toInt()
 
     private suspend fun cleanAutoData(release: (AutoDataLedger) -> AutoDataLedger) {
-        val open = rides.ride?.let(::ridePoints)
+        val open = rides.ride?.let(::ridePoints).orEmpty()
         // A saved ride keeps its road data until its day has passed (#418): the others let go.
         val live = AutoData.savedHolders(store?.data?.rides.orEmpty(), today())
         val freed = withContext(Dispatchers.IO) {
-            runCatching { router.releaseAndClean({ release(it).releaseSavedExcept(live) }, listOfNotNull(open)) }.getOrDefault(0L)
+            runCatching { router.releaseAndClean({ release(it).releaseSavedExcept(live) }, open) }.getOrDefault(0L)
         }
         if (BuildConfig.DEBUG && freed > 0) android.util.Log.i("AutoData", "removed $freed bytes")
     }
 
     /** The points that tell which road data a ride needs: a drawn track as it is, otherwise the stops. */
-    private fun ridePoints(ride: Ride): List<LatLon> =
-        if (ride.route == null) AutoData.planPoints(ride) else ride.stops.map { it.point }
+    private fun ridePoints(ride: Ride): List<List<LatLon>> =
+        if (ride.route == null) AutoData.corridors(AutoData.planPoints(ride), AutoData.planFuel(ride))
+        else AutoData.corridors(ride.stops.map { it.point }, DataPoints.fuelIn(ride.stops))
 
     /** Fetching along the road while navigating; null when it is not running. */
     private var navigationData: Job? = null
@@ -272,7 +274,7 @@ class Session(app: Application) : AndroidViewModel(app) {
      * except what another saved ride or the return leg still needs. Never the packs the rider downloaded.
      */
     private suspend fun freeRidden(ride: Ride, progressKm: Double) {
-        val others = store?.data?.rides.orEmpty().filter { it.id != rides.savedId }.map { ridePoints(it.toRide()) }
+        val others = store?.data?.rides.orEmpty().filter { it.id != rides.savedId }.flatMap { ridePoints(it.toRide()) }
         withContext(Dispatchers.IO) { runCatching { router.freeRidden(ride.track, progressKm, ended = false, keepRoutes = others) } }
     }
 

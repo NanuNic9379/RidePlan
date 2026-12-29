@@ -197,4 +197,40 @@ class RoutingSplitCellsTest {
         // Without the automatic road data nothing would fetch the local roads later: everything comes first.
         assertFalse(AppSettings(autoRoadData = false).routeFirst)
     }
+
+    // --- Fuel stops along the road (#1023) ---
+
+    private val piacenza = LatLon(45.05, 9.70)
+
+    @Test
+    fun aFuelStopAlongTheRoadNeedsNoOtherMainRoads() {
+        val alone = split().needed(listOf(milano, bologna), deferDetails = true)!!.map { it.id }.toSet()
+        val ride = DataPoints(listOf(milano, piacenza, bologna), setOf(1))
+        val more = split().needed(ride, deferDetails = true)!!.map { it.id }.toSet() - alone
+        assertTrue(more.all { it.startsWith("l2-") }, "$more")
+        // Already calculated: it goes on with the data on the phone.
+        assertTrue(CellsDownload.coveredLocally(split(), alone, ride, deferDetails = true))
+    }
+
+    @Test
+    fun aFuelStopFarFromTheRoadCountsAsAnyStop() {
+        val near = listOf(LatLon(43.3, 8.2), LatLon(43.4, 8.4))
+        val alone = split().needed(near)!!.map { it.id }.toSet()
+        val ride = DataPoints(listOf(near[0], stelvio, near[1]), setOf(1))
+        assertEquals(split().needed(ride.points)!!.map { it.id }.toSet(), split().needed(ride)!!.map { it.id }.toSet())
+        assertFalse(CellsDownload.coveredLocally(split(), alone, ride))
+    }
+
+    @Test
+    fun theCellsBetweenTheOldAndTheNewPlaceToChangeAreaAreNeeded() {
+        val ride = DataPoints(listOf(LatLon(43.3, 8.2), LatLon(43.4, 8.4)), links = listOf(bologna to LatLon(44.6, 11.4)))
+        assertTrue(cellOf(bologna, 1) in split().needed(ride)!!.map { it.id })
+    }
+
+    @Test
+    fun theCleanupKeepsTheCorridorWithoutTheFuelStops() {
+        val all = listOf(milano, piacenza, bologna)
+        assertEquals(listOf(all, listOf(milano, bologna)), AutoData.corridors(all, setOf(1)))
+        assertEquals(listOf(all), AutoData.corridors(all, emptySet()))
+    }
 }
