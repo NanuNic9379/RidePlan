@@ -45,15 +45,25 @@ object BorderGates {
     internal const val DEPTH_KM = 2.0
 
     /**
-     * The only road between two areas that meet along a wilderness (#1049): the search starts there, as it would try
-     * mountains and ports first. By the ids of the areas, in either order.
+     * The main road between the area [ofEnd] and another it meets along a wilderness. [otherwise]: the part of [ofEnd] with
+     * roads of its own across the border (lon min, lat min, lon max, lat max).
      */
+    private class Only(val at: LatLon, val ofEnd: String, val otherwise: List<Double>)
+
+    /** By the ids of the areas, in either order (#1049): the search starts there, as it would try mountains and ports first. */
     private val ONLY = mapOf(
-        setOf("us-alaska-hawaii", "ca-west") to LatLon(62.965, -141.638), // the Alaska Highway
+        // The Alaska Highway; the towns of the panhandle (Haines, Skagway, Hyder) have their own roads to Canada.
+        setOf("us-alaska-hawaii", "ca-west") to Only(LatLon(62.965, -141.638), "us-alaska-hawaii", listOf(-138.0, 54.0, -129.5, 60.0)),
     )
 
-    /** The place of the only road between [a] and [b], when there is one. */
-    fun only(a: RoutingArea, b: RoutingArea): LatLon? = ONLY[setOf(a.id, b.id)]?.takeIf { CrossArea.depth(a, b, it) >= DEPTH_KM }
+    /** The place of the main road between [a] and [b] for a ride [from]-[to], when there is one. */
+    fun only(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? {
+        val road = ONLY[setOf(a.id, b.id)] ?: return null
+        val end = if (a.id == road.ofEnd) from else to
+        val (west, south, east, north) = road.otherwise
+        val own = (if (a.id == road.ofEnd) a else b).covers(end) && end.lon in west..east && end.lat in south..north
+        return road.at.takeIf { !own && CrossArea.depth(a, b, it) >= DEPTH_KM }
+    }
 
     /** The gates within [CrossArea.ALTERNATIVE_RADIUS_KM] of [around], a junction that failed; the nearest first. */
     fun near(a: RoutingArea, b: RoutingArea, around: LatLon): List<LatLon> =

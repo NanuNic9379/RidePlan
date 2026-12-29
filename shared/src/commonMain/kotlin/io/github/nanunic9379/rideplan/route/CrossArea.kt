@@ -88,17 +88,35 @@ object CrossArea {
      */
     fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? = split(areas, points, null)
 
+    /**
+     * [split] with only a part of the areas (the ones on the phone, the ones whose builds could be read): a long way round
+     * ([Reach]) only when the ride needs one with every area of the [index] too. Otherwise an area is missing, not a road.
+     */
+    internal fun splitPart(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>, index: List<RoutingArea>): List<AreaLeg>? =
+        split(areas, points, fuel)?.takeIf { !isWide(areas, points, fuel) || isWide(index, points, fuel) }
+
+    /** The ride gets across [areas] only by a long way round ([Reach]) somewhere. */
+    private fun isWide(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>): Boolean {
+        val base = answer(areas, points.filterIndexed { i, _ -> i !in fuel || i == 0 || i == points.lastIndex })
+        return (if (base.legs != null) base else answer(areas, points)).wide
+    }
+
     /** [without]: the areas not to use on some of the stretches (#1027). */
     private fun split(areas: List<RoutingArea>, points: List<LatLon>, without: Without?): List<AreaLeg>? {
-        if (without != null) return widening { compute(areas, points, it, without) }.first
+        if (without != null) return compute(areas, points, without).legs
+        return answer(areas, points).legs
+    }
+
+    private fun answer(areas: List<RoutingArea>, points: List<LatLon>): Split {
         // The same ride is split again by the download plan, the message, the list of areas to read:
         // a ride with no way across costs the most, so the last few answers are kept.
         val sign = areas.map { it.id to it.release }
-        recent.firstOrNull { it.points == points && it.sign == sign }?.let { return it.legs }
-        val (legs, gaveUp) = widening { compute(areas, points, it) }
+        recent.firstOrNull { it.points == points && it.sign == sign }?.let { return it }
+        val found = compute(areas, points)
+        val split = Split(sign, points, found.legs, found.wide)
         // A search that ran out of work proved nothing: asking again may do better (never kept).
-        if (!gaveUp) recent = (listOf(Split(sign, points, legs)) + recent).take(RECENT)
-        return legs
+        if (!found.gaveUp) recent = (listOf(split) + recent).take(RECENT)
+        return split
     }
 
     /**
@@ -214,49 +232,48 @@ object CrossArea {
     }
 
     /** [sign]: the id and build of each area, so a list parsed again from the same index is the same key and no area outline is kept. */
-    private class Split(val sign: List<Pair<String, String>>, val points: List<LatLon>, val legs: List<AreaLeg>?)
+    private class Split(val sign: List<Pair<String, String>>, val points: List<LatLon>, val legs: List<AreaLeg>?, val wide: Boolean)
 
     /** Replaced as a whole, never changed: callers on different threads at worst lose an entry. */
     private var recent: List<Split> = emptyList()
     private const val RECENT = 8
 
-    /** How freely a junction is chosen (#1049): each next one only when the ones before it found no way. */
+    /** How freely a junction is chosen (#1049): each next one only between two stops where the ones before it found no way. */
     internal enum class Reach(val onePiece: Boolean, val detourShare: Double) {
         /** On the piece of land of the stop, and little riding off the straight line. */
         NEAR(true, OVERLAP_DETOUR_SHARE),
 
-        /** On any piece: the areas hold the ferries between their pieces (Apulia is in the Balkans for the one to Durres). */
+        /** On any piece within [FERRY_KM]: the areas hold the ferries between their pieces (Apulia is in the Balkans for the one to Durres). */
         BY_FERRY(false, OVERLAP_DETOUR_SHARE),
 
         /** The long way round by land (the whole Adriatic, the Black Sea). */
         FAR(false, 3.0),
     }
 
-    /** The first answer of [search] with a way, from the closest [Reach] on. */
-    private inline fun widening(search: (Reach) -> Pair<List<AreaLeg>?, Boolean>): Pair<List<AreaLeg>?, Boolean> {
-        var gaveUp = false
-        for (reach in Reach.entries) {
-            val found = search(reach)
-            if (found.first != null) return found
-            gaveUp = gaveUp || found.second
-        }
-        return null to gaveUp
-    }
+    /** Two pieces of an area further apart than this have no ferry between them that takes a bike: Hawaii and Alaska are one area. */
+    private const val FERRY_KM = 400.0
 
-    /** The legs (null: no way) and whether the search gave up for want of work left, so that "no way" is not proven. */
-    private fun compute(areas: List<RoutingArea>, points: List<LatLon>, reach: Reach, without: Without? = null): Pair<List<AreaLeg>?, Boolean> {
-        if (points.isEmpty()) return null to false
+    /** The [legs] (null: no way), whether the search gave up for want of work left, so that "no way" is not proven, and
+     * whether the way is a long one round ([Reach]). */
+    private class Computed(val legs: List<AreaLeg>?, val gaveUp: Boolean = false, val wide: Boolean = false)
+
+    private fun compute(areas: List<RoutingArea>, points: List<LatLon>, without: Without? = null): Computed {
+        if (points.isEmpty()) return Computed(null)
         val held = points.map { p -> areas.filter { it.covers(p) } }
-        if (held.any { it.isEmpty() }) return null to false
+        if (held.any { it.isEmpty() }) return Computed(null)
         // All the junction searches of this ride, whatever the pair of stops: a long ride with many stops must not search for ever.
-        val budget = Budget(MAX_SPLIT_SEARCHES)
+        var budget = Budget(MAX_SPLIT_SEARCHES)
         var gaveUp = false
+        var widest = Reach.NEAR
+
+        /** The ways looked for: the second time round most of them are the same. */
+        val looked = HashMap<List<Any>, Way>()
 
         /** [area] is not to be used from the stop [i] to the next one. */
         fun out(area: RoutingArea, i: Int) = without != null && area.id to i in without.stretches
 
-        fun way(a: RoutingArea, b: RoutingArea, e: Int): Way {
-            if (without == null) return search(areas, a, b, points[e], points[e + 1], budget, reach)
+        fun way(a: RoutingArea, b: RoutingArea, e: Int, reach: Reach): Way {
+            if (without == null) return looked.getOrPut(listOf(a.id, b.id, e, reach)) { search(areas, a, b, points[e], points[e + 1], budget, reach) }
             val left = areas.filter { !out(it, e) }
             val key = listOf(a.id, b.id, points[e], points[e + 1], left.map { it.id }, reach)
             return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget, reach).also { if (!it.gaveUp && !it.hurried) without.found[key] = it }
@@ -294,9 +311,10 @@ object CrossArea {
                         val rest = from(e, null, listOf(b)) ?: continue
                         return listOf(AreaLeg(a.id, start, e, before = before)) + rest
                     }
-                    val found = way(a, b, e)
-                    if (found.gaveUp) gaveUp = true
-                    val way = found.steps ?: continue
+                    // The long way round only between the two stops that need it: the rest of the ride stays as it is.
+                    val way = Reach.entries.filter { it <= widest }.firstNotNullOfOrNull { reach ->
+                        way(a, b, e, reach).also { if (it.gaveUp) gaveUp = true }.steps
+                    } ?: continue
                     val rest = from(e + 1, way.last().second, listOf(b)) ?: continue
                     // The areas in between hold no stop: a leg of their own with its two junctions.
                     val middle = way.dropLast(1).mapIndexed { k, (c, j) ->
@@ -307,8 +325,14 @@ object CrossArea {
             }
             return null
         }
-        val legs = from(0, null, held[0])
-        return legs to (legs == null && gaveUp)
+        var legs = from(0, null, held[0])
+        if (legs == null) {
+            widest = Reach.entries.last()
+            failed.clear()
+            budget = Budget(MAX_SPLIT_SEARCHES)
+            legs = from(0, null, held[0])
+        }
+        return Computed(legs, legs == null && gaveUp, legs != null && widest > Reach.NEAR)
     }
 
     /**
@@ -437,9 +461,11 @@ object CrossArea {
             val ringY = if (y.id == b.id) y.ringOf(to) else -2
             val here = distanceKm(at, to)
             val limit = maxOf(MIN_OVERLAP_DETOUR_KM, reach.detourShare * here)
-            fun rightPiece(inX: Int, inY: Int) = !reach.onePiece || inX == ringX && (ringY == -2 || inY == ringY)
-            // From the panhandle of Alaska it is a long way back: the ride goes on through the port next to it.
-            BorderGates.only(x, y)?.takeIf { distanceKm(at, it) + distanceKm(it, to) - here <= limit }?.let { g -> return listOf(g).also { met[key] = it } }
+            fun samePiece(area: RoutingArea, p: Int, q: Int) = p == q || !reach.onePiece && apartKm(area, p, q) <= FERRY_KM
+            fun rightPiece(inX: Int, inY: Int) = samePiece(x, ringX, inX) && (ringY == -2 || samePiece(y, ringY, inY))
+            BorderGates.only(x, y, at, to)
+                ?.takeIf { rightPiece(x.ringOf(it), y.ringOf(it)) && distanceKm(at, it) + distanceKm(it, to) - here <= limit }
+                ?.let { g -> return listOf(g).also { met[key] = it } }
             val found = junction(x, y, at, to, landKm)?.takeIf { rightPiece(x.ringOf(it), y.ringOf(it)) }
             // With the sea left out, a shallow place on the line gives way to a deep one near it, on the same piece too (#959).
             // Only where leaving the sea out changed the answer: the place on the line that was deep is at sea.
@@ -464,14 +490,16 @@ object CrossArea {
          * is none. Of ways as long as each other ([SAME_WAY_KM]) the one whose junction is nearest to [to].
          */
         fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int, limit: Double): Steps? {
+            var tooLong = false
             meets(cur, b, at).firstOrNull()?.let { j ->
                 val km = distanceKm(at, j) + distanceKm(j, to)
                 if (km < limit) {
                     if (foundAt < 0) foundAt = searches
                     return Steps(km, listOf(b to j))
                 }
-                cut = true
-                return null
+                // Through an area in between it may be shorter.
+                tooLong = true
+                if (left == 0) cut = true
             }
             if (left == 0 || gaveUp) return null
             val state = Triple(cur.id, cur.ringOf(at), left) to used
@@ -482,7 +510,7 @@ object CrossArea {
                 .sortedBy { (_, j) -> distanceKm(j, to) }
             var best: Steps? = null
             val cutBefore = cut
-            cut = false
+            cut = tooLong
             for ((c, j) in next) {
                 val step = distanceKm(at, j)
                 val most = best?.let { it.km - SAME_WAY_KM } ?: limit
@@ -688,6 +716,28 @@ object CrossArea {
         }
         return (if (deep.isNotEmpty()) deep else shallow).values.toList()
     }
+
+    /** The pieces of an area by [RoutingArea.ringOf]: the ones across the antimeridian are one. */
+    private fun piece(a: RoutingArea, ring: Int): List<RoutingArea.Ring> =
+        if (ring == a.outline.size) a.outline.filter { it.touchesAntimeridian } else listOfNotNull(a.outline.getOrNull(ring))
+
+    /** How far apart two pieces of [a] are, from the corners of one to the edges of the other. Far when one is not known. */
+    private fun apartKm(a: RoutingArea, p: Int, q: Int): Double {
+        val key = listOf(a.id, a.release, minOf(p, q), maxOf(p, q))
+        apart[key]?.let { return it }
+        fun from(x: List<RoutingArea.Ring>, y: List<RoutingArea.Ring>): Double {
+            val edges = RoutingArea(a.id, a.name, a.release, a.bbox, y)
+            return x.minOfOrNull { r -> r.lats.indices.minOf { i -> edgeKm(edges, LatLon(r.lats[i], r.lons[i])) } } ?: Double.MAX_VALUE
+        }
+        val x = piece(a, p)
+        val y = piece(a, q)
+        val km = if (x.isEmpty() || y.isEmpty()) Double.MAX_VALUE else minOf(from(x, y), from(y, x))
+        apart = (if (apart.size >= DEEP_CACHED) emptyMap() else apart) + (key to km)
+        return km
+    }
+
+    /** Replaced as a whole, never changed (like [deepCache]). */
+    private var apart: Map<List<Any>, Double> = emptyMap()
 
     /** The boxes of the pieces of the outline (west, south, east, north); the box of the area if it has none. */
     private fun pieceBoxes(a: RoutingArea): List<DoubleArray> =
@@ -952,10 +1002,13 @@ object CrossArea {
     /**
      * What to download for a ride across areas: the cells of each leg in its own area (an area
      * met twice gets the packs of both legs). Null when the ride stays in one area, cannot be
-     * split, or a leg leaves its area's published cells.
+     * split, or a leg leaves its area's published cells. [index]: every area there is, also the ones not in [published].
      */
-    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): AreasDownload? {
-        val legs = split(published.map { it.area }, points, fuel)?.takeIf { it.size > 1 } ?: return null
+    fun plan(
+        published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(),
+        onRoad: Set<LatLon> = emptySet(), index: List<RoutingArea> = published.map { it.area },
+    ): AreasDownload? {
+        val legs = splitPart(published.map { it.area }, points, fuel, index)?.takeIf { it.size > 1 } ?: return null
         val parts = LinkedHashMap<String, CellsDownload>()
         for (leg in legs) {
             val p = published.first { it.area.id == leg.area }
@@ -972,11 +1025,15 @@ object CrossArea {
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
      * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024):
      * only on the stretches between two stops where it misses them, as it may be the only one with the data of another (#1027).
+     * [mainRoads]: see [CellsDownload.coveredLocally].
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet(), around: Boolean = false): RoutingData.Across? {
+    fun local(
+        areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(),
+        onRoad: Set<LatLon> = emptySet(), around: Boolean = false, mainRoads: Boolean = false,
+    ): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val byId = local.associateBy { it.id }
-        fun covered(area: String, data: DataPoints) = byId.getValue(area).let { CellsDownload.coveredLocally(it.cells, it.installed, data, deferDetails, onRoad) }
+        fun covered(area: String, data: DataPoints) = byId.getValue(area).let { CellsDownload.coveredLocally(it.cells, it.installed, data, deferDetails, onRoad, mainRoads) }
         /** The stretches with missing cells, and the areas that miss them there, in the order of the ride. */
         fun blame(legs: List<AreaLeg>): Map<IntRange, List<String>> {
             val by = LinkedHashMap<IntRange, MutableList<String>>()
@@ -994,7 +1051,8 @@ object CrossArea {
 
         /** The ways across, each time without the area that [leaveOut] says, until one has all its cells. */
         fun search(leaveOut: (missing: List<AreaLeg>, without: Without) -> Set<Pair<String, Int>>): RoutingData.Across? {
-            var legs = split(withData, points, fuel) ?: return null
+            // The last resort is the way the data on the phone allows, however long.
+            var legs = (if (around) split(withData, points, fuel) else splitPart(withData, points, fuel, areas)) ?: return null
             var without = Without(emptySet(), found)
             while (true) {
                 val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }

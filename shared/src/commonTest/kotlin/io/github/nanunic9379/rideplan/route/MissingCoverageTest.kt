@@ -76,6 +76,14 @@ class MissingCoverageTest {
     }
 
     @Test
+    fun landWithNoNameBetweenCoveredStopsIsNotNoWay() {
+        // Kansas is land with no data here, and no country outline of the app says its name.
+        val east = box("east", -80.0, 39.0, -66.0, 48.0)
+        val west = box("west", -125.0, 32.0, -115.0, 48.0)
+        assertNull(MissingCoverage.of(listOf(west, east), listOf(LatLon(34.05, -118.24), LatLon(40.71, -74.0))))
+    }
+
+    @Test
     fun areasThatJoinMissNothing() {
         assertNull(MissingCoverage.of(published, listOf(milan, lugano)))
         assertNull(MissingCoverage.of(published, listOf(milan, rome)))

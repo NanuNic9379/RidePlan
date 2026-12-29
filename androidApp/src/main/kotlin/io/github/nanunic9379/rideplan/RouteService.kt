@@ -332,8 +332,8 @@ class RouteService(context: Context) {
         // Without counting the fuel stops along the road first (#1023), then as plain stops: data fetched for them before is good too.
         val ways = listOf(fuel, emptySet()).distinct()
         for (along in ways) {
-            RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
-            CrossArea.local(areas, local, points, deferDetails, along, onRoad)?.let { return it }
+            RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along, onRoad = onRoad, mainRoads = strict)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+            CrossArea.local(areas, local, points, deferDetails, along, onRoad, mainRoads = strict)?.let { return it }
         }
         if (!strict) for (along in ways) {
             RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
@@ -436,7 +436,7 @@ class RouteService(context: Context) {
                 area.copy(cells = cells.copy(build = "incompatible-${cells.build}"))
             } else area
         }
-        return RoutingAreas.download(published, local, points, deferDetails, fuel, onRoad)
+        return RoutingAreas.download(published, local, points, deferDetails, fuel, onRoad, index = areas())
     }
 
     /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
@@ -1199,9 +1199,11 @@ class RouteService(context: Context) {
                 )
             }
             // Then each junction goes where the road would pass anyway (#1044), but not one kept from a search that did this.
-            val searched = AcrossRoute.route(legs, areas(), hints, settled = settled) { index, leg -> look(index, leg, soFar) }
-            val good = legs.indices.filterTo(HashSet()) { k -> settled[k]?.let { it == searched.legs[k].after } == true }
             val riding = priority == RoutePriority.NAVIGATION
+            // On the way there is no time for many other places.
+            val others = if (riding) OTHERS_RIDING else AcrossRoute.MAX_OTHERS
+            val searched = AcrossRoute.route(legs, areas(), hints, settled = settled, others = others) { index, leg -> look(index, leg, soFar) }
+            val good = legs.indices.filterTo(HashSet()) { k -> settled[k]?.let { it == searched.legs[k].after } == true }
             val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
             val across = JunctionRoad.improve(
                 searched, areas(), good,
@@ -1865,6 +1867,9 @@ class RouteService(context: Context) {
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         const val MAX_ON_ROAD = 200
+
+        /** Other junctions tried for a new route on the way, when there is none with the first ones (#1049). */
+        const val OTHERS_RIDING = 4
         /** Areas routed at the same time (#989): more would only wait for the processor. */
         private const val MAX_TOGETHER = 4
         private const val WORLD_RETRY_MS = 600_000L

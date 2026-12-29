@@ -70,6 +70,13 @@ class RoutingCellsTest {
         assertTrue(pack(0, 12, 56).id in ids && pack(0, 12, 48).id in ids)
         assertFalse(pack(0, 12, 44).id in ids || pack(0, 12, 40).id in ids)
         assertFalse(pack(1, 12, 55).id in ids, "only the main roads reach further")
+        // Worth a download, not a reason to turn down the data of a ride downloaded before.
+        val stops = listOf(LatLon(52.5, 0.5), LatLon(52.5, 29.5))
+        val before = ids - pack(0, 12, 56).id - pack(0, 12, 48).id
+        assertTrue(CellsDownload.coveredLocally(long, before, stops))
+        assertFalse(CellsDownload.coveredLocally(long, before, DataPoints(stops), mainRoads = true))
+        assertFalse(CellsDownload.coveredLocally(long, before - pack(0, 12, 52).id, stops))
+        assertEquals(setOf(pack(0, 12, 56).id, pack(0, 12, 48).id), CellsDownload.plan(long, long, before, stops)!!.packs.map { it.id }.toSet())
         // A leg of 400 km stays as it was.
         val short = long.touched(listOf(LatLon(52.5, 0.5), LatLon(52.5, 6.0))).map { it.id }.toSet()
         assertFalse(pack(0, 4, 56).id in short || pack(0, 4, 48).id in short)

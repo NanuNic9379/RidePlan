@@ -80,34 +80,35 @@ data class RoutingCells(
 
     /**
      * [needed] with the fuel stops along the road told from the others (#1023). They get their local roads
-     * as any stop, but the ones in [onRoad]: next to a road already calculated, they are reached without.
+     * as any stop, but the ones in [onRoad]: next to a road already calculated, they are reached without. [mainRoads]: see [touched].
      */
-    fun needed(ride: DataPoints, deferDetails: Boolean = false, onRoad: Set<LatLon> = emptySet()): List<RoutingPack>? {
+    fun needed(ride: DataPoints, deferDetails: Boolean = false, onRoad: Set<LatLon> = emptySet(), mainRoads: Boolean = true): List<RoutingPack>? {
         if (ride.points.isEmpty() || outside(ride.all).isNotEmpty()) return null
-        if (ride.fuel.isEmpty() && ride.links.isEmpty()) return touched(ride.points, deferDetails)
+        if (ride.fuel.isEmpty() && ride.links.isEmpty()) return touched(ride.points, deferDetails, mainRoads)
         val linked = packs.filter { p -> p.level == 1 && ride.links.any { (a, b) -> Corridor.near(a, b, p.bbox) } }
         val bases = packs.filter { it.level == 0 && linked.any(it::containsCenterOf) }
         val stations = (ride.along + ride.links.map { it.first }).filter { it !in onRoad }
         val details = packs.filter { d ->
             d.level == 2 && (stations.any { Corridor.near(it, it, d.bbox, STOP_DETAIL_KM) } || (!deferDetails && linked.any { it.cellNumber == d.cellNumber }))
         }
-        return (touched(ride.road, deferDetails) + bases + linked + details).distinctBy { it.id }
+        return (touched(ride.road, deferDetails, mainRoads) + bases + linked + details).distinctBy { it.id }
     }
 
     /**
      * The packs of this build within the corridor of [points], like [needed], also when part of
      * the ride leaves the published cells (#418): what a ride across areas uses of this one, and
-     * what the cleanup must keep. Empty for no points.
+     * what the cleanup must keep. Empty for no points. [mainRoads]: with the main roads of a long leg further from the line
+     * than its cells (#1049): worth a download, not needed to use the data that is there.
      */
-    fun touched(points: List<LatLon>, deferDetails: Boolean = false): List<RoutingPack> {
+    fun touched(points: List<LatLon>, deferDetails: Boolean = false, mainRoads: Boolean = true): List<RoutingPack> {
         if (points.isEmpty()) return emptyList()
         val cells = packs.filter { it.level == 1 }
         val legs = if (points.size == 1) listOf(points[0] to points[0]) else points.zipWithNext()
         val near = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
         val linked = CellLinks.missing(cells, near, legs)
         val chosen = if (linked.isEmpty()) near else cells.filter { it in near || it in linked }
-        // The main roads of a long leg stray further from the line than its cells (#1049): a block is a MB or two.
-        val wide = legs.filter { (a, b) -> Corridor.mainRoadsKm(distanceKm(a, b)) > Corridor.marginKm(distanceKm(a, b)) }
+        // A block is a MB or two.
+        val wide = legs.filter { (a, b) -> mainRoads && Corridor.mainRoadsKm(distanceKm(a, b)) > Corridor.marginKm(distanceKm(a, b)) }
         val bases = packs.filter { p ->
             p.level == 0 && (chosen.any(p::containsCenterOf) || chosen.isNotEmpty() && wide.any { (a, b) -> Corridor.near(a, b, p.bbox, Corridor.mainRoadsKm(distanceKm(a, b))) })
         }
@@ -308,12 +309,15 @@ data class CellsDownload(
             return CellsDownload(published, missing, wipe = !same && installed.isNotEmpty())
         }
 
-        /** The ride can be routed with the cells already on the phone, offline. */
+        /**
+         * The ride can be routed with the cells already on the phone, offline. [mainRoads]: with all the main roads worth having
+         * too ([RoutingCells.touched]); a ride downloaded before they were asked for has none and still opens.
+         */
         fun coveredLocally(local: RoutingCells?, installed: Set<String>, points: List<LatLon>, deferDetails: Boolean = false): Boolean =
             coveredLocally(local, installed, DataPoints(points), deferDetails)
 
-        fun coveredLocally(local: RoutingCells?, installed: Set<String>, ride: DataPoints, deferDetails: Boolean = false, onRoad: Set<LatLon> = emptySet()): Boolean {
-            val needed = local?.needed(ride, deferDetails, onRoad) ?: return false
+        fun coveredLocally(local: RoutingCells?, installed: Set<String>, ride: DataPoints, deferDetails: Boolean = false, onRoad: Set<LatLon> = emptySet(), mainRoads: Boolean = false): Boolean {
+            val needed = local?.needed(ride, deferDetails, onRoad, mainRoads) ?: return false
             return needed.all { it.id in installed }
         }
     }

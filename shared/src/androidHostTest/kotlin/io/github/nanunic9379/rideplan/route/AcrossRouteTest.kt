@@ -224,10 +224,36 @@ class AcrossRouteTest {
         var asked = 0
         assertFailsWith<RouteException> { AcrossRoute.route(legs, areas) { _, _ -> asked++; throw RouteException(RouteError.NO_ROUTE, "none") } }
         assertTrue(asked <= AcrossRoute.MAX_OTHERS + 1, "$asked")
+        asked = 0
+        assertFailsWith<RouteException> { AcrossRoute.route(legs, areas, others = 4) { _, _ -> asked++; throw RouteException(RouteError.NO_ROUTE, "none") } }
+        assertEquals(5, asked)
         // Anything but "no way" is no reason to look elsewhere.
         asked = 0
         assertFailsWith<RouteException> { AcrossRoute.route(legs, areas) { _, _ -> asked++; throw RouteException(RouteError.ENGINE, "other") } }
         assertEquals(1, asked)
+    }
+
+    @Test
+    fun aPlaceThatDoesNotHelpIsGivenUp() {
+        val legs = legsTo(lisbon)
+        val j0 = legs[0].after!!
+        val j1 = legs[1].after!!
+        // The second leg can not reach its far end: moving its start, tried in turn, changes nothing and must not stay.
+        val seen = ArrayList<Pair<LatLon?, LatLon?>>()
+        val good = alternativesAfter(legs, 1, j1)[2]
+        val ride = listOf(bari, lisbon)
+        val routed = AcrossRoute.route(legs, areas) { index, leg ->
+            if (index == 1) {
+                seen += leg.before to leg.after
+                if (leg.after == j1 || distanceKm(leg.after!!, good) > 1) throw RouteException(RouteError.NO_ROUTE, "none")
+            }
+            val stops = leg.points(ride)
+            part(stops.first(), stops.last())
+        }
+        assertEquals(j0, routed.legs[0].after, "the change that worked stays where it was")
+        assertEquals(mapOf(j1 to routed.legs[1].after!!), routed.moved)
+        assertTrue(seen.any { it.first != j0 }, "the other end is tried too")
+        assertTrue(seen.none { it.first != j0 && it.second != j1 }, "one change at a time")
     }
 
     private fun alternativesAfter(legs: List<AreaLeg>, seam: Int, junction: LatLon) = CrossArea.alternatives(

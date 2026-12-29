@@ -32,7 +32,7 @@ data class MissingCoverage(val countries: List<String>, val between: Boolean) {
         /**
          * What is missing for [points] given every published area [areas] (the index, not only the
          * areas near the ride: a ride in Turkey has none near it). Null when nothing can be named:
-         * areas that join, a stop at sea or in a country with no
+         * areas that join, a stop at sea or land in between in a country with no
          * outline (then the stops themselves are named), or no area known at all.
          */
         fun of(areas: List<RoutingArea>, points: List<LatLon>): MissingCoverage? {
@@ -53,7 +53,9 @@ data class MissingCoverage(val countries: List<String>, val between: Boolean) {
                 for (k in 1 until parts) {
                     val t = k.toDouble() / parts
                     val p = LatLon(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
-                    if (!covered(p)) Countries.named(p)?.let(codes::add)
+                    if (covered(p)) continue
+                    // Land with no data and no name to give: not "there is no way".
+                    codes += Countries.named(p) ?: if (Countries.onLand(p)) return null else continue
                 }
             }
             return MissingCoverage(codes.toList(), between = true)
