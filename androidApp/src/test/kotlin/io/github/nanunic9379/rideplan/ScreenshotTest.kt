@@ -633,6 +633,24 @@ abstract class ScreenshotCases {
     fun bikePage() = variants("bike-page") { io.github.nanunic9379.rideplan.personal.BikePagePreview() }
 
     @Test
+    fun addBike() = variants("add-bike") { io.github.nanunic9379.rideplan.personal.AddBikePreview(io.github.nanunic9379.rideplan.personal.AddBikeStep.MODEL, chosen = false) }
+
+    @Test
+    fun addBikeFound() = variants("add-bike-found") { io.github.nanunic9379.rideplan.personal.AddBikePreview(io.github.nanunic9379.rideplan.personal.AddBikeStep.MODEL) }
+
+    @Test
+    fun addBikeMakes() = variants("add-bike-makes") { io.github.nanunic9379.rideplan.personal.PickMakePreview() }
+
+    @Test
+    fun addBikeByHand() = variants("add-bike-by-hand") { io.github.nanunic9379.rideplan.personal.AddBikePreview(io.github.nanunic9379.rideplan.personal.AddBikeStep.BY_HAND, chosen = false) }
+
+    @Test
+    fun addBikeDistance() = variants("add-bike-distance") { io.github.nanunic9379.rideplan.personal.AddBikePreview(io.github.nanunic9379.rideplan.personal.AddBikeStep.DISTANCE) }
+
+    @Test
+    fun addBikeCare() = variants("add-bike-care") { io.github.nanunic9379.rideplan.personal.AddBikePreview(io.github.nanunic9379.rideplan.personal.AddBikeStep.CARE) }
+
+    @Test
     fun bikePageData() = variants("bike-page-data") { io.github.nanunic9379.rideplan.personal.BikePagePreview(io.github.nanunic9379.rideplan.ride.BikeTopic.DATA) }
 
     @Test

@@ -23,6 +23,9 @@ enum class MaintenanceJob(val group: JobGroup) {
     COOLANT(JobGroup.ENGINE),
     CHAIN(JobGroup.CHASSIS),
     SHAFT(JobGroup.CHASSIS),
+
+    /** The oil of a gearbox apart from the engine (Moto Guzzi, BMW boxers, Harley-Davidson). */
+    GEARBOX(JobGroup.CHASSIS),
     BELT(JobGroup.CHASSIS),
     CLUTCH(JobGroup.CHASSIS),
     BRAKE_PADS(JobGroup.CHASSIS),
@@ -60,7 +63,7 @@ val MaintenanceJob.options: List<MaintenanceAction>
         MaintenanceJob.VALVES -> listOf(MaintenanceAction.VALVES_ADJUSTED, MaintenanceAction.CHECKED)
         MaintenanceJob.COOLANT -> listOf(MaintenanceAction.CHANGED, MaintenanceAction.TOPPED_UP)
         MaintenanceJob.CHAIN -> listOf(MaintenanceAction.NEW_KIT, MaintenanceAction.GREASED, MaintenanceAction.TENSIONED)
-        MaintenanceJob.SHAFT -> listOf(MaintenanceAction.OIL_CHANGED)
+        MaintenanceJob.SHAFT, MaintenanceJob.GEARBOX -> listOf(MaintenanceAction.OIL_CHANGED)
         MaintenanceJob.BELT -> listOf(MaintenanceAction.CHECKED_F, MaintenanceAction.NEW_F)
         MaintenanceJob.CLUTCH -> listOf(MaintenanceAction.CHECKED_F, MaintenanceAction.ADJUSTED_F, MaintenanceAction.NEW_F)
         MaintenanceJob.BRAKE_PADS -> listOf(MaintenanceAction.CHECKED_PL, MaintenanceAction.NEW_FRONT, MaintenanceAction.NEW_REAR)
@@ -102,6 +105,8 @@ fun MaintenanceJob.appliesTo(drive: FinalDrive, cooling: Cooling): Boolean {
         MaintenanceJob.COOLANT -> !electric && (cooling == Cooling.LIQUID || cooling == Cooling.UNKNOWN)
         MaintenanceJob.CHAIN -> drive == FinalDrive.CHAIN || drive == FinalDrive.UNKNOWN
         MaintenanceJob.SHAFT -> drive == FinalDrive.SHAFT || drive == FinalDrive.UNKNOWN
+        // With a chain the gearbox shares the oil of the engine.
+        MaintenanceJob.GEARBOX -> !electric && drive != FinalDrive.CHAIN
         MaintenanceJob.BELT -> drive == FinalDrive.BELT || drive == FinalDrive.UNKNOWN
         else -> true
     }
@@ -237,14 +242,22 @@ val MaintenanceRecordOrder: Comparator<MaintenanceRecord> =
 /** The logbook, newest entry first. */
 val Bike.logbook: List<MaintenanceRecord> get() = maintenanceLog.sortedWith(MaintenanceRecordOrder)
 
-/** Sets the last-done values of [tasks] from the newest entry that covers each (none: cleared). */
+/** The last time by the logbook: its [newest] entry, or what the rider said when the bike was added if that came after it. */
+private fun MaintenanceRule.lastDone(newest: MaintenanceRecord?): MaintenanceRule {
+    val told = start?.takeIf { it.told && it.km != null }
+    val before = newest != null && told?.km != null && newest.odometerKm < told.km && newest.completedAt < (told.at ?: Long.MIN_VALUE)
+    return if (newest == null || before) copy(lastKm = start?.km, lastAt = start?.at)
+    else copy(lastKm = newest.odometerKm, lastAt = newest.completedAt)
+}
+
+/** Sets the last-done values of [tasks] from the newest entry that covers each (none: as when the bike was added). */
 private fun Bike.refreshReminders(tasks: Set<MaintenanceTask>): Bike {
     var rules = maintenance
     for (t in tasks) {
         val newest = maintenanceLog.filter { it.covers(t) }.minWithOrNull(MaintenanceRecordOrder)
         val known = rules.any { it.task == t }
         rules = when {
-            known -> rules.map { if (it.task == t) it.copy(lastKm = newest?.odometerKm, lastAt = newest?.completedAt) else it }
+            known -> rules.map { if (it.task == t) it.lastDone(newest) else it }
             newest != null && t.appliesTo(finalDrive, cooling) ->
                 rules + (defaultMaintenanceRules(finalDrive, cooling).firstOrNull { it.task == t } ?: genericRule(t) ?: MaintenanceRule(t))
                     .copy(lastKm = newest.odometerKm, lastAt = newest.completedAt)

@@ -99,6 +99,31 @@ fun BikePagePreview(topic: BikeTopic? = null) {
     BikePage(store, rides, "v7", topic = topic)
 }
 
+/** A step of adding a bike (#1043), for the screenshot tests: [chosen] with a model of the catalogue, else by hand or empty. */
+@Composable
+fun AddBikePreview(step: AddBikeStep, chosen: Boolean = true) {
+    val store = remember { previewStore(emptyList()) }
+    val rides = remember {
+        RideScreenState().apply {
+            newBike = when {
+                chosen -> NewBike("Moto Guzzi", "V7 Stone", 2012, odometer = "13300", last = NewBike.Last.AT, lastAt = "10000")
+                step == AddBikeStep.MODEL -> NewBike()
+                else -> NewBike(name = "Rosina", byHand = NewBike.ByHand(finalDrive = FinalDrive.CHAIN, cooling = Cooling.LIQUID), odometer = "13300")
+            }
+        }
+    }
+    AddBikePage(store, rides, step)
+}
+
+/** The list of the makes as the sheet lays it out, with more of them than the catalogue has, for the screenshot tests (#1043). */
+@Composable
+fun PickMakePreview() {
+    val makes = listOf("Aprilia", "Benelli", "BMW", "CFMOTO", "Ducati", "Honda", "Kawasaki", "KTM", "Moto Guzzi", "Suzuki", "Triumph", "Yamaha")
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PickList("Make", makes, "Moto Guzzi", makes.filter { it != "Aprilia" && it != "Benelli" && it != "CFMOTO" && it != "Triumph" }, { null }, null) {}
+    }
+}
+
 /** The content of the sheet of one item, as the sheet lays it out (#1043). */
 @Composable
 fun LimitSheetPreview() {

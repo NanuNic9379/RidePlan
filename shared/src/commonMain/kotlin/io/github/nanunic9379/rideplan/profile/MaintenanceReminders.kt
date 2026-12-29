@@ -127,7 +127,7 @@ fun Bike.afterDone(task: MaintenanceTask, now: Long): MaintenanceRule? =
 
 /** The rule with the suggested interval back, keeping the last time it was done; unchanged when there is no suggestion. */
 fun MaintenanceRule.resetToSuggested(): MaintenanceRule =
-    genericRule(task)?.copy(lastKm = lastKm, lastAt = lastAt, source = IntervalSource.GENERIC) ?: this
+    genericRule(task)?.copy(lastKm = lastKm, lastAt = lastAt, source = IntervalSource.GENERIC, start = start) ?: this
 
 /**
  * "Use suggested values" on an empty list: the standard items are followed again with their

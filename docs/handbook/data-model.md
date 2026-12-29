@@ -21,7 +21,7 @@ The diagram lists the main fields only; the code is the authority
 | `SavedStop` | Name, coordinates, kind (how much the exact point matters), overnight flag, and the stop plan: purpose, time, pause, note. |
 | `PrivateZone` | Name, centre (already moved by a random distance, so the real place is not stored) and radius (500 m, 750 m, 1 km). |
 | `PhotoSpot` | Local spot of one of two kinds: a photographer saying "I am here" (who, where, time window, optional gallery link, no photo) or a place with a photo (picked on the phone and kept privately, or a https link). Name, coordinates, enabled, per-field "share" flags and the Nostr address if it was imported. Spots saved before the kinds existed are read as a photo place when they have a link, else as a photographer. |
-| `Bike` | Garage entry: name, type, engine class, tank and consumption or electric range, drive and cooling, odometer, maintenance rules and log, the jobs of the service. Drives engine-size rules and range. |
+| `Bike` | Garage entry: name, make, model and year when known, type, engine class, tank and consumption or electric range, drive and cooling, odometer, maintenance rules and log, the jobs of the service. Drives engine-size rules and range. |
 | `AppSettings` | The settings of [Product](product.md#settings), plus `EmergencySettings` (crash alert and contacts). |
 | `OutingTrack` | A ride actually ridden: ride id, day, start time, compact encoded points with time, speed and altitude, summary, optional lean summary and recording quality (see [Riding telemetry](riding-telemetry.md)). Phone and backup only. |
 

@@ -210,8 +210,10 @@ sealed interface Dest {
     /** A detail of the statistics, one tap below them (#519), for the [period] chosen there. */
     data class StatsDetail(val section: StatsSection, val period: io.github.nanunic9379.rideplan.profile.Period) : Dest
     data object Garage : Dest
-    /** A bike of the garage; null id = a new one. */
-    data class BikePage(val id: String?, val topic: BikeTopic? = null) : Dest
+    /** A step of adding a bike (#1043); what was answered so far is in [RideScreenState.newBike]. */
+    data class AddBike(val step: io.github.nanunic9379.rideplan.personal.AddBikeStep = io.github.nanunic9379.rideplan.personal.AddBikeStep.MODEL) : Dest
+    /** A bike of the garage. */
+    data class BikePage(val id: String, val topic: BikeTopic? = null) : Dest
     /** The service of a bike (#1043): its interval and the jobs done at it. */
     data class Service(val bikeId: String) : Dest
     /** The service logbook of a bike. */
@@ -297,6 +299,8 @@ enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
 @Stable
 class RideScreenState {
+    /** The bike being added (#1043), shared by the steps. */
+    var newBike by mutableStateOf(io.github.nanunic9379.rideplan.personal.NewBike())
     /** The tank size sheet, opened by the fuel widget when the tank size is missing (#920). */
     var tankSheet by mutableStateOf(false)
     /** The Rides list needed scrolling when last measured with nothing narrowing it (#845): the magnifier shows. */

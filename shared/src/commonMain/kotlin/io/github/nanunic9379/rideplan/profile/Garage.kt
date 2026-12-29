@@ -57,7 +57,21 @@ data class MaintenanceRule(
     val lastAt: Long? = null,
     /** Where the interval comes from, shown next to it (#611). */
     val source: IntervalSource = IntervalSource.GENERIC,
+    /** Where the count began when the bike was added (#1043); null for a bike added before. */
+    val start: RuleStart? = null,
 )
+
+/**
+ * The first "last time" of a reminder, from the answers given when the bike was added. The logbook does not have it, so it
+ * is kept apart: a logbook with no entry left goes back to it. [told]: the rider said it; otherwise it only stands for
+ * "from the day it was added", and any real entry or backup is worth more.
+ */
+@Serializable
+data class RuleStart(val km: Int? = null, val at: Long? = null, val told: Boolean = false)
+
+/** The last time is still the one of the day the bike was added, and nobody said it: a guess. */
+internal val MaintenanceRule.isGuess: Boolean
+    get() = start != null && !start.told && lastKm == start.km && lastAt == start.at
 
 /** Where a service interval comes from: a number is never presented as the manufacturer's unless the rider says so. */
 @Serializable
@@ -241,6 +255,10 @@ data class Bike(
      * instead of the motorcycle ones. Only offered for a bike up to 150 cc.
      */
     val moped: Boolean = false,
+    /** The model chosen from the catalogue (#1043): what the bike is called stays in [name]. Blank or null when it was added by hand. */
+    val make: String = "",
+    val model: String = "",
+    val year: Int? = null,
     /** The plate, as the rider writes it. Phone and backup only: copied to the clipboard only when a check is tapped. */
     val plate: String = "",
     /** The frame number (VIN). Phone and backup only. */

@@ -101,6 +101,7 @@ fun PersonalArea(
                     Dest.Stats -> StatsPage(store, rides)
                     is Dest.StatsDetail -> StatsDetailPage(store, rides, top.section, top.period)
                     Dest.Garage -> GaragePage(store, rides)
+                    is Dest.AddBike -> AddBikePage(store, rides, top.step, platform?.rideDetection)
                     is Dest.BikePage -> BikePage(store, rides, top.id, platform?.rideDetection, top.topic)
                     is Dest.Service -> ServicePage(store, rides, top.bikeId)
                     is Dest.Logbook -> LogbookPage(store, rides, top.bikeId)

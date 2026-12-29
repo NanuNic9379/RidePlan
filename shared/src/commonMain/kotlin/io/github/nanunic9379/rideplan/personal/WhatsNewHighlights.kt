@@ -106,6 +106,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1575_near_stop
 import io.github.nanunic9379.rideplan.resources.whats_new_1575_stop_or_through
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_1752_service
+import io.github.nanunic9379.rideplan.resources.whats_new_1771_add_bike
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -658,6 +659,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1752,
             listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_1752_service)),
+        ),
+        // A bike is added in three steps, with make, model and year to choose (#1043).
+        WhatsNewRelease(
+            1771,
+            listOf(Highlight(AppIcons.Add, Res.string.whats_new_1771_add_bike)),
         ),
     )
 

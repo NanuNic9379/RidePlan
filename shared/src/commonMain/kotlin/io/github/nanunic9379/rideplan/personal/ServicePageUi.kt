@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** "every service", "every 2 services". */
 @Composable
-private fun everyServiceText(every: Int): String =
+internal fun everyServiceText(every: Int): String =
     if (every <= 1) stringResource(Res.string.svc_every_service) else pluralStringResource(Res.plurals.svc_every_n, every, every)
 
 /** The service of a bike (#1043): how often it is done and the jobs done at it. */
