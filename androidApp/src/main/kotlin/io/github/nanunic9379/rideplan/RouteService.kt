@@ -1195,7 +1195,7 @@ class RouteService(context: Context) {
                 )
             }
             // Then each junction goes where the road would pass anyway (#1044).
-            val across = JunctionRoad.improve(AcrossRoute.route(legs, areas(), hints, settled = settled, routeLeg = ::look), areas(), settled.keys, ::look)
+            val across = JunctionRoad.improve(AcrossRoute.route(legs, areas(), hints, settled = settled, routeLeg = ::look), areas(), settled.keys, gates = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways, together = { all, work -> together(all, priority, cancelled, work) }, routeLeg = ::look)
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
             junctionHints.putAll(across.moved)

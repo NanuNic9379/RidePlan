@@ -1,0 +1,106 @@
+package io.github.nanunic9379.rideplan.route
+
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/** Two areas that overlap for a degree, a motorway straight through both and a dead-end valley where the junction is (#1044). */
+class JunctionRoadTest {
+    private fun box(id: String, vararg bbox: Double) = RoutingAreas.parse(
+        """{"format": 1, "areas": [{"id": "$id", "release": "routing-$id", "bbox": [${bbox.joinToString()}]}]}""",
+    ).first { it.id == id }
+
+    private val areas = listOf(box("north", 0.0, 42.0, 6.0, 46.0), box("south", 0.0, 38.0, 6.0, 43.0))
+    private val start = LatLon(45.0, 3.0)
+    private val finish = LatLon(39.0, 3.0)
+    private val valley = LatLon(42.5, 1.0)
+    private val asked = ArrayList<AreaLeg>()
+
+    /** Along the valley road to the motorway (meridian 3), then along it, a point every 2 km or so. */
+    private fun road(from: LatLon, to: LatLon, ferry: Boolean = false): ValhallaRoute.Result {
+        fun line(a: LatLon, b: LatLon): List<LatLon> {
+            val n = (distanceKm(a, b) / 2).toInt().coerceAtLeast(1)
+            return (0..n).map { LatLon(a.lat + (b.lat - a.lat) * it / n, a.lon + (b.lon - a.lon) * it / n) }
+        }
+        val by = listOf(from, LatLon(from.lat, 3.0), LatLon(to.lat, 3.0), to)
+        val shape = by.zipWithNext { a, b -> if (a == b) emptyList() else line(a, b) }.flatten().fold(emptyList<LatLon>()) { l, p -> if (l.lastOrNull() == p) l else l + p }
+        val km = shape.zipWithNext(::distanceKm).sum()
+        return ValhallaRoute.Result(shape, km, km * 40, listOf(Maneuver(if (ferry) 28 else 1, "Go.", 0, shape.lastIndex), Maneuver(4, "Arrive.", shape.lastIndex, shape.lastIndex)))
+    }
+
+    private fun engine(leg: AreaLeg): ValhallaRoute.Result {
+        asked += leg
+        return road(leg.before ?: start, leg.after ?: finish)
+    }
+
+    private fun through(at: LatLon): AcrossRoute.Routed {
+        val legs = listOf(AreaLeg("north", 0, 0, after = at), AreaLeg("south", 1, 1, before = at))
+        return AcrossRoute.Routed(legs.map(::engine), legs).also { asked.clear() }
+    }
+
+    private fun km(r: AcrossRoute.Routed) = r.parts.sumOf { it.km }
+
+    @Test
+    fun aJunctionInADeadEndGoesOntoTheMotorway() {
+        val better = JunctionRoad.improve(through(valley), areas) { _, leg -> engine(leg) }
+        assertEquals(distanceKm(start, finish), km(better), 1.0)
+        val at = better.legs[0].after!!
+        assertTrue(abs(at.lon - 3.0) < 0.001 && CrossArea.depth(areas[0], areas[1], at) >= CrossArea.DEEP_KM)
+        // The second leg goes on where the first one ends.
+        assertEquals(better.parts[0].shape.last(), better.legs[1].before)
+        assertEquals(better.parts[0].shape.last(), better.parts[1].shape.first())
+        assertTrue(asked.size <= 3 * JunctionRoad.MAX_ROUNDS)
+    }
+
+    @Test
+    fun aJunctionOnTheRoadIsNotMoved() {
+        val at = LatLon(42.5, 3.0)
+        assertEquals(at, JunctionRoad.improve(through(at), areas) { _, leg -> engine(leg) }.legs[0].after)
+    }
+
+    @Test
+    fun aJunctionSettledBeforeIsNotLookedForAgain() {
+        JunctionRoad.improve(through(valley), areas, settled = setOf(0)) { _, leg -> engine(leg) }
+        assertEquals(0, asked.size)
+    }
+
+    @Test
+    fun aRoadThatCannotBeRoutedKeepsTheOneFound() {
+        val found = through(valley)
+        val same = JunctionRoad.improve(found, areas) { _, _ -> throw RouteException(RouteError.NO_ROUTE, "no data") }
+        assertSame(found.parts[0], same.parts[0])
+        assertEquals(valley, same.legs[0].after)
+    }
+
+    @Test
+    fun aFerryIsNotAFasterRoad() {
+        val same = JunctionRoad.improve(through(valley), areas) { _, leg -> road(leg.before ?: start, leg.after ?: finish, ferry = true) }
+        assertEquals(valley, same.legs[0].after)
+    }
+
+    /** Bessan - Alcolea del Pinar: the best road near the first junction is slow; the motorway pass is further, but faster. */
+    @Test
+    fun aMotorwayPassIsTakenWhenItIsFaster() {
+        val pass = BorderGates.ALL.first()[1]
+        val french = box("france", 0.0, 42.0, 6.0, 46.0)
+        val spanish = box("spain", -8.0, 36.0, 4.0, 42.7)
+        val bessan = LatLon(43.362, 3.423)
+        val alcolea = LatLon(41.034, -2.467)
+        val valley = LatLon(42.54, 1.33)
+        val legs = listOf(AreaLeg("france", 0, 0, after = valley), AreaLeg("spain", 1, 1, before = valley))
+        for ((passSpeed, gates) in listOf(100.0 to true, 100.0 to false, 20.0 to true)) {
+            fun leg(l: AreaLeg): ValhallaRoute.Result {
+                val ends = listOf(l.before ?: bessan, l.after ?: alcolea)
+                val km = distanceKm(ends[0], ends[1])
+                val speed = if (pass in ends) passSpeed else 50.0
+                return ValhallaRoute.Result(ends, km, km / speed * 3600, listOf(Maneuver(1, "Go.", 0, 1), Maneuver(4, "Arrive.", 1, 1)))
+            }
+            val found = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), listOf(french, spanish), gates = gates) { _, l -> leg(l) }
+            assertEquals(if (gates && passSpeed > 50) pass else valley, found.legs[0].after)
+        }
+    }
+}
