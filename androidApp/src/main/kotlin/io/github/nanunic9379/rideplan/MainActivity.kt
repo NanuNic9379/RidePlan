@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.route.CrossArea
 import io.github.nanunic9379.rideplan.route.DataPoints
 import io.github.nanunic9379.rideplan.route.FuelNearby
 import io.github.nanunic9379.rideplan.ride.currentPosition
@@ -15,6 +16,7 @@ import io.github.nanunic9379.rideplan.route.LoopOutcome
 import io.github.nanunic9379.rideplan.route.LoopAttempt
 import io.github.nanunic9379.rideplan.log.RideRecording
 import io.github.nanunic9379.rideplan.personal.RawRideActions
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.CompletableDeferred
 import io.github.nanunic9379.rideplan.profile.EmergencyContact
@@ -1782,6 +1784,7 @@ class MainActivity : ComponentActivity() {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
                     withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points, fuel) } }
                     compute(ride, local)
+                    shorterWay(ride, local, points, fuel)
                 } else {
                     var outside = emptyList<OutsideStop>()
                     var missing: MissingCoverage? = null
@@ -1809,18 +1812,43 @@ class MainActivity : ComponentActivity() {
                         rides.savedId?.let { RoadDataBoard.status.value[it] } is RoadDataStatus.Downloading ->
                             rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        else -> withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel, longWay = true) }?.let {
-                            // The data for a shorter way has to wait: the ride goes round with the one on the phone (#1024).
-                            compute(ride, it)
-                        } ?: run { rides.route = RouteState.NeedsData(
+                        else -> rides.route = RouteState.NeedsData(
                             download,
                             freeBytes = router.freeBytes(),
                             // Automatic downloads on, too big for mobile data: it waits for Wi-Fi (#418).
                             waitingForWifi = download !is RegionDownload && store.data.settings.autoRoadData && session.metered(),
-                        ) }
+                        )
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * The road on screen, calculated with [data] from the phone, goes a long way round because of
+     * the areas it has (#1024): the data for the shorter way is fetched meanwhile, within the
+     * rider's network rules, and the ride is calculated again. Whatever fails, the road stays.
+     */
+    private suspend fun shorterWay(ride: Ride, data: RoutingData, points: List<LatLon>, fuel: Set<Int>) {
+        val shown = rides.ride?.route ?: return
+        val defer = store.data.settings.routeFirst
+        try {
+            if (!withContext(Dispatchers.IO) { router.goesRound(data, points, fuel) }) return
+            // The background download of a saved ride may be bringing it already.
+            rides.savedId?.let { id -> RoadDataBoard.status.first { it[id] !is RoadDataStatus.Downloading } }
+            val plan = withContext(Dispatchers.IO) { router.publishedAreas(points, fuel)?.let { router.plan(it, points, defer, fuel) } } as? AreasDownload ?: return
+            if (CrossArea.goesRound(router.areas(), plan.legs, points, fuel)) return
+            if (!plan.ready) {
+                if (session.autoDecision(plan) != AutoData.Decision.AUTO) return
+                withContext(Dispatchers.IO) { router.download(plan, isActive = { isActive }, {}, AutoData.OPEN_RIDE, PackProgress.width(store.data.settings.parallelDownloads)) }
+            }
+            // Never under a navigation, nor over another road chosen meanwhile.
+            val now = rides.ride
+            if (now?.route?.km == shown.km && now.stops == ride.stops && !rides.navigating && rides.route == RouteState.Idle) reroute(now.unrouted())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("RouteFailed", "shorter way: ${e.javaClass.simpleName}")
         }
     }
 

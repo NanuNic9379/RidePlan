@@ -206,19 +206,38 @@ class CrossAreaLongRidesTest {
         }
     }
 
+    /** An area whose cells cover it all, on the phone ([installed]) or with nothing useful in it. */
+    private fun onPhone(id: String, installed: Boolean = true): LocalArea {
+        val packs = listOf(0, 1).map { RoutingPack("l$it-1", it, byId.getValue(id).bbox, "l$it-1-7.zip", 1, 1, "ff") }
+        return LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), if (installed) packs.map { it.id }.toSet() else emptySet())
+    }
+
+    private val northOut = listOf(LatLon(46.06, 13.24), LatLon(49.89, 10.89))
+
     @Test
-    fun theDataOnThePhoneIsNotUsedForALongWayRound() {
-        val ride = listOf(LatLon(46.06, 13.24), LatLon(49.89, 10.89))
-        fun onPhone(vararg ids: String) = ids.map { id ->
-            val b = byId.getValue(id).bbox
-            val packs = listOf(0, 1).map { RoutingPack("l$it-1", it, b, "l$it-1-7.zip", 1, 1, "ff") }
-            LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), packs.map { it.id }.toSet())
-        }
-        val round = onPhone("it", "switzerland", "germany-south")
-        assertNull(CrossArea.local(areas, round, ride, best = true))
-        // Without a signal it is better than nothing.
-        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, round, ride)).parts.map { it.leg.area })
-        val good = CrossArea.split(areas, ride)!!.map { it.area }
-        assertNotNull(CrossArea.local(areas, onPhone(*good.toTypedArray()), ride, best = true))
+    fun theDataOnThePhoneThatGoesALongWayRoundIsUsedAndKnown() {
+        val round = listOf("it", "switzerland", "germany-south").map { onPhone(it) }
+        val data = assertNotNull(CrossArea.local(areas, round, northOut))
+        assertTrue(CrossArea.goesRound(areas, data.parts.map { it.leg }, northOut))
+        assertTrue(!CrossArea.goesRound(areas, CrossArea.split(areas, northOut)!!, northOut))
+    }
+
+    @Test
+    fun anAreaOnTheShortWayWithoutTheCellsIsGoneRound() {
+        // A few packs of Austria on the phone, not the ones of this ride: Switzerland, complete, still does.
+        val between = CrossArea.split(areas, northOut)!!.filter { it.passesThrough }.map { it.area }
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + between.map { onPhone(it, installed = false) }
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut)).parts.map { it.leg.area })
+    }
+
+    @Test
+    fun manyStopsLeaveWorkForTheLastOnes() {
+        // Twenty crossings, no two alike: the search for shorter ways must not use up what the others need.
+        val ends = listOf(bari, LatLon(52.52, 13.40), madrid, LatLon(52.23, 21.01), paris, LatLon(47.5, 19.04), lisbon, tromso)
+        val stops = (0..20).map { ends[it % ends.size].let { p -> LatLon(p.lat + it * 0.01, p.lon + it * 0.01) } }
+        val start = System.nanoTime()
+        val legs = assertNotNull(CrossArea.split(areas, stops), "no way across")
+        assertEquals(stops.lastIndex, legs.last().last)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 20_000)
     }
 }

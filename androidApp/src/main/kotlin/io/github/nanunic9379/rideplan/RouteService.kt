@@ -297,22 +297,25 @@ class RouteService(context: Context) {
         if (new.isNotEmpty()) onRoad = (onRoad.toList() + new).takeLast(MAX_ON_ROAD).toSet()
     }
 
+    /** [data], on the phone, leads a long way round where an area that is not does not (#1024). */
+    fun goesRound(data: RoutingData, points: List<LatLon>, fuel: Set<Int>): Boolean =
+        data is RoutingData.Across && CrossArea.goesRound(areas(), data.parts.map { it.leg }, points, fuel)
+
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
      * area whose outline holds every stop (see [RoutingAreas.local]); otherwise any area whose
      * cells cover them. A ride across areas uses each area's cells for its own legs
      * ([CrossArea.local]): when re-routing on the move the first leg is the area of the current
-     * position. Then the whole regions from before #45. [longWay]: also areas that lead a long way
-     * round where another one, not on the phone, does not (#1024); not strict always takes them.
+     * position. Then the whole regions from before #45.
      */
-    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), longWay: Boolean = !strict): RoutingData? {
+    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): RoutingData? {
         val areas = areas()
         val local = localAreas(compatibleOnly = true)
         // Without counting the fuel stops along the road first (#1023), then as plain stops: data fetched for them before is good too.
         val ways = listOf(fuel, emptySet()).distinct()
         for (along in ways) {
             RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
-            CrossArea.local(areas, local, points, deferDetails, along, onRoad, best = !longWay)?.let { return it }
+            CrossArea.local(areas, local, points, deferDetails, along, onRoad)?.let { return it }
         }
         if (!strict) for (along in ways) {
             RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
