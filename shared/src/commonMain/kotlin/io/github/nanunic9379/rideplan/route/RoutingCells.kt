@@ -281,6 +281,7 @@ data class RegionDownload(val region: RoutingRegion) : DataDownload {
  * What to download for the ride with grid-cell data. [wipe]: the cells on the phone come from
  * an older build and must be replaced (they cannot be mixed with the new ones).
  * [area] and [release]: the area of the data and its Release (#14); Italy unless said otherwise.
+ * [kept]: the packs among [packs] that this ride does not need, fetched to keep them in the new build (see [keeping]).
  */
 data class CellsDownload(
     val cells: RoutingCells,
@@ -288,7 +289,19 @@ data class CellsDownload(
     val wipe: Boolean,
     val area: String = RoutingAreas.ITALY,
     val release: String = RoutingAreas.ITALY_RELEASE,
+    val kept: Set<String> = emptySet(),
 ) : DataDownload {
+    /**
+     * With the other packs of the area on the phone ([installed]) that the new build still has: it replaces the whole
+     * area, and the data of the other rides would be lost. Nothing to add when the build stays the same.
+     */
+    fun keeping(installed: Set<String>): CellsDownload {
+        if (!wipe) return this
+        val asked = packs.mapTo(HashSet()) { it.id }
+        val others = cells.packs.filter { it.id in installed && it.id !in asked }
+        return copy(packs = packs + others, kept = others.mapTo(HashSet()) { it.id })
+    }
+
     // A block's fuel list is shared by its cells: counted once.
     override val bytes: Long get() = packs.sumOf { it.bytes } + packs.mapNotNull { it.fuel }.distinctBy { it.file }.sumOf { it.bytes }
     override val tileBytes: Long get() = packs.sumOf { it.tileBytes }

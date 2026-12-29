@@ -82,6 +82,19 @@ class LongRoutePacksTest {
     }
 
     @Test
+    fun aNewBuildBringsAlongTheOtherPacksOfTheArea() {
+        val first = assertNotNull(CrossArea.plan(published(), emptyList(), ride))
+        val newer = assertNotNull(CrossArea.plan(published(buildAlps = "2"), onPhone(first), ride)).parts.single { it.area == "alps" }
+        val other = newer.cells.packs.first { p -> newer.packs.none { it.id == p.id } }
+        val all = newer.keeping(setOf(other.id, newer.packs.first().id, "gone-from-the-new-build"))
+        assertEquals(newer.packs + other, all.packs)
+        assertEquals(setOf(other.id), all.kept)
+        // The same build adds packs to the ones there: nothing would be lost.
+        val same = newer.copy(wipe = false)
+        assertEquals(same, same.keeping(setOf(other.id)))
+    }
+
+    @Test
     fun anAreaMetTwiceDownloadsEachPackOnce() {
         val back = assertNotNull(CrossArea.plan(published(), emptyList(), listOf(milan, lugano, milan)))
         val packs = back.parts.single { it.area == "it" }.packs.map { it.id }

@@ -203,6 +203,9 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     /** The complete temporary packs of this run, by [RideMap.rideKey] of their stretch. */
     private val complete = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
+    /** The stretches whose map is over the limits of one download: not tried again, the map comes from the network. */
+    private val tooBig = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
     init {
         RideMapNetwork.configure(context)
     }
@@ -220,16 +223,16 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     }
 
     /**
-     * Downloads the map of one stretch and waits for it. True when it is complete; false when the
+     * Downloads the map of one stretch and waits for it. True when it is complete, or too big to have; false when the
      * signal went (what arrived stays, and the next try goes on from there) or it was cancelled.
      */
     suspend fun fetch(ride: String, name: String?, plan: RideMap.Plan): Boolean {
         keepTemporary()
-        if (ride in complete) return true
+        if (ride in complete || ride in tooBig) return true
         if (job?.isActive == true) return false
         val started = start(ride, name, plan)
         started.join()
-        return ride in complete
+        return ride in complete || ride in tooBig
     }
 
     private fun start(ride: String, name: String?, plan: RideMap.Plan): Job {
@@ -286,6 +289,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                     }
                     last is DownloadProgress.Healthy || last is DownloadProgress.TileLimitExceeded -> {
                         // Bigger than one OpenFreeMap download allows: remove it, the map comes from the network.
+                        tooBig += ride
                         storage.pause(running)
                         storage.delete(running)
                         pack = null
