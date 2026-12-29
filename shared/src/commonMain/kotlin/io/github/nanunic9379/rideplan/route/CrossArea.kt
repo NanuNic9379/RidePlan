@@ -90,12 +90,12 @@ object CrossArea {
 
     /** [without]: the areas not to use on some of the stretches (#1027). */
     private fun split(areas: List<RoutingArea>, points: List<LatLon>, without: Without?): List<AreaLeg>? {
-        if (without != null) return compute(areas, points, without).first
+        if (without != null) return widening { compute(areas, points, it, without) }.first
         // The same ride is split again by the download plan, the message, the list of areas to read:
         // a ride with no way across costs the most, so the last few answers are kept.
         val sign = areas.map { it.id to it.release }
         recent.firstOrNull { it.points == points && it.sign == sign }?.let { return it.legs }
-        val (legs, gaveUp) = compute(areas, points)
+        val (legs, gaveUp) = widening { compute(areas, points, it) }
         // A search that ran out of work proved nothing: asking again may do better (never kept).
         if (!gaveUp) recent = (listOf(Split(sign, points, legs)) + recent).take(RECENT)
         return legs
@@ -220,8 +220,31 @@ object CrossArea {
     private var recent: List<Split> = emptyList()
     private const val RECENT = 8
 
+    /** How freely a junction is chosen (#1049): each next one only when the ones before it found no way. */
+    internal enum class Reach(val onePiece: Boolean, val detourShare: Double) {
+        /** On the piece of land of the stop, and little riding off the straight line. */
+        NEAR(true, OVERLAP_DETOUR_SHARE),
+
+        /** On any piece: the areas hold the ferries between their pieces (Apulia is in the Balkans for the one to Durres). */
+        BY_FERRY(false, OVERLAP_DETOUR_SHARE),
+
+        /** The long way round by land (the whole Adriatic, the Black Sea). */
+        FAR(false, 3.0),
+    }
+
+    /** The first answer of [search] with a way, from the closest [Reach] on. */
+    private inline fun widening(search: (Reach) -> Pair<List<AreaLeg>?, Boolean>): Pair<List<AreaLeg>?, Boolean> {
+        var gaveUp = false
+        for (reach in Reach.entries) {
+            val found = search(reach)
+            if (found.first != null) return found
+            gaveUp = gaveUp || found.second
+        }
+        return null to gaveUp
+    }
+
     /** The legs (null: no way) and whether the search gave up for want of work left, so that "no way" is not proven. */
-    private fun compute(areas: List<RoutingArea>, points: List<LatLon>, without: Without? = null): Pair<List<AreaLeg>?, Boolean> {
+    private fun compute(areas: List<RoutingArea>, points: List<LatLon>, reach: Reach, without: Without? = null): Pair<List<AreaLeg>?, Boolean> {
         if (points.isEmpty()) return null to false
         val held = points.map { p -> areas.filter { it.covers(p) } }
         if (held.any { it.isEmpty() }) return null to false
@@ -233,10 +256,10 @@ object CrossArea {
         fun out(area: RoutingArea, i: Int) = without != null && area.id to i in without.stretches
 
         fun way(a: RoutingArea, b: RoutingArea, e: Int): Way {
-            if (without == null) return search(areas, a, b, points[e], points[e + 1], budget)
+            if (without == null) return search(areas, a, b, points[e], points[e + 1], budget, reach)
             val left = areas.filter { !out(it, e) }
-            val key = listOf(a.id, b.id, points[e], points[e + 1], left.map { it.id })
-            return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget).also { if (!it.gaveUp && !it.hurried) without.found[key] = it }
+            val key = listOf(a.id, b.id, points[e], points[e + 1], left.map { it.id }, reach)
+            return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget, reach).also { if (!it.gaveUp && !it.hurried) without.found[key] = it }
         }
 
         /** The last stop of the run that [area] holds from [start] on. */
@@ -292,7 +315,7 @@ object CrossArea {
      * How many areas the ride may cross with no stop of its own in them (Milan - Munich: the
      * Alps; Bari - Tromso: Austria-Hungary, Germany, Nordics...).
      */
-    const val MAX_BETWEEN = 6
+    const val MAX_BETWEEN = 8
 
     /** Spacing of the places tried for a junction in the overlap of two areas ([deepPlaces]): half of [DEEP_KM], so that a thin band is not missed. */
     private const val PLACE_STEP_KM = DEEP_KM / 2
@@ -312,6 +335,11 @@ object CrossArea {
 
     /** A way across shorter by less than this is no better: the roads differ more than that from the straight lines. */
     private const val SAME_WAY_KM = 20.0
+
+    /** How many areas more than the fewest a way may cross, and how much shorter it must be for that. */
+    private const val MORE_AREAS = 2
+    private const val MUCH_SHORTER_KM = 150.0
+    private const val MUCH_SHORTER_SHARE = 0.08
 
     /** Junction searches spent on a shorter way once there is one, and the ones always left for the other stops of the ride. */
     private const val SHORTER_SEARCHES = 60
@@ -347,20 +375,20 @@ object CrossArea {
         search(areas, a, b, from, to, Budget(MAX_SEARCHES)).steps
 
     /** [through] with the work shared by a whole split ([budget]) and the answer "gave up" told from "no way". */
-    internal fun search(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget): Way {
+    internal fun search(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget, reach: Reach = Reach.NEAR): Way {
         // Junctions on land first (#959): two areas that overlap only over the sea (eastern Germany and the
         // Nordics meet in the Baltic) are no way across, another chain of areas may be. Only when none is
         // found are the outlines alone trusted again, and the route search moves what it can.
         // Far from the coast first (a small island off the coast is a port, not a junction), then
         // anywhere on land.
         for (margin in listOf(LAND_FAR_KM, LAND_MARGIN_KM)) {
-            val way = searchWith(areas, a, b, from, to, budget, margin)
+            val way = searchWith(areas, a, b, from, to, budget, margin, reach)
             if (way.steps != null || way.gaveUp) return way
         }
-        return searchWith(areas, a, b, from, to, budget, 0.0)
+        return searchWith(areas, a, b, from, to, budget, 0.0, reach)
     }
 
-    private fun searchWith(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget, landKm: Double): Way {
+    private fun searchWith(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, budget: Budget, landKm: Double, reach: Reach): Way {
         // No chain of areas touching each other leads from a to b: no search can find a way.
         if (!connected(areas, a, b)) return Way(null, false)
         val graph = neighbours(areas)
@@ -408,14 +436,15 @@ object CrossArea {
             val ringX = x.ringOf(at)
             val ringY = if (y.id == b.id) y.ringOf(to) else -2
             val here = distanceKm(at, to)
-            val limit = maxOf(MIN_OVERLAP_DETOUR_KM, OVERLAP_DETOUR_SHARE * here)
-            val found = junction(x, y, at, to, landKm)?.takeIf { x.ringOf(it) == ringX && (ringY == -2 || y.ringOf(it) == ringY) }
+            val limit = maxOf(MIN_OVERLAP_DETOUR_KM, reach.detourShare * here)
+            fun rightPiece(inX: Int, inY: Int) = !reach.onePiece || inX == ringX && (ringY == -2 || inY == ringY)
+            val found = junction(x, y, at, to, landKm)?.takeIf { rightPiece(x.ringOf(it), y.ringOf(it)) }
             // With the sea left out, a shallow place on the line gives way to a deep one near it, on the same piece too (#959).
             // Only where leaving the sea out changed the answer: the place on the line that was deep is at sea.
             val shallow = landKm > 0.0 && found != null && depth(x, y, found) < DEEP_KM && junction(x, y, at, to) != found
             val lineRing = if (shallow) -3 else found?.let(y::ringOf)
             val others = deepOf(x, y, landKm)
-                .filter { it.ringA == ringX && (ringY == -2 || it.ringB == ringY) && it.ringB != lineRing }
+                .filter { rightPiece(it.ringA, it.ringB) && it.ringB != lineRing }
                 .filter { distanceKm(at, it.at) + distanceKm(it.at, to) - here <= limit }
                 .groupBy { it.ringB }
                 .values.map { g -> g.minBy { distanceKm(at, it.at) + distanceKm(it.at, to) }.at }
@@ -467,11 +496,21 @@ object CrossArea {
             return best
         }
         // The fewest areas in between first: every one is a leg routed, and a junction on the way. Among as many, the shortest way.
+        // One or two areas more are worth it only for a much shorter way (#1049): New York - Los Angeles stays out of Canada.
+        var best: Steps? = null
+        var fewest = 0
         for (between in 0..MAX_BETWEEN) {
-            go(a, from, setOf(a.id), between, Double.MAX_VALUE)?.let { return Way(it.steps, false, hurried) }
+            val found = best
+            if (found != null && between > fewest + MORE_AREAS) break
+            val limit = found?.let { it.km - maxOf(MUCH_SHORTER_KM, MUCH_SHORTER_SHARE * it.km) } ?: Double.MAX_VALUE
+            val way = go(a, from, setOf(a.id), between, limit)
+            if (way != null) {
+                if (found == null) fewest = between
+                best = way
+            }
             if (gaveUp) break
         }
-        return Way(null, gaveUp)
+        return best?.let { Way(it.steps, false, hurried) } ?: Way(null, gaveUp)
     }
 
     /** How far from a junction that failed ([AcrossRoute]) another one is looked for. */
@@ -706,16 +745,16 @@ object CrossArea {
 
     /**
      * Whether [p] is on land, with [marginKm] to spare on every side, by the country outlines
-     * ([Countries.named]): the outline of a routing area includes the sea next to the coast (#959).
+     * ([Countries.onLand]): the outline of a routing area includes the sea next to the coast (#959).
      */
     internal fun onLand(p: LatLon, marginKm: Double = LAND_MARGIN_KM): Boolean {
         val dLat = marginKm / KM_PER_DEG_LAT
         val dLon = marginKm / (KM_PER_DEG_LON * cos(p.lat * PI / 180).coerceAtLeast(0.01))
-        return Countries.named(p) != null &&
-            Countries.named(LatLon(p.lat + dLat, p.lon)) != null &&
-            Countries.named(LatLon(p.lat - dLat, p.lon)) != null &&
-            Countries.named(LatLon(p.lat, p.lon + dLon)) != null &&
-            Countries.named(LatLon(p.lat, p.lon - dLon)) != null
+        return Countries.onLand(p) &&
+            Countries.onLand(LatLon(p.lat + dLat, p.lon)) &&
+            Countries.onLand(LatLon(p.lat - dLat, p.lon)) &&
+            Countries.onLand(LatLon(p.lat, p.lon + dLon)) &&
+            Countries.onLand(LatLon(p.lat, p.lon - dLon))
     }
 
     /** How far [p] is inside both areas, in km: 0 when it is outside either. */

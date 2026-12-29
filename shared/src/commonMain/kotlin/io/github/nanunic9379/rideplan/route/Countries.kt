@@ -5,6 +5,7 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.floor
 
 /**
  * Which countries a ride crosses (#15), offline, from the coarse outlines in [CountryBorders]
@@ -29,10 +30,10 @@ object Countries {
     }
 
     private class Outline(val code: String, val rings: List<Ring>) {
-        val minLat = rings.minOf { it.minLat }
-        val maxLat = rings.maxOf { it.maxLat }
-        val minLon = rings.minOf { it.minLon }
-        val maxLon = rings.maxOf { it.maxLon }
+        val minLat = rings.minOfOrNull { it.minLat } ?: 0.0
+        val maxLat = rings.maxOfOrNull { it.maxLat } ?: 0.0
+        val minLon = rings.minOfOrNull { it.minLon } ?: 0.0
+        val maxLon = rings.maxOfOrNull { it.maxLon } ?: 0.0
 
         /** Even-odd rule over every ring: holes (San Marino inside Italy) work by themselves. */
         fun contains(lat: Double, lon: Double): Boolean {
@@ -79,6 +80,29 @@ object Countries {
      * but also the neighbours outlined only to be named (Turkey, Cyprus). Null at sea or farther away.
      */
     fun named(p: LatLon): String? = at(p) ?: namedOnly.firstOrNull { it.contains(p.lat, p.lon) }?.code
+
+    /** The squares of [WorldLand] already read: each is compared with the points on it only. */
+    private val land = arrayOfNulls<Outline>(LAND_COLUMNS * (180 / WorldLand.TILE))
+    private val noLand = Outline("", emptyList())
+
+    /**
+     * Whether [p] is on land, anywhere in the world: by the outlined countries, and by the coarser [WorldLand] where
+     * there are none (#1049). Lakes count as land.
+     */
+    fun onLand(p: LatLon): Boolean {
+        if (named(p) != null) return true
+        val row = floor((p.lat + 90) / WorldLand.TILE).toInt().coerceIn(0, 180 / WorldLand.TILE - 1)
+        val column = floor((p.lon + 180) / WorldLand.TILE).toInt().coerceIn(0, LAND_COLUMNS - 1)
+        val key = row * LAND_COLUMNS + column
+        // Two threads at worst read the same square twice.
+        val square = land[key] ?: WorldLand.tile(key)
+            .map { ring -> decode(ring, WorldLand.PRECISION).let { Ring(it.first, it.second) } }
+            .let { if (it.isEmpty()) noLand else Outline("", it) }
+            .also { land[key] = it }
+        return square !== noLand && square.contains(p.lat, p.lon)
+    }
+
+    private const val LAND_COLUMNS = 360 / WorldLand.TILE
 
     /** Google encoded polyline with [precision] decimals: latitudes and longitudes. */
     internal fun decode(s: String, precision: Int): Pair<DoubleArray, DoubleArray> {
