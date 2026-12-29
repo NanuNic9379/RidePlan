@@ -4115,5 +4115,6 @@
     <string name="add_no">No</string>
     <string name="add_by_hand_text">Así solo te recordamos los trabajos que tu moto tiene de verdad.</string>
     <string name="add_tank">%1$s, reserva %2$s</string>
-    <string name="add_change_later">Puedes cambiar cada límite después, en la página de la moto.</string>
+    <string name="add_change_later">Guardar y cambiar los límites</string>
+    <string name="add_suggested_one">Valor sugerido</string>
 </resources>

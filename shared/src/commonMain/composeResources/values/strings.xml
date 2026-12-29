@@ -4094,5 +4094,6 @@
     <string name="add_no">No</string>
     <string name="add_by_hand_text">This way you are reminded only of the jobs your bike really has.</string>
     <string name="add_tank">%1$s, reserve %2$s</string>
-    <string name="add_change_later">You can change every limit later, from the page of the bike.</string>
+    <string name="add_change_later">Save and change the limits</string>
+    <string name="add_suggested_one">Suggested value</string>
 </resources>

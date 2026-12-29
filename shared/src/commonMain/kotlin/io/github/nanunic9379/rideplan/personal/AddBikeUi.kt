@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.EngineLayout
 import io.github.nanunic9379.rideplan.profile.FinalDrive
+import io.github.nanunic9379.rideplan.profile.IntervalSource
 import io.github.nanunic9379.rideplan.profile.LastService
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.NewBikeOdometer
@@ -503,13 +504,16 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
     val bike = remember(answers, units) { answers.bike(catalog, units, now) }
     val source = answers.found(catalog)?.limits?.takeIf { bike.serviceJobs != null }
     var asking by remember { mutableStateOf(false) }
+    var thenLimits by remember { mutableStateOf(false) }
     val saveWith = { count: Boolean ->
         val isDefault = store.data.bikes.isEmpty()
-        store.update { it.saveBike(bike.copy(id = ProfileData.newId(), odometerFromRides = count), isDefault) }
+        val id = ProfileData.newId()
+        store.update { it.saveBike(bike.copy(id = id, odometerFromRides = count), isDefault) }
         // A new default bike that counts its rides starts the background count (consent was asked before).
         if (count && isDefault) detection?.odometerChanged(true)
         rides.stack = rides.stack.filterNot { it is Dest.AddBike }
         rides.newBike = NewBike()
+        if (thenLimits) rides.open(Dest.MaintenanceList(id))
     }
     Question(stringResource(Res.string.add_care))
     val rules = bike.followedRules
@@ -527,7 +531,9 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
     if (others.isNotEmpty()) RowGroup {
         others.forEachIndexed { i, rule ->
             if (i > 0) SettingDivider()
-            CareRow(maintenanceTaskName(rule.task), ruleIntervalText(rule, units))
+            // The manual says nothing of it: not to be taken for a figure of the manufacturer.
+            val note = if (source != null && rule.source != IntervalSource.MANUAL) stringResource(Res.string.add_suggested_one) else null
+            CareRow(maintenanceTaskName(rule.task), ruleIntervalText(rule, units), note)
         }
     }
     Hint(
@@ -537,12 +543,14 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
             if (source.halvedWhenHard) stringResource(Res.string.add_hard) else null,
         ).joinToString(" "),
     )
-    Hint(stringResource(Res.string.add_change_later))
-    MainButton(stringResource(Res.string.add_save)) {
+    val save = { limits: Boolean ->
+        thenLimits = limits
         // The km of the rides are counted for it: that asks for the consent of the background detection.
         if (detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) asking = true
         else saveWith(NewBikeOdometer.initial(null))
     }
+    MainButton(stringResource(Res.string.add_save)) { save(false) }
+    TextButton(onClick = { save(true) }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.add_change_later)) }
     if (asking) OdometerConsentDialog(
         onConfirm = { asking = false; saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = true)) },
         onDismiss = { asking = false; saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = false)) },
@@ -550,9 +558,12 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
 }
 
 @Composable
-private fun CareRow(what: String, how: String) {
+private fun CareRow(what: String, how: String, note: String? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(what, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(what, style = MaterialTheme.typography.bodyLarge)
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
         Text(how, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
     }
 }

@@ -105,7 +105,7 @@ internal fun reminderLeftText(status: ReminderStatus, units: Units): String {
 @Composable
 internal fun ruleIntervalText(rule: MaintenanceRule, units: Units): String {
     val parts = listOfNotNull(
-        rule.everyKm?.let { "${intervalShown(it, units)} ${units.symbol}" },
+        rule.everyKm?.let { "${groupedText(intervalShown(it, units).toLong())} ${units.symbol}" },
         rule.everyMonths?.let { pluralStringResource(Res.plurals.mnt_months, it, it) },
     )
     return stringResource(Res.string.mnt_every, parts.joinToString(" / "))
