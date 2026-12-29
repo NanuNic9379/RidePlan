@@ -260,7 +260,10 @@ object RoutingAreas {
      */
     fun toRead(areas: List<RoutingArea>, points: List<LatLon>, max: Int, unavailable: Set<String> = emptySet(), fuel: Set<Int> = emptySet()): List<RoutingArea> {
         val usable = if (unavailable.isEmpty()) areas else areas.filter { it.id !in unavailable }
-        val way = crossing(usable, points, fuel)
+        // Without some areas a long way round is no answer, unless the ride needs one with all of them.
+        val byId = usable.associateBy { it.id }
+        val way = if (unavailable.isEmpty()) crossing(usable, points, fuel)
+        else CrossArea.splitPart(usable, points, fuel, areas)?.takeIf { it.size > 1 }?.map { it.area }?.distinct()?.mapNotNull(byId::get).orEmpty()
         return (way + candidates(usable, points).filter { it !in way }.take(max)).distinct().take(MAX_READ)
     }
 
@@ -272,11 +275,11 @@ object RoutingAreas {
      * outline holds every stop (an area with no known outline counts, as before #14). Not strict:
      * any area whose installed cells cover the stops, e.g. offline, or when no area covers them
      * fully (a border cell of Italy holds only the Italian side of its roads).
-     * Among several: the one that fully covers, then the smaller.
+     * Among several: the one that fully covers, then the smaller. [mainRoads]: see [CellsDownload.coveredLocally].
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): LocalArea? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet(), mainRoads: Boolean = false): LocalArea? {
         val byId = areas.associateBy { it.id }
-        val usable = local.filter { CellsDownload.coveredLocally(it.cells, it.installed, DataPoints(points, fuel), deferDetails, onRoad) }
+        val usable = local.filter { CellsDownload.coveredLocally(it.cells, it.installed, DataPoints(points, fuel), deferDetails, onRoad, mainRoads) }
             .filter { !strict || byId[it.id]?.coversAll(points) != false }
         return usable.minWithOrNull(
             compareBy<LocalArea> { if (byId[it.id]?.coversAll(points) == true) 0 else 1 }
@@ -288,13 +291,16 @@ object RoutingAreas {
     /**
      * What to download for the ride: one area when one holds it all ([plan]), otherwise the
      * areas the ride crosses, leg by leg ([CrossArea.plan]). Null when a stop is in no published
-     * area, or the ride cannot pass from one area to the next: [outside] names the stops.
+     * area, or the ride cannot pass from one area to the next: [outside] names the stops. [index]: every area there is.
      */
-    fun download(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): DataDownload? =
+    fun download(
+        published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(),
+        onRoad: Set<LatLon> = emptySet(), index: List<RoutingArea> = published.map { it.area },
+    ): DataDownload? =
         plan(published, local, points, deferDetails, fuel, onRoad)
-            ?: CrossArea.plan(published, local, points, deferDetails, fuel, onRoad)
+            ?: CrossArea.plan(published, local, points, deferDetails, fuel, onRoad, index)
             // A fuel stop put in an area that has no cells there: the split by every stop may do (#1023).
-            ?: if (fuel.isEmpty()) null else CrossArea.plan(published, local, points, deferDetails)
+            ?: if (fuel.isEmpty()) null else CrossArea.plan(published, local, points, deferDetails, index = index)
 
     /**
      * What to download for the ride in a single area, among the published areas whose outline

@@ -171,6 +171,8 @@ internal fun rememberFuelView(ride: Ride, load: suspend (List<LatLon>) -> List<i
     val line = ride.line
     val totalKm = ride.lengthKm
     val view by produceState<FuelView>(FuelView.Loading, line, totalKm) {
+        // Not the stations of the road before while the ones of this one are read.
+        value = FuelView.Loading
         value = try {
             val stations = load(line)
             if (stations == null) FuelView.Unknown

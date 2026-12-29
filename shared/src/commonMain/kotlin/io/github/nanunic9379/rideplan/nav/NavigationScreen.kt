@@ -559,7 +559,7 @@ fun NavigationScreen(
     // The Ride plan's stops (planned for this route, the rider's own fuel stops included): the one in the reserve window
     // is the stop of the hint, the voice and the break card, instead of another station.
     val plannedStops = remember(cheapPricing, fuelStops, fuelBike, navRide, routeIndex, suggestFuelStops) {
-        val known = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), fuelStops.orEmpty())
+        val known = io.github.nanunic9379.rideplan.route.RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), fuelStops ?: cheapPricing?.road)
         if (!suggestFuelStops || cheapPricing == null) emptyList()
         else io.github.nanunic9379.rideplan.route.RidePlanAdvisor.plan(
             known, io.github.nanunic9379.rideplan.route.RidePlanAdvisor.days(navRide, routeIndex.lengthKm),

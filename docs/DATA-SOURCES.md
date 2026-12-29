@@ -98,6 +98,8 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   required.
 * **Use**: the 1:10m "Admin 0 - Countries" polygons, simplified into the polyline text of
   `CountryBorders.kt` by `data/country_borders.py`, for country rules and border crossings.
+* **Land of the world**: `data/world_land.py` simplifies the same polygons into `route/WorldLand.kt`, simplified to about 2 km:
+  only to tell land from sea where there is no country outline, so that a ride does not change area at sea.
 * **Credit anyway**: listed under Licences > Data ("Natural Earth, Public domain").
 
 ## GeoNames (world place search, #90)
