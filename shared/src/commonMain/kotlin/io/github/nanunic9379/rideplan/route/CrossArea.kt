@@ -801,7 +801,8 @@ object CrossArea {
         abs(degrees) <= 60 -> if (degrees > 0) 9 else 16
         abs(degrees) <= 120 -> if (degrees > 0) 10 else 15
         abs(degrees) <= 160 -> if (degrees > 0) 11 else 14
-        else -> if (degrees > 0) 12 else 13
+        // Straight back: the sign is chance. To the left, as where traffic keeps right.
+        else -> 13
     }
 
     private const val TURN_LOOK_KM = 0.02

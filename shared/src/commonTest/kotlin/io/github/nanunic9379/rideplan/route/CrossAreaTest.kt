@@ -400,7 +400,7 @@ class CrossAreaTest {
         val left = up + (1..2).map { LatLon(46.02, 11.0 - it * 0.01) }
         fun via(road: List<LatLon>, after: String = "SS12") = changingAt(Stop.Kind.VIA, road, after = after).second
         val turns = listOf(
-            via(up + up.reversed().drop(1)) to TurnSign.UTURN_LEFT, via(straight, after = "SP3") to TurnSign.STRAIGHT,
+            via(up + up.reversed().drop(1)) to TurnSign.UTURN_LEFT, via(up.reversed() + up.drop(1)) to TurnSign.UTURN_LEFT, via(straight, after = "SP3") to TurnSign.STRAIGHT,
             via(fork) to TurnSign.SLIGHT_RIGHT, via(right) to TurnSign.RIGHT, via(left) to TurnSign.LEFT,
         )
         for ((joined, sign) in turns) {
