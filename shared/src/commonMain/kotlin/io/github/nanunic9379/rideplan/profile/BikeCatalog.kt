@@ -38,6 +38,8 @@ data class BikeModel(
     val tankLitres: Double? = null,
     val reserveLitres: Double? = null,
     val limits: ModelLimits? = null,
+    /** It burns its oil: there is none to change. */
+    val twoStroke: Boolean = false,
 ) {
     val engine: Engine get() = when {
         cooling == Cooling.ELECTRIC -> Engine.ELECTRIC

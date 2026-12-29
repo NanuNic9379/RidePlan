@@ -138,6 +138,7 @@ data class NewBike(
             make = make,
             model = model,
             year = year,
+            maintenanceStopped = if (found?.twoStroke == true) listOf(MaintenanceTask.ENGINE_OIL) else emptyList(),
         ).withFirstReminders(found?.limits, service, now)
     }
 }

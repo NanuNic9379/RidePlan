@@ -45,6 +45,7 @@ object BikeModelsFile {
         val others: List<Other> = emptyList(),
         val source: Source,
         val halvedWhenHard: Boolean = false,
+        val twoStroke: Boolean = false,
     )
 
     @Serializable
@@ -64,6 +65,7 @@ object BikeModelsFile {
                 ManualSource(source.title, source.edition, source.page, source.url),
                 halvedWhenHard,
             ),
+            twoStroke,
         ).takeIf { it.isSound() }
     }
 
