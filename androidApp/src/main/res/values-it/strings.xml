@@ -277,7 +277,7 @@
     <string name="widget_task_brake_pads">Controlla pastiglie freno</string>
     <string name="widget_task_brake_fluid">Liquido freni</string>
     <string name="widget_task_coolant">Liquido refrigerante</string>
-    <string name="widget_task_general">Tagliando generale</string>
+    <string name="widget_task_general">Tagliando</string>
     <string name="widget_task_spark_plugs">Candele</string>
     <string name="widget_task_air_filter">Filtro aria</string>
     <string name="widget_task_valves">Gioco valvole</string>

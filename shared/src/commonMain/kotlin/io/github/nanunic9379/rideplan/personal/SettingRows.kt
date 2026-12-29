@@ -95,7 +95,7 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
     options: (@Composable ColumnScope.() -> Unit)? = null,
     key: String? = null,
-    /** A second line under the title of a switch row that opens a sheet, e.g. the current choice. */
+    /** A second line under the title of a switch row that opens a sheet, or of a row that opens a page. */
     summary: String? = null,
 ) {
     // [key]: the search (#559) can send the rider here; the row then scrolls into view and flashes.
@@ -210,7 +210,12 @@ private fun SettingRowContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (icon != null) RowIcon(icon, alpha)
-            if (value != null && largeText()) {
+            if (summary != null) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = rowTitleStyle(), color = titleColor)
+                    Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else if (value != null && largeText()) {
                 // Large text (#118): the value goes under the title instead of squeezing it.
                 Column(Modifier.weight(1f)) {
                     Text(title, style = rowTitleStyle(), color = titleColor)

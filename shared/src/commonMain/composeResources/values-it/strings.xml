@@ -439,8 +439,6 @@
     <string name="maintenance_drive">Trasmissione finale</string>
     <string name="maintenance_cooling">Raffreddamento</string>
     <string name="maintenance_odometer">Chilometraggio attuale</string>
-    <string name="maintenance_km_interval">Ogni</string>
-    <string name="maintenance_month_interval">Mesi</string>
     <string name="maintenance_last">Ultimo a %1$s</string>
     <string name="maintenance_log">Libretto</string>
     <string name="maintenance_chain_lube">Lubrifica catena</string>
@@ -452,7 +450,7 @@
     <string name="maintenance_brake_pads">Controlla pastiglie freno</string>
     <string name="maintenance_brake_fluid">Liquido freni</string>
     <string name="maintenance_coolant">Liquido refrigerante</string>
-    <string name="maintenance_general">Tagliando generale</string>
+    <string name="maintenance_general">Tagliando</string>
     <string name="log_title">Diario delle uscite</string>
     <string name="log_empty_title">Ancora nessuna uscita</string>
     <string name="log_empty">Ogni volta che segni un giro come fatto, qui compare una riga.</string>
@@ -1362,7 +1360,7 @@
     <string name="tour_group_title">In gruppo</string>
     <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con foto e velocità, e i compagni compaiono sulla mappa del giro. Senza rete, le moto vicine a te appaiono comunque via Bluetooth. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo. Chi è a casa può seguirvi con un link.</string>
     <string name="tour_garage_title">Garage, gomme e manutenzione</string>
-    <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e la scheda della moto mostra i prossimi interventi con quanto manca a ciascuno. Quando uno è in scadenza, tocca Fatto oggi: finisce nel libretto e puoi annullare. Ogni moto ha un libretto: registra ogni intervento con cosa hai fatto, quando, a quanti km e chi l’ha fatto.</string>
+    <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage. La pagina di una moto mostra il contachilometri, i prossimi interventi e una riga per ogni parte, gomme comprese. In Manutenzione scegli i lavori del tagliando e cambia ogni limite con meno e più. Quando uno è in scadenza, tocca Fatto oggi: finisce nel libretto e puoi annullare.</string>
     <string name="tour_outing_title">Ogni uscita, curva per curva</string>
     <string name="tour_outing_text">Attiva Curve e piega in Impostazioni, Giri e moto, e ogni uscita navigata ha la sua pagina: la strada colorata secondo la piega, un replay da scorrere e il fondo. Tocca il numero di una curva per vedere piega, velocità e frenata su un'unica linea del tempo. Stime del telefono per ripensarci, non un punteggio.</string>
     <string name="tour_stats_title">Statistiche e andamento</string>
@@ -2658,8 +2656,6 @@
     <string name="mnt_generic_note">I numeri sono valori suggeriti: guarda il manuale della tua moto.</string>
     <string name="mnt_add">Aggiungi voce</string>
     <string name="mnt_close">Chiudi</string>
-    <string name="mnt_action_done">Segna come fatto</string>
-    <string name="mnt_action_edit">Modifica intervallo e ultima volta</string>
     <string name="mnt_action_snooze">Ricordamelo dopo %1$s</string>
     <string name="mnt_action_stop">Smetti di seguire questa voce</string>
     <string name="mnt_done_recorded">%1$s registrato nel libretto</string>
@@ -2667,15 +2663,8 @@
     <string name="mnt_add_generic">Valore suggerito: %1$s</string>
     <string name="mnt_add_none">Nessun valore generico: scrivi tu il numero del manuale</string>
     <string name="mnt_add_all_followed">Segui già tutto quello che offre questa moto.</string>
-    <string name="mnt_edit_first">Scrivi i km, i mesi o tutti e due: vale il primo che arriva.</string>
     <string name="mnt_edit_last">Ultima volta (chilometraggio)</string>
     <string name="mnt_edit_from_today">Parti da oggi (%1$s)</string>
-    <string name="mnt_edit_source">Da dove viene questo numero</string>
-    <string name="mnt_source_generic">Valore suggerito</string>
-    <string name="mnt_source_manual">Dal mio manuale</string>
-    <string name="mnt_source_workshop">Dall'officina</string>
-    <string name="mnt_source_own">Mio</string>
-    <string name="mnt_edit_source_note">RidePlan non scarica mai dati del costruttore: scrivi il numero del tuo manuale o della tua officina.</string>
     <string name="mnt_edit_preview_km">Prossimo intervento a %1$s</string>
     <string name="mnt_edit_preview_warn">Ti avviso %1$s prima.</string>
     <string name="mnt_edit_needs_interval">Scrivi i km o un numero di mesi.</string>
@@ -3171,7 +3160,6 @@
     <string name="mnt_empty_text">Parti dai valori suggeriti per la tua moto: olio, trasmissione, pneumatici, freni. Poi cambi i numeri come vuoi.</string>
     <string name="mnt_use_suggested">Usa i valori suggeriti</string>
     <string name="mnt_choose_myself">Scelgo io le voci</string>
-    <string name="mnt_reset_suggested">Ripristina valore suggerito</string>
     <string name="mnt_add_check_manual">Valore suggerito: %1$s · controlla il manuale</string>
     <string name="bike_count_rides">Conta i giri sul contachilometri</string>
     <string name="bike_count_rides_text">I km dei tuoi giri si sommano al contachilometri, così la lista di manutenzione avanza da sola. Serve il riconoscimento dei giri in background: te lo chiediamo prima.</string>
@@ -4030,4 +4018,37 @@
     <string name="whats_new_1575_stop_or_through">Tocca una tappa sulla mappa per scegliere “Mi fermo” o “Ci passo”.</string>
     <string name="near_stop_say">%1$s è vicina. Tra %2$d secondi si va alla prossima tappa.</string>
     <string name="near_stop_say_unnamed">La tappa è vicina. Tra %1$d secondi si va alla prossima.</string>
+    <string name="bike_odometer_update">Aggiorna</string>
+    <string name="bike_topic_fuel">Carburante e autonomia</string>
+    <string name="bike_topic_data">Dati della moto</string>
+    <string name="bike_topic_data_sub">Motore, trasmissione, raffreddamento</string>
+    <string name="mnt_choose_jobs_line">Scegli cosa si fa al tagliando: un solo promemoria per tutto.</string>
+    <string name="mnt_choose_jobs">Scegli i lavori</string>
+    <string name="mnt_service_done">Tagliando fatto</string>
+    <string name="mnt_service_edit">Modifica</string>
+    <string name="mnt_service_next">Al prossimo: %1$s.</string>
+    <string name="mnt_done_jobs">Lavori: %1$s.</string>
+    <string name="mnt_other_jobs">Lavori a parte</string>
+    <string name="svc_title">Il tuo tagliando</string>
+    <string name="svc_every">Si fa ogni</string>
+    <string name="svc_first_wins">Vale il limite che arriva prima.</string>
+    <string name="svc_last">Ultimo tagliando (contachilometri)</string>
+    <string name="svc_jobs">Lavori compresi</string>
+    <string name="svc_every_service">ogni tagliando</string>
+    <string name="svc_remove">Togli %1$s</string>
+    <string name="svc_add">Aggiungi al tagliando</string>
+    <string name="limit_every_km">Ogni quanta strada</string>
+    <string name="limit_every_months">Ogni quanti mesi</string>
+    <string name="limit_also_time">Anche a tempo</string>
+    <string name="limit_also_km">Anche a distanza</string>
+    <string name="limit_months_unit">mesi</string>
+    <string name="limit_less">Meno</string>
+    <string name="limit_more">Più</string>
+    <string name="limit_from_today">Parti da oggi</string>
+    <string name="limit_last_date">Ultima volta</string>
+    <plurals name="svc_every_n">
+        <item quantity="one">ogni %1$d tagliando</item>
+        <item quantity="other">ogni %1$d tagliandi</item>
+    </plurals>
+    <string name="whats_new_1735_service">Scegli i lavori del tuo tagliando e cambia ogni limite con meno e più. La pagina della moto ora è corta, con una riga per ogni parte.</string>
 </resources>
