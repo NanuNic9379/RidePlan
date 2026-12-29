@@ -1,9 +1,11 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.nav.RouteLine
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -782,6 +784,23 @@ object CrossArea {
     private const val KM_PER_DEG_LAT = 110.57
     private const val KM_PER_DEG_LON = 111.32
 
+    /** The road going on along [next] leaves the direction it came in with along [before], more than a bend does. */
+    private fun turnsBetween(before: List<LatLon>, next: List<LatLon>): Boolean {
+        val end = before.lastOrNull() ?: return false
+        val start = next.firstOrNull() ?: return false
+        // Some metres away: the last piece of a road snapped to a point can be very short.
+        val from = before.lastOrNull { distanceKm(it, end) >= TURN_LOOK_KM } ?: before.first()
+        val to = next.firstOrNull { distanceKm(it, start) >= TURN_LOOK_KM } ?: next.last()
+        if (from == end || to == start) return false
+        val turn = abs(RouteLine.bearing(from, end) - RouteLine.bearing(start, to)) % 360
+        return minOf(turn, 360 - turn) > TURN_DEG
+    }
+
+    private const val TURN_LOOK_KM = 0.02
+
+    /** Low: a fork where both branches have the same name is said too. A bend taken for one only costs an arrival too many. */
+    private const val TURN_DEG = 20.0
+
     /** Valhalla's maneuver types for the start of a leg (start, start right, start left). */
     private val DEPARTURES = setOf(1, 2, 3)
 
@@ -790,11 +809,26 @@ object CrossArea {
      * previous one ended: that point appears once. At a hidden junction (a leg with
      * [AreaLeg.after]) the arrival and the next departure are no maneuvers of the rider: the
      * arrival is dropped and the departure joins the maneuver before it, so the rider hears
-     * nothing there. At a stop shared by two legs both stay, as at any stop of a route.
+     * nothing there. At a stop shared by two legs both stay, as at any stop of a route. A point of
+     * [stops] that the ride only passes through is no stop (#1029): one time for the two legs, and no
+     * arrival where the ride goes straight on along the same road. Where it turns the arrival stays: the engines
+     * know nothing of a turn between two areas, and without it the rider would hear nothing at all.
      * Maneuver indices, speed limits and unpaved stretches move onto the joined line.
      */
-    fun join(parts: List<ValhallaRoute.Result>, legs: List<AreaLeg>): ValhallaRoute.Result {
+    fun join(parts: List<ValhallaRoute.Result>, legs: List<AreaLeg>, stops: List<Stop> = emptyList()): ValhallaRoute.Result {
         require(parts.size == legs.size && parts.isNotEmpty()) { "One route per leg" }
+
+        /** The change after leg [k] is at a point the ride passes through, not at a stop. */
+        fun passing(k: Int) = legs[k].after == null && legs[k].last in 1 until stops.lastIndex && stops[legs[k].last].kind != Stop.Kind.STOP
+
+        /** Nothing to say to the rider where leg [k] ends. */
+        fun goesOn(k: Int): Boolean {
+            if (legs[k].after != null) return true
+            if (!passing(k)) return false
+            val before = parts[k].maneuvers.lastOrNull { !it.isArrival }?.streets.orEmpty()
+            val next = parts[k + 1].maneuvers.firstOrNull()?.streets.orEmpty()
+            return before.any(next::contains) && !turnsBetween(parts[k].shape, parts[k + 1].shape)
+        }
         if (parts.size == 1) return parts[0]
         val shape = ArrayList<LatLon>()
         val maneuvers = ArrayList<Maneuver>()
@@ -818,14 +852,18 @@ object CrossArea {
                 if (k == 0) startM = alongM
             }
             var mine = part.maneuvers.map { it.copy(beginIndex = it.beginIndex + base, endIndex = it.endIndex + base) }
-            if (i < parts.lastIndex && legs[i].after != null && mine.lastOrNull()?.isArrival == true) mine = mine.dropLast(1)
+            if (i < parts.lastIndex && goesOn(i) && mine.lastOrNull()?.isArrival == true) mine = mine.dropLast(1)
             val start = mine.firstOrNull()
-            if (i > 0 && legs[i - 1].after != null && start != null && start.type in DEPARTURES && maneuvers.isNotEmpty()) {
+            if (i > 0 && goesOn(i - 1) && start != null && start.type in DEPARTURES && maneuvers.isNotEmpty()) {
                 val last = maneuvers.last()
                 maneuvers[maneuvers.lastIndex] = last.copy(
                     endIndex = start.endIndex,
                     km = last.km + start.km,
                     seconds = last.seconds + start.seconds,
+                    // Written by the engine for the arrival that is gone: "then you will arrive", "continue for 3 kilometers".
+                    // Empty: the app says how far to go on, with the distance to the next turn.
+                    verbalPre = null,
+                    verbalPost = last.verbalPost?.let { "" },
                 )
                 mine = mine.drop(1)
             }
@@ -836,7 +874,7 @@ object CrossArea {
             part.tolls.stretches.mapTo(tolls) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
             if (part.legSeconds.isEmpty()) legsTimed = false
             part.legSeconds.forEachIndexed { k, t ->
-                if (k == 0 && i > 0 && legs[i - 1].after != null && legSeconds.isNotEmpty()) {
+                if (k == 0 && i > 0 && (legs[i - 1].after != null || passing(i - 1)) && legSeconds.isNotEmpty()) {
                     legSeconds[legSeconds.lastIndex] = legSeconds.last() + t
                 } else {
                     legSeconds += t

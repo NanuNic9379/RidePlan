@@ -1195,7 +1195,7 @@ class RouteService(context: Context) {
                     if (instructions) walked(road, part, open[index], options, priority, cancelled) else road.copy(maneuvers = emptyList())
                 }
             }
-            return CrossArea.join(legs.indices.map { done[it] }, across.legs)
+            return CrossArea.join(legs.indices.map { done[it] }, across.legs, ride.stops)
         }
         return inOneArea(ride, data, engineFor(data), options, instructions, startHeading, alternatives, priority, cancelled, trial, soFar)
     }
