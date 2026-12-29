@@ -261,8 +261,8 @@ class Navigator(
     private fun pauseFloorM(): Double = ahead.firstOrNull()?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
 
     /** The pauses ahead, up to [toM], at stops left out: the time of the ride still has them, the rider does not. */
-    private fun skippedPauseMinutes(toM: Double = Double.POSITIVE_INFINITY): Int = pauseFloorM().let { floor ->
-        route.stops.filter { it.index in skipped && it.arrival && !it.finish && it.along >= floor && it.along <= toM }.sumOf { it.stop.plan?.pauseMinutes ?: 0 }
+    private fun skippedPauseMinutes(toM: Double = route.line.length): Int = pauseFloorM().let { floor ->
+        route.stops.filter { it.index in skipped && it.arrival && !it.finish && it.along > floor && it.along < toM }.sumOf { it.stop.plan?.pauseMinutes ?: 0 }
     }
 
     /** Minutes of pause still to take on the way to the finish. */
@@ -302,7 +302,7 @@ class Navigator(
      * turns there, as at the end of a road ridden in and out: nothing else would say it.
      */
     private fun shown(m: PlacedManeuver): Boolean = m.maneuver.sign != TurnSign.DEPART &&
-        !(m.maneuver.isArrival && !turnsAt(m.along) && route.stops.any { it.index in skipped && kotlin.math.abs(it.along - m.along) < 1.0 })
+        !(m.maneuver.isArrival && !turnsAt(m.along) && route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }.let { here -> here.isNotEmpty() && here.all { it.index in skipped } })
 
     private fun turnsAt(alongM: Double): Boolean = kotlin.math.abs(
         RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M)),
@@ -544,14 +544,20 @@ class Navigator(
     }
 
     private fun arrivals(fix: Fix, at: Double, out: MutableList<Announcement>) {
-        while (nextStopIndex < route.stops.size) {
-            val mark = route.stops[nextStopIndex]
+        var i = nextStopIndex
+        while (i < route.stops.size) {
+            val mark = route.stops[i]
             // Close to the stop counts only near its place on the line: on a loop the finish is
             // also where the ride starts.
             val close = at >= mark.along - 1000 && distanceKm(fix.point, mark.stop.point) * 1000 <= config.arriveM
             val passed = at >= mark.along - config.arriveM
-            if (!close && !passed) break
-            nextStopIndex++
+            if (!close && !passed) {
+                // A stop left out, as at the end of a side road, does not hide the one after it.
+                if (mark.index !in skipped) break
+                i++
+                continue
+            }
+            nextStopIndex = ++i
             if (mark.arrival && mark.index !in skipped) {
                 lastArrival = mark
                 if (mark.finish) finished = true

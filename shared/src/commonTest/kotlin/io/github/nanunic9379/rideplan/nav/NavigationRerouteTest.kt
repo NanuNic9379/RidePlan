@@ -391,7 +391,47 @@ class NavigationRerouteTest {
         assertEquals(4000.0, ride(3100).next!!.along, 5.0)
     }
 
+    /** 5 km with a stop at the end of a side road of 400 m, left at 4.2 km; the finish is where the side road begins. */
+    @Test
+    fun theFinishIsReachedWithoutRidingToTheSkippedStop() {
+        val points = (0..42).map { at(it * 100.0) } + (1..4).map { at(4200.0, it * 100.0) } + (3 downTo 0).map { at(4200.0, it * 100.0) }
+        val spur = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("Coffee", at(4200.0, 400.0)), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(
+                points, 5.0, 300.0,
+                listOf(
+                    Maneuver(1, "Go.", 0, 46, km = 4.6, seconds = 270.0), Maneuver(4, "You have arrived.", 46, 46),
+                    Maneuver(1, "Go.", 46, 50, km = 0.4, seconds = 30.0), Maneuver(4, "You have arrived.", 50, 50),
+                ),
+            ),
+            region, RouteOptions(),
+        )
+        val nav = Navigator(NavRoute(spur))
+        (0..30).forEach { nav.update(Fix(at(it * 100.0), it * 5_000L, speedMps = 20.0, accuracyM = 5.0)) }
+        nav.skipNextStop()
+        val last = (31..42).map { nav.update(Fix(at(it * 100.0), it * 5_000L, speedMps = 20.0, accuracyM = 5.0)) }.last()
+        assertTrue(last.finished)
+        assertEquals("Bar", last.lastArrival?.stop?.name)
+    }
+
+    @Test
+    fun aSkippedStopAtTheFinishHidesNeitherTheFinishNorTime() {
+        val stops = listOf(Stop("Home", shape.first()), Stop("Hotel", shape.last(), plan = StopPlan(pauseMinutes = 60)), Stop("Bar", shape.last()))
+        val nav = Navigator(NavRoute(ride.copy(stops = stops)))
+        (0..30).forEach { nav.update(Fix(at(it * 100.0), it * 5_000L, speedMps = 20.0, accuracyM = 5.0)) }
+        val before = nav.etaSecondsToFinish(3000.0)!!
+        nav.skipNextStop()
+        assertEquals(before, nav.etaSecondsToFinish(3000.0)!!, 1.0)
+        assertEquals(6000.0, nav.update(Fix(at(3100.0), 200_000, speedMps = 20.0, accuracyM = 5.0)).next!!.along, 5.0)
+    }
+
     // --- the fuel range across a gap ---
+
+    @Test
+    fun aCoarsePositionWhileParkedBurnsNoFuel() = assertEquals(0.0, leftAfter {
+        now += 60_000
+        it.onFix!!(Fix(at(1500.0), now, speedMps = 0.0, accuracyM = 400.0))
+        fix(it, at(0.0), advanceMs = 60_000)
+    }, 0.05)
 
     @Test
     fun theRoadToThePumpIsNotOnTheNewTank() {

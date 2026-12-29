@@ -765,13 +765,14 @@ class NavigationSession(
         // Aboard with the GPS on: moving, but not on fuel.
         if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
         val open = gap ?: return if (long) 0.0 else step
-        if (!now.onRoute && open.route === route) return if (long) 0.0 else step.also { open.km += it }
+        if (open.route === route && (!now.onRoute || (fix.accuracyM ?: 0.0) > GAP_ACCURACY_M)) return if (long) 0.0 else step.also { open.km += it }
         gap = null
         val counted = if (long) 0.0 else step
-        if (open.route !== route) return counted
         val straight = distanceKm(open.fix.point, fix.point)
-        val ferry = route.ferryM(open.alongM, now.alongM) / 1000
-        val road = (now.alongM - open.alongM) / 1000
+        // A road computed again in between: only the straight line is known.
+        val same = open.route === route
+        val ferry = if (same) route.ferryM(open.alongM, now.alongM) / 1000 else 0.0
+        val road = if (same) (now.alongM - open.alongM) / 1000 else straight
         // Much longer than the straight line: a shortcut was taken, not that road.
         val ridden = if (road in straight..straight * MAX_GAP_BEND) road else straight
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
@@ -1275,6 +1276,8 @@ class NavigationSession(
         const val MAX_STEP_KM = 1.0
         /** The road under a mountain bends little: at most this many times the straight line. */
         const val MAX_GAP_BEND = 1.5
+        /** A coarse position, as from the phone network, does not end a gap: the next good one does. */
+        const val GAP_ACCURACY_M = 50.0
         /** About 180 km/h: a gap crossed faster than this was not ridden. */
         const val MAX_GAP_MPS = 50.0
         const val OFF_ROAD_STEP_M = 15.0
