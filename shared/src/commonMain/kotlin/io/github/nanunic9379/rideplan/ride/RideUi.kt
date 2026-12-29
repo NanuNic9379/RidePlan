@@ -199,6 +199,9 @@ enum class Page { HOME, MAP, YOU }
  */
 enum class SettingsSection { RIDING, PLANNING, MAPS, RIDES, GROUPS, PRIVACY, LOOK, ABOUT }
 
+/** The parts of a saved bike with a page of their own (#1043). */
+enum class BikeTopic { FUEL, TYRES, DATA, PAPERS }
+
 /** A page opened on top of a tab (#21); back closes it. */
 sealed interface Dest {
     data class RideDetail(val id: String) : Dest
@@ -208,7 +211,9 @@ sealed interface Dest {
     data class StatsDetail(val section: StatsSection, val period: io.github.nanunic9379.rideplan.profile.Period) : Dest
     data object Garage : Dest
     /** A bike of the garage; null id = a new one. */
-    data class BikePage(val id: String?) : Dest
+    data class BikePage(val id: String?, val topic: BikeTopic? = null) : Dest
+    /** The service of a bike (#1043): its interval and the jobs done at it. */
+    data class Service(val bikeId: String) : Dest
     /** The service logbook of a bike. */
     data class Logbook(val bikeId: String) : Dest
     /**

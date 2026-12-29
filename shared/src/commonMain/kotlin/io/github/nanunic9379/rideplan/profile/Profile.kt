@@ -1038,6 +1038,8 @@ private fun Bike.mergedWith(other: Bike): Bike {
         val mine = maintenance.firstOrNull { it.task == task }
         val theirs = other.maintenance.firstOrNull { it.task == task }
         if (mine == null) return@mapNotNull theirs
+        // The jobs of the backup's service come with their interval: another one could put them off.
+        val interval = if (task == MaintenanceTask.GENERAL_SERVICE && serviceJobs == null && other.serviceJobs != null) theirs ?: mine else mine
         // The local interval settings stay; the last-done values are the newest of both rules and the merged log.
         val newest = log.filter { it.covers(task) }.minWithOrNull(MaintenanceRecordOrder)
         val candidates = listOfNotNull(
@@ -1045,9 +1047,12 @@ private fun Bike.mergedWith(other: Bike): Bike {
             theirs?.let { it.lastKm to it.lastAt },
             newest?.let { it.odometerKm to it.completedAt },
         )
+        // A date without km only says when the interval was set: the km of the last time win over it.
+        val known = if (task.dateOnly) candidates else candidates.filter { it.first != null }.ifEmpty { candidates }
         // maxByOrNull keeps the first of equal values, so a tie stays with the local rule.
-        val best = candidates.maxByOrNull { it.second ?: Long.MIN_VALUE }
-        if (best == null) mine else mine.copy(lastKm = best.first, lastAt = best.second)
+        val best = known.maxByOrNull { it.second ?: Long.MIN_VALUE }
+        val rule = mine.copy(everyKm = interval.everyKm, everyMonths = interval.everyMonths, source = interval.source)
+        if (best == null) rule else rule.copy(lastKm = best.first, lastAt = best.second)
     }
     val fuelFromBackup = (other.lastRefuelAt ?: Long.MIN_VALUE) > (lastRefuelAt ?: Long.MIN_VALUE)
     return copy(
@@ -1058,6 +1063,7 @@ private fun Bike.mergedWith(other: Bike): Bike {
         maintenanceSnoozedUntilKm = (maintenanceSnoozedUntilKm.keys + other.maintenanceSnoozedUntilKm.keys)
             .associateWith { maxOf(maintenanceSnoozedUntilKm[it] ?: 0, other.maintenanceSnoozedUntilKm[it] ?: 0) },
         maintenanceLog = log,
+        serviceJobs = serviceJobs ?: other.serviceJobs,
         officialChecks = (officialChecks + other.officialChecks).distinctBy { it.id },
         tankLitres = tankLitres ?: other.tankLitres,
         kmPerLitre = kmPerLitre ?: other.kmPerLitre,

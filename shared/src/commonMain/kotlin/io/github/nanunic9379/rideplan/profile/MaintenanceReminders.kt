@@ -26,6 +26,9 @@ data class ReminderStatus(
 private const val DAY_MS = 86_400_000.0
 private const val DAYS_PER_MONTH = 30.4375
 
+/** How long [months] are, for the intervals. */
+internal fun monthsMs(months: Int): Long = (months * DAYS_PER_MONTH * DAY_MS).toLong()
+
 /** The warning distance before an interval ends: 10% of it, at least 100 km and at most 500 km. */
 fun soonKm(intervalKm: Int): Int = (intervalKm / 10).coerceIn(100, 500).coerceAtMost(maxOf(1, intervalKm / 2))
 
@@ -61,7 +64,8 @@ val Bike.followedRules: List<MaintenanceRule>
         val saved = maintenance.associateBy { it.task }
         val standard = defaultMaintenanceRules(finalDrive, cooling).map { saved[it.task] ?: it }
         val extra = maintenance.filter { r -> standard.none { it.task == r.task } && r.task.appliesTo(finalDrive, cooling) }
-        return (standard + extra).filter { it.task !in maintenanceStopped && (it.everyKm != null || it.everyMonths != null) }
+        val inService = serviceTasks
+        return (standard + extra).filter { it.task !in maintenanceStopped && it.task !in inService && (it.everyKm != null || it.everyMonths != null) }
     }
 
 /** The list of the bike, the most urgent first. */
@@ -113,7 +117,7 @@ fun Bike.withoutRule(task: MaintenanceTask): Bike =
  */
 fun Bike.markedDone(task: MaintenanceTask, id: String, now: Long): Bike {
     val (items, preset) = taskStart(task)
-    val all = if (preset != null) preset.items(finalDrive, cooling) else items
+    val all = if (preset != null) presetItems(preset) else items
     return withRecord(MaintenanceRecord(id = id, odometerKm = odometerKm, completedAt = now, items = all, preset = preset, savedAt = now))
 }
 
@@ -127,14 +131,16 @@ fun MaintenanceRule.resetToSuggested(): MaintenanceRule =
 
 /**
  * "Use suggested values" on an empty list: the standard items are followed again with their
- * suggested intervals. What was done (km and dates) and the logbook are kept.
+ * suggested intervals. What was done (km and dates) and the logbook are kept, and the jobs the rider chose for the
+ * service too, with an interval short enough for them.
  */
 fun Bike.withSuggestedValues(): Bike {
     val standard = defaultMaintenanceRules(finalDrive, cooling).map { it.task }.toSet()
-    return copy(
+    val reset = copy(
         maintenanceStopped = emptyList(),
         maintenance = maintenance.map { if (it.task in standard) it.resetToSuggested() else it },
     )
+    return if (serviceJobs == null) reset else reset.withRule(reset.serviceRuleFor(activeServiceJobs))
 }
 
 /** Takes back [markedDone]: the intervals and the logbook as in [before]. The odometer stays: "Done" does not move it, a ride may have (#1006). */

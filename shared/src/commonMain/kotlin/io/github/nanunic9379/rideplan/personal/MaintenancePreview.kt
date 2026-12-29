@@ -1,15 +1,26 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
 import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.FinalDrive
+import io.github.nanunic9379.rideplan.profile.MaintenanceJob
+import io.github.nanunic9379.rideplan.profile.ServiceJob
 import io.github.nanunic9379.rideplan.profile.MaintenanceRule
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.ride.BikeTopic
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 
 private const val PREVIEW_NOW = 1_797_940_000_000L
@@ -53,18 +64,56 @@ fun GarageMaintenancePreview() {
     GaragePage(store, rides)
 }
 
-/** The maintenance list of the first bike, for the screenshot tests (#611); [empty] shows the start screen. */
+/** The first bike with the jobs of its service chosen by the rider (#1043). */
+private fun withService(bike: Bike): Bike = bike.copy(
+    serviceJobs = listOf(
+        ServiceJob(MaintenanceJob.OIL), ServiceJob(MaintenanceJob.OIL_FILTER, 2), ServiceJob(MaintenanceJob.SPARK_PLUGS, 2),
+        ServiceJob(MaintenanceJob.AIR_FILTER, 4), ServiceJob(MaintenanceJob.VALVES, 4),
+    ),
+)
+
+/**
+ * The maintenance list of the first bike, for the screenshot tests (#611); [empty] shows the start screen and
+ * [service] the bike with its service set (#1043).
+ */
 @Composable
-fun MaintenanceListPreview(empty: Boolean = false, confirming: Boolean = false) {
+fun MaintenanceListPreview(empty: Boolean = false, confirming: Boolean = false, service: Boolean = false) {
     val store = remember {
         previewStore(
             previewBikes().take(1).map {
-                if (empty) it.copy(maintenanceStopped = MaintenanceTask.entries.toList()) else it
+                val bike = if (service) withService(it) else it
+                if (empty) bike.copy(maintenanceStopped = MaintenanceTask.entries.toList()) else bike
             },
         )
     }
     val rides = remember { RideScreenState() }
-    MaintenanceListPage(store, rides, "v7", { _, _ -> }, confirmFirst = if (confirming) MaintenanceTask.ENGINE_OIL else null)
+    val confirm = if (service) MaintenanceTask.GENERAL_SERVICE else MaintenanceTask.ENGINE_OIL
+    MaintenanceListPage(store, rides, "v7", { _, _ -> }, confirmFirst = if (confirming) confirm else null)
+}
+
+/** The page of a saved bike, or of one of its parts, for the screenshot tests (#1043). */
+@Composable
+fun BikePagePreview(topic: BikeTopic? = null) {
+    val store = remember { previewStore(previewBikes().take(1).map { withService(it).copy(tyres = "Road 6", tankLitres = 21.0, kmPerLitre = 20.0) }) }
+    val rides = remember { RideScreenState() }
+    BikePage(store, rides, "v7", topic = topic)
+}
+
+/** The content of the sheet of one item, as the sheet lays it out (#1043). */
+@Composable
+fun LimitSheetPreview() {
+    val store = remember { previewStore(previewBikes().take(1)) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LimitSheetContent(store.data.bikes.first(), MaintenanceTask.ENGINE_OIL, PREVIEW_NOW, {}, {}, {}, {})
+    }
+}
+
+/** The service of a bike, for the screenshot tests (#1043). */
+@Composable
+fun ServicePagePreview() {
+    val store = remember { previewStore(previewBikes().take(1).map(::withService)) }
+    val rides = remember { RideScreenState() }
+    ServicePage(store, rides, "v7")
 }
 
 /** The "add item" page of the first bike (valves, spark plugs and air filter with "check the manual"), for the screenshot tests (#611). */

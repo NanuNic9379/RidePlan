@@ -141,9 +141,13 @@ fun MaintenancePreset.items(drive: FinalDrive, cooling: Cooling): List<Maintenan
 private fun List<MaintenanceItem>.inFormOrder() = sortedBy { it.job.ordinal }
 
 /** Adds the items of [preset] to [current]; a job already chosen keeps what was chosen for it. */
-fun mergePreset(current: List<MaintenanceItem>, preset: MaintenancePreset, drive: FinalDrive, cooling: Cooling): List<MaintenanceItem> {
+fun mergePreset(current: List<MaintenanceItem>, preset: MaintenancePreset, drive: FinalDrive, cooling: Cooling): List<MaintenanceItem> =
+    mergeItems(current, preset.items(drive, cooling))
+
+/** Adds [more] to [current]; a job already chosen keeps what was chosen for it. */
+fun mergeItems(current: List<MaintenanceItem>, more: List<MaintenanceItem>): List<MaintenanceItem> {
     val have = current.map { it.job }.toSet()
-    return (current + preset.items(drive, cooling).filter { it.job !in have }).inFormOrder()
+    return (current + more.filter { it.job !in have }).inFormOrder()
 }
 
 /** Taps a tile: the job is added with its first chip, or removed. */

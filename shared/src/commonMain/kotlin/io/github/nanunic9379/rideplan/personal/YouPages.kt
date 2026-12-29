@@ -43,7 +43,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import io.github.nanunic9379.rideplan.profile.BikeForm
+import io.github.nanunic9379.rideplan.profile.ReminderStatus
+import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.resources.bike_odometer_update
+import io.github.nanunic9379.rideplan.resources.bike_topic_data
+import io.github.nanunic9379.rideplan.resources.bike_topic_data_sub
+import io.github.nanunic9379.rideplan.resources.bike_topic_fuel
+import io.github.nanunic9379.rideplan.ride.BikeTopic
+import io.github.nanunic9379.rideplan.ui.largeText
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.NBSP
 import io.github.nanunic9379.rideplan.profile.canUndoRefuel
@@ -177,11 +188,9 @@ import io.github.nanunic9379.rideplan.resources.maintenance_inspection
 import io.github.nanunic9379.rideplan.resources.maintenance_insurance
 import io.github.nanunic9379.rideplan.resources.maintenance_road_tax
 import io.github.nanunic9379.rideplan.resources.maintenance_hint
-import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_liquid
 import io.github.nanunic9379.rideplan.resources.maintenance_log
-import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
@@ -403,22 +412,7 @@ private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -
                     Text(it, style = MaterialTheme.typography.labelLarge, color = if (counts.due > 0) colors.error else colors.onSurfaceVariant)
                 }
                 Text(stringResource(Res.string.mnt_next_services), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                next.forEach { s ->
-                    val tone = when (s.level) {
-                        ReminderLevel.DUE -> colors.error
-                        ReminderLevel.SOON -> colors.tertiary
-                        ReminderLevel.OK -> colors.primary
-                    }
-                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(maintenanceTaskName(s.rule.task), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            Text(reminderLeftText(s, units), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = tone)
-                        }
-                        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(colors.surfaceVariant)) {
-                            Box(Modifier.fillMaxWidth(s.progress.coerceIn(0.02f, 1f)).height(4.dp).clip(RoundedCornerShape(2.dp)).background(tone))
-                        }
-                    }
-                }
+                NextServiceBars(next, units)
                 FilledTonalButton(onClick = onOpenMaintenance, shape = Radius.Control, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = Touch.Glove)) {
                     Text(stringResource(Res.string.mnt_open))
                 }
@@ -426,6 +420,123 @@ private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -
         }
     }
 }
+
+/** The bar of how much of an interval is used. */
+@Composable
+internal fun ServiceBar(progress: Float, tone: Color, height: Dp) {
+    val shape = RoundedCornerShape(height / 2)
+    Box(Modifier.fillMaxWidth().height(height).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0.02f, 1f)).height(height).clip(shape).background(tone))
+    }
+}
+
+/** The closest services of a bike, each with how far it is and a bar: on its Garage card and on its page. */
+@Composable
+private fun NextServiceBars(next: List<ReminderStatus>, units: Units) {
+    val colors = MaterialTheme.colorScheme
+    next.forEach { s ->
+        val tone = when (s.level) {
+            ReminderLevel.DUE -> colors.error
+            ReminderLevel.SOON -> colors.tertiary
+            ReminderLevel.OK -> colors.primary
+        }
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val name = maintenanceTaskName(s.rule.task)
+            val left = reminderLeftText(s, units)
+            if (largeText()) {
+                Text(name, style = MaterialTheme.typography.bodyLarge)
+                Text(left, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = tone)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text(left, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = tone)
+                }
+            }
+            ServiceBar(s.progress, tone, 4.dp)
+        }
+    }
+}
+
+/** How many services the page of a bike shows. */
+private const val BIKE_PAGE_SERVICES = 2
+
+/**
+ * The page of a saved bike (#1043): the odometer, what is next, and one row for each part of it. Nothing is typed
+ * here: each part has its own page, so nothing is lost by moving around.
+ */
+@Composable
+private fun BikeHub(store: ProfileStore, rides: RideScreenState, bike: Bike) {
+    val units = LocalUnits.current
+    val colors = MaterialTheme.colorScheme
+    var askKm by remember { mutableStateOf(false) }
+    SubPage(bike.name, onBack = { rides.back() }) {
+        RowGroup {
+            val reading: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier) {
+                    Text(stringResource(Res.string.maintenance_odometer), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Text(if (bike.odometerKm > 0) kmText(bike.odometerKm, units) else "–", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                }
+            }
+            val update: @Composable () -> Unit = {
+                OutlinedButton(onClick = { askKm = true }, shape = Radius.Control, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.bike_odometer_update))
+                }
+            }
+            if (largeText()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    reading(Modifier)
+                    update()
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    reading(Modifier.weight(1f))
+                    update()
+                }
+            }
+        }
+        RowGroup {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                NextServiceBars(bike.nextServices(store.time(), BIKE_PAGE_SERVICES), units)
+                Button(onClick = { rides.open(Dest.MaintenanceList(bike.id)) }, shape = Radius.Control, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = Touch.Glove)) {
+                    Text(stringResource(Res.string.mnt_open))
+                }
+            }
+        }
+        RowGroup {
+            SettingRow(
+                stringResource(Res.string.bike_topic_fuel),
+                value = bike.rangeKm?.let { distanceText(it.toDouble()) } ?: "–",
+                onClick = { rides.open(Dest.BikePage(bike.id, BikeTopic.FUEL)) },
+            )
+            SettingDivider()
+            SettingRow(
+                stringResource(Res.string.bike_tyres),
+                value = bike.tyres.ifBlank { "–" },
+                onClick = { rides.open(Dest.BikePage(bike.id, BikeTopic.TYRES)) },
+            )
+            SettingDivider()
+            SettingRow(
+                stringResource(Res.string.bike_topic_data),
+                summary = stringResource(Res.string.bike_topic_data_sub),
+                onClick = { rides.open(Dest.BikePage(bike.id, BikeTopic.DATA)) },
+            )
+            SettingDivider()
+            SettingRow(stringResource(Res.string.bh_bike_group), onClick = { rides.open(Dest.BikePage(bike.id, BikeTopic.PAPERS)) })
+            SettingDivider()
+            SettingRow(stringResource(Res.string.maintenance_log), value = bike.maintenanceLog.size.toString(), onClick = { rides.open(Dest.Logbook(bike.id)) })
+            // The bike history (switch in Settings): offered once there is something to tell.
+            if (store.data.settings.bikeHistory && bike.hasHistory) {
+                SettingDivider()
+                SettingRow(stringResource(Res.string.bh_title), onClick = { rides.open(Dest.BikeHistory(bike.id)) })
+            }
+        }
+    }
+    if (askKm) OdometerDialog(bike, units, onDismiss = { askKm = false }) { km ->
+        askKm = false
+        store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bike.id) it.copy(odometerKm = km) else it }) }
+    }
+}
+
 /** Why the consent of the background detection is asked on the bike page: the switch, or saving a new bike with the count on. */
 private enum class ConsentFor { SWITCH, SAVE }
 
@@ -459,14 +570,24 @@ private fun FieldSettingRow(
 }
 
 /**
- * One bike (#21), in the look of the settings (#499, #497): grouped one-line rows showing the
- * current value, each choice or number in the sheet it opens. The 150 cc rule is said clearly,
- * the range follows from tank × use.
+ * One bike (#21). A new one is a single form; a saved one is a page of parts (#1043), and [topic] opens the form of
+ * one of them. The form is in the look of the settings (#499, #497): grouped one-line rows showing the current value,
+ * each choice or number in the sheet it opens. The 150 cc rule is said clearly, the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null, topic: BikeTopic? = null) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
+    if (id != null && old == null) {
+        // Gone, with a restore for one: leave, but only when this page is the one on top. A page on its way out after
+        // the delete must not close the one below it.
+        LaunchedEffect(Unit) { if ((rides.stack.lastOrNull() as? Dest.BikePage)?.id == id) rides.back() }
+        return
+    }
+    if (old != null && topic == null) {
+        BikeHub(store, rides, old)
+        return
+    }
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
     var type by remember(id) { mutableStateOf(old?.type ?: BikeType.NAKED) }
     var engine by remember(id) { mutableStateOf(old?.engine ?: Engine.OVER_150) }
@@ -485,8 +606,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     // A new bike counts the km of its rides (#611); an existing one keeps its choice. Turning it on asks for the consent.
     var countRides by remember(id) { mutableStateOf(NewBikeOdometer.initial(old)) }
     var consentFor by remember { mutableStateOf<ConsentFor?>(null) }
-    var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
-    var odometerStored by remember(id) { mutableStateOf(odometer) }
+    // Typed for a new bike only: a saved one has its own "Update" on its page.
+    var odometer by remember(id) { mutableStateOf("") }
     // Shown and typed in the units of the settings (#15), stored in litres and km. An unchanged
     // field keeps the stored value, so opening and saving never drifts through the conversion.
     val tank0 = remember(id) { old?.tankLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
@@ -503,55 +624,29 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var reserveText by remember(id) { mutableStateOf(reserve0) }
     var isDefault by remember(id) { mutableStateOf(old == null && data.bikes.isEmpty() || old != null && data.defaultBike?.id == old.id) }
     var confirmDelete by remember { mutableStateOf(false) }
-    val draft = Bike(
-        id = old?.id ?: "",
-        name = name.trim(),
+    val draft = BikeForm(
+        name = name,
         type = type,
         engine = engine,
-        moped = moped && engine == Engine.UP_TO_150,
+        moped = moped,
         finalDrive = finalDrive,
         cooling = cooling,
-        cylinders = cylinders.takeIf { engine != Engine.ELECTRIC },
-        layout = if (engine != Engine.ELECTRIC && (cylinders ?: 0) >= 2) layout else EngineLayout.UNKNOWN,
-        odometerKm = odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
-        // The reminders and their state are edited on the maintenance list (#611): kept as they are.
-        maintenance = old?.maintenance.orEmpty().filter { it.task.appliesTo(finalDrive, cooling) },
-        maintenanceReminders = old?.maintenanceReminders ?: true,
-        maintenanceStopped = old?.maintenanceStopped.orEmpty(),
-        maintenanceNotified = old?.maintenanceNotified.orEmpty(),
-        maintenanceSnoozedUntilKm = old?.maintenanceSnoozedUntilKm.orEmpty(),
-        maintenanceLog = old?.maintenanceLog.orEmpty(),
-        tyres = tyres.trim(),
-        plate = plate.trim(),
-        vin = vin.trim(),
-        registeredIn = registeredIn.trim().takeIf { it.length == 2 },
-        officialChecks = old?.officialChecks.orEmpty(),
+        cylinders = cylinders,
+        layout = layout,
+        odometerKm = if (old != null) null else odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
+        tyres = tyres,
+        plate = plate,
+        vin = vin,
+        registeredIn = registeredIn,
         odometerFromRides = countRides,
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
-        // The fill-ups are saved by their own buttons (and by the widget): kept as they are.
-        lastRefuelKm = old?.lastRefuelKm,
-        lastRefuelAt = old?.lastRefuelAt,
-        litresAfterRefuel = old?.litresAfterRefuel,
-        previousRefuel = old?.previousRefuel,
-        lastFillUp = old?.lastFillUp,
-        previousFillUp = old?.previousFillUp,
-        reserveNotifiedFor = old?.reserveNotifiedFor,
         fuelEstimate = fuelEstimate,
         reserveOnWidget = reserveOnWidget,
         reserveNotification = reserveNotification,
         reserveLitres = if (reserveText == reserve0) old?.reserveLitres else parseDecimal(reserveText)?.let(fuel::tankToLitres)?.takeIf { it > 0 },
-    )
-    // The logbook and the maintenance list change the odometer from their own pages: take it over.
-    LaunchedEffect(old?.odometerKm) {
-        old?.odometerKm?.takeIf { it > 0 }?.let {
-            val stored = units.of(it.toDouble()).roundToInt().toString()
-            // A ride counts its km meanwhile (#1006): a value being typed stays.
-            if (odometer == odometerStored) odometer = stored
-            odometerStored = stored
-        }
-    }
+    ).applyTo(old)
     val saveWith: (Boolean) -> Unit = { count ->
         val bike = draft.copy(id = old?.id ?: ProfileData.newId(), odometerFromRides = count)
         store.update { it.saveBike(bike, isDefault) }
@@ -559,201 +654,206 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         if (count && old == null && isDefault) detection?.odometerChanged(true)
         rides.back()
     }
-    SubPage(old?.name ?: stringResource(Res.string.bike_new), onBack = { rides.back() }) {
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it.take(60) },
-            label = { Text(stringResource(Res.string.bike_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        val smallRule = stringResource(Res.string.bike_small_rule)
-        SettingGroup(stringResource(Res.string.setting_details)) {
-            ChoiceSettingRow(
-                stringResource(Res.string.bike_type),
-                BikeType.entries.map { bikeTypeText(it) },
-                BikeType.entries.indexOf(type),
-            ) { type = BikeType.entries[it] }
-            SettingDivider()
-            ChoiceSettingRow(
-                stringResource(Res.string.bike_engine),
-                Engine.entries.map { engineText(it) },
-                Engine.entries.indexOf(engine),
-                note = if (engine == Engine.UP_TO_150) smallRule else null,
-            ) { index ->
-                engine = Engine.entries[index]
-                if (engine == Engine.ELECTRIC) {
-                    finalDrive = FinalDrive.ELECTRIC
-                    cooling = Cooling.ELECTRIC
-                } else if (finalDrive == FinalDrive.ELECTRIC) {
-                    finalDrive = FinalDrive.UNKNOWN
-                    cooling = Cooling.UNKNOWN
+    // A new bike shows every part; a saved one only the part it was opened for.
+    fun shows(part: BikeTopic) = topic == null || topic == part
+    val title = when (topic) {
+        BikeTopic.FUEL -> stringResource(Res.string.bike_topic_fuel)
+        BikeTopic.TYRES -> stringResource(Res.string.bike_tyres)
+        BikeTopic.DATA -> stringResource(Res.string.bike_topic_data)
+        BikeTopic.PAPERS -> stringResource(Res.string.bh_bike_group)
+        null -> stringResource(Res.string.bike_new)
+    }
+    SubPage(title, onBack = { rides.back() }) {
+        if (shows(BikeTopic.DATA)) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(60) },
+                label = { Text(stringResource(Res.string.bike_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val smallRule = stringResource(Res.string.bike_small_rule)
+            SettingGroup(stringResource(Res.string.setting_details)) {
+                ChoiceSettingRow(
+                    stringResource(Res.string.bike_type),
+                    BikeType.entries.map { bikeTypeText(it) },
+                    BikeType.entries.indexOf(type),
+                ) { type = BikeType.entries[it] }
+                SettingDivider()
+                ChoiceSettingRow(
+                    stringResource(Res.string.bike_engine),
+                    Engine.entries.map { engineText(it) },
+                    Engine.entries.indexOf(engine),
+                    note = if (engine == Engine.UP_TO_150) smallRule else null,
+                ) { index ->
+                    engine = Engine.entries[index]
+                    if (engine == Engine.ELECTRIC) {
+                        finalDrive = FinalDrive.ELECTRIC
+                        cooling = Cooling.ELECTRIC
+                    } else if (finalDrive == FinalDrive.ELECTRIC) {
+                        finalDrive = FinalDrive.UNKNOWN
+                        cooling = Cooling.UNKNOWN
+                    }
+                }
+                if (engine == Engine.UP_TO_150) {
+                    SettingDivider()
+                    SettingRow(
+                        stringResource(Res.string.bike_moped),
+                        checked = moped,
+                        onChecked = { moped = it },
+                        explanation = stringResource(Res.string.bike_moped_sub),
+                    )
+                }
+                if (engine != Engine.ELECTRIC) {
+                    SettingDivider()
+                    val unknown = stringResource(Res.string.bike_unknown)
+                    ChoiceSettingRow(
+                        stringResource(Res.string.bike_cylinders),
+                        CylinderChoices.map { it?.toString() ?: unknown },
+                        CylinderChoices.indexOf(cylinders),
+                    ) { i ->
+                        cylinders = CylinderChoices[i]
+                        if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
+                    }
+                    if ((cylinders ?: 0) >= 2) {
+                        SettingDivider()
+                        ChoiceSettingRow(
+                            stringResource(Res.string.bike_layout),
+                            EngineLayout.entries.map { engineLayoutText(it) },
+                            EngineLayout.entries.indexOf(layout),
+                        ) { layout = EngineLayout.entries[it] }
+                    }
                 }
             }
             if (engine == Engine.UP_TO_150) {
-                SettingDivider()
-                SettingRow(
-                    stringResource(Res.string.bike_moped),
-                    checked = moped,
-                    onChecked = { moped = it },
-                    explanation = stringResource(Res.string.bike_moped_sub),
+                NoteCard(
+                    AppIcons.Block,
+                    smallRule,
+                    MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer,
+                    title = stringResource(Res.string.bike_no_motorways),
                 )
             }
-            if (engine != Engine.ELECTRIC) {
-                SettingDivider()
-                val unknown = stringResource(Res.string.bike_unknown)
-                ChoiceSettingRow(
-                    stringResource(Res.string.bike_cylinders),
-                    CylinderChoices.map { it?.toString() ?: unknown },
-                    CylinderChoices.indexOf(cylinders),
-                ) { i ->
-                    cylinders = CylinderChoices[i]
-                    if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
-                }
-                if ((cylinders ?: 0) >= 2) {
+        }
+        if (shows(BikeTopic.FUEL)) {
+            SettingGroup(stringResource(Res.string.bike_range)) {
+                if (engine == Engine.ELECTRIC) {
+                    FieldSettingRow(
+                        stringResource(Res.string.bike_electric_range),
+                        electric,
+                        onChange = { electric = it.take(8) },
+                        keyboard = KeyboardType.Decimal,
+                        suffix = units.symbol,
+                    )
+                } else {
+                    FieldSettingRow(
+                        stringResource(Res.string.bike_tank),
+                        tank,
+                        onChange = { tank = it.take(6) },
+                        keyboard = KeyboardType.Decimal,
+                        suffix = fuel.tankSymbol,
+                    )
                     SettingDivider()
-                    ChoiceSettingRow(
-                        stringResource(Res.string.bike_layout),
-                        EngineLayout.entries.map { engineLayoutText(it) },
-                        EngineLayout.entries.indexOf(layout),
-                    ) { layout = EngineLayout.entries[it] }
+                    FieldSettingRow(
+                        stringResource(Res.string.bike_use),
+                        use,
+                        onChange = { use = it.take(6) },
+                        keyboard = KeyboardType.Decimal,
+                        suffix = fuel.economySymbol,
+                    )
                 }
             }
+            draft.rangeKm?.let { r ->
+                NoteCard(
+                    AppIcons.Fuel,
+                    stringResource(Res.string.bike_range_text, distanceText(r.toDouble())),
+                    MaterialTheme.colorScheme.secondaryContainer,
+                    MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            if (old != null && engine != Engine.ELECTRIC) {
+                FuelLeftGroup(
+                    store = store,
+                    bike = old,
+                    draft = draft,
+                    fuelEstimate = fuelEstimate,
+                    onFuelEstimate = { fuelEstimate = it },
+                    reserve = reserveText,
+                    onReserve = { reserveText = it.take(6) },
+                    reserveOnWidget = reserveOnWidget,
+                    onReserveOnWidget = { reserveOnWidget = it },
+                    reserveNotification = reserveNotification,
+                    onReserveNotification = { reserveNotification = it },
+                )
+            }
         }
-        if (engine == Engine.UP_TO_150) {
-            NoteCard(
-                AppIcons.Block,
-                smallRule,
-                MaterialTheme.colorScheme.tertiaryContainer,
-                MaterialTheme.colorScheme.onTertiaryContainer,
-                title = stringResource(Res.string.bike_no_motorways),
+        if (shows(BikeTopic.DATA)) {
+            SettingGroup {
+                SettingRow(
+                    stringResource(Res.string.bike_default),
+                    checked = isDefault,
+                    onChecked = { isDefault = it },
+                    explanation = stringResource(Res.string.bike_default_text),
+                )
+            }
+
+            DriveGroup(
+                engine = engine,
+                finalDrive = finalDrive,
+                cooling = cooling,
+                odometer = odometer.takeIf { old == null },
+                onFinalDrive = { finalDrive = it },
+                onCooling = { cooling = it },
+                onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
+                countRides = countRides,
+                onCountRides = { on ->
+                    if (on && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SWITCH
+                    else countRides = on
+                },
             )
         }
-
-        SettingGroup(stringResource(Res.string.bike_range)) {
-            if (engine == Engine.ELECTRIC) {
+        if (shows(BikeTopic.TYRES)) {
+            // Tyres (#296): what the rider writes, and when they went on from the maintenance log.
+            SettingGroup(stringResource(Res.string.bike_tyres)) {
+                val fitting = draft.tyreFitting()
                 FieldSettingRow(
-                    stringResource(Res.string.bike_electric_range),
-                    electric,
-                    onChange = { electric = it.take(8) },
-                    keyboard = KeyboardType.Decimal,
-                    suffix = units.symbol,
+                    stringResource(Res.string.bike_tyres),
+                    tyres,
+                    onChange = { tyres = it.take(TYRES_MAX_LENGTH) },
+                    keyboard = KeyboardType.Text,
+                    hint = stringResource(Res.string.bike_tyres_hint),
+                    explanation = if (fitting != null) tyreFittingText(fitting, withKm = true) else stringResource(Res.string.bike_tyres_source),
                 )
-            } else {
+            }
+        }
+        if (shows(BikeTopic.PAPERS)) {
+            // Plate, frame number and country of registration (bike history): phone and backup only.
+            SettingGroup(stringResource(Res.string.bh_bike_group)) {
                 FieldSettingRow(
-                    stringResource(Res.string.bike_tank),
-                    tank,
-                    onChange = { tank = it.take(6) },
-                    keyboard = KeyboardType.Decimal,
-                    suffix = fuel.tankSymbol,
+                    stringResource(Res.string.bh_bike_plate),
+                    plate,
+                    onChange = { plate = it.take(PLATE_MAX_LENGTH).uppercase() },
+                    keyboard = KeyboardType.Text,
+                    explanation = stringResource(Res.string.bh_bike_plate_text),
                 )
                 SettingDivider()
                 FieldSettingRow(
-                    stringResource(Res.string.bike_use),
-                    use,
-                    onChange = { use = it.take(6) },
-                    keyboard = KeyboardType.Decimal,
-                    suffix = fuel.economySymbol,
+                    stringResource(Res.string.bh_bike_vin),
+                    vin,
+                    onChange = { vin = it.take(VIN_MAX_LENGTH).uppercase() },
+                    keyboard = KeyboardType.Text,
+                )
+                SettingDivider()
+                FieldSettingRow(
+                    stringResource(Res.string.bh_bike_country),
+                    registeredIn,
+                    onChange = { registeredIn = it.filter(Char::isLetter).take(2).uppercase() },
+                    keyboard = KeyboardType.Text,
+                    hint = stringResource(Res.string.bh_bike_country_hint),
+                    explanation = stringResource(Res.string.bh_bike_country_text),
                 )
             }
         }
-        draft.rangeKm?.let { r ->
-            NoteCard(
-                AppIcons.Fuel,
-                stringResource(Res.string.bike_range_text, distanceText(r.toDouble())),
-                MaterialTheme.colorScheme.secondaryContainer,
-                MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
-        if (old != null && engine != Engine.ELECTRIC) {
-            FuelLeftGroup(
-                store = store,
-                bike = old,
-                draft = draft,
-                fuelEstimate = fuelEstimate,
-                onFuelEstimate = { fuelEstimate = it },
-                reserve = reserveText,
-                onReserve = { reserveText = it.take(6) },
-                reserveOnWidget = reserveOnWidget,
-                onReserveOnWidget = { reserveOnWidget = it },
-                reserveNotification = reserveNotification,
-                onReserveNotification = { reserveNotification = it },
-            )
-        }
-        SettingGroup {
-            SettingRow(
-                stringResource(Res.string.bike_default),
-                checked = isDefault,
-                onChecked = { isDefault = it },
-                explanation = stringResource(Res.string.bike_default_text),
-            )
-        }
-
-        // Tyres (#296): what the rider writes, and when they went on from the maintenance log.
-        SettingGroup(stringResource(Res.string.bike_tyres)) {
-            val fitting = draft.tyreFitting()
-            FieldSettingRow(
-                stringResource(Res.string.bike_tyres),
-                tyres,
-                onChange = { tyres = it.take(TYRES_MAX_LENGTH) },
-                keyboard = KeyboardType.Text,
-                hint = stringResource(Res.string.bike_tyres_hint),
-                explanation = if (fitting != null) tyreFittingText(fitting, withKm = true) else stringResource(Res.string.bike_tyres_source),
-            )
-        }
-
-        // Plate, frame number and country of registration (bike history): phone and backup only.
-        SettingGroup(stringResource(Res.string.bh_bike_group)) {
-            FieldSettingRow(
-                stringResource(Res.string.bh_bike_plate),
-                plate,
-                onChange = { plate = it.take(PLATE_MAX_LENGTH).uppercase() },
-                keyboard = KeyboardType.Text,
-                explanation = stringResource(Res.string.bh_bike_plate_text),
-            )
-            SettingDivider()
-            FieldSettingRow(
-                stringResource(Res.string.bh_bike_vin),
-                vin,
-                onChange = { vin = it.take(VIN_MAX_LENGTH).uppercase() },
-                keyboard = KeyboardType.Text,
-            )
-            SettingDivider()
-            FieldSettingRow(
-                stringResource(Res.string.bh_bike_country),
-                registeredIn,
-                onChange = { registeredIn = it.filter(Char::isLetter).take(2).uppercase() },
-                keyboard = KeyboardType.Text,
-                hint = stringResource(Res.string.bh_bike_country_hint),
-                explanation = stringResource(Res.string.bh_bike_country_text),
-            )
-        }
-
-        // The logbook is a page of its own and this form is rebuilt when it comes back: what was
-        // edited here is saved before leaving, so nothing typed is lost (an existing bike only).
-        val commitDraft: () -> Unit = {
-            if (old != null && name.isNotBlank()) store.update { it.saveBike(draft.copy(id = old.id), isDefault) }
-        }
-        MaintenanceGroup(
-            historyOn = data.settings.bikeHistory,
-            rides = rides,
-            commitDraft = commitDraft,
-            old = old,
-            engine = engine,
-            finalDrive = finalDrive,
-            cooling = cooling,
-            odometer = odometer,
-            now = store.time(),
-            onFinalDrive = { finalDrive = it },
-            onCooling = { cooling = it },
-            onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
-            countRides = countRides,
-            onCountRides = { on ->
-                if (on && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SWITCH
-                else countRides = on
-            },
-        )
-
         Button(
             onClick = {
                 if (countRides && old == null && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SAVE
@@ -763,7 +863,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             shape = Radius.Control,
         ) { Text(stringResource(Res.string.save)) }
-        if (old != null) {
+        if (old != null && topic == BikeTopic.DATA) {
             OutlinedButton(
                 onClick = { confirmDelete = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -796,7 +896,12 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
             text = { Text(stringResource(Res.string.bike_delete_text), textAlign = TextAlign.Start) },
             confirmButton = {
                 Button(
-                    onClick = { confirmDelete = false; store.update { it.deleteBike(old.id) }; rides.back() },
+                    onClick = {
+                        confirmDelete = false
+                        // Its own pages go with it: the rider lands where they came from.
+                        rides.stack = rides.stack.filterNot { it is Dest.BikePage && it.id == old.id }
+                        store.update { it.deleteBike(old.id) }
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
                     modifier = Modifier.heightIn(min = Touch.Min),
                     shape = Radius.Control,
@@ -898,20 +1003,15 @@ private fun FuelLeftGroup(
 }
 
 /**
- * Maintenance of a bike (#522, #611): the final drive, the cooling and the odometer, which decide
- * what the list follows, then one row to the list itself and one to the logbook.
+ * What decides which reminders a bike has (#522, #611): the final drive and the cooling, and how its km count.
+ * [odometer] is typed here for a new bike only (null otherwise).
  */
 @Composable
-private fun MaintenanceGroup(
-    historyOn: Boolean,
-    rides: RideScreenState,
-    commitDraft: () -> Unit,
-    old: Bike?,
+private fun DriveGroup(
     engine: Engine,
     finalDrive: FinalDrive,
     cooling: Cooling,
-    odometer: String,
-    now: Long,
+    odometer: String?,
     onFinalDrive: (FinalDrive) -> Unit,
     onCooling: (Cooling) -> Unit,
     onOdometer: (String) -> Unit,
@@ -936,54 +1036,22 @@ private fun MaintenanceGroup(
             note = stringResource(Res.string.maintenance_hint),
         ) { onCooling(systems[it]) }
         SettingDivider()
-        FieldSettingRow(
-            stringResource(Res.string.maintenance_odometer),
-            odometer,
-            onChange = onOdometer,
-            keyboard = KeyboardType.Number,
-            suffix = units.symbol,
-        )
-        SettingDivider()
+        if (odometer != null) {
+            FieldSettingRow(
+                stringResource(Res.string.maintenance_odometer),
+                odometer,
+                onChange = onOdometer,
+                keyboard = KeyboardType.Number,
+                suffix = units.symbol,
+            )
+            SettingDivider()
+        }
         SettingRow(
             stringResource(Res.string.bike_count_rides),
             checked = countRides,
             onChecked = onCountRides,
             explanation = stringResource(Res.string.bike_count_rides_text),
         )
-    }
-    // The list and the logbook are pages of a saved bike.
-    if (old != null) {
-        SettingGroup {
-            val counts = old.reminderCounts(now)
-            SettingRow(
-                stringResource(Res.string.mnt_title),
-                value = reminderCountsText(counts),
-                onClick = {
-                    commitDraft()
-                    rides.open(Dest.MaintenanceList(old.id))
-                },
-            )
-            SettingDivider()
-            SettingRow(
-                stringResource(Res.string.maintenance_log),
-                value = old.maintenanceLog.size.toString(),
-                onClick = {
-                    commitDraft()
-                    rides.open(Dest.Logbook(old.id))
-                },
-            )
-            // The bike history (switch in Settings): offered once there is something to tell.
-            if (historyOn && old.hasHistory) {
-                SettingDivider()
-                SettingRow(
-                    stringResource(Res.string.bh_title),
-                    onClick = {
-                        commitDraft()
-                        rides.open(Dest.BikeHistory(old.id))
-                    },
-                )
-            }
-        }
     }
 }
 

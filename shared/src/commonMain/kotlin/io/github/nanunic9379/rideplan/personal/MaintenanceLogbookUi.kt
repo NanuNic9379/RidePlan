@@ -73,10 +73,10 @@ import io.github.nanunic9379.rideplan.profile.JobGroup
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.entryItems
 import io.github.nanunic9379.rideplan.profile.entryPreset
-import io.github.nanunic9379.rideplan.profile.items
+import io.github.nanunic9379.rideplan.profile.presetItems
 import io.github.nanunic9379.rideplan.profile.jobsFor
 import io.github.nanunic9379.rideplan.profile.logbook
-import io.github.nanunic9379.rideplan.profile.mergePreset
+import io.github.nanunic9379.rideplan.profile.mergeItems
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.profile.options
 import io.github.nanunic9379.rideplan.profile.parseDecimal
@@ -363,9 +363,13 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
     val startPreset = existing?.entryPreset ?: start?.second
     var preset by remember(entryId, startTask) { mutableStateOf(startPreset) }
     var chosen by remember(entryId, startTask) {
-        mutableStateOf((existing?.entryItems ?: start?.first.orEmpty()).ifEmpty { startPreset?.items(bike.finalDrive, bike.cooling).orEmpty() })
+        // A saved entry of a bike with its own service jobs stays as it was, even with none.
+        val fill = startPreset?.takeIf { existing == null || bike.serviceJobs == null }
+        mutableStateOf((existing?.entryItems ?: start?.first.orEmpty()).ifEmpty { fill?.let(bike::presetItems).orEmpty() })
     }
-    var step by remember(entryId, startTask) { mutableStateOf(if (chosen.isNotEmpty()) 2 else 1) }
+    // A service can have no job due: the entry then says "Service" alone.
+    val complete = chosen.isNotEmpty() || preset == MaintenancePreset.SERVICE && bike.serviceJobs != null
+    var step by remember(entryId, startTask) { mutableStateOf(if (complete) 2 else 1) }
     var at by remember(entryId) { mutableStateOf(existing?.completedAt ?: now) }
     var km by remember(entryId) {
         mutableStateOf((existing?.odometerKm ?: bike.odometerKm).takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty())
@@ -380,7 +384,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
     var editKm by remember { mutableStateOf(false) }
 
     val kmValue = km.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
-    val valid = chosen.isNotEmpty() && kmValue != null
+    val valid = complete && kmValue != null
 
     if (step == 1) {
         // The jobs the bike has, plus any already chosen (an entry made before the bike's drive changed).
@@ -404,7 +408,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
                                 onClick = {
                                     if (preset == p) preset = null
                                     else {
-                                        chosen = mergePreset(chosen, p, bike.finalDrive, bike.cooling)
+                                        chosen = mergeItems(chosen, bike.presetItems(p))
                                         preset = p
                                     }
                                 },
@@ -438,7 +442,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
             }
             Button(
                 onClick = { step = 2 },
-                enabled = chosen.isNotEmpty(),
+                enabled = complete,
                 shape = Radius.Control,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             ) {
@@ -501,8 +505,8 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Text(stringResource(Res.string.logbook_what), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
-            RowGroup {
+            if (chosen.isNotEmpty()) Text(stringResource(Res.string.logbook_what), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            if (chosen.isNotEmpty()) RowGroup {
                 chosen.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = colors.outlineVariant)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
