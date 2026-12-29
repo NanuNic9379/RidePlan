@@ -292,6 +292,8 @@ class RouteService(context: Context) {
 
     /** Junctions between areas that were moved to land (#913), by the place first chosen: a reroute starts from them. */
     private val junctionHints = java.util.concurrent.ConcurrentHashMap<LatLon, LatLon>()
+    /** Where the last ride computed changed from one area to the other. */
+    private val lastChange = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, LatLon>()
 
     /**
      * Reads the index again (#653, see [RoutingIndex]); when it cannot (offline, not published yet,
@@ -1178,7 +1180,16 @@ class RouteService(context: Context) {
             val ids = data.parts.map { part -> part.data.dataId + (part.data as? RoutingData.Cells)?.let { files(it.area).installedPacks().sorted() } }
             // What the roads avoid counts, not only the preferences, and the closures of the day: they can change where to pass.
             val asked = "$options ${ride.avoid.map { it.area }} ${ride.date.takeIf { options.byRideDate }}"
-            val settled = junctions.settled(legs, ride.stops, ids, asked)
+            // A road computed again on the way starts from another place, but changes area where the ride did (#1044).
+            val planned = if (priority != RoutePriority.NAVIGATION) emptyMap() else legs.indices.mapNotNull { k ->
+                val raw = legs[k].after ?: return@mapNotNull null
+                val points = legs[k].points(ride.stops.map { it.point })
+                val from = points.getOrNull(points.size - 2) ?: return@mapNotNull null
+                val to = legs[k + 1].points(ride.stops.map { it.point }).getOrNull(1) ?: return@mapNotNull null
+                fun km(at: LatLon) = io.github.nanunic9379.rideplan.ride.distanceKm(from, at) + io.github.nanunic9379.rideplan.ride.distanceKm(at, to)
+                lastChange[legs[k].area to legs[k + 1].area]?.takeIf { km(it) <= km(raw) * SAME_CHANGE }?.let { k to it }
+            }.toMap()
+            val settled = planned + junctions.settled(legs, ride.stops, ids, asked)
             val firstChoice = legs.mapIndexed { k, l -> l.after?.let { settled[k] ?: hints[it] ?: it } }
             val open = data.parts.map { engineFor(it.data) }
             fun inArea(leg: AreaLeg) = ride.copy(stops = leg.stops(ride.stops))
@@ -1194,8 +1205,19 @@ class RouteService(context: Context) {
                     trial = true, soFar = soFar, area = index, junction = firstChoice.getOrNull(index - 1),
                 )
             }
-            // Then each junction goes where the road would pass anyway (#1044).
-            val across = JunctionRoad.improve(AcrossRoute.route(legs, areas(), hints, settled = settled, routeLeg = ::look), areas(), settled.keys, gates = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways, together = { all, work -> together(all, priority, cancelled, work) }, routeLeg = ::look)
+            // Then each junction goes where the road would pass anyway (#1044), but not one kept from a search that did this.
+            val searched = AcrossRoute.route(legs, areas(), hints, settled = settled, routeLeg = ::look)
+            val good = legs.indices.filterTo(HashSet()) { k -> settled[k]?.let { it == searched.legs[k].after } == true }
+            val riding = priority == RoutePriority.NAVIGATION
+            val across = JunctionRoad.improve(
+                searched, areas(), good,
+                gates = !riding && options.mode == RidingMode.FAST && !options.avoidTolls && !options.avoidHighways && !options.noMotorways,
+                // The rider waits for directions: one look, from the place found when the ride was planned.
+                rounds = if (riding) 1 else JunctionRoad.MAX_ROUNDS,
+                together = { all, work -> together(all, priority, cancelled, work) },
+                routeLeg = ::look,
+            )
+            for (k in 0 until legs.lastIndex) across.legs[k].after?.let { lastChange[legs[k].area to legs[k + 1].area] = it }
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
             junctionHints.putAll(across.moved)
@@ -1813,6 +1835,8 @@ class RouteService(context: Context) {
         // The ledger lives in the same directory: it goes with the rest.
         closeEngine()
         junctions.clear()
+        junctionHints.clear()
+        lastChange.clear()
         dir.listFiles().orEmpty().forEach { it.deleteRecursively() }
     }
 
@@ -1834,6 +1858,8 @@ class RouteService(context: Context) {
     }
 
     private companion object {
+        /** The way over the last change of area may be this much longer than over the first choice, as the crow flies. */
+        const val SAME_CHANGE = 1.3
         /** The longest route asked of the engine in one piece, as the crow flies. */
         const val MAX_ROUTE_M = 2_000_000
         const val CELLS_ID = "cells"

@@ -103,4 +103,13 @@ class JunctionRoadTest {
             assertEquals(if (gates && passSpeed > 50) pass else valley, found.legs[0].after)
         }
     }
+
+    /** Curvy: the engine asks more for the quick main road than for the slower pass, and the pass stays. */
+    @Test
+    fun theEngineDecidesWhichRoadIsBetter() {
+        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 1, before = valley))
+        fun priced(l: AreaLeg) = engine(l).let { it.copy(cost = it.seconds * if (valley in listOf(l.before, l.after)) 1 else 10) }
+        val same = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::priced), legs), areas) { _, l -> priced(l) }
+        assertEquals(valley, same.legs[0].after)
+    }
 }

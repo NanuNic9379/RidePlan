@@ -35,11 +35,14 @@ object BorderGates {
     /** A gate this much longer than the straight line is of another ride. */
     private const val MAX_DETOUR = 1.2
 
-    /** For each gate on the way [from]-[to], its place deep enough in both [a] and [b]; the straightest first. */
+    /** Less than for a place in the open: a motorway is there on both sides of the edge, and [JunctionRoad] then moves the place along it. */
+    internal const val DEPTH_KM = 2.0
+
+    /** For each gate on the way [from]-[to], its place deepest in both [a] and [b]; the straightest first. */
     fun between(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<LatLon> {
         fun km(p: LatLon) = distanceKm(from, p) + distanceKm(p, to)
         val most = distanceKm(from, to) * MAX_DETOUR
-        return ALL.mapNotNull { sides -> sides.filter { km(it) <= most }.maxByOrNull { CrossArea.depth(a, b, it) }?.takeIf { CrossArea.depth(a, b, it) >= CrossArea.DEEP_KM } }
+        return ALL.mapNotNull { sides -> sides.filter { km(it) <= most }.maxByOrNull { CrossArea.depth(a, b, it) }?.takeIf { CrossArea.depth(a, b, it) >= DEPTH_KM } }
             .sortedBy(::km)
     }
 }

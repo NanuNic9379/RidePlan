@@ -10,7 +10,8 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
  * that is a side valley. The ride went up there and back, 300 km longer than over the motorway pass. Neither area can
  * tell alone, but where they overlap both have the roads. So, with a road through the first junction: the area before
  * routes to the last place of the road after it that it holds too, and the area after goes on from the first place of
- * that road it holds. Each step can only find a faster way, and the junction ends on a road ridden through.
+ * that road it holds. Each step can only find a better way, and the junction ends on a road ridden through.
+ * Better is what the engine means by it for the options asked ([ValhallaRoute.Result.cost]): in Curvy not the quicker main road.
  */
 object JunctionRoad {
     /** Looks at one junction this many times at most, as long as each one finds a way at least [WORTH_S] shorter. */
@@ -39,6 +40,7 @@ object JunctionRoad {
         areas: List<RoutingArea>,
         settled: Set<Int> = emptySet(),
         gates: Boolean = false,
+        rounds: Int = MAX_ROUNDS,
         /** Does the work for each of the places given, at the same time where it can: no two of them share a leg. */
         together: (List<Int>, (Int) -> Unit) -> Unit = { all, work -> all.forEach(work) },
         routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
@@ -49,10 +51,10 @@ object JunctionRoad {
         fun change(k: Int) {
             val a = byId[legs[k].area] ?: return
             val b = byId[legs[k + 1].area] ?: return
-            /** Takes the way [found] when it is faster; the seconds it saves. */
+            /** Takes a [way] when it is better; how much it saves. */
             fun take(way: () -> Better?): Double {
                 val better = try { way() } catch (e: RouteException) { null } ?: return 0.0
-                val saved = parts[k].seconds + parts[k + 1].seconds - better.before.seconds - better.after.seconds
+                val saved = saved(parts[k], parts[k + 1], better)
                 if (saved < MIN_S) return 0.0
                 legs[k] = legs[k].copy(after = better.at)
                 legs[k + 1] = legs[k + 1].copy(before = better.before.shape.last())
@@ -61,7 +63,7 @@ object JunctionRoad {
                 return saved
             }
             fun smooth() {
-                for (round in 1..MAX_ROUNDS) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
+                for (round in 1..rounds) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
             }
             smooth()
             if (!gates) return
@@ -81,6 +83,13 @@ object JunctionRoad {
     }
 
     private class Better(val at: LatLon, val before: ValhallaRoute.Result, val after: ValhallaRoute.Result)
+
+    /** In the engine's cost, about seconds; in seconds when it gave none. */
+    private fun saved(before: ValhallaRoute.Result, after: ValhallaRoute.Result, way: Better): Double {
+        val was = (before.cost ?: Double.NaN) + (after.cost ?: Double.NaN)
+        val now = (way.before.cost ?: Double.NaN) + (way.after.cost ?: Double.NaN)
+        return (was - now).takeUnless { it.isNaN() } ?: (before.seconds + after.seconds - way.before.seconds - way.after.seconds)
+    }
 
     private fun better(k: Int, legs: List<AreaLeg>, parts: List<ValhallaRoute.Result>, a: RoutingArea, b: RoutingArea, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Better? {
         val far = places(fromJunction(parts[k + 1])).lastOrNull { shared(a, b, it) } ?: return null
