@@ -277,10 +277,6 @@ object CrossArea {
     /** A way across shorter by less than this is no better: the roads differ more than that from the straight lines. */
     private const val SAME_WAY_KM = 20.0
 
-    /** A way goes a long way round when it is longer than the shortest by more than this share and [ROUND_KM]. */
-    private const val ROUND_SHARE = 0.05
-    private const val ROUND_KM = 50.0
-
     /** Junction searches spent on a shorter way once there is one, and the ones always left for the other stops of the ride. */
     private const val SHORTER_SEARCHES = 60
     private const val SPLIT_RESERVE = MAX_SPLIT_SEARCHES / 2
@@ -839,16 +835,6 @@ object CrossArea {
         return AreasDownload(parts.values.toList(), legs, published.filter { p -> legs.any { it.area == p.area.id } }.associate { it.area.id to it.area.name })
     }
 
-    /** [legs], split over the areas on the phone, go a long way round compared with all the [areas] (#1024). */
-    fun goesRound(areas: List<RoutingArea>, legs: List<AreaLeg>, points: List<LatLon>, fuel: Set<Int> = emptySet()): Boolean {
-        val short = lineKm(split(areas, points, fuel) ?: return false, points)
-        return lineKm(legs, points) - short > maxOf(ROUND_KM, ROUND_SHARE * short)
-    }
-
-    /** The length of the straight lines through the stops and the junctions of [legs]. */
-    private fun lineKm(legs: List<AreaLeg>, points: List<LatLon>): Double =
-        legs.sumOf { leg -> leg.points(points).zipWithNext().sumOf { (p, q) -> distanceKm(p, q) } }
-
     /**
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
@@ -865,8 +851,8 @@ object CrossArea {
                 !CellsDownload.coveredLocally(mine.cells, mine.installed, leg.dataPoints(points), deferDetails, onRoad)
             }
             if (missing == null) return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
-            // Only an area with no stop of the ride can be left out.
-            if (!around || !missing.passesThrough) return null
+            // No way is left when a stop is in no other area.
+            if (!around) return null
             usable = usable.filter { it.id != missing.area }
         }
     }

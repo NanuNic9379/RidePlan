@@ -215,11 +215,9 @@ class CrossAreaLongRidesTest {
     private val northOut = listOf(LatLon(46.06, 13.24), LatLon(49.89, 10.89))
 
     @Test
-    fun theDataOnThePhoneThatGoesALongWayRoundIsUsedAndKnown() {
+    fun theDataOnThePhoneThatGoesALongWayRoundIsUsed() {
         val round = listOf("it", "switzerland", "germany-south").map { onPhone(it) }
-        val data = assertNotNull(CrossArea.local(areas, round, northOut))
-        assertTrue(CrossArea.goesRound(areas, data.parts.map { it.leg }, northOut))
-        assertTrue(!CrossArea.goesRound(areas, CrossArea.split(areas, northOut)!!, northOut))
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, round, northOut)).parts.map { it.leg.area })
     }
 
     @Test
@@ -230,6 +228,18 @@ class CrossAreaLongRidesTest {
         // Only when asked: otherwise the missing cells are to be fetched.
         assertNull(CrossArea.local(areas, local, northOut))
         assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut, around = true)).parts.map { it.leg.area })
+    }
+
+    @Test
+    fun anAreaWithAStopIsLeftOutWhenAnotherHoldsIt() {
+        // Bolzano is in Italy and in the Alps: the one without the cells is left out, whichever comes first.
+        val ride = listOf(LatLon(46.50, 11.35), LatLon(49.89, 10.89))
+        for (empty in listOf("it", "alps")) {
+            assertTrue(byId.getValue(empty).covers(ride[0]))
+            val local = listOf("it", "austria-hungary", "alps", "germany-south").map { onPhone(it, installed = it != empty) }
+            val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg.area }
+            assertTrue(empty !in legs, "$legs")
+        }
     }
 
     @Test

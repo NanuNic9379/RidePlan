@@ -297,17 +297,12 @@ class RouteService(context: Context) {
         if (new.isNotEmpty()) onRoad = (onRoad.toList() + new).takeLast(MAX_ON_ROAD).toSet()
     }
 
-    /** [data], on the phone, leads a long way round where an area that is not does not (#1024). */
-    fun goesRound(data: RoutingData, points: List<LatLon>, fuel: Set<Int>): Boolean =
-        data is RoutingData.Across && CrossArea.goesRound(areas(), data.parts.map { it.leg }, points, fuel)
-
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
      * area whose outline holds every stop (see [RoutingAreas.local]); otherwise any area whose
      * cells cover them. A ride across areas uses each area's cells for its own legs
      * ([CrossArea.local]): when re-routing on the move the first leg is the area of the current
-     * position. [around]: when an area on the way misses cells, a longer way round it too, last (#1024).
-     * Then the whole regions from before #45.
+     * position. Then the whole regions from before #45. [around]: when an area on the way misses cells, a longer way round it too (#1024), last.
      */
     fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), around: Boolean = false): RoutingData? {
         val areas = areas()
@@ -321,9 +316,10 @@ class RouteService(context: Context) {
         if (!strict) for (along in ways) {
             RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
         }
+        RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
+            ?.let { return RoutingData.Region(it) }
         if (around) for (along in ways) CrossArea.local(areas, local, points, deferDetails, along, onRoad, around = true)?.let { return it }
-        return RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
-            ?.let { RoutingData.Region(it) }
+        return null
     }
 
     /**

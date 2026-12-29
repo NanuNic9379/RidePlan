@@ -1782,7 +1782,6 @@ class MainActivity : ComponentActivity() {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
                     withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points, fuel) } }
                     compute(ride, local)
-                    fetchShorterWay(local, points, fuel)
                 } else {
                     var outside = emptyList<OutsideStop>()
                     var missing: MissingCoverage? = null
@@ -1802,7 +1801,7 @@ class MainActivity : ComponentActivity() {
                         download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
                         download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = true) }
-                            ?.let { compute(ride, it); fetchShorterWay(it, points, fuel) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
+                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
                         // Fetched by itself while the route waits (#418), within the rider's network rules.
@@ -1810,26 +1809,18 @@ class MainActivity : ComponentActivity() {
                         rides.savedId?.let { RoadDataBoard.status.value[it] } is RoadDataStatus.Downloading ->
                             rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        else -> rides.route = RouteState.NeedsData(
+                        // The download has to wait for the rider or for Wi-Fi: until then a longer way with the data on the phone (#1024).
+                        else -> withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = true) }
+                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NeedsData(
                             download,
                             freeBytes = router.freeBytes(),
                             // Automatic downloads on, too big for mobile data: it waits for Wi-Fi (#418).
                             waitingForWifi = download !is RegionDownload && store.data.settings.autoRoadData && session.metered(),
-                        )
+                        ) }
                     }
                 }
             }
         }
-    }
-
-    /**
-     * The road was calculated with [data] from the phone, which leads a long way round (#1024): the
-     * background download of the saved ride gets the data of the shorter way, with its own rules on
-     * Wi-Fi and room, and the ride takes it the next time it is opened or changed.
-     */
-    private suspend fun fetchShorterWay(data: RoutingData, points: List<LatLon>, fuel: Set<Int>) {
-        val id = rides.savedId ?: return
-        if (withContext(Dispatchers.IO) { router.goesRound(data, points, fuel) }) RoadDataWorker.enqueue(this, id, force = false)
     }
 
     private fun download(data: DataDownload, mobileConfirmed: Boolean = false) {
@@ -2109,7 +2100,10 @@ class MainActivity : ComponentActivity() {
             val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = DataPoints.fuelIn(all), around = true) ?: return@withContext null
             val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
+            // Better to follow the planned road than a way round other areas, longer than the whole ride (#1024).
+            val most = (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
+                ?.takeIf { (it.route?.km ?: 0.0) <= most }
         }
 
     /**
@@ -2140,6 +2134,8 @@ class MainActivity : ComponentActivity() {
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
 /** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
+/** A new road from off the route may be this much longer than the whole planned one. */
+private const val MAX_LONGER_KM = 50.0
 private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
