@@ -81,48 +81,40 @@ class UpdateChannelsTest {
         assertFalse(UpdateRules.isStoredBetaTag(null))
     }
 
+    private fun refs(vararg tags: String) = tags.joinToString(",", "[", "]") { """{"ref":"refs/tags/$it","object":{"type":"commit"}}""" }
+
     @Test
-    fun `the beta is found past a page full of routing pre-releases`() {
-        val routing = (1..30).joinToString(",") { """{"tag_name":"routing-it-$it","prerelease":true,"draft":false,"assets":[]}""" }
-        val page1 = "[$routing]"
-        val page2 = "[${release("v0.2.1310")}]"
-        assertFalse(UpdateManifest.hasBetaCandidate(page1))
-        assertTrue(UpdateManifest.hasBetaCandidate(page2))
-        val merged = UpdateManifest.mergeReleasePages(listOf(page1, page2))
-        val outcome = UpdateManifest.evaluateBeta(merged, 1300, abis) as UpdateOutcome.Available
-        assertEquals(1310, outcome.release.versionCode)
-        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(page1, 1300, abis))
+    fun `the tags of the app are read newest first`() {
+        // By number, not by text or by minor; a stable tag has no number and is not a beta.
+        assertEquals(listOf("v0.5.1660", "v0.4.1484", "v0.2.990"), UpdateManifest.betaTags(refs("v0.2.990", "v0.5.1660", "v1.0.0", "v0.4.1484", "very-old")))
+        assertEquals(emptyList(), UpdateManifest.betaTags("[]"))
+        assertFails { UpdateManifest.betaTags("""{"message":"rate limit"}""") }
     }
 
-    private val noCandidatePage = "[" + (1..30).joinToString(",") { """{"tag_name":"routing-it-$it","prerelease":true,"draft":false,"assets":[]}""" } + "]"
+    @Test
+    fun `the newest published beta is offered with one request`() {
+        val asked = mutableListOf<String>()
+        val list = UpdateManifest.newestBeta(listOf("v0.5.1660", "v0.5.1603")) { asked += it; release(it) }
+        assertEquals(listOf("v0.5.1660"), asked)
+        assertEquals(1660, (UpdateManifest.evaluateBeta(list, 1603, abis) as UpdateOutcome.Available).release.versionCode)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 1660, abis))
+    }
 
     @Test
-    fun `an oversized page 2 ends the search and the pages already read are used`() {
-        val asked = mutableListOf<Int>()
-        val pages = UpdateManifest.readReleasePages { page ->
-            asked += page
-            if (page == 1) noCandidatePage else throw RuntimeException("file too big")
-        }
-        assertEquals(listOf(1, 2), asked)
-        assertEquals(listOf(noCandidatePage), pages)
+    fun `a tag without a published beta is passed over`() {
+        val releases = mapOf("v0.5.1660" to null, "v0.5.1603" to release("v0.5.1603", draft = true), "v0.5.1574" to release("v0.5.1574", prerelease = false), "v0.5.1564" to release("v0.5.1564"))
+        val list = UpdateManifest.newestBeta(releases.keys.toList()) { releases[it] }
+        assertEquals("v0.5.1564", (UpdateManifest.evaluateBeta(list, 1500, abis) as UpdateOutcome.Available).release.tag)
+    }
+
+    @Test
+    fun `without betas the search ends and Stable is still offered`() {
+        var asked = 0
+        val list = UpdateManifest.newestBeta((1400 downTo 1300).map { "v0.4.$it" }) { asked++; null }
+        assertEquals(UpdateManifest.BETA_RELEASES_READ, asked)
         val stable = UpdateManifest.evaluateStable(stableManifest(), 300, abis)
-        val outcome = UpdateManifest.evaluateBeta(UpdateManifest.mergeReleasePages(pages), 300, abis, stable) as UpdateOutcome.Available
-        assertEquals(340, outcome.release.versionCode)
-    }
-
-    @Test
-    fun `page 1 failing or missing is still an error`() {
-        assertFails { UpdateManifest.readReleasePages { throw RuntimeException("file too big") } }
-        assertFails { UpdateManifest.readReleasePages { null } }
-    }
-
-    @Test
-    fun `a missing later page ends the search and a found beta stops it`() {
-        assertEquals(listOf(noCandidatePage), UpdateManifest.readReleasePages { if (it == 1) noCandidatePage else null })
-        val asked = mutableListOf<Int>()
-        val pages = UpdateManifest.readReleasePages { asked += it; if (it == 1) noCandidatePage else "[${release("v0.2.1310")}]" }
-        assertEquals(listOf(1, 2), asked)
-        assertEquals(2, pages.size)
+        assertEquals(340, (UpdateManifest.evaluateBeta(list, 300, abis, stable) as UpdateOutcome.Available).release.versionCode)
+        assertFails { UpdateManifest.newestBeta(listOf("v0.5.1660")) { throw RuntimeException("HTTP 500") } }
     }
 
     @Test

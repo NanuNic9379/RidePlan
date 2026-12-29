@@ -33,16 +33,11 @@ object UpdateManifest {
     /** The banner shows a short text only: anything longer is cut. */
     const val MAX_NOTES = 200
 
-    /** How many of the newest Releases the Beta check reads: one API call, far below the anonymous limit. */
-    const val BETA_RELEASES_READ = 10
-
     /**
-     * The Releases list also holds the routing-* data pre-releases, published in batches, which can
-     * push the newest app beta far down (#891): the list is read in pages of this size, newest first,
-     * until a page has an app pre-release, at most [RELEASE_PAGES_MAX] pages.
+     * How many of the newest app Releases the Beta check looks at, when the first are not published betas
+     * (promoted to Stable, or a tag whose Release is not there yet): one small API call each.
      */
-    const val RELEASE_PAGE_SIZE = 30
-    const val RELEASE_PAGES_MAX = 5
+    const val BETA_RELEASES_READ = 5
 
     /**
      * The release to offer, or null when it is not newer than [installedVersionCode], has no APK for
@@ -101,39 +96,30 @@ object UpdateManifest {
         return tag.takeIf { channelOf(json, tag) == UpdateChannel.STABLE }
     }
 
-    /** True when [releasesText] (one page of the Releases API) holds a published app pre-release "v0.M.N". */
-    fun hasBetaCandidate(releasesText: String): Boolean =
-        Json.parseToJsonElement(releasesText).jsonArray.map { it.jsonObject }.any { r ->
-            r["draft"].bool() != true && r["prerelease"].bool() == true &&
-                ((r["tag_name"] as? JsonPrimitive)?.contentOrNull?.let { UpdateRules.versionCodeFromTag(it) } != null)
-        }
+    /** The app tags "v0.M.N" of [refsText], the answer of the GitHub API for the tags of the repository: the newest first. */
+    fun betaTags(refsText: String): List<String> =
+        Json.parseToJsonElement(refsText).jsonArray
+            .mapNotNull { (it.jsonObject["ref"] as? JsonPrimitive)?.contentOrNull?.removePrefix("refs/tags/") }
+            .mapNotNull { tag -> UpdateRules.versionCodeFromTag(tag)?.let { tag to it } }
+            .sortedByDescending { it.second }
+            .map { it.first }
 
     /**
-     * Reads the Releases pages with [fetchPage] (1-based; null = no such page) until one holds an app
-     * pre-release, is empty, or [RELEASE_PAGES_MAX] is reached. Page 1 failing (throwing, or null) is
-     * an error. A later page that fails or is too big (routing-* pages can be 14 MB, #926) just ends
-     * the search: the pages already read are used.
+     * The newest published beta among [tags] (newest first), as the list [evaluateBeta] reads, asking [fetchRelease] for
+     * one Release at a time (null = no such Release). The list of all the Releases is never read: it also holds the
+     * routing-* data, hundreds of files each, and grew past what the app accepts (#926), so nobody got updates.
      */
-    fun readReleasePages(fetchPage: (Int) -> String?): List<String> {
-        val pages = mutableListOf<String>()
-        for (page in 1..RELEASE_PAGES_MAX) {
-            val text = if (page == 1) {
-                fetchPage(1) ?: throw IllegalStateException("GitHub releases list not found")
-            } else {
-                try { fetchPage(page) } catch (e: Exception) { null } ?: break
-            }
-            pages += text
-            if (text.trim() == "[]" || hasBetaCandidate(text)) break
+    fun newestBeta(tags: List<String>, fetchRelease: (String) -> String?): String {
+        for (tag in tags.take(BETA_RELEASES_READ)) {
+            val text = fetchRelease(tag) ?: continue
+            val release = Json.parseToJsonElement(text).jsonObject
+            if (release["draft"].bool() != true && release["prerelease"].bool() == true) return "[$text]"
         }
-        return pages
+        return "[]"
     }
 
-    /** The pages of the Releases API as one list. */
-    fun mergeReleasePages(pages: List<String>): String =
-        kotlinx.serialization.json.JsonArray(pages.flatMap { Json.parseToJsonElement(it).jsonArray }).toString()
-
     /**
-     * The Beta check: [releasesText] is the answer of the GitHub API for the newest Releases. The
+     * The Beta check: [releasesText] is a list of Releases as the GitHub API gives them ([newestBeta]). The
      * pre-release flag is the source of truth: only pre-releases that are not drafts, with a beta tag,
      * count. The highest version code wins. [stable] (the Stable check made at the same time, or
      * null) can win when it is higher, for example when the beta it was promoted from was pruned.
@@ -151,7 +137,6 @@ object UpdateManifest {
                 UpdateRules.versionCodeFromTag(tag)?.let { Triple(r, tag, it) }
             }
             .sortedByDescending { it.third }
-            .take(BETA_RELEASES_READ)
         val best = candidates.firstOrNull()
         val fromStable = (stable as? UpdateOutcome.Available)?.release
         if (fromStable != null && (best == null || fromStable.versionCode > best.third) &&
