@@ -4071,6 +4071,7 @@
         <item quantity="other">toutes les %1$d révisions</item>
     </plurals>
     <string name="whats_new_1752_service">Choisissez les travaux de votre révision et changez chaque limite avec moins et plus. La page de la moto est plus courte, avec une ligne par partie.</string>
+    <string name="whats_new_1771_add_bike">Ajoutez une moto en trois étapes : marque, modèle et année, distance parcourue, puis ses limites. Si elle n’est pas dans la liste, quelques questions simples suffisent.</string>
     <string name="maint_job_gearbox">Boîte de vitesses</string>
     <string name="add_title">Ajouter une moto</string>
     <string name="add_step">Étape %1$d sur 3</string>

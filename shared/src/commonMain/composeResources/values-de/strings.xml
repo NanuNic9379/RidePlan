@@ -4049,6 +4049,7 @@
         <item quantity="other">alle %1$d Inspektionen</item>
     </plurals>
     <string name="whats_new_1752_service">Wähle die Arbeiten deiner Inspektion und ändere jedes Intervall mit Minus und Plus. Die Motorradseite ist jetzt kurz, mit einer Zeile je Bereich.</string>
+    <string name="whats_new_1771_add_bike">Füge ein Motorrad in drei Schritten hinzu: Marke, Modell und Baujahr, Kilometerstand, dann die Intervalle. Fehlt es in der Liste, reichen ein paar einfache Fragen.</string>
     <string name="maint_job_gearbox">Getriebe</string>
     <string name="add_title">Motorrad hinzufügen</string>
     <string name="add_step">Schritt %1$d von 3</string>

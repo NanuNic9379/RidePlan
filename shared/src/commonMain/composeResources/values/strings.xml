@@ -4050,6 +4050,7 @@
         <item quantity="other">every %1$d services</item>
     </plurals>
     <string name="whats_new_1752_service">Choose the jobs of your service and change any limit with minus and plus. The bike page is now short, with one row for each part.</string>
+    <string name="whats_new_1771_add_bike">Add a bike in three steps: make, model and year, how far it has gone, then its limits. A bike that is not in the list takes a few easy questions.</string>
     <string name="maint_job_gearbox">Gearbox</string>
     <string name="add_title">Add a bike</string>
     <string name="add_step">Step %1$d of 3</string>

@@ -297,6 +297,23 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 * **Terms**: <https://www.google.com/intl/en/help/terms_maps/>. No credit is required for
   following a link the rider provides.
 
+## Bike models and maintenance limits (`BikeModels.kt`, #1043)
+
+Collected by this project, from the manuals of the manufacturers. No collection made by others is
+used, not even as a starting point.
+
+- Only the figures are taken (km, months, engine, drive, tank): no text, tables or drawings.
+- Every model names the manual: title, edition and page. The rider sees them next to the limits.
+- `url` is set only to a page of the manufacturer; it stays null when the manual was read elsewhere.
+- Every figure is read twice, on the page itself: text taken out of a PDF can shift the rows of a table.
+- Distances stay as the manual gives them. A manual for another market can have other intervals.
+- What the manual does not say stays out, and the app calls its own values "suggested".
+- A model with no manual is left out: the rider adds it by hand.
+
+| Models | Manual | Read on | Official link |
+|---|---|---|---|
+| Moto Guzzi V7 Racer, V7 Special, V7 Stone (2012) | workshop manual, 2012-07, p. 42 | 2026-12-29 | none yet: read on a site that is not the manufacturer's |
+
 ## Not used
 
 Checked in the code on 2026-12-22: there is **no** external elevation service (elevation comes

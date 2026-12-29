@@ -4049,6 +4049,7 @@
         <item quantity="other">ogni %1$d tagliandi</item>
     </plurals>
     <string name="whats_new_1752_service">Scegli i lavori del tuo tagliando e cambia ogni limite con meno e più. La pagina della moto ora è corta, con una riga per ogni parte.</string>
+    <string name="whats_new_1771_add_bike">Aggiungi una moto in tre passi: marca, modello e anno, quanta strada ha fatto, poi i suoi limiti. Se non è nell’elenco bastano poche domande facili.</string>
     <string name="maint_job_gearbox">Cambio</string>
     <string name="add_title">Aggiungi moto</string>
     <string name="add_step">Passo %1$d di 3</string>
