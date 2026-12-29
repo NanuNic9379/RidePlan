@@ -234,6 +234,8 @@ class PresenceRequestTest {
         shareOnce(gory, made.groupId)
         val heardA = a.listen(ida)
         withTimeout(5_000) { heardA.receive() }
+        // On a slow machine A may hear the first position late: the answer to its request must be gone too before B listens.
+        withTimeout(5_000) { while (relays.forwarded.count { it == PositionCodec.KIND } < 2) delay(20) }
         val heardB = b.listen(idb)
         delay(1_500)
         // B asked within the same 20 s: no second answer, so B has not heard the rider yet.

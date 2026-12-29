@@ -32,6 +32,7 @@ import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.LazyPieces
 import io.github.nanunic9379.rideplan.route.AcrossRoute
 import io.github.nanunic9379.rideplan.route.RidingMode
+import io.github.nanunic9379.rideplan.route.BorderGates
 import io.github.nanunic9379.rideplan.route.CrossArea
 import io.github.nanunic9379.rideplan.route.AreaLeg
 import io.github.nanunic9379.rideplan.route.DataDownload
@@ -45,6 +46,7 @@ import io.github.nanunic9379.rideplan.route.EnginePool
 import io.github.nanunic9379.rideplan.route.LegKey
 import io.github.nanunic9379.rideplan.route.RoadCache
 import io.github.nanunic9379.rideplan.route.WalkKey
+import io.github.nanunic9379.rideplan.route.JunctionRoad
 import io.github.nanunic9379.rideplan.route.LongRoute
 import io.github.nanunic9379.rideplan.route.RoadSoFar
 import io.github.nanunic9379.rideplan.route.StopLegs
@@ -286,7 +288,8 @@ class RouteService(context: Context) {
     @Volatile private var areasCache: Pair<Pair<Long, Long>, List<RoutingArea>>? = null
 
     /** Where rides changed area before, kept for the next time (#989). */
-    private val junctions = JunctionMemory(File(dir, "junctions.json"))
+    /** The places of junctions.json were chosen before they were moved onto the road (#1044). */
+    private val junctions = JunctionMemory(File(dir, "junctions-road.json")).also { File(dir, "junctions.json").delete() }
 
     /** Junctions between areas that were moved to land (#913), by the place first chosen: a reroute starts from them. */
     private val junctionHints = java.util.concurrent.ConcurrentHashMap<LatLon, LatLon>()
@@ -1111,6 +1114,8 @@ class RouteService(context: Context) {
         cancelled: () -> Boolean = { false },
         /** Told the road found so far, each time another leg is ready (#989). */
         onRoad: ((List<List<LatLon>>) -> Unit)? = null,
+        /** The road ridden so far, for a road computed again on the way: it knows where to change area (#1044). */
+        like: List<LatLon> = emptyList(),
     ): ValhallaRoute.Result {
         // A planning computation steps aside for a waiting reroute and starts again after it:
         // same result, only later. The engine itself cannot be interrupted, so cancellation and
@@ -1118,7 +1123,7 @@ class RouteService(context: Context) {
         while (true) {
             try {
                 return gate.run(priority, cancelled) {
-                    synchronized(this) { engines.prepare(dataIds(data)); routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar)) }
+                    synchronized(this) { engines.prepare(dataIds(data)); routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled, soFar = onRoad?.let(::RoadSoFar), like = like) }
                 }
             } catch (_: RoutePreempted) {
                 Thread.yield()
@@ -1164,6 +1169,7 @@ class RouteService(context: Context) {
         cancelled: () -> Boolean,
         trial: Boolean = false,
         soFar: RoadSoFar? = null,
+        like: List<LatLon> = emptyList(),
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
@@ -1185,18 +1191,36 @@ class RouteService(context: Context) {
                 val leg = legs[index].copy(before = firstChoice.getOrNull(index - 1), after = firstChoice[index])
                 ahead(inArea(leg), data.parts[index].data, open[index], options, startHeading.takeIf { index == 0 }, priority, cancelled, soFar, index)
             }
-            val across = AcrossRoute.route(legs, areas(), hints, settled = settled) { index, leg ->
+            fun look(index: Int, leg: AreaLeg, soFar: RoadSoFar?): ValhallaRoute.Result {
                 logLeg(index, leg, data.parts[index].data)
-                inOneArea(
+                return inOneArea(
                     inArea(leg), data.parts[index].data, open[index], options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled,
                     trial = true, soFar = soFar, area = index, junction = firstChoice.getOrNull(index - 1),
                 )
             }
+            // Then each junction goes where the road would pass anyway (#1044), but not one kept from a search that did this.
+            val searched = AcrossRoute.route(legs, areas(), hints, settled = settled) { index, leg -> look(index, leg, soFar) }
+            val good = legs.indices.filterTo(HashSet()) { k -> settled[k]?.let { it == searched.legs[k].after } == true }
+            val riding = priority == RoutePriority.NAVIGATION
+            val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
+            val across = JunctionRoad.improve(
+                searched, areas(), good,
+                // On the way the place where the road ridden so far changes area is tried first.
+                quick = riding,
+                points = ride.stops.map { it.point },
+                places = { a, b, from, to ->
+                    if (riding) listOfNotNull(JunctionRoad.on(like, a, b, from, to))
+                    else if (fast && !options.avoidTolls) BorderGates.between(a, b, from, to) else emptyList()
+                },
+                together = { all, work -> together(all, priority, cancelled, work) },
+                // Not drawn on the map: most are given up.
+                routeLeg = { index, leg -> look(index, leg, null) },
+            )
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
             junctionHints.putAll(across.moved)
-            junctions.keep(legs, ride.stops, ids, asked, across.legs)
-            val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
+            // A quick look, or one the engine failed in, is not one to keep.
+            if (!riding && across.complete) junctions.keep(legs, ride.stops, ids, asked, across.legs)
             val done = java.util.concurrent.atomic.AtomicReferenceArray<ValhallaRoute.Result>(legs.size)
             together(legs.indices.sortedByDescending { across.parts[it].km }, priority, cancelled) { index ->
                 val found = across.parts[index]
@@ -1809,6 +1833,7 @@ class RouteService(context: Context) {
         // The ledger lives in the same directory: it goes with the rest.
         closeEngine()
         junctions.clear()
+        junctionHints.clear()
         dir.listFiles().orEmpty().forEach { it.deleteRecursively() }
     }
 

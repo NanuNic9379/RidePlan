@@ -79,6 +79,14 @@ class AcrossRouteTest {
         assertTrue(joined.shape.none { coast.sea(it) })
     }
 
+    /** #1044: a pass that no two areas of the catalogue hold together would never be tried. */
+    @Test
+    fun everyMotorwayPassCanBeUsed() {
+        for (sides in BorderGates.ALL) assertTrue(
+            sides.any { p -> areas.filter { it.covers(p) && CrossArea.edgeKm(it, p) >= BorderGates.DEPTH_KM }.size >= 2 }, "no two areas at $sides",
+        )
+    }
+
     @Test
     fun aJunctionAtSeaOffTheRivieraIsMovedOnLand() {
         val legs = legsTo(lisbon)

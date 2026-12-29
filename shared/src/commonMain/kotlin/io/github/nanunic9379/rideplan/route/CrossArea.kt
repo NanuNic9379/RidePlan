@@ -904,6 +904,7 @@ object CrossArea {
             tolls = RoadTolls.of(tolls),
             legSeconds = if (legsTimed) legSeconds else emptyList(),
             roadsWalked = parts.all { it.roadsWalked },
+            cost = parts.sumOf { it.cost ?: Double.NaN }.takeUnless { it.isNaN() },
         )
     }
 
