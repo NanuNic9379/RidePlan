@@ -84,7 +84,11 @@ object CrossArea {
      * ride goes through up to [MAX_BETWEEN] areas in between ([through]), each a leg with no stop
      * ([AreaLeg.passesThrough]). Null when a stop is in no area, or no such way exists.
      */
-    fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
+    fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? = split(areas, points, null)
+
+    /** [without]: the areas not to use on some of the stretches (#1027). */
+    private fun split(areas: List<RoutingArea>, points: List<LatLon>, without: Without?): List<AreaLeg>? {
+        if (without != null) return compute(areas, points, without).first
         // The same ride is split again by the download plan, the message, the list of areas to read:
         // a ride with no way across costs the most, so the last few answers are kept.
         val sign = areas.map { it.id to it.release }
@@ -102,13 +106,28 @@ object CrossArea {
      * change and close to the junction, the ride changes area there: the hidden junction could be on the wrong side of it.
      * As plain stops when one is in none of the areas the ride goes through.
      */
-    fun split(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>): List<AreaLeg>? {
+    fun split(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>): List<AreaLeg>? = split(areas, points, fuel, null)
+
+    /** The stretches of [without] are the ones between the positions in [points], fuel stops included. */
+    private fun split(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>, without: Without?): List<AreaLeg>? {
         val along = fuel.filter { it in 1 until points.lastIndex }.sorted()
-        if (along.isEmpty()) return split(areas, points)
+        if (along.isEmpty()) return split(areas, points, without)
         val others = points.indices.filter { it !in along }
-        val base = split(areas, others.map(points::get)) ?: return split(areas, points)
-        return withFuel(areas.associateBy { it.id }, base, points, others, along) ?: split(areas, points)
+        // Between two other stops: left out where it is left out on any of the stretches in between.
+        val base = split(areas, others.map(points::get), without?.run { copy(stretches = stretches.mapTo(HashSet()) { (id, i) -> id to others.indexOfLast { it <= i } }) })
+            ?: return split(areas, points, without)
+        return withFuel(areas.associateBy { it.id }, base, points, others, along) ?: split(areas, points, without)
     }
+
+    /**
+     * Areas left out ([stretches]: the id of each with the position of the stop where the stretch starts), and what the
+     * splits of one ride share: the work left for all of them, and the ways found, as most stretches do not change.
+     */
+    private data class Without(
+        val stretches: Set<Pair<String, Int>>,
+        val budget: Budget = Budget(MAX_SPLIT_SEARCHES),
+        val found: HashMap<List<Any>, Way> = HashMap(),
+    )
 
     /** This close to a hidden junction it is not clear on which side of it a fuel stop is: the ride changes area at the stop. */
     const val CHANGE_KM = 40.0
@@ -201,18 +220,28 @@ object CrossArea {
     private const val RECENT = 8
 
     /** The legs (null: no way) and whether the search gave up for want of work left, so that "no way" is not proven. */
-    private fun compute(areas: List<RoutingArea>, points: List<LatLon>): Pair<List<AreaLeg>?, Boolean> {
+    private fun compute(areas: List<RoutingArea>, points: List<LatLon>, without: Without? = null): Pair<List<AreaLeg>?, Boolean> {
         if (points.isEmpty()) return null to false
         val held = points.map { p -> areas.filter { it.covers(p) } }
         if (held.any { it.isEmpty() }) return null to false
         // All the junction searches of this ride, whatever the pair of stops: a long ride with many stops must not search for ever.
-        val budget = Budget(MAX_SPLIT_SEARCHES)
+        val budget = without?.budget ?: Budget(MAX_SPLIT_SEARCHES)
         var gaveUp = false
+
+        /** [area] is not to be used from the stop [i] to the next one. */
+        fun out(area: RoutingArea, i: Int) = without != null && area.id to i in without.stretches
+
+        fun way(a: RoutingArea, b: RoutingArea, e: Int): Way {
+            if (without == null) return search(areas, a, b, points[e], points[e + 1], budget)
+            val left = areas.filter { !out(it, e) }
+            val key = listOf(a.id, b.id, points[e], points[e + 1], left.map { it.id })
+            return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget).also { if (!it.gaveUp) without.found[key] = it }
+        }
 
         /** The last stop of the run that [area] holds from [start] on. */
         fun end(area: RoutingArea, start: Int): Int {
             var e = start
-            while (e < points.lastIndex && area in held[e + 1]) e++
+            while (e < points.lastIndex && area in held[e + 1] && !out(area, e)) e++
             return e
         }
 
@@ -228,14 +257,20 @@ object CrossArea {
                 if (!failed.add(start to a.id)) continue
                 val e = end(a, start)
                 if (e == points.lastIndex) return listOf(AreaLeg(a.id, start, e, before = before))
-                for (b in order(e + 1, held[e + 1])) {
+                if (out(a, e)) {
+                    // It holds the stop but has no data from there on: another area that holds the stop goes on.
+                    if (e == start && before == null) continue
+                    val rest = from(e, null, held[e].filter { !out(it, e) }) ?: continue
+                    return listOf(AreaLeg(a.id, start, e, before = before)) + rest
+                }
+                for (b in order(e + 1, held[e + 1].filter { !out(it, e) })) {
                     if (b.covers(points[e])) {
                         // The stop is in both areas: the ride changes area right there.
                         if (e == start && before == null) continue
                         val rest = from(e, null, listOf(b)) ?: continue
                         return listOf(AreaLeg(a.id, start, e, before = before)) + rest
                     }
-                    val found = search(areas, a, b, points[e], points[e + 1], budget)
+                    val found = way(a, b, e)
                     if (found.gaveUp) gaveUp = true
                     val way = found.steps ?: continue
                     val rest = from(e + 1, way.last().second, listOf(b)) ?: continue
@@ -838,63 +873,49 @@ object CrossArea {
     /**
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
-     * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024),
-     * and then each stretch between two stops may use its own areas ([stretches], #1027).
+     * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024):
+     * only on the stretches between two stops where it misses them, as it may be the only one with the data of another (#1027).
      */
     fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet(), around: Boolean = false): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
-        return whole(withData, local, points, deferDetails, fuel, onRoad, around)
-            ?: if (around) stretches(withData, local, points, deferDetails, fuel, onRoad) else null
-    }
-
-    /**
-     * [local] one stretch at a time, from a stop to the next one that is not in [fuel] (#1027): an area that misses cells
-     * for one stretch may be the only one with the data of another. The ride changes area at the stops in between.
-     */
-    private fun stretches(withData: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean, fuel: Set<Int>, onRoad: Set<LatLon>): RoutingData.Across? {
-        val ends = points.indices.filter { it == 0 || it == points.lastIndex || it !in fuel }
-        if (ends.size < 3) return null
         val byId = local.associateBy { it.id }
-        val parts = ArrayList<RoutingData.Across.Part>()
-        for ((first, last) in ends.zipWithNext()) {
-            val stretch = points.subList(first, last + 1)
-            val along = (1 until stretch.lastIndex).toSet()
-            val before = parts.lastOrNull()?.leg
-            // The area the ride is already in first: every change is one more piece to route.
-            val one = withData.filter { a -> stretch.all(a::covers) }
-                .sortedWith(compareByDescending<RoutingArea> { it.id == before?.area }.thenBy { it.size }.thenBy { it.id })
-                .firstOrNull { a -> byId.getValue(a.id).let { CellsDownload.coveredLocally(it.cells, it.installed, DataPoints(stretch, along), deferDetails, onRoad) } }
-            val new = if (one != null) {
-                listOf(RoutingData.Across.Part(RoutingData.Cells(byId.getValue(one.id).cells!!, one.id), AreaLeg(one.id, first, last)))
-            } else {
-                val across = whole(withData, local, stretch, deferDetails, along, onRoad, around = true) ?: return null
-                across.parts.map { it.copy(leg = it.leg.copy(first = it.leg.first + first, last = it.leg.last + first)) }
+        fun covered(area: String, data: DataPoints) = byId.getValue(area).let { CellsDownload.coveredLocally(it.cells, it.installed, data, deferDetails, onRoad) }
+        var legs = split(withData, points, fuel) ?: return null
+        var without = Without(emptySet())
+        repeat(MAX_AROUND) {
+            val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }
+            if (missing.isEmpty()) {
+                if (legs.size == 1) return null
+                return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
             }
-            if (before != null && before.area == new[0].leg.area) {
-                // One leg through the stop, as in a ride that stays in the area. Its data was checked above, stretch by stretch.
-                parts[parts.lastIndex] = new[0].copy(leg = new[0].leg.copy(first = before.first, before = before.before, data = null))
-                parts += new.drop(1)
-            } else {
-                parts += new
-            }
-        }
-        return RoutingData.Across(parts).takeIf { parts.size > 1 }
-    }
-
-    /** [local] with the same areas for the whole ride. */
-    private fun whole(withData: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean, fuel: Set<Int>, onRoad: Set<LatLon>, around: Boolean): RoutingData.Across? {
-        val byId = local.associateBy { it.id }
-        var usable = withData
-        while (true) {
-            val legs = split(usable, points, fuel)?.takeIf { it.size > 1 } ?: return null
-            val missing = legs.firstOrNull { leg ->
-                val mine = byId.getValue(leg.area)
-                !CellsDownload.coveredLocally(mine.cells, mine.installed, leg.dataPoints(points), deferDetails, onRoad)
-            }
-            if (missing == null) return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
-            // No way is left when a stop is in no other area.
             if (!around) return null
-            usable = usable.filter { it.id != missing.area }
+            val more = missing.flatMap { leg ->
+                val stretches = stretches(leg, points, fuel)
+                // All of them when each one alone has its cells: together they need more (the junction of a fuel stop).
+                val bad = stretches.filter { (_, data) -> !covered(leg.area, data) }.ifEmpty { stretches }
+                bad.flatMap { (at, _) -> at.map { leg.area to it } }
+            }
+            without = without.copy(stretches = without.stretches + more)
+            legs = split(withData, points, fuel, without) ?: return null
+        }
+        return null
+    }
+
+    /** Ways round tried by one [local]: each one leaves out at least one more area on a stretch. */
+    private const val MAX_AROUND = 24
+
+    /** The stretches [leg] is on, from a stop that is not in [fuel] to the next: the positions in [points] from its start to before its end, and its data in the area. */
+    private fun stretches(leg: AreaLeg, points: List<LatLon>, fuel: Set<Int>): List<Pair<IntRange, DataPoints>> {
+        val others = points.indices.filter { it == 0 || it == points.lastIndex || it !in fuel }
+        return others.zipWithNext().mapNotNull { (from, to) ->
+            // Its own points on this stretch, with the junction where it comes in after the start or goes out before the end.
+            val own = (maxOf(from, leg.first)..minOf(to, leg.last)).toList()
+            val before = leg.before.takeIf { leg.first in (from + 1)..to }
+            val after = leg.after.takeIf { leg.last in from until to }
+            val mine = listOfNotNull(before) + own.map(points::get) + listOfNotNull(after)
+            if (mine.size < 2) return@mapNotNull null
+            val shift = if (before != null) 1 else 0
+            (from until to) to DataPoints(mine, own.indices.filter { own[it] != from && own[it] != to }.map { it + shift }.filterTo(LinkedHashSet()) { it in 1 until mine.lastIndex })
         }
     }
 }

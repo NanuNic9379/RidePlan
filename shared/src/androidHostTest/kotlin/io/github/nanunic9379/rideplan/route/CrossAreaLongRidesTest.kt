@@ -289,6 +289,44 @@ class CrossAreaLongRidesTest {
         assertNull(CrossArea.local(areas, local, listOf(vienna, udine, bamberg), around = true))
     }
 
+    /** An area on the phone with a few packs, none of use. */
+    private fun useless(id: String) = onPhone(id, installed = false)
+
+    @Test
+    fun aStretchInsideOneAreaWithoutTheCellsGoesThroughOthers() {
+        // Verona and Graz are both in the Alps area, which has no data: Italy and then Austria do.
+        val ride = listOf(LatLon(45.44, 10.99), LatLon(47.07, 15.44), udine, bamberg)
+        assertTrue(ride.take(2).all(byId.getValue("alps")::covers))
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + austriaEast + useless("alps")
+        val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg }
+        assertInOrder(ride, legs)
+        assertTrue(legs.none { it.area == "alps" }, "$legs")
+    }
+
+    @Test
+    fun onlyTheStretchWithoutTheCellsGoesRound() {
+        // Austria has the data from Udine to Klagenfurt and back but not the one to Bamberg.
+        val ride = listOf(udine, LatLon(46.62, 14.31), udine, bamberg)
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + austriaEast
+        val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg }
+        assertInOrder(ride, legs)
+        assertTrue(legs.filter { it.area == "switzerland" }.all { it.first == 3 }, "$legs")
+    }
+
+    @Test
+    fun manyStopsWithIncompleteAreasAnswerFast() {
+        // Every area but two of a long ride with many stops has nothing: the limit on the work is for the whole ride.
+        val ends = listOf(bari, LatLon(52.52, 13.40), udine, bamberg, LatLon(47.5, 19.04), paris)
+        val ride = (0..20).map { ends[it % ends.size].let { p -> LatLon(p.lat + it * 0.01, p.lon + it * 0.01) } }
+        val empty = setOf("alps", "switzerland", "germany-east", "austria-hungary")
+        val local = areas.map { onPhone(it.id, installed = it.id !in empty) }
+        val start = System.nanoTime()
+        CrossArea.local(areas, local, ride, around = true)?.let { assertInOrder(ride, it.parts.map { p -> p.leg }) }
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("many stops, incomplete areas: $ms ms")
+        assertTrue(ms < 20_000, "$ms ms")
+    }
+
     /** Every stop of [ride] is in a leg, in order, inside its area; two legs meet at a junction or at a stop. */
     private fun assertInOrder(ride: List<LatLon>, legs: List<AreaLeg>) {
         assertEquals(0, legs.first().first)
