@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,8 +76,12 @@ class PresenceRequestTest {
     /** One position sent by [sender] before anybody listens: it is gone, as ephemeral events are. */
     private suspend fun shareOnce(sender: Phone, groupId: String) {
         assertTrue(sender.hub.startRoomSharing(groupId, "x", 3_600_000L, SharePrecision.EXACT))
+        val before = relays.forwarded.count { it == PositionCodec.KIND }
         sender.hub.onFix(sender.fix)
-        delay(300)
+        // Gone before anybody listens, however slow the machine: a listener must not take it for the answer to its request.
+        // Where nothing is sent (a private zone) the wait just ends.
+        withTimeoutOrNull(3_000) { while (relays.forwarded.count { it == PositionCodec.KIND } == before) delay(20) }
+        delay(100)
     }
 
     @Test

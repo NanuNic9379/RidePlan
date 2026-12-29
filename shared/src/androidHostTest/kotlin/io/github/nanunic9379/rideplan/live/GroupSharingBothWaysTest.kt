@@ -41,17 +41,22 @@ class GroupSharingBothWaysTest {
         private val lock = Any()
         private val conns = mutableListOf<Conn>()
 
+        /** The kind of every event forwarded so far. */
+        val forwarded = java.util.concurrent.CopyOnWriteArrayList<Int>()
+
         inner class Conn(val url: String, val listener: RelayListener) : RelaySocket {
             val subs = mutableMapOf<String, JsonObject>()
             @Volatile var dead = false
             override fun send(text: String): Boolean {
                 if (dead) return false
                 val out = mutableListOf<Pair<RelayListener, String>>()
+                var kind: Int? = null
                 synchronized(lock) {
                     val a = Json.parseToJsonElement(text).jsonArray
                     when (a[0].jsonPrimitive.content) {
                         "EVENT" -> {
                             val e = NostrEvent.from(a[1])!!
+                            kind = e.kind
                             conns.filter { it.url == url }.forEach { c ->
                                 c.subs.filterValues { matches(it, e) }.keys.forEach { s -> out += c.listener to """["EVENT","$s",${e.toJson()}]""" }
                             }
@@ -61,6 +66,7 @@ class GroupSharingBothWaysTest {
                     }
                 }
                 out.forEach { (l, m) -> l.onMessage(m) }
+                kind?.let { forwarded += it }
                 return true
             }
             override fun close() { synchronized(lock) { conns.remove(this) } }
