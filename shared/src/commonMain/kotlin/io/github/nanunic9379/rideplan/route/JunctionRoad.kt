@@ -24,6 +24,9 @@ object JunctionRoad {
     /** A junction is not looked for closer than this to a stop of the ride. */
     const val STOP_KM = 2.0
 
+    /** A change of area moved this far may move the one next to it. */
+    const val MOVED_KM = 20.0
+
     /** Spacing of the places tried along a road. */
     const val STEP_KM = 2.0
 
@@ -53,14 +56,14 @@ object JunctionRoad {
         fun change(k: Int) {
             val a = byId[legs[k].area] ?: return
             val b = byId[legs[k + 1].area] ?: return
-            /** Takes a [way] when it is better; how much it saves. */
-            fun take(way: () -> Better?): Double {
+            /** Takes a [way] when it is better; how much it saves, null when there is no such way. */
+            fun take(way: () -> Better?): Double? {
                 val better = try {
                     way()
                 } catch (e: RouteException) {
                     if (e.error != RouteError.NO_ROUTE) complete[k] = false
                     null
-                } ?: return 0.0
+                } ?: return null
                 val saved = saved(parts[k], parts[k + 1], better)
                 if (saved < MIN_S) return 0.0
                 legs[k] = legs[k].copy(after = better.at)
@@ -70,22 +73,29 @@ object JunctionRoad {
                 return saved
             }
             fun smooth() {
-                for (round in 1..(if (quick) 1 else MAX_ROUNDS)) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
+                for (round in 1..(if (quick) 1 else MAX_ROUNDS)) if ((take { better(k, legs, parts, a, b, routeLeg) } ?: 0.0) < WORTH_S) break
             }
             if (!quick) smooth()
             var good = false
             for (at in places(a, b, toJunction(parts[k]).first(), fromJunction(parts[k + 1]).last()).take(MAX_PLACES)) {
                 // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back: tried all the same.
                 if (!quick && (toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
-                if (take { via(k, legs, parts, at, routeLeg) } <= 0) continue
+                val saved = take { via(k, legs, parts, at, routeLeg) } ?: continue
+                // Better or not, one of the two is the planned road or beats it.
                 good = true
-                if (!quick) take { better(k, legs, parts, a, b, routeLeg) }
+                if (!quick && saved > 0) take { better(k, legs, parts, a, b, routeLeg) }
             }
             if (quick && !good) smooth()
         }
         // Every other one: the legs around a change are its own while it moves.
         val changes = (0 until legs.lastIndex).filter { it !in settled && legs[it].after != null }
-        for (turn in 0..1) changes.filter { it % 2 == turn }.let { if (it.isNotEmpty()) together(it, ::change) }
+        fun turn(all: List<Int>) { if (all.isNotEmpty()) together(all, ::change) }
+        turn(changes.filter { it % 2 == 0 })
+        val was = legs.map { it.after }
+        turn(changes.filter { it % 2 == 1 })
+        // The first ones again where the next change is now elsewhere and no stop of the ride lies between the two.
+        fun moved(k: Int) = legs.getOrNull(k)?.after?.let { now -> was[k]?.let { distanceKm(it, now) > MOVED_KM } } == true
+        if (!quick) turn(changes.filter { it % 2 == 0 && ((moved(it - 1) && legs[it].passesThrough) || (moved(it + 1) && legs[it + 1].passesThrough)) })
         return AcrossRoute.Routed(parts, legs, found.moved, complete.all { it })
     }
 

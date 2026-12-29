@@ -129,5 +129,23 @@ class JunctionRoadTest {
         val better = JunctionRoad.improve(through(valley), areas, quick = true, places = { _, _, _, _ -> listOf(at) }) { _, leg -> engine(leg) }
         assertEquals(at, better.legs[0].after)
         assertEquals(2, asked.size)
+        // Already there: no look around either.
+        val there = JunctionRoad.improve(through(at), areas, quick = true, places = { _, _, _, _ -> listOf(at) }) { _, leg -> engine(leg) }
+        assertEquals(at, there.legs[0].after)
+        assertEquals(2, asked.size)
+    }
+
+    /** Three areas, no stop in the middle one: the first change follows when the second leaves its valley. */
+    @Test
+    fun aChangeNextToOneThatMovedIsLookedAtAgain() {
+        val three = areas + box("far", 0.0, 34.0, 6.0, 39.0)
+        val end = LatLon(35.0, 3.0)
+        val low = LatLon(38.5, 1.0)
+        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 0, before = valley, after = low), AreaLeg("far", 1, 1, before = low))
+        val turns = ArrayList<List<Int>>()
+        fun leg(l: AreaLeg) = road(l.before ?: start, l.after ?: end)
+        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), three, together = { all, work -> turns += all; all.forEach(work) }) { _, l -> leg(l) }
+        assertEquals(distanceKm(start, end), km(better), 1.0)
+        assertEquals(listOf(listOf(0), listOf(1), listOf(0)), turns)
     }
 }
