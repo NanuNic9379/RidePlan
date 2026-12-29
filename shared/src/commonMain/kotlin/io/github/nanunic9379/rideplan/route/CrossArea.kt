@@ -784,21 +784,30 @@ object CrossArea {
     private const val KM_PER_DEG_LAT = 110.57
     private const val KM_PER_DEG_LON = 111.32
 
-    /** The road going on along [next] leaves the direction it came in with along [before], more than a bend does. */
-    private fun turnsBetween(before: List<LatLon>, next: List<LatLon>): Boolean {
-        val end = before.lastOrNull() ?: return false
-        val start = next.firstOrNull() ?: return false
+    /** Degrees the ride turns from [before] to [next], positive to the right, from -180 to 180; null when it cannot be told. */
+    private fun turnBetween(before: List<LatLon>, next: List<LatLon>): Double? {
+        val end = before.lastOrNull() ?: return null
+        val start = next.firstOrNull() ?: return null
         // Some metres away: the last piece of a road snapped to a point can be very short.
         val from = before.lastOrNull { distanceKm(it, end) >= TURN_LOOK_KM } ?: before.first()
         val to = next.firstOrNull { distanceKm(it, start) >= TURN_LOOK_KM } ?: next.last()
-        if (from == end || to == start) return false
-        val turn = abs(RouteLine.bearing(from, end) - RouteLine.bearing(start, to)) % 360
-        return minOf(turn, 360 - turn) > TURN_DEG
+        if (from == end || to == start) return null
+        return (RouteLine.bearing(start, to) - RouteLine.bearing(from, end) + 540) % 360 - 180
+    }
+
+    /** Valhalla's maneuver type for a turn of [degrees], positive to the right. */
+    private fun turnType(degrees: Double): Int = when {
+        abs(degrees) <= TURN_DEG -> 8
+        abs(degrees) <= 60 -> if (degrees > 0) 9 else 16
+        abs(degrees) <= 120 -> if (degrees > 0) 10 else 15
+        abs(degrees) <= 160 -> if (degrees > 0) 11 else 14
+        // Straight back: the sign is chance. To the left, as where traffic keeps right.
+        else -> 13
     }
 
     private const val TURN_LOOK_KM = 0.02
 
-    /** Low: a fork where both branches have the same name is said too. A bend taken for one only costs an arrival too many. */
+    /** Low: a fork where both branches have the same name is said too. A bend taken for one only costs an instruction too many. */
     private const val TURN_DEG = 20.0
 
     /** Valhalla's maneuver types for the start of a leg (start, start right, start left). */
@@ -811,11 +820,17 @@ object CrossArea {
      * arrival is dropped and the departure joins the maneuver before it, so the rider hears
      * nothing there. At a stop shared by two legs both stay, as at any stop of a route. A point of
      * [stops] that the ride only passes through is no stop (#1029): one time for the two legs, and no
-     * arrival where the ride goes straight on along the same road. Where it turns the arrival stays: the engines
-     * know nothing of a turn between two areas, and without it the rider would hear nothing at all.
+     * arrival (#1038: the arrivals are the stops, one each). Where the ride goes straight on along the same road nothing is
+     * said. Otherwise the departure of the next leg becomes the turn: the engines know nothing of a turn between two areas.
      * Maneuver indices, speed limits and unpaved stretches move onto the joined line.
      */
-    fun join(parts: List<ValhallaRoute.Result>, legs: List<AreaLeg>, stops: List<Stop> = emptyList()): ValhallaRoute.Result {
+    fun join(
+        parts: List<ValhallaRoute.Result>,
+        legs: List<AreaLeg>,
+        stops: List<Stop> = emptyList(),
+        /** The words for a turn between two areas and the street it leads to; without them the departure's own ("Drive east on Via Roma."). */
+        turnText: (TurnSign, String?) -> String? = { _, _ -> null },
+    ): ValhallaRoute.Result {
         require(parts.size == legs.size && parts.isNotEmpty()) { "One route per leg" }
 
         /** The change after leg [k] is at a point the ride passes through, not at a stop. */
@@ -827,7 +842,7 @@ object CrossArea {
             if (!passing(k)) return false
             val before = parts[k].maneuvers.lastOrNull { !it.isArrival }?.streets.orEmpty()
             val next = parts[k + 1].maneuvers.firstOrNull()?.streets.orEmpty()
-            return before.any(next::contains) && !turnsBetween(parts[k].shape, parts[k + 1].shape)
+            return before.any(next::contains) && abs(turnBetween(parts[k].shape, parts[k + 1].shape) ?: 0.0) <= TURN_DEG
         }
         if (parts.size == 1) return parts[0]
         val shape = ArrayList<LatLon>()
@@ -852,7 +867,7 @@ object CrossArea {
                 if (k == 0) startM = alongM
             }
             var mine = part.maneuvers.map { it.copy(beginIndex = it.beginIndex + base, endIndex = it.endIndex + base) }
-            if (i < parts.lastIndex && goesOn(i) && mine.lastOrNull()?.isArrival == true) mine = mine.dropLast(1)
+            if (i < parts.lastIndex && (goesOn(i) || passing(i)) && mine.lastOrNull()?.isArrival == true) mine = mine.dropLast(1)
             val start = mine.firstOrNull()
             if (i > 0 && goesOn(i - 1) && start != null && start.type in DEPARTURES && maneuvers.isNotEmpty()) {
                 val last = maneuvers.last()
@@ -866,6 +881,13 @@ object CrossArea {
                     verbalPost = last.verbalPost?.let { "" },
                 )
                 mine = mine.drop(1)
+            } else if (i > 0 && passing(i - 1) && start != null && start.type in DEPARTURES) {
+                val type = turnType(turnBetween(parts[i - 1].shape, part.shape) ?: 0.0)
+                val text = turnText(TurnSign.of(type), start.streets.firstOrNull())
+                val turn = if (text == null) start.copy(type = type) else start.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text)
+                mine = listOf(turn) + mine.drop(1)
+                // "Then you will arrive": nobody arrives there.
+                maneuvers.lastOrNull()?.let { maneuvers[maneuvers.lastIndex] = it.copy(verbalPre = null) }
             }
             maneuvers += mine
             part.speedLimits.stretches.mapTo(limits) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }

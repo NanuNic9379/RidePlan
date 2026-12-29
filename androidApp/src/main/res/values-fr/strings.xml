@@ -295,4 +295,13 @@
     <string name="ride_to_you_arrived">%1$s est arrivé</string>
     <string name="ride_to_you_show">Afficher sur la carte</string>
     <string name="ride_to_you_mute">Couper pour cette balade</string>
+    <string name="turn_slight_right">Serrez légèrement à droite</string>
+    <string name="turn_right">Tournez à droite</string>
+    <string name="turn_sharp_right">Tournez franchement à droite</string>
+    <string name="turn_slight_left">Serrez légèrement à gauche</string>
+    <string name="turn_left">Tournez à gauche</string>
+    <string name="turn_sharp_left">Tournez franchement à gauche</string>
+    <string name="turn_back">Faites demi-tour</string>
+    <string name="turn_straight">Continuez tout droit</string>
+    <string name="turn_onto">%1$s sur %2$s.</string>
 </resources>
