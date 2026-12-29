@@ -164,6 +164,109 @@ The signing key is supplied only through GitHub Actions secrets. The workflow cu
 it is not a GitHub secret. The workflow removes the temporary file after building. Never commit a
 key or password. A debug-signed APK cannot update an installation signed with the Release key.
 
+## Signing key: custody, rotation, leaks
+
+Android only updates an app when the new APK is signed by a key the installed copy trusts. If the
+key is lost, no installed RidePlan can be updated again: riders would have to uninstall it and lose
+the rides on the phone. This section is procedure only. Never write here, in an issue or in a chat
+where the copies are or what the passwords are.
+
+### Custody
+
+- The GitHub Actions secrets are for the release job. GitHub never shows a secret again, so they
+  are **not** a backup.
+- Keep at least two copies of the keystore file outside GitHub, on different media and in different
+  places, each one encrypted. Keep the passwords in a password manager, apart from the files.
+- Twice a year, and after every change, open each copy and compare its fingerprint with
+  [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk). `keytool` asks for the password, so it does not
+  end up in the shell history:
+
+  ```
+  keytool -list -v -keystore <copy of the keystore>
+  ```
+
+### What the release job checks
+
+`data/apk_signer.py` runs in `release.yml` before a beta is published and in `promote.yml` before a
+beta becomes Stable. It stops the job when an APK is signed by a certificate `SECURITY.md` does not
+list or is missing one it lists, when the v2 or v3 signature is missing, and when `SECURITY.md` has no readable
+`SHA-256: ...` line. To run it on a downloaded APK, with `ANDROID_HOME` set (on Windows also set
+`APKSIGNER` to the full path of `apksigner.bat`):
+
+```
+python3 -I data/apk_signer.py SECURITY.md RidePlan-0.5.1-arm64-v8a.apk
+```
+
+### Rebuild a signed APK by hand
+
+Only when Actions cannot be used. Check out the exact commit with its full history, set the four
+variables the build reads (`RIDEPLAN_KEYSTORE_FILE` is the path of the keystore, then
+`RIDEPLAN_KEYSTORE_PASSWORD`, `RIDEPLAN_KEY_ALIAS`, `RIDEPLAN_KEY_PASSWORD`) for that shell only, then:
+
+```
+RIDEPLAN_OFFICIAL_RELEASE=true ./gradlew :androidApp:assembleGithubRelease
+python3 -I data/apk_signer.py SECURITY.md androidApp/build/outputs/apk/github/release/*.apk
+```
+
+A hand-built APK has no build provenance attestation, so `promote.yml` refuses it.
+
+### Rotate the key
+
+APK Signature Scheme v3 lets a new key take over: the old key signs a *lineage* that names the new
+one. Both keys are needed from then on. By default `apksigner` signs for the new key on
+Android 13 and later only, and keeps the old key for older versions.
+
+1. Create the new keystore and its backups first (see Custody).
+2. Create the lineage, and back it up with the keys. `apksigner` asks for the passwords:
+
+   ```
+   apksigner rotate --out lineage --old-signer --ks old.jks --new-signer --ks new.jks
+   ```
+3. Sign the APKs of the last Release again with both keys, on your computer:
+
+   ```
+   apksigner sign --v1-signing-enabled false --ks old.jks --next-signer --ks new.jks --lineage lineage app.apk
+   ```
+
+   Install the original Release on a phone or an emulator and update it to the new APK, once on
+   Android 13 or later and once on an older version. Go on only when both work: a phone that has the
+   rotated version refuses the old key alone, so there is no way back after publishing.
+4. Add the new keystore, its passwords and the lineage as Actions secrets. Keep the old ones.
+5. Open one PR that adds a second `SHA-256: ...` line with the new certificate to `SECURITY.md`,
+   keeping the old one, and a step to `release.yml`, before the signer check, that signs the APKs
+   again as in step 3. The Gradle signing configuration has no setting for a lineage. Merge it only
+   now: `release.yml` publishes from `main` every day.
+6. Betas from before the rotation can no longer be promoted: the check wants both certificates.
+7. Register the new certificate wherever the old one is registered (Android developer verification, #390).
+
+Tried on 2026-12-29 with throwaway keys and an empty test app, build tools 36, Android 15 emulator:
+
+| Installed copy signed by | Update signed by | Result |
+|---|---|---|
+| old key | old key and new key, with the lineage | installed |
+| old key and new key, with the lineage | old key only | refused |
+| old key and new key, with the lineage | an unrelated key | refused |
+| old key and new key, with the lineage | new key only | installed |
+
+Not tried: an Android version before 13, and the update from inside RidePlan.
+
+### If a secret leaks
+
+- **A password, but not the keystore:** change the password of the keystore and of every copy,
+  then replace the Actions secrets. The certificate stays the same.
+- **The keystore, or you cannot tell:** treat the key as known to others. Android has no way to
+  revoke it.
+  1. Remove the signing secrets from Actions. The release job then publishes nothing.
+  2. Look through the Releases and the Actions runs for anything you did not start. An APK
+     signed elsewhere with the leaked key fails `gh attestation verify`.
+  3. Say it in `SECURITY.md`, next to the old fingerprint: a match no longer proves that an APK is
+     official. Point riders to this repository's Releases and to `gh attestation verify`.
+  4. Rotate the key as above. A phone with Android 13 or later that has the rotated version refuses
+     an APK signed with the old key alone. Older versions of Android keep trusting the old key, and
+     so does every phone that has not updated yet.
+- **The key is lost, not leaked:** restore it from a copy. With no copy left, updates are over for
+  the installed app: publish it under a new application id and ask riders to export their rides first.
+
 ## Before calling a build stable
 
 Use [RELEASES.md](RELEASES.md) for the v1.0 criteria and run the complete
