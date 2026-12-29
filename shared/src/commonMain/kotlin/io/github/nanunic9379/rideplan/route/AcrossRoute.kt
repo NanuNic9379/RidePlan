@@ -24,6 +24,9 @@ object AcrossRoute {
     /** Legs routed in all, retries included: a ride must not search for ever. */
     const val MAX_ROUTINGS = 40
 
+    /** How many times a ride that can not be routed is tried with another junction. */
+    const val MAX_OTHERS = 16
+
     private const val FERRY_ENTER = 28
     private const val FERRY_EXIT = 29
 
@@ -107,6 +110,9 @@ object AcrossRoute {
      * A ride that can be routed with the junctions as [CrossArea.split] chose them is never failed
      * by the search: when it finds nothing better, it goes back to the best junction it saw, and in
      * the end to the first one. The number of legs routed in all stays within [MAX_ROUTINGS].
+     *
+     * A ride that can not be routed with the first ones either gets others, up to [MAX_OTHERS] times (#1049): in the
+     * wilderness the place can be on a forest road that joins the rest only beyond the edge of the area.
      */
     fun route(
         legs: List<AreaLeg>,
@@ -114,6 +120,59 @@ object AcrossRoute {
         hints: Map<LatLon, LatLon> = emptyMap(),
         finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result = { _, _, part -> part },
         settled: Map<Int, LatLon> = emptyMap(),
+        routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
+    ): Routed {
+        val byId = areas.associateBy { it.id }
+        var ways = legs
+        var kept = settled
+        val others = arrayOfNulls<ArrayDeque<LatLon>>(legs.size)
+        var first: RouteException? = null
+        var left = MAX_OTHERS
+
+        /** Another place for the change after leg [k]: a main road across the border first. */
+        fun other(k: Int): LatLon? {
+            val from = legs.getOrNull(k)?.after ?: return null
+            val a = byId[legs[k].area] ?: return null
+            val b = byId[legs[k + 1].area] ?: return null
+            val queue = others[k] ?: ArrayDeque(
+                BorderGates.near(a, b, from).take(MAX_OTHERS / 4) + CrossArea.alternatives(a, b, from, listOf(from), MAX_OTHERS / 2),
+            ).also { others[k] = it }
+            return queue.removeFirstOrNull()
+        }
+        while (true) {
+            var at = -1
+            try {
+                val found = routeOnce(ways, areas, hints, finish, kept) { k, leg ->
+                    try { routeLeg(k, leg) } catch (e: RouteException) { at = k; throw e }
+                }
+                if (first == null) return found
+                // The places by the ones the caller asked with.
+                val moved = legs.indices.mapNotNull { k ->
+                    val asked = legs[k].after
+                    val used = found.legs[k].after
+                    if (asked != null && used != null && asked != used) asked to used else null
+                }.toMap()
+                return Routed(found.parts, found.legs, moved, found.complete)
+            } catch (e: RouteException) {
+                val failure = first ?: e
+                first = failure
+                if (e.error != RouteError.NO_ROUTE || at < 0 || left-- <= 0) throw failure
+                // The far end of the leg that failed first, then the end it starts from.
+                val end = other(at)
+                val k = if (end != null) at else at - 1
+                val next = end ?: other(k) ?: throw failure
+                ways = ways.mapIndexed { i, l -> if (i == k) l.copy(after = next) else if (i == k + 1) l.copy(before = next) else l }
+                kept = kept - k
+            }
+        }
+    }
+
+    private fun routeOnce(
+        legs: List<AreaLeg>,
+        areas: List<RoutingArea>,
+        hints: Map<LatLon, LatLon>,
+        finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result,
+        settled: Map<Int, LatLon>,
         routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
     ): Routed {
         val byId = areas.associateBy { it.id }
@@ -255,7 +314,7 @@ object AcrossRoute {
                 val e = failure!!
                 val afterMoved = after[i] != legs[i].after
                 val startMoved = start[i] != legs[i].before
-                // A ride that does not route with its first junctions fails as it always did.
+                // A ride that does not route with its first junctions fails here, and [route] looks for others.
                 if ((!afterMoved && !startMoved) || routings > 2 * MAX_ROUTINGS) throw e
                 val blameAfter = when {
                     !startMoved -> true

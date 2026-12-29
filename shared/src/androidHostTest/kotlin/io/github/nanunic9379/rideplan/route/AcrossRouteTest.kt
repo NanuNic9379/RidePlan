@@ -206,10 +206,28 @@ class AcrossRouteTest {
     }
 
     @Test
-    fun aMissingFirstJunctionStillFails() {
+    fun aFirstJunctionWithNoWayGivesWayToAnother() {
+        // On a forest road that joins the others only beyond the edge of the area (#1049): from either side.
         val legs = legsTo(lisbon)
-        val coast = Coast(emptyList(), missing = listOf(legs.first().after!!))
-        assertFailsWith<RouteException> { run(legs, lisbon, coast) }
+        val first = legs.first().after!!
+        for (coast in listOf(Coast(emptyList(), missing = listOf(first)), Coast(emptyList(), missingStart = listOf(first)))) {
+            val routed = run(legs, lisbon, coast)
+            assertNotEquals(first, routed.legs.first().after)
+            assertEquals(routed.legs.first().after, routed.moved[first])
+            assertContinuous(routed)
+        }
+    }
+
+    @Test
+    fun aRideWithNoWayFailsAfterSomeTries() {
+        val legs = legsTo(lisbon)
+        var asked = 0
+        assertFailsWith<RouteException> { AcrossRoute.route(legs, areas) { _, _ -> asked++; throw RouteException(RouteError.NO_ROUTE, "none") } }
+        assertTrue(asked <= AcrossRoute.MAX_OTHERS + 1, "$asked")
+        // Anything but "no way" is no reason to look elsewhere.
+        asked = 0
+        assertFailsWith<RouteException> { AcrossRoute.route(legs, areas) { _, _ -> asked++; throw RouteException(RouteError.ENGINE, "other") } }
+        assertEquals(1, asked)
     }
 
     private fun alternativesAfter(legs: List<AreaLeg>, seam: Int, junction: LatLon) = CrossArea.alternatives(

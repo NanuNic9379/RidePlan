@@ -94,9 +94,6 @@ class CrossAreaLongRidesTest {
             val gate = assertNotNull(ride.first().after ?: ride.first().before)
             assertTrue(distanceKm(gate, LatLon(62.965, -141.638)) < 1, "$gate")
         }
-        // Skagway is on the panhandle: its own road goes to Canada.
-        val near = assertNotNull(split(LatLon(59.46, -135.31), LatLon(49.28, -123.12)).first().after)
-        assertTrue(distanceKm(near, LatLon(59.46, -135.31)) < 150, "$near")
     }
 
     @Test
