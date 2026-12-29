@@ -56,7 +56,7 @@ object JunctionRoad {
         fun change(k: Int) {
             val a = byId[legs[k].area] ?: return
             val b = byId[legs[k + 1].area] ?: return
-            /** Takes a [way] when it is better; how much it saves, null when there is no such way. */
+            /** Takes a [way] when it is better; how much it saves, less than nothing when it is worse, null when there is no such way. */
             fun take(way: () -> Better?): Double? {
                 val better = try {
                     way()
@@ -65,7 +65,7 @@ object JunctionRoad {
                     null
                 } ?: return null
                 val saved = saved(parts[k], parts[k + 1], better)
-                if (saved < MIN_S) return 0.0
+                if (saved < MIN_S) return saved
                 legs[k] = legs[k].copy(after = better.at)
                 legs[k + 1] = legs[k + 1].copy(before = better.before.shape.last())
                 parts[k] = better.before
@@ -81,9 +81,9 @@ object JunctionRoad {
                 // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back: tried all the same.
                 if (!quick && (toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
                 val saved = take { via(k, legs, parts, at, routeLeg) } ?: continue
-                // Better or not, one of the two is the planned road or beats it.
-                good = true
-                if (!quick && saved > 0) take { better(k, legs, parts, a, b, routeLeg) }
+                // As good as the planned road: no need to look around.
+                if (saved > -MIN_S) good = true
+                if (!quick && saved >= MIN_S) take { better(k, legs, parts, a, b, routeLeg) }
             }
             if (quick && !good) smooth()
         }
@@ -95,7 +95,19 @@ object JunctionRoad {
         turn(changes.filter { it % 2 == 1 })
         // The first ones again where the next change is now elsewhere and no stop of the ride lies between the two.
         fun moved(k: Int) = legs.getOrNull(k)?.after?.let { now -> was[k]?.let { distanceKm(it, now) > MOVED_KM } } == true
-        if (!quick) turn(changes.filter { it % 2 == 0 && ((moved(it - 1) && legs[it].passesThrough) || (moved(it + 1) && legs[it + 1].passesThrough)) })
+        if (!quick) turn((0 until legs.lastIndex).filter { it % 2 == 0 && legs[it].after != null && ((moved(it - 1) && legs[it].passesThrough) || (moved(it + 1) && legs[it + 1].passesThrough)) })
+        // A leg routed again may end on the other side of the road: the next one goes on from there.
+        for (k in 1..legs.lastIndex) {
+            val end = parts[k - 1].shape.last()
+            if (legs[k].before == null || legs[k].before == end) continue
+            try {
+                val leg = legs[k].copy(before = end)
+                parts[k] = routeLeg(k, leg)
+                legs[k] = leg
+            } catch (e: RouteException) {
+                complete[k] = false
+            }
+        }
         return AcrossRoute.Routed(parts, legs, found.moved, complete.all { it })
     }
 
@@ -140,11 +152,22 @@ object JunctionRoad {
     private fun shared(places: List<LatLon>, a: RoutingArea, b: RoutingArea): LatLon? =
         places.firstOrNull { CrossArea.depth(a, b, it) >= CrossArea.DEEP_KM } ?: places.firstOrNull { CrossArea.depth(a, b, it) >= BorderGates.DEPTH_KM }
 
-    /** Where [road], ridden so far, changes from [a] to [b] on the way [from]-[to]; null when it does not. */
-    fun on(road: List<LatLon>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? =
-        places(road).map { it to CrossArea.depth(a, b, it) }.filter { it.second >= BorderGates.DEPTH_KM }
+    /** Where [road], ridden so far, changes from [a] to [b] on the way [from]-[to], not where it comes back; null when it does not. */
+    fun on(road: List<LatLon>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? {
+        val along = places(road)
+        // For each place, whether the first one after it that only one of the two holds is in b.
+        var toB = true
+        val onward = BooleanArray(along.size)
+        for (i in along.indices.reversed()) {
+            val inA = a.covers(along[i])
+            val inB = b.covers(along[i])
+            if (inA != inB) toB = inB
+            onward[i] = toB
+        }
+        return along.indices.filter { onward[it] }.map { along[it] to CrossArea.depth(a, b, along[it]) }.filter { it.second >= BorderGates.DEPTH_KM }
             .let { all -> all.filter { it.second >= CrossArea.DEEP_KM }.ifEmpty { all } }
             .minByOrNull { (p, _) -> distanceKm(from, p) + distanceKm(p, to) }?.first
+    }
 
     /** Places along [road], [STEP_KM] apart, away from its ends. */
     private fun places(road: List<LatLon>): List<LatLon> {

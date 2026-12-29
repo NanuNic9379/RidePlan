@@ -148,4 +148,27 @@ class JunctionRoadTest {
         assertEquals(distanceKm(start, end), km(better), 1.0)
         assertEquals(listOf(listOf(0), listOf(1), listOf(0)), turns)
     }
+
+    /** A loop: over the border by the motorway, back by a road nearer to the way asked for. */
+    @Test
+    fun theWayBackOfALoopIsNotWhereItLeaves() {
+        val out = road(start, finish).shape
+        val back = (0..300).map { LatLon(39.0 + 6.0 * it / 300, 5.0) }
+        val at = JunctionRoad.on(out + back, areas[0], areas[1], LatLon(45.0, 5.0), LatLon(39.0, 5.0))!!
+        assertEquals(3.0, at.lon, 0.001)
+    }
+
+    /** The end of a leg routed again is on the other side of the road: the next leg starts there. */
+    @Test
+    fun theLegsMeetAfterAChangeMoved() {
+        val three = areas + box("far", 0.0, 34.0, 6.0, 39.0)
+        val low = LatLon(38.5, 3.0)
+        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 0, before = valley, after = low), AreaLeg("far", 1, 1, before = low))
+        fun leg(l: AreaLeg): ValhallaRoute.Result {
+            val r = road(l.before ?: start, l.after ?: LatLon(35.0, 3.0))
+            return if (l.after == low && l.before != valley) r.copy(shape = r.shape.dropLast(1) + LatLon(38.5, 3.0002)) else r
+        }
+        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), three) { _, l -> leg(l) }
+        for ((a, b) in better.parts.zipWithNext()) assertEquals(a.shape.last(), b.shape.first())
+    }
 }
