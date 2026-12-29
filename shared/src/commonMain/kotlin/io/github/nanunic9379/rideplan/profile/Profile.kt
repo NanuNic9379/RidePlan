@@ -1058,6 +1058,7 @@ private fun Bike.mergedWith(other: Bike): Bike {
         maintenanceSnoozedUntilKm = (maintenanceSnoozedUntilKm.keys + other.maintenanceSnoozedUntilKm.keys)
             .associateWith { maxOf(maintenanceSnoozedUntilKm[it] ?: 0, other.maintenanceSnoozedUntilKm[it] ?: 0) },
         maintenanceLog = log,
+        serviceJobs = serviceJobs ?: other.serviceJobs,
         officialChecks = (officialChecks + other.officialChecks).distinctBy { it.id },
         tankLitres = tankLitres ?: other.tankLitres,
         kmPerLitre = kmPerLitre ?: other.kmPerLitre,

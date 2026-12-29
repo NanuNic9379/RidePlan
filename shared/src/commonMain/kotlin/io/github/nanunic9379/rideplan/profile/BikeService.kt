@@ -90,6 +90,10 @@ private fun MaintenanceRecord.didAtService(job: MaintenanceJob): Boolean =
 /** The items the "Service done" entry gets. */
 fun Bike.nextServiceItems(): List<MaintenanceItem> = nextServiceJobs().map { it.job.atService() }.sortedBy { it.job.ordinal }
 
+/** The jobs a quick start of the logbook fills in: for a service, the ones the rider chose, when they did. */
+fun Bike.presetItems(preset: MaintenancePreset): List<MaintenanceItem> =
+    if (preset == MaintenancePreset.SERVICE && serviceJobs != null) nextServiceItems() else preset.items(finalDrive, cooling)
+
 /** What the app proposes the first time the rider opens the service: the usual jobs, with their usual rhythm. */
 fun Bike.suggestedServiceJobs(): List<ServiceJob> = listOf(
     ServiceJob(MaintenanceJob.OIL), ServiceJob(MaintenanceJob.OIL_FILTER), ServiceJob(MaintenanceJob.AIR_FILTER),

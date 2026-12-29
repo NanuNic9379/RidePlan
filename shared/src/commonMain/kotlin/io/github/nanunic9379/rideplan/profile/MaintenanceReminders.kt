@@ -114,11 +114,7 @@ fun Bike.withoutRule(task: MaintenanceTask): Bike =
  */
 fun Bike.markedDone(task: MaintenanceTask, id: String, now: Long): Bike {
     val (items, preset) = taskStart(task)
-    val all = when {
-        preset == MaintenancePreset.SERVICE && serviceJobs != null -> nextServiceItems()
-        preset != null -> preset.items(finalDrive, cooling)
-        else -> items
-    }
+    val all = if (preset != null) presetItems(preset) else items
     return withRecord(MaintenanceRecord(id = id, odometerKm = odometerKm, completedAt = now, items = all, preset = preset, savedAt = now))
 }
 
