@@ -14,6 +14,7 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.log.LeanAnalysis
 import io.github.nanunic9379.rideplan.log.LeanResult
@@ -157,6 +158,9 @@ interface NavigationPlatform {
      * the phone; null if it cannot be computed (no data there, no road).
      */
     suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride?
+
+    /** The words for a turn onto a street that no engine described (#1041); null: the engine's words for leaving there. */
+    fun turnText(sign: TurnSign, street: String?): String? = null
 
     /**
      * Gyroscope and accelerometer into [into] (#296), only while navigating and only when the
@@ -371,7 +375,7 @@ class NavigationSession(
     /** The countdown by a stop (#1001); null when there is none. */
     var nearStop by mutableStateOf<NearStop?>(null)
         private set
-    var navigator by mutableStateOf(Navigator(NavRoute(original), notBegun = notBegun))
+    var navigator by mutableStateOf(Navigator(NavRoute(original), notBegun = notBegun, turnText = platform::turnText))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
         private set
@@ -417,6 +421,10 @@ class NavigationSession(
     private var guideJob: Job? = null
     private var lastGuideMs: Long? = null
     private var rerouteJob: Job? = null
+    /** The stops of the road [rerouteJob] computes, or computed last: only for a job still active. */
+    private var reroutingTo: List<Stop>? = null
+    /** The road being computed is to the beginning of the ride: see [reroute]. */
+    private var joining = false
     /** Areas the rider asked to go around while riding (#287): every later reroute keeps them out. */
     private var avoidedWhileRiding: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList()
     private val rerouteBase: Ride get() = if (avoidedWhileRiding.isEmpty()) original else original.copy(avoid = original.avoid + avoidedWhileRiding)
@@ -607,9 +615,17 @@ class NavigationSession(
         val fix = lastFix ?: return
         val current = update ?: return
         if (navigator.route.canReroute) {
-            reroute(fix, current, navigator.remainingStops(excludingStopIndex = mark.index))
+            // A road already being computed may have a stop this one has not, as a fuel stop just added.
+            val ahead = navigator.remainingStops(excludingStopIndex = mark.index)
+            val stops = reroutingTo?.takeIf { rerouteJob?.isActive == true }
+                ?.filter { it in ahead || it !in navigator.route.ride.stops }?.minus(mark.stop)?.ifEmpty { null } ?: ahead
+            // Passed at once: without a new road guidance goes on along this one, and must not lead back to it.
+            navigator.skipNextStop()
+            update = navigator.refreshed(current)
+            reroute(fix, current, stops, joinIfNone = joining && rerouteJob?.isActive == true)
         } else {
             navigator.skipNextStop()
+            update = navigator.refreshed(current)
         }
     }
 
@@ -645,7 +661,7 @@ class NavigationSession(
         nearStop = null
         val after = navigator.stopsAfter(mark)
         // Passed at once: also without a new road guidance does not lead back to it.
-        while (navigator.nextStop?.index == mark.index) navigator.skipNextStop() ?: break
+        while (navigator.nextStop?.index == mark.index) navigator.skipNextStop(reached = true) ?: break
         speak(Announcement.Arrived(mark))
         // A road being computed still leads to this stop.
         rerouteJob?.cancel()
@@ -667,6 +683,9 @@ class NavigationSession(
     /** The rider filled the tank (#109): the range counts from a full tank again. */
     fun refueled() {
         range?.refuel()
+        gap = null
+        lastGood = null
+        justRefueled = true
         rangeLeftKm = range?.leftKm
     }
 
@@ -689,17 +708,18 @@ class NavigationSession(
         val previousFix = lastFix
         lastFix = fix
         lastFixAtMs = clock()
-        if (range != null && previousFix != null) {
-            // A jump (a GPS gap) is not ridden road: skip it rather than burn the tank.
-            val step = distanceKm(previousFix.point, fix.point)
-            if (step < MAX_STEP_KM) range.add(step)
-            rangeLeftKm = range.leftKm
-        }
         rideMotion = motionTracker.update(clock(), GroundSpeed.of(fix, previousFix))
         breakReminderDue = breakReminder.update(clock(), rideMotion != RideMotion.STOPPED)
         idle.onFix(fix, clock())
+        // A place along another road, as the detour just left, says nothing on this one.
+        val before = update.takeIf { updateRoute === navigator.route }
         val u = navigator.update(fix)
         update = u
+        updateRoute = navigator.route
+        if (range != null) {
+            range.add(riddenKm(previousFix, fix, before, u))
+            rangeLeftKm = range.leftKm
+        }
         if (limitsRidden.lastOrNull()?.kmh != u.speedLimitKmh || limitsRidden.isEmpty()) {
             limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
         }
@@ -733,6 +753,76 @@ class NavigationSession(
         if (finished) sharing?.arrived() else sharing?.onFix(fix, rideMotion, ridingToMember(u))
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
+    }
+
+    /** A good position [fix], [onRoad] or not, the last place on [route] at [alongM]; [km] counted since. */
+    private class Gap(val fix: Fix, val alongM: Double, val onRoad: Boolean, val route: NavRoute, var km: Double = 0.0)
+    /** Set while a step too long to be ridden road by itself waits for a position on the road again. */
+    private var gap: Gap? = null
+    /** The last good position: a gap begins there, not at a coarse one at the mouth of a tunnel. */
+    private var lastGood: Gap? = null
+    /** The road [update] is on. */
+    private var updateRoute: NavRoute? = null
+    /** Refueled since the last fix: a long step to the next one is road ridden before the fill-up. */
+    private var justRefueled = false
+
+    /**
+     * Km burned between two fixes (#1040). A step over [MAX_STEP_KM] is a glitch or a tunnel: once the position is on
+     * the road again (the first one after a tunnel is often beside it), the road ridden meanwhile counts, if it can be
+     * ridden in that time.
+     */
+    private fun riddenKm(previous: Fix?, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
+        // The last fix again, on a road just computed: nothing ridden, and a fill-up still waits for the next one.
+        if (fix === previous) return 0.0
+        val route = navigator.route
+        val good = (fix.accuracyM ?: 0.0) <= GAP_ACCURACY_M
+        val step = if (previous == null) 0.0 else distanceKm(previous.point, fix.point)
+        val long = step >= MAX_STEP_KM
+        val counted = if (long) 0.0 else step
+        if (justRefueled) lastGood = null
+        justRefueled = false
+        if (long && gap == null) gap = lastGood
+        val open = gap
+        val km = when {
+            // Aboard with the GPS on: moving, but not on fuel.
+            // Also where the ship sails beside its line on the map.
+            open == null -> if (before != null && route.ferryM(before.alongM, maxOf(now.alongM, before.alongM + 1)) > 0 && (now.onRoute || besideFerry(fix, before.alongM))) 0.0 else counted
+            // Beside the road for a while: it goes on along another one, and the planned road says nothing.
+            !good || (open.route === route && open.onRoad && !now.onRoute && open.km < BESIDE_KM) -> counted
+            else -> closeGap(open, fix, now, counted).also { gap = null }
+        }
+        // The same object as an open gap: counted once.
+        gap?.takeIf { it !== lastGood }?.let { it.km += km }
+        if (good) {
+            if (gap === lastGood) gap?.let { it.km += km }
+            lastGood = Gap(fix, now.alongM, now.onRoute, route)
+        } else lastGood?.let { it.km += km }
+        return km
+    }
+
+    /** Off the line of the crossing at [alongM], but not on a road that leaves the port. */
+    private fun besideFerry(fix: Fix, alongM: Double): Boolean {
+        val route = navigator.route
+        val end = route.maneuvers.firstOrNull { it.along > alongM }?.along ?: route.line.length
+        return (route.line.snap(fix.point, alongM, end)?.offset ?: Double.MAX_VALUE) <= SHIP_M
+    }
+
+    /** The km ridden since [open], less the ones counted; at least [counted], the ones of the last step. */
+    private fun closeGap(open: Gap, fix: Fix, now: NavUpdate, counted: Double): Double {
+        val straight = distanceKm(open.fix.point, fix.point)
+        val most = straight * MAX_GAP_BEND
+        // A road computed again in between, or left: only the straight line is known, less the ferries of the old road up to here.
+        val same = open.onRoad && open.route === navigator.route && now.onRoute
+        val road = if (same) (now.alongM - open.alongM) / 1000 else straight
+        // Much longer than the straight line: a shortcut was taken, not that road, nor its ferry.
+        // The straight line between two raw positions may be a little longer than the road they are placed on.
+        val taken = road in straight * 0.95 - 0.1..most
+        val ridden = if (taken) road else straight
+        val end = if (open.route === navigator.route && now.onRoute) now.alongM else open.route.line.snap(fix.point, open.alongM, open.alongM + most * 1000)?.along ?: open.alongM
+        val ferry = if (taken) open.route.ferryM(open.alongM, end) / 1000 else 0.0
+        val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
+        if (ridden * 1000 > seconds * MAX_GAP_MPS) return counted
+        return (ridden - ferry - open.km).coerceAtLeast(if (ferry > 0) 0.0 else counted)
     }
 
     /**
@@ -1061,7 +1151,7 @@ class NavigationSession(
                     platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, listOf(Stop(null, target.point)), options)
                 }.getOrNull()
                 if (fresh == null || fresh.straightLines || fresh.line.size < 2) return@launch
-                val g = Navigator(NavRoute(fresh))
+                val g = Navigator(NavRoute(fresh), turnText = platform::turnText)
                 guide = g
                 guideUpdate = g.update(lastFix ?: fix)
             }
@@ -1111,7 +1201,7 @@ class NavigationSession(
         detourJob = scope.launch {
             val fresh = routeDetour(fix, moved) ?: return@launch
             if (detour != moved) return@launch
-            follow(Navigator(NavRoute(fresh)))
+            follow(Navigator(NavRoute(fresh), turnText = platform::turnText))
             lastFix?.let(::onFix)
         }
     }
@@ -1142,7 +1232,7 @@ class NavigationSession(
             }
             detour = next
             rerouteFailed = false
-            follow(Navigator(NavRoute(fresh)))
+            follow(Navigator(NavRoute(fresh), turnText = platform::turnText))
             lastFix?.let(::onFix)
         }
     }
@@ -1199,7 +1289,11 @@ class NavigationSession(
         // Off the road of a detour: a new one to the same place, with the detour's options.
         val to = stops ?: d?.let { GroupDetour.stops(it, held?.route?.ride?.stops ?: original.stops) } ?: navigator.remainingStops()
         val options = (original.route?.options ?: RouteOptions()).let { if (d != null) GroupDetour.options(it) else it }
+        // One at a time: a road still being computed is to the old stops.
+        rerouteJob?.cancel()
         rerouting = true
+        reroutingTo = to
+        joining = joinIfNone
         publishNotice()
         rerouteJob = scope.launch {
             val fresh = runCatching { platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, to, options) }
@@ -1215,7 +1309,7 @@ class NavigationSession(
                 return@launch
             }
             rerouteFailed = false
-            follow(Navigator(NavRoute(fresh)))
+            follow(Navigator(NavRoute(fresh), turnText = platform::turnText))
             // On the way to the start nothing of the ride is ridden yet.
             val start = original.stops.firstOrNull()?.point
             begun.newRoad(if (d == null && to.size > 1 && to.first().point == start) navigator.route.stops.firstOrNull()?.along ?: 0.0 else 0.0)
@@ -1226,6 +1320,16 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
+        /** Ridden this far beside the road after a gap: it was left. */
+        const val BESIDE_KM = 1.0
+        /** A ship sails at most this far from its line on the map. */
+        const val SHIP_M = 300.0
+        /** A pass with hairpins is this many times the straight line at most; a road still longer was not ridden. */
+        const val MAX_GAP_BEND = 3.0
+        /** A coarse position, as from the phone network, does not end a gap: the next good one does. */
+        const val GAP_ACCURACY_M = 50.0
+        /** About 180 km/h: a gap crossed faster than this was not ridden. */
+        const val MAX_GAP_MPS = 50.0
         const val OFF_ROAD_STEP_M = 15.0
         /** Moving without a position for longer (a tunnel): the countdown by a stop waits. */
         const val NEAR_STOP_FIX_MS = 10_000L

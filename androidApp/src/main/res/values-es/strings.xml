@@ -295,4 +295,13 @@
     <string name="ride_to_you_arrived">%1$s ha llegado</string>
     <string name="ride_to_you_show">Ver en el mapa</string>
     <string name="ride_to_you_mute">Silenciar en esta ruta</string>
+    <string name="turn_slight_right">Gira ligeramente a la derecha</string>
+    <string name="turn_right">Gira a la derecha</string>
+    <string name="turn_sharp_right">Gira cerrado a la derecha</string>
+    <string name="turn_slight_left">Gira ligeramente a la izquierda</string>
+    <string name="turn_left">Gira a la izquierda</string>
+    <string name="turn_sharp_left">Gira cerrado a la izquierda</string>
+    <string name="turn_back">Haz un cambio de sentido</string>
+    <string name="turn_straight">Sigue recto</string>
+    <string name="turn_onto">%1$s por %2$s.</string>
 </resources>

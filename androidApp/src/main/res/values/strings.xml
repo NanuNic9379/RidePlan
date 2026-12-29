@@ -294,4 +294,13 @@
     <string name="ride_to_you_arrived">%1$s has arrived</string>
     <string name="ride_to_you_show">Show on map</string>
     <string name="ride_to_you_mute">Mute for this ride</string>
+    <string name="turn_slight_right">Bear right</string>
+    <string name="turn_right">Turn right</string>
+    <string name="turn_sharp_right">Turn sharp right</string>
+    <string name="turn_slight_left">Bear left</string>
+    <string name="turn_left">Turn left</string>
+    <string name="turn_sharp_left">Turn sharp left</string>
+    <string name="turn_back">Make a U-turn</string>
+    <string name="turn_straight">Continue straight</string>
+    <string name="turn_onto">%1$s onto %2$s.</string>
 </resources>

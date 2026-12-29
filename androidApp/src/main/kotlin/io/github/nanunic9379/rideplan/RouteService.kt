@@ -68,6 +68,7 @@ import io.github.nanunic9379.rideplan.route.ValhallaDataVersion
 import io.github.nanunic9379.rideplan.route.ValhallaRoadAttributes
 import io.github.nanunic9379.rideplan.route.RoadAttributes
 import io.github.nanunic9379.rideplan.route.FastestRoute
+import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.ValhallaTrackCheck
@@ -1077,6 +1078,23 @@ class RouteService(context: Context) {
         }
     }
 
+    /** "Turn left onto SP3.": a turn no engine describes, as at a point ridden through where the area changes (#1038). */
+    fun turnText(sign: TurnSign, street: String?): String {
+        val turn = app.getString(
+            when (sign) {
+                TurnSign.SLIGHT_RIGHT -> R.string.turn_slight_right
+                TurnSign.RIGHT -> R.string.turn_right
+                TurnSign.SHARP_RIGHT -> R.string.turn_sharp_right
+                TurnSign.SLIGHT_LEFT -> R.string.turn_slight_left
+                TurnSign.LEFT -> R.string.turn_left
+                TurnSign.SHARP_LEFT -> R.string.turn_sharp_left
+                TurnSign.UTURN_LEFT, TurnSign.UTURN_RIGHT -> R.string.turn_back
+                else -> R.string.turn_straight
+            },
+        )
+        return if (street == null) "$turn." else app.getString(R.string.turn_onto, turn, street)
+    }
+
     /**
      * Real road between the ride's stops, using the grid cells or a whole region.
      * [instructions]: also the turn instructions (#5), in the app language.
@@ -1195,7 +1213,7 @@ class RouteService(context: Context) {
                     if (instructions) walked(road, part, open[index], options, priority, cancelled) else road.copy(maneuvers = emptyList())
                 }
             }
-            return CrossArea.join(legs.indices.map { done[it] }, across.legs, ride.stops)
+            return CrossArea.join(legs.indices.map { done[it] }, across.legs, ride.stops, ::turnText)
         }
         return inOneArea(ride, data, engineFor(data), options, instructions, startHeading, alternatives, priority, cancelled, trial, soFar)
     }
