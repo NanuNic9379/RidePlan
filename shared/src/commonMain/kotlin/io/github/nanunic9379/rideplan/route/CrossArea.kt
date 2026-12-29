@@ -890,11 +890,15 @@ object CrossArea {
                 return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
             }
             if (!around) return null
-            val more = missing.flatMap { leg ->
+            // One area at a time on a stretch, the first: the junctions of the ones after it move with the next way.
+            val more = HashSet<Pair<String, Int>>()
+            val changed = HashSet<Int>()
+            for (leg in missing) {
                 val stretches = stretches(leg, points, fuel)
                 // All of them when each one alone has its cells: together they need more.
                 val bad = stretches.filter { (_, data) -> !covered(leg.area, data) }.ifEmpty { stretches }
-                bad.flatMap { (at, _) -> at.map { leg.area to it } }
+                bad.flatMap { (at, _) -> at.filter { it !in changed } }.forEach { more += leg.area to it }
+                bad.forEach { (at, _) -> changed += at }
             }
             // Every way round leaves out at least one more area on a stretch, so this ends.
             if (without.stretches.containsAll(more)) return null
@@ -906,16 +910,21 @@ object CrossArea {
     /** The stretches [leg] is on, from a stop that is not in [fuel] to the next: the positions in [points] from its start to before its end, and its data in the area. */
     private fun stretches(leg: AreaLeg, points: List<LatLon>, fuel: Set<Int>): List<Pair<IntRange, DataPoints>> {
         val others = points.indices.filter { it == 0 || it == points.lastIndex || it !in fuel }
+        // The fuel stops where the ride changes area, each with the junction it took the place of.
+        val start = leg.data?.links?.firstOrNull()?.takeIf { leg.before == null && leg.first !in others }
+        val end = leg.data?.links?.lastOrNull()?.takeIf { leg.after == null && leg.last !in others }
         return others.zipWithNext().mapNotNull { (from, to) ->
             // Its own points on this stretch, with the junction where it comes in after the start or goes out before the end.
-            val own = (maxOf(from, leg.first)..minOf(to, leg.last)).toList()
-            val before = leg.before.takeIf { leg.first in (from + 1)..to }
-            val after = leg.after.takeIf { leg.last in from until to }
+            // At a fuel stop the stretch still goes to the junction, and the stop is only a link, as in the data of the leg.
+            val comesIn = leg.first in (from + 1)..to
+            val goesOut = leg.last in from until to
+            val own = (maxOf(from, leg.first)..minOf(to, leg.last)).filter { !(comesIn && start != null && it == leg.first) && !(goesOut && end != null && it == leg.last) }
+            val before = (start?.second ?: leg.before).takeIf { comesIn }
+            val after = (end?.second ?: leg.after).takeIf { goesOut }
             val mine = listOfNotNull(before) + own.map(points::get) + listOfNotNull(after)
             if (mine.size < 2) return@mapNotNull null
             val shift = if (before != null) 1 else 0
-            // The way to the fuel stop where the ride changes area is part of the stretch the stop is on.
-            val links = leg.data?.links.orEmpty().filter { (stop, _) -> own.any { it != from && it != to && points[it] == stop } }
+            val links = listOfNotNull(start.takeIf { comesIn }, end.takeIf { goesOut })
             (from until to) to DataPoints(mine, own.indices.filter { own[it] != from && own[it] != to }.map { it + shift }.filterTo(LinkedHashSet()) { it in 1 until mine.lastIndex }, links)
         }
     }

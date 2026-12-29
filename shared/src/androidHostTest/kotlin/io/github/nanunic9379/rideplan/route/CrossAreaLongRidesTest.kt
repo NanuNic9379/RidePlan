@@ -304,6 +304,23 @@ class CrossAreaLongRidesTest {
     }
 
     @Test
+    fun anAreaThatOnlyMissesCellsNearTheFirstJunctionIsKept() {
+        // Southern Germany has no data near Salzburg, where the way through Austria comes in, but has it from Lake Constance on.
+        val (w, s, e, n) = byId.getValue("germany-south").bbox
+        val packs = listOf(
+            RoutingPack("l0-1", 0, listOf(w, s, e, n), "l0-1-7.zip", 1, 1, "ff"),
+            RoutingPack("l1-1", 1, listOf(w, s, 12.3, n), "l1-1-7.zip", 1, 1, "ff"),
+            RoutingPack("l1-2", 1, listOf(12.3, s, e, n), "l1-2-7.zip", 1, 1, "ff"),
+        )
+        val germany = LocalArea("germany-south", RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), setOf("l0-1", "l1-1"))
+        val local = listOf("it", "switzerland").map { onPhone(it) } + useless("austria-hungary") + germany
+        val first = assertNotNull(CrossArea.split(areas.filter { a -> local.any { it.id == a.id } }, northOut))
+        assertTrue(first.any { it.area == "austria-hungary" }, "$first")
+        assertTrue(!CellsDownload.coveredLocally(germany.cells, germany.installed, first.last().dataPoints(northOut)), "$first")
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut, around = true)).parts.map { it.leg.area })
+    }
+
+    @Test
     fun onlyTheStretchWithoutTheCellsGoesRound() {
         // Austria has the data from Udine to Klagenfurt and back but not the one to Bamberg.
         val ride = listOf(udine, LatLon(46.62, 14.31), udine, bamberg)
