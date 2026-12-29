@@ -247,9 +247,9 @@ object RoutingAreas {
      * Their published builds are needed to plan the download ([CrossArea.plan]). Empty when one
      * area holds the ride or no way across exists.
      */
-    fun crossing(areas: List<RoutingArea>, points: List<LatLon>): List<RoutingArea> {
+    fun crossing(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int> = emptySet()): List<RoutingArea> {
         val byId = areas.associateBy { it.id }
-        return CrossArea.split(areas, points)?.takeIf { it.size > 1 }?.map { it.area }?.distinct()?.mapNotNull(byId::get).orEmpty()
+        return CrossArea.split(areas, points, fuel)?.takeIf { it.size > 1 }?.map { it.area }?.distinct()?.mapNotNull(byId::get).orEmpty()
     }
 
     /**
@@ -258,9 +258,9 @@ object RoutingAreas {
      * across, and never longer than [MAX_READ] in all. [unavailable]: areas with no usable published
      * build, left out of the way across: the ride then goes by another chain of areas, if there is one.
      */
-    fun toRead(areas: List<RoutingArea>, points: List<LatLon>, max: Int, unavailable: Set<String> = emptySet()): List<RoutingArea> {
+    fun toRead(areas: List<RoutingArea>, points: List<LatLon>, max: Int, unavailable: Set<String> = emptySet(), fuel: Set<Int> = emptySet()): List<RoutingArea> {
         val usable = if (unavailable.isEmpty()) areas else areas.filter { it.id !in unavailable }
-        val way = crossing(usable, points)
+        val way = crossing(usable, points, fuel)
         return (way + candidates(usable, points).filter { it !in way }.take(max)).distinct().take(MAX_READ)
     }
 
@@ -274,9 +274,9 @@ object RoutingAreas {
      * fully (a border cell of Italy holds only the Italian side of its roads).
      * Among several: the one that fully covers, then the smaller.
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false): LocalArea? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): LocalArea? {
         val byId = areas.associateBy { it.id }
-        val usable = local.filter { CellsDownload.coveredLocally(it.cells, it.installed, points, deferDetails) }
+        val usable = local.filter { CellsDownload.coveredLocally(it.cells, it.installed, DataPoints(points, fuel), deferDetails, onRoad) }
             .filter { !strict || byId[it.id]?.coversAll(points) != false }
         return usable.minWithOrNull(
             compareBy<LocalArea> { if (byId[it.id]?.coversAll(points) == true) 0 else 1 }
@@ -290,8 +290,11 @@ object RoutingAreas {
      * areas the ride crosses, leg by leg ([CrossArea.plan]). Null when a stop is in no published
      * area, or the ride cannot pass from one area to the next: [outside] names the stops.
      */
-    fun download(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false): DataDownload? =
-        plan(published, local, points, deferDetails) ?: CrossArea.plan(published, local, points, deferDetails)
+    fun download(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): DataDownload? =
+        plan(published, local, points, deferDetails, fuel, onRoad)
+            ?: CrossArea.plan(published, local, points, deferDetails, fuel, onRoad)
+            // A fuel stop put in an area that has no cells there: the split by every stop may do (#1023).
+            ?: if (fuel.isEmpty()) null else CrossArea.plan(published, local, points, deferDetails)
 
     /**
      * What to download for the ride in a single area, among the published areas whose outline
@@ -300,10 +303,10 @@ object RoutingAreas {
      * A border cell of an area that does not hold every stop is never enough: it has only that
      * area's side of the roads (Milan - Lugano with Italy's data), see [download].
      */
-    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false): CellsDownload? {
+    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): CellsDownload? {
         val plans = published.filter { it.area.coversAll(points) }.mapNotNull { p ->
             val mine = local.firstOrNull { it.id == p.area.id }
-            CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), points, deferDetails)
+            CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), DataPoints(points, fuel), deferDetails, onRoad)
                 ?.copy(area = p.area.id, release = p.area.release)
                 ?.let { p.area to it }
         }

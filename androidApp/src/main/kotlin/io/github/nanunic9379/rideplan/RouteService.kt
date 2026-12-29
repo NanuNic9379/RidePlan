@@ -13,6 +13,7 @@ import io.github.nanunic9379.rideplan.ride.DayTowns
 import io.github.nanunic9379.rideplan.ride.Town
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.DataPoints
 import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.ParallelRun
@@ -225,11 +226,11 @@ class RouteService(context: Context) {
      * Opens the engines for the stops chosen so far ([points]), so that the road does not wait for them (#989). With no
      * stop yet, or no road data there, only [prepareEngine] is done. Gives way to a calculation.
      */
-    fun warmUp(points: List<LatLon>, deferDetails: Boolean, cancelled: () -> Boolean) {
+    fun warmUp(points: List<LatLon>, deferDetails: Boolean, fuel: Set<Int> = emptySet(), cancelled: () -> Boolean) {
         prepareEngine()
         runCatching {
             if (points.isEmpty()) return
-            val data = localData(points, strict = false, deferDetails = deferDetails) ?: return
+            val data = localData(points, strict = false, deferDetails = deferDetails, fuel = fuel) ?: return
             val each = if (data is RoutingData.Across) data.parts.map { it.data } else listOf(data)
             gate.run(RoutePriority.PLANNING, cancelled) {
                 synchronized(this) {
@@ -287,6 +288,15 @@ class RouteService(context: Context) {
 
     private fun readIndex(url: String): String = get(url).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()
 
+    /** Fuel stops next to a road calculated since the app started (#1023): it reaches them without the local roads around. */
+    @Volatile private var onRoad: Set<LatLon> = emptySet()
+
+    /** The ride has the calculated [road]: the ones of [stations] next to it are not a reason to fetch more data. */
+    fun nextToRoad(stations: List<LatLon>, road: List<LatLon>) {
+        val new = stations.filter { p -> p !in onRoad && DataPoints.nextTo(p, road) }
+        if (new.isNotEmpty()) onRoad = (onRoad.toList() + new).takeLast(MAX_ON_ROAD).toSet()
+    }
+
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
      * area whose outline holds every stop (see [RoutingAreas.local]); otherwise any area whose
@@ -294,12 +304,18 @@ class RouteService(context: Context) {
      * ([CrossArea.local]): when re-routing on the move the first leg is the area of the current
      * position. Then the whole regions from before #45.
      */
-    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false): RoutingData? {
+    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): RoutingData? {
         val areas = areas()
         val local = localAreas(compatibleOnly = true)
-        RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
-        CrossArea.local(areas, local, points, deferDetails)?.let { return it }
-        if (!strict) RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+        // Without counting the fuel stops along the road first (#1023), then as plain stops: data fetched for them before is good too.
+        val ways = listOf(fuel, emptySet()).distinct()
+        for (along in ways) {
+            RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+            CrossArea.local(areas, local, points, deferDetails, along, onRoad)?.let { return it }
+        }
+        if (!strict) for (along in ways) {
+            RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+        }
         return RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
             ?.let { RoutingData.Region(it) }
     }
@@ -309,7 +325,7 @@ class RouteService(context: Context) {
      * has published cells (then whole regions are used, as before #45). Without network but with
      * data on the phone that covers the stops: an empty list, so that data is used.
      */
-    fun publishedAreas(points: List<LatLon>): List<PublishedArea>? {
+    fun publishedAreas(points: List<LatLon>, fuel: Set<Int> = emptySet()): List<PublishedArea>? {
         val areas = refreshAreas()
         val found = LinkedHashMap<String, PublishedArea>()
         val tried = HashSet<String>()
@@ -317,7 +333,7 @@ class RouteService(context: Context) {
         val unavailable = HashSet<String>()
         var first = true
         for (round in 0 until MAX_READ_ROUNDS) {
-            val batch = RoutingAreas.toRead(areas, points, MAX_AREAS_TRIED, unavailable).filter { tried.add(it.id) }
+            val batch = RoutingAreas.toRead(areas, points, MAX_AREAS_TRIED, unavailable, fuel).filter { tried.add(it.id) }
             if (batch.isEmpty()) {
                 if (first) return emptyList()
                 break
@@ -330,7 +346,7 @@ class RouteService(context: Context) {
                     is CellsRead.Failed -> {
                         // An area in between is skipped (the way may go round it); one that holds a stop is needed.
                         if (points.any(area::covers)) {
-                            if (localData(points, strict = false) != null) return emptyList()
+                            if (localData(points, strict = false, fuel = fuel) != null) return emptyList()
                             throw RouteException(RouteError.NETWORK, read.error.javaClass.simpleName)
                         }
                         unavailable += area.id
@@ -388,7 +404,7 @@ class RouteService(context: Context) {
      * What to download for the ride among the published areas, one or several (#14); null if they do not cover it.
      * [deferDetails] (#898): only the data to compute the route; the local roads along it come later, see [detailsAlong].
      */
-    fun plan(published: List<PublishedArea>, points: List<LatLon>, deferDetails: Boolean = false): DataDownload? {
+    fun plan(published: List<PublishedArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): DataDownload? {
         val local = localAreas().map { area ->
             val cells = area.cells
             if (cells != null && !ValhallaDataVersion.compatible(cells.valhalla, BuildConfig.VALHALLA_VERSION)) {
@@ -396,7 +412,7 @@ class RouteService(context: Context) {
                 area.copy(cells = cells.copy(build = "incompatible-${cells.build}"))
             } else area
         }
-        return RoutingAreas.download(published, local, points, deferDetails)
+        return RoutingAreas.download(published, local, points, deferDetails, fuel, onRoad)
     }
 
     /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
@@ -1598,9 +1614,9 @@ class RouteService(context: Context) {
      * The ride on screen ([holder]) uses packs fetched earlier by themselves for another ride
      * (#418): it holds them too, so they stay while it is open.
      */
-    fun hold(holder: String, points: List<LatLon>) {
+    fun hold(holder: String, points: List<LatLon>, fuel: Set<Int> = emptySet()) {
         if (!ledgerFile.isFile) return
-        val refs = AutoData.keep(localAreas(), listOf(points))
+        val refs = AutoData.keep(localAreas(), AutoData.corridors(points, fuel))
         if (refs.isNotEmpty()) changeLedger { it.hold(holder, refs) }
     }
 
@@ -1609,9 +1625,9 @@ class RouteService(context: Context) {
      * button): the packs fetched by themselves for it become theirs and no
      * automatic cleanup removes them (#418).
      */
-    fun adopt(points: List<LatLon>) {
+    fun adopt(points: List<LatLon>, fuel: Set<Int> = emptySet()) {
         if (!ledgerFile.isFile || points.isEmpty()) return
-        val refs = AutoData.keep(localAreas(), listOf(points))
+        val refs = AutoData.keep(localAreas(), AutoData.corridors(points, fuel))
         if (refs.isNotEmpty()) changeLedger { it.adopt(refs) }
     }
 
@@ -1741,6 +1757,7 @@ class RouteService(context: Context) {
         const val CELLS_PREFIX = "cells-"
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
+        const val MAX_ON_ROAD = 200
         /** Areas routed at the same time (#989): more would only wait for the processor. */
         private const val MAX_TOGETHER = 4
         private const val WORLD_RETRY_MS = 600_000L
