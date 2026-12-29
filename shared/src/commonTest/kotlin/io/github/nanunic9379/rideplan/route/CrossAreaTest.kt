@@ -356,37 +356,48 @@ class CrossAreaTest {
         assertEquals(listOf(0, 2, 2, 4), joined.maneuvers.map { it.beginIndex })
     }
 
+    /** The ride along [road], changing area at its middle point, of [kind]; the names of the road before and after it. */
+    private fun changingAt(kind: Stop.Kind, road: List<LatLon>, before: String = "SS12", after: String = "SS12"): Pair<List<Stop>, ValhallaRoute.Result> {
+        val mid = road.size / 2
+        fun part(shape: List<LatLon>, street: String) = ValhallaRoute.Result(
+            shape, 2.0, 120.0,
+            listOf(m(1, 0, shape.lastIndex).copy(streets = listOf(street), verbalPre = "Then you will arrive.", verbalPost = "Continue for 2 kilometers."), m(4, shape.lastIndex, shape.lastIndex, 0.0)),
+            legSeconds = listOf(120.0),
+        )
+        val stops = listOf(Stop("A", road.first()), Stop("M", road[mid], kind), Stop("B", road.last()))
+        val parts = listOf(part(road.subList(0, mid + 1), before), part(road.subList(mid, road.size), after))
+        return stops to CrossArea.join(parts, listOf(AreaLeg("it", 0, 1), AreaLeg("alps", 1, 2)), stops)
+    }
+
     @Test
     fun aPointOnlyPassedThroughIsNoArrival() {
         // #1029: the same change of area at a point dragged on the map, or at a town to pass near.
         val road = (0..4).map { LatLon(46.0 + it * 0.01, 11.0) }
-        val legs = listOf(AreaLeg("it", 0, 1), AreaLeg("alps", 1, 2))
-        val a = ValhallaRoute.Result(road.subList(0, 3), 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
-        val b = ValhallaRoute.Result(road.subList(2, 5), 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
         for (kind in listOf(Stop.Kind.VIA, Stop.Kind.PASS)) {
-            val stops = listOf(Stop("A", road[0]), Stop(null, road[2], kind), Stop("B", road[4]))
-            val joined = CrossArea.join(listOf(a, b), legs, stops)
+            val (stops, joined) = changingAt(kind, road)
             assertEquals(listOf(1, 4), joined.maneuvers.map { it.type })
+            assertEquals(2.0, joined.maneuvers[0].km)
+            // What the engine wrote for the arrival that is gone.
+            assertNull(joined.maneuvers[0].verbalPre)
+            assertNull(joined.maneuvers[0].verbalPost)
             // One time per leg between two stops, as the engine gives inside one area.
             assertEquals(ValhallaRoute.breaks(stops).size - 1, joined.legSeconds.size)
             assertEquals(240.0, joined.legSeconds.single())
         }
-        val stops = listOf(Stop("A", road[0]), Stop("Bar", road[2]), Stop("B", road[4]))
-        val stopped = CrossArea.join(listOf(a, b), legs, stops)
+        val (_, stopped) = changingAt(Stop.Kind.STOP, road)
         assertEquals(listOf(1, 4, 1, 4), stopped.maneuvers.map { it.type })
         assertEquals(2, stopped.legSeconds.size)
     }
 
     @Test
-    fun turningBackAtAPointPassedThroughIsStillSaid() {
-        // Up to a viewpoint and down the same road.
-        val road = (0..2).map { LatLon(46.0 + it * 0.01, 11.0) }
-        val a = ValhallaRoute.Result(road, 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
-        val b = ValhallaRoute.Result(road.reversed(), 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
-        val stops = listOf(Stop("A", road[0]), Stop(null, road[2], Stop.Kind.VIA), Stop("B", road[0]))
-        val joined = CrossArea.join(listOf(a, b), listOf(AreaLeg("it", 0, 1), AreaLeg("alps", 1, 2)), stops)
-        assertEquals(listOf(1, 1, 4), joined.maneuvers.map { it.type })
-        assertEquals(1, joined.legSeconds.size)
+    fun aTurnAtAPointPassedThroughIsNotSilent() {
+        // Up to a viewpoint and down the same road, and onto another road straight ahead: the rider hears the point.
+        val up = (0..2).map { LatLon(46.0 + it * 0.01, 11.0) }
+        val straight = (0..4).map { LatLon(46.0 + it * 0.01, 11.0) }
+        for (joined in listOf(changingAt(Stop.Kind.VIA, up + up.reversed().drop(1)).second, changingAt(Stop.Kind.VIA, straight, after = "SP3").second)) {
+            assertEquals(listOf(1, 4, 1, 4), joined.maneuvers.map { it.type })
+            assertEquals(1, joined.legSeconds.size)
+        }
     }
 
     @Test
