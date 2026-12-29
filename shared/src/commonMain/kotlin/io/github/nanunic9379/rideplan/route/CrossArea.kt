@@ -838,10 +838,51 @@ object CrossArea {
     /**
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
-     * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024).
+     * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024),
+     * and then each stretch between two stops may use its own areas ([stretches], #1027).
      */
     fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet(), around: Boolean = false): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
+        return whole(withData, local, points, deferDetails, fuel, onRoad, around)
+            ?: if (around) stretches(withData, local, points, deferDetails, fuel, onRoad) else null
+    }
+
+    /**
+     * [local] one stretch at a time, from a stop to the next one that is not in [fuel] (#1027): an area that misses cells
+     * for one stretch may be the only one with the data of another. The ride changes area at the stops in between.
+     */
+    private fun stretches(withData: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean, fuel: Set<Int>, onRoad: Set<LatLon>): RoutingData.Across? {
+        val ends = points.indices.filter { it == 0 || it == points.lastIndex || it !in fuel }
+        if (ends.size < 3) return null
+        val byId = local.associateBy { it.id }
+        val parts = ArrayList<RoutingData.Across.Part>()
+        for ((first, last) in ends.zipWithNext()) {
+            val stretch = points.subList(first, last + 1)
+            val along = (1 until stretch.lastIndex).toSet()
+            val before = parts.lastOrNull()?.leg
+            // The area the ride is already in first: every change is one more piece to route.
+            val one = withData.filter { a -> stretch.all(a::covers) }
+                .sortedWith(compareByDescending<RoutingArea> { it.id == before?.area }.thenBy { it.size }.thenBy { it.id })
+                .firstOrNull { a -> byId.getValue(a.id).let { CellsDownload.coveredLocally(it.cells, it.installed, DataPoints(stretch, along), deferDetails, onRoad) } }
+            val new = if (one != null) {
+                listOf(RoutingData.Across.Part(RoutingData.Cells(byId.getValue(one.id).cells!!, one.id), AreaLeg(one.id, first, last)))
+            } else {
+                val across = whole(withData, local, stretch, deferDetails, along, onRoad, around = true) ?: return null
+                across.parts.map { it.copy(leg = it.leg.copy(first = it.leg.first + first, last = it.leg.last + first)) }
+            }
+            if (before != null && before.area == new[0].leg.area) {
+                // One leg through the stop, as in a ride that stays in the area. Its data was checked above, stretch by stretch.
+                parts[parts.lastIndex] = new[0].copy(leg = new[0].leg.copy(first = before.first, before = before.before, data = null))
+                parts += new.drop(1)
+            } else {
+                parts += new
+            }
+        }
+        return RoutingData.Across(parts).takeIf { parts.size > 1 }
+    }
+
+    /** [local] with the same areas for the whole ride. */
+    private fun whole(withData: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean, fuel: Set<Int>, onRoad: Set<LatLon>, around: Boolean): RoutingData.Across? {
         val byId = local.associateBy { it.id }
         var usable = withData
         while (true) {

@@ -242,6 +242,64 @@ class CrossAreaLongRidesTest {
         }
     }
 
+    private val vienna = LatLon(48.21, 16.37)
+    private val udine = northOut[0]
+    private val bamberg = northOut[1]
+
+    /** Austria with all its cells on the phone but the ones from Salzburg to the west, north of the Alps. */
+    private val austriaEast = byId.getValue("austria-hungary").bbox.let { (w, s, e, n) ->
+        val packs = listOf(
+            RoutingPack("l0-1", 0, listOf(w, s, e, n), "l0-1-7.zip", 1, 1, "ff"),
+            RoutingPack("l1-1", 1, listOf(13.0, s, e, n), "l1-1-7.zip", 1, 1, "ff"),
+            RoutingPack("l1-2", 1, listOf(w, s, 13.0, 47.3), "l1-2-7.zip", 1, 1, "ff"),
+            RoutingPack("l1-3", 1, listOf(w, 47.3, 13.0, n), "l1-3-7.zip", 1, 1, "ff"),
+        )
+        LocalArea("austria-hungary", RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), setOf("l0-1", "l1-1", "l1-2"))
+    }
+
+    @Test
+    fun anAreaWithoutTheCellsOfOneStretchStillServesAnother() {
+        // #1027: only Austria holds Vienna, and it has no data for the way from Udine to Bamberg.
+        val ride = listOf(vienna, udine, bamberg)
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + austriaEast
+        assertNull(CrossArea.local(areas, local, ride))
+        val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg }
+        assertEquals("austria-hungary", legs.first().area)
+        assertEquals(listOf("it", "switzerland", "germany-south"), legs.takeLast(3).map { it.area })
+        assertInOrder(ride, legs)
+        // The other way round, and with a fuel stop on the way from Vienna.
+        val back = assertNotNull(CrossArea.local(areas, local, ride.reversed(), around = true)).parts.map { it.leg }
+        assertInOrder(ride.reversed(), back)
+        val withFuel = listOf(vienna, LatLon(47.07, 15.44), udine, bamberg)
+        assertInOrder(withFuel, assertNotNull(CrossArea.local(areas, local, withFuel, fuel = setOf(1), around = true)).parts.map { it.leg })
+    }
+
+    @Test
+    fun stretchesInTheSameAreaAreOneLeg() {
+        val ride = listOf(vienna, LatLon(47.07, 15.44), udine, bamberg, LatLon(49.45, 11.08))
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + austriaEast
+        val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg }
+        assertInOrder(ride, legs)
+        assertTrue(legs.zipWithNext().all { (a, b) -> a.area != b.area }, "$legs")
+    }
+
+    @Test
+    fun aStretchThatNoDataCoversIsStillNotCovered() {
+        val local = listOf("it", "germany-south").map { onPhone(it) } + austriaEast
+        assertNull(CrossArea.local(areas, local, listOf(vienna, udine, bamberg), around = true))
+    }
+
+    /** Every stop of [ride] is in a leg, in order, inside its area; two legs meet at a junction or at a stop. */
+    private fun assertInOrder(ride: List<LatLon>, legs: List<AreaLeg>) {
+        assertEquals(0, legs.first().first)
+        assertEquals(ride.lastIndex, legs.last().last)
+        for (leg in legs) assertTrue(leg.points(ride).size > 1 && leg.points(ride).all(byId.getValue(leg.area)::covers), "$leg")
+        for ((a, b) in legs.zipWithNext()) {
+            assertEquals(a.after, b.before)
+            assertEquals(if (a.after == null) a.last else a.last + 1, b.first, "$legs")
+        }
+    }
+
     @Test
     fun manyStopsLeaveWorkForTheLastOnes() {
         // Twenty crossings, no two alike: the search for shorter ways must not use up what the others need.
