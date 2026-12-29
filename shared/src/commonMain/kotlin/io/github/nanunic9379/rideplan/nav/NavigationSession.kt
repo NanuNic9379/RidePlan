@@ -784,10 +784,11 @@ class NavigationSession(
         val straight = distanceKm(open.fix.point, fix.point)
         // A road computed again in between: only the straight line is known, less the ferries of the old road up to here.
         val end = if (same) now.alongM else open.route.line.snap(fix.point, open.alongM)?.along ?: open.alongM
-        val ferry = open.route.ferryM(open.alongM, end) / 1000
         val road = if (same) (now.alongM - open.alongM) / 1000 else straight
-        // Much longer than the straight line: a shortcut was taken, not that road.
-        val ridden = if (road in straight..straight * MAX_GAP_BEND) road else straight
+        // Much longer than the straight line: a shortcut was taken, not that road, nor its ferry.
+        val taken = road in straight..straight * MAX_GAP_BEND
+        val ridden = if (taken) road else straight
+        val ferry = if (taken) open.route.ferryM(open.alongM, end) / 1000 else 0.0
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
         if (ridden * 1000 > seconds * MAX_GAP_MPS) return counted
         return (ridden - ferry - open.km).coerceAtLeast(if (ferry > 0) 0.0 else counted)

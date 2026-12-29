@@ -312,6 +312,8 @@ class Navigator(
         val turn = turnAt(m.along)
         val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
         if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
+        // The corner next to the stop: the engine says that one itself.
+        if (route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
         val type = Maneuver.turnType(turn)
         val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
         return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
