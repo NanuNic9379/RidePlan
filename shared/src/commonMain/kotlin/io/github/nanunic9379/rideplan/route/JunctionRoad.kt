@@ -27,19 +27,21 @@ object JunctionRoad {
     /** Spacing of the places tried along a road. */
     const val STEP_KM = 2.0
 
-    /** [BorderGates] tried for one junction, and how close to the road one is on it. */
-    const val MAX_GATES = 2
+    /** Other places tried for one junction, and how close to the road one is on it. */
+    const val MAX_PLACES = 2
     const val ON_ROAD_KM = 5.0
 
     /**
-     * [settled]: the changes of area, by the position of the leg before them, to leave as they are. [gates]: also try the
-     * motorway passes on the way: from a place in the mountains the steps above only find the best road around it.
+     * [settled]: the changes of area, by the position of the leg before them, to leave as they are. [places]: others to try
+     * between two areas on the way from one place to another, as the [BorderGates]: from a place in the mountains the steps
+     * above only find the best road around it. [byTime]: the quickest is the best, whatever it costs the engine.
      */
     fun improve(
         found: AcrossRoute.Routed,
         areas: List<RoutingArea>,
         settled: Set<Int> = emptySet(),
-        gates: Boolean = false,
+        byTime: Boolean = false,
+        places: (RoutingArea, RoutingArea, LatLon, LatLon) -> List<LatLon> = { _, _, _, _ -> emptyList() },
         rounds: Int = MAX_ROUNDS,
         /** Does the work for each of the places given, at the same time where it can: no two of them share a leg. */
         together: (List<Int>, (Int) -> Unit) -> Unit = { all, work -> all.forEach(work) },
@@ -54,7 +56,7 @@ object JunctionRoad {
             /** Takes a [way] when it is better; how much it saves. */
             fun take(way: () -> Better?): Double {
                 val better = try { way() } catch (e: RouteException) { null } ?: return 0.0
-                val saved = saved(parts[k], parts[k + 1], better)
+                val saved = saved(parts[k], parts[k + 1], better, byTime)
                 if (saved < MIN_S) return 0.0
                 legs[k] = legs[k].copy(after = better.at)
                 legs[k + 1] = legs[k + 1].copy(before = better.before.shape.last())
@@ -66,15 +68,11 @@ object JunctionRoad {
                 for (round in 1..rounds) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
             }
             smooth()
-            if (!gates) return
-            val from = toJunction(parts[k])
-            val to = fromJunction(parts[k + 1])
-            val near = BorderGates.between(a, b, from.first(), to.last())
-            // The road goes through the best one already: the others are further.
-            if (near.firstOrNull()?.let { gate -> (from + to).any { distanceKm(it, gate) <= ON_ROAD_KM } } != false) return
-            var moved = false
-            for (gate in near.take(MAX_GATES)) if (take { via(k, legs, parts, gate, routeLeg) } > 0) moved = true
-            if (moved) smooth()
+            for (at in places(a, b, toJunction(parts[k]).first(), fromJunction(parts[k + 1]).last()).take(MAX_PLACES)) {
+                // Already ridden over.
+                if ((toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
+                if (take { via(k, legs, parts, at, routeLeg) } > 0) take { better(k, legs, parts, a, b, routeLeg) }
+            }
         }
         // Every other one: the legs around a change are its own while it moves.
         val changes = (0 until legs.lastIndex).filter { it !in settled && legs[it].after != null }
@@ -85,16 +83,18 @@ object JunctionRoad {
     private class Better(val at: LatLon, val before: ValhallaRoute.Result, val after: ValhallaRoute.Result)
 
     /** In the engine's cost, about seconds; in seconds when it gave none. */
-    private fun saved(before: ValhallaRoute.Result, after: ValhallaRoute.Result, way: Better): Double {
+    private fun saved(before: ValhallaRoute.Result, after: ValhallaRoute.Result, way: Better, byTime: Boolean): Double {
+        val seconds = before.seconds + after.seconds - way.before.seconds - way.after.seconds
+        if (byTime) return seconds
         val was = (before.cost ?: Double.NaN) + (after.cost ?: Double.NaN)
         val now = (way.before.cost ?: Double.NaN) + (way.after.cost ?: Double.NaN)
-        return (was - now).takeUnless { it.isNaN() } ?: (before.seconds + after.seconds - way.before.seconds - way.after.seconds)
+        return (was - now).takeUnless { it.isNaN() } ?: seconds
     }
 
     private fun better(k: Int, legs: List<AreaLeg>, parts: List<ValhallaRoute.Result>, a: RoutingArea, b: RoutingArea, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Better? {
-        val far = places(fromJunction(parts[k + 1])).lastOrNull { shared(a, b, it) } ?: return null
+        val far = shared(places(fromJunction(parts[k + 1])).asReversed(), a, b) ?: return null
         val there = routeLeg(k, legs[k].copy(after = far))
-        val at = places(toJunction(there)).firstOrNull { shared(a, b, it) } ?: return null
+        val at = shared(places(toJunction(there)), a, b) ?: return null
         return via(k, legs, parts, at, routeLeg)
     }
 
@@ -119,8 +119,13 @@ object JunctionRoad {
     private fun fromJunction(part: ValhallaRoute.Result): List<LatLon> =
         part.shape.subList(0, (part.maneuvers.firstOrNull { it.isArrival }?.beginIndex ?: part.shape.lastIndex) + 1)
 
-    /** Both areas have complete roads around [p]. */
-    private fun shared(a: RoutingArea, b: RoutingArea, p: LatLon) = CrossArea.depth(a, b, p) >= CrossArea.DEEP_KM
+    /** The first of [places] with complete roads of both areas around it; where they overlap less, the first one well in both. */
+    private fun shared(places: List<LatLon>, a: RoutingArea, b: RoutingArea): LatLon? =
+        places.firstOrNull { CrossArea.depth(a, b, it) >= CrossArea.DEEP_KM } ?: places.firstOrNull { CrossArea.depth(a, b, it) >= BorderGates.DEPTH_KM }
+
+    /** Where [road], ridden so far, changes from [a] to [b] on the way [from]-[to]; null when it does not. */
+    fun on(road: List<LatLon>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? =
+        places(road).filter { CrossArea.depth(a, b, it) >= CrossArea.DEEP_KM }.minByOrNull { distanceKm(from, it) + distanceKm(it, to) }
 
     /** Places along [road], [STEP_KM] apart, away from its ends. */
     private fun places(road: List<LatLon>): List<LatLon> {

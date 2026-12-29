@@ -99,7 +99,7 @@ class JunctionRoadTest {
                 val speed = if (pass in ends) passSpeed else 50.0
                 return ValhallaRoute.Result(ends, km, km / speed * 3600, listOf(Maneuver(1, "Go.", 0, 1), Maneuver(4, "Arrive.", 1, 1)))
             }
-            val found = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), listOf(french, spanish), gates = gates) { _, l -> leg(l) }
+            val found = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), listOf(french, spanish), places = { a, b, from, to -> if (gates) BorderGates.between(a, b, from, to) else emptyList() }) { _, l -> leg(l) }
             assertEquals(if (gates && passSpeed > 50) pass else valley, found.legs[0].after)
         }
     }
@@ -111,5 +111,21 @@ class JunctionRoadTest {
         fun priced(l: AreaLeg) = engine(l).let { it.copy(cost = it.seconds * if (valley in listOf(l.before, l.after)) 1 else 10) }
         val same = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::priced), legs), areas) { _, l -> priced(l) }
         assertEquals(valley, same.legs[0].after)
+    }
+
+    @Test
+    fun theRoadRiddenSoFarSaysWhereItChangesArea() {
+        val at = JunctionRoad.on(road(start, finish).shape, areas[0], areas[1], start, finish)!!
+        assertTrue(CrossArea.depth(areas[0], areas[1], at) >= CrossArea.DEEP_KM)
+        assertEquals(null, JunctionRoad.on(road(start, LatLon(44.0, 3.0)).shape, areas[0], areas[1], start, finish))
+    }
+
+    /** Fast is by time, not by what the road costs the engine. */
+    @Test
+    fun inFastTheQuickestIsTheBest() {
+        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 1, before = valley))
+        fun priced(l: AreaLeg) = engine(l).let { it.copy(cost = it.seconds * if (valley in listOf(l.before, l.after)) 1 else 10) }
+        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::priced), legs), areas, byTime = true) { _, l -> priced(l) }
+        assertEquals(distanceKm(start, finish), km(better), 1.0)
     }
 }
