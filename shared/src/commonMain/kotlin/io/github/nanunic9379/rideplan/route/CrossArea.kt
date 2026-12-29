@@ -795,16 +795,6 @@ object CrossArea {
         return (RouteLine.bearing(start, to) - RouteLine.bearing(from, end) + 540) % 360 - 180
     }
 
-    /** Valhalla's maneuver type for a turn of [degrees], positive to the right. */
-    private fun turnType(degrees: Double): Int = when {
-        abs(degrees) <= TURN_DEG -> 8
-        abs(degrees) <= 60 -> if (degrees > 0) 9 else 16
-        abs(degrees) <= 120 -> if (degrees > 0) 10 else 15
-        abs(degrees) <= 160 -> if (degrees > 0) 11 else 14
-        // Straight back: the sign is chance. To the left, as where traffic keeps right.
-        else -> 13
-    }
-
     private const val TURN_LOOK_KM = 0.02
 
     /** Low: a fork where both branches have the same name is said too. A bend taken for one only costs an instruction too many. */
@@ -882,7 +872,7 @@ object CrossArea {
                 )
                 mine = mine.drop(1)
             } else if (i > 0 && passing(i - 1) && start != null && start.type in DEPARTURES) {
-                val type = turnType(turnBetween(parts[i - 1].shape, part.shape) ?: 0.0)
+                val type = Maneuver.turnType(turnBetween(parts[i - 1].shape, part.shape) ?: 0.0)
                 val text = turnText(TurnSign.of(type), start.streets.firstOrNull())
                 val turn = if (text == null) start.copy(type = type) else start.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text)
                 mine = listOf(turn) + mine.drop(1)
