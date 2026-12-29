@@ -83,6 +83,14 @@ class RidePlanAdvisorTest {
     }
 
     @Test
+    fun noPlanFromThePricesAloneWhileTheRoadIsRead() {
+        val priced = all.filter { it.km <= 400.0 }
+        assertTrue(RidePlanAdvisor.stations(priced, null).isEmpty())
+        // Read, and with no station: the priced ones stay.
+        assertEquals(priced.size, RidePlanAdvisor.stations(priced, emptyList()).size)
+    }
+
+    @Test
     fun aStationPassedTwiceCountsOnBothPasses() {
         // Out and back over 400 km: one priced station at km 150, passed again at km 250.
         val there = st(1, 150.0, 1.8)

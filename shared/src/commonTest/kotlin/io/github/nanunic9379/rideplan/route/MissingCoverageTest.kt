@@ -67,6 +67,15 @@ class MissingCoverageTest {
     }
 
     @Test
+    fun anOceanBetweenCoveredStopsIsNoMissingData() {
+        val america = box("us", -80.0, 39.0, -66.0, 48.0)
+        val iberia = box("iberia", -10.0, 35.0, 5.0, 44.0)
+        val missing = assertNotNull(MissingCoverage.of(listOf(iberia, america), listOf(LatLon(38.72, -9.14), LatLon(40.71, -74.0))))
+        assertTrue(missing.countries.isEmpty())
+        assertEquals(MissingCoverage.Kind.NO_WAY, missing.kind)
+    }
+
+    @Test
     fun areasThatJoinMissNothing() {
         assertNull(MissingCoverage.of(published, listOf(milan, lugano)))
         assertNull(MissingCoverage.of(published, listOf(milan, rome)))

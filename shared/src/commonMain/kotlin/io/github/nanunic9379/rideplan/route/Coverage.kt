@@ -9,6 +9,7 @@ import io.github.nanunic9379.rideplan.resources.route_missing_countries
 import io.github.nanunic9379.rideplan.resources.route_missing_country
 import io.github.nanunic9379.rideplan.resources.route_needs_space
 import io.github.nanunic9379.rideplan.resources.route_not_covered
+import io.github.nanunic9379.rideplan.resources.route_no_way_between
 import io.github.nanunic9379.rideplan.resources.route_not_covered_stops
 import io.github.nanunic9379.rideplan.resources.route_outside_stop_n
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -46,12 +47,13 @@ fun outsideStops(stops: List<Stop>, published: List<PublishedArea>): List<Outsid
 @Composable
 internal fun NotCoveredText(state: RouteState.NotCovered) {
     val missing = state.missing
-    val text = if (missing != null && missing.countries.isNotEmpty()) {
+    val text = if (missing != null) {
         val names = missing.countries.map { code -> countryNames[code]?.let { stringResource(it) } ?: code }.joinToString(", ")
         when (missing.kind) {
             MissingCoverage.Kind.ONE_COUNTRY -> stringResource(Res.string.route_missing_country, names)
             MissingCoverage.Kind.COUNTRIES -> stringResource(Res.string.route_missing_countries, names)
             MissingCoverage.Kind.BETWEEN -> stringResource(Res.string.route_missing_between, names)
+            MissingCoverage.Kind.NO_WAY -> stringResource(Res.string.route_no_way_between)
         }
     } else if (state.outside.isEmpty()) {
         stringResource(Res.string.route_not_covered)

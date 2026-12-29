@@ -103,6 +103,7 @@
     <string name="route_missing_country">%1$s : zone pas encore couverte. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
     <string name="route_missing_countries">Zones pas encore couvertes : %1$s. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
     <string name="route_missing_between">Toutes les étapes ont des données routières, mais le chemin entre elles traverse %1$s, zone pas encore couverte : la balade reste tracée en ligne droite.</string>
+    <string name="route_no_way_between">Toutes les étapes ont des données routières, mais RidePlan ne trouve ni route ni ferry pour les relier. La balade reste tracée en ligne droite. Crée une balade pour chaque côté.</string>
     <string name="route_outside_stop_n">étape %1$d</string>
     <string name="route_areas_title">Ce trajet a besoin de %1$d zones de données routières :</string>
     <string name="route_areas_total">Total</string>

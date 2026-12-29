@@ -212,6 +212,20 @@ class FuelDataTest {
     }
 
     @Test
+    fun aStationJustOverTheEdgeOfAnotherAreaIsFoundWestOfGreenwichToo() {
+        // A road 500 m west of 3 °W and 500 m south of 42 °N: the cells east, north and north-east of it are near.
+        val near = listOf(cell(-4, 41), cell(-3, 41), cell(-4, 42), cell(-3, 42))
+        val away = listOf(cell(-5, 41), cell(-2, 41), cell(-4, 40), cell(3, 41))
+        val files = (near + away).associate { c -> c.id to "$header\n${c.bbox[1]}\t${c.bbox[0]}\t\t${c.id}\n" }
+        val sources = (near + away).map { FuelData.Source(RoutingCells("7", "d", "3.9.2", listOf(it)), it.id) { id -> files[id] } }
+        val found = assertNotNull(FuelData.stationsAcross(sources, listOf(LatLon(41.9955, -3.006), LatLon(41.9956, -3.006))))
+        assertEquals(near.map { it.id }.toSet(), found.map { it.name }.toSet())
+        // The list to fetch is the one of the cell that holds the road.
+        val none = near.map { FuelData.Source(RoutingCells("7", "d", "3.9.2", listOf(it)), it.id) { null } }
+        assertEquals(listOf(near[0].id), FuelData.missingLists(none, listOf(LatLon(41.9955, -3.006))).map { it.second.id })
+    }
+
+    @Test
     fun aShortGapIsToleratedButNotAtTheStartOrTheEnd() {
         val one = RoutingCells("7", "d", "3.9.2", listOf(west, east))
         val files = mapOf(west.id to "$header\n41.5\t12.6\tA\t\n", east.id to "$header\n41.5\t13.4\tB\t\n")

@@ -2,7 +2,9 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.floor
 
 /**
  * Fuel stations on the phone (#7). Valhalla keeps no points of interest, so routing-data.yml
@@ -146,6 +148,7 @@ object FuelData {
     fun stationsAcross(sources: List<Source>, line: List<LatLon>, maxGapKm: Double = MAX_GAP_KM): List<FuelStation>? {
         if (line.isEmpty() || sources.isEmpty()) return null
         val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        val near = NearCells(level1)
         // The lists, parsed once per pack id (a cell shared by two areas is the same list).
         val lists = HashMap<Pair<Int, String>, List<FuelStation>?>()
         fun list(i: Int, id: String) = lists.getOrPut(i to id) {
@@ -159,14 +162,11 @@ object FuelData {
         // Points of the current stretch with no list that lie in no area at all, and how far they run.
         var outsideKm = 0.0
         for ((k, p) in line.withIndex()) {
-            var covered = false
-            for (i in sources.indices) {
-                val holding = level1[i].filter { it.contains(p) }
-                if (holding.any { list(i, it.id) != null }) { covered = true; break }
-            }
+            val around = near.at(p)
+            val covered = around.any { (i, c) -> c.contains(p) && list(i, c.id) != null }
             if (!covered) {
                 var inArea = false
-                for (i in sources.indices) level1[i].filter { it.contains(p) }.forEach { own += i to it.id; inArea = true }
+                for ((i, c) in around) if (c.contains(p)) { own += i to c.id; inArea = true }
                 if (!inArea && k > 0) {
                     outsideKm += io.github.nanunic9379.rideplan.ride.distanceKm(line[k - 1], p)
                     if (outsideKm > MAX_OUTSIDE_KM) return null
@@ -182,7 +182,7 @@ object FuelData {
             lastKnown = k
             val dLat = FuelAlong.NEAR_KM / KM_PER_DEG_LAT
             val dLon = FuelAlong.NEAR_KM / (KM_PER_DEG_LON * cos(p.lat * PI / 180).coerceAtLeast(0.01))
-            for (i in sources.indices) for (c in level1[i]) {
+            for ((i, c) in around) {
                 if (p.lon >= c.bbox[0] - dLon && p.lon <= c.bbox[2] + dLon && p.lat >= c.bbox[1] - dLat && p.lat <= c.bbox[3] + dLat) {
                     wanted += i to c.id
                 }
@@ -208,6 +208,31 @@ object FuelData {
         return stations.values.toList()
     }
 
+    /**
+     * The cells of every area around a point, looked up once per degree square: a line across a continent has 100,000
+     * points and the areas on the phone hundreds of cells, and comparing them all took seconds (#1047). In the order of
+     * the areas; a cell is there when the point may be in it or within [FuelAlong.NEAR_KM] of it.
+     */
+    private class NearCells(private val level1: List<List<RoutingPack>>) {
+        private val squares = HashMap<Pair<Int, Int>, List<Pair<Int, RoutingPack>>>()
+
+        fun at(p: LatLon): List<Pair<Int, RoutingPack>> {
+            val lat = floor(p.lat).toInt()
+            val lon = floor(p.lon).toInt()
+            return squares.getOrPut(lat to lon) {
+                val dLat = FuelAlong.NEAR_KM / KM_PER_DEG_LAT
+                // The widest margin of the square: at its latitude furthest from the equator.
+                val farthest = maxOf(abs(lat), abs(lat + 1)).toDouble()
+                val dLon = FuelAlong.NEAR_KM / (KM_PER_DEG_LON * cos(farthest * PI / 180).coerceAtLeast(0.01))
+                level1.flatMapIndexed { i, cells ->
+                    cells.filter {
+                        lon + 1 >= it.bbox[0] - dLon && lon <= it.bbox[2] + dLon && lat + 1 >= it.bbox[1] - dLat && lat <= it.bbox[3] + dLat
+                    }.map { i to it }
+                }
+            }
+        }
+    }
+
     private fun gapOk(line: List<LatLon>, from: Int, to: Int, maxGapKm: Double): Boolean {
         var km = 0.0
         for (k in from until to) km += io.github.nanunic9379.rideplan.ride.distanceKm(line[k], line[k + 1])
@@ -221,12 +246,12 @@ object FuelData {
      */
     fun missingLists(sources: List<Source>, line: List<LatLon>): List<Pair<String, RoutingPack>> {
         val out = LinkedHashMap<String, Pair<String, RoutingPack>>()
-        val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        val near = NearCells(sources.map { s -> s.cells.packs.filter { it.level == 1 } })
         // Whether a source has a cell's list, looked up once: a line has thousands of points in a few cells.
         val present = HashMap<Pair<Int, String>, Boolean>()
         fun has(i: Int, id: String) = present.getOrPut(i to id) { sources[i].read(id) != null }
         for (p in line) {
-            val holding = sources.indices.flatMap { i -> level1[i].filter { it.contains(p) }.map { i to it } }
+            val holding = near.at(p).filter { (_, c) -> c.contains(p) }
             if (holding.isEmpty() || holding.any { (i, c) -> has(i, c.id) }) continue
             val (i, c) = holding.firstOrNull { it.second.fuel != null } ?: continue
             out.getOrPut(sources[i].area + "/" + c.id) { sources[i].area to c }
