@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -186,5 +187,69 @@ class CrossAreaLongRidesTest {
         assertTrue(allPlaces.isNotEmpty(), "the outlines overlap")
         assertTrue(landPlaces.all { CrossArea.onLand(it.at) })
         for (p in allPlaces.filter { !CrossArea.onLand(it.at) }) assertTrue(p !in landPlaces)
+    }
+
+    private fun lineKm(ride: List<LatLon>, legs: List<AreaLeg>) =
+        legs.sumOf { leg -> leg.points(ride).zipWithNext().sumOf { (p, q) -> distanceKm(p, q) } }
+
+    @Test
+    fun amongAsManyAreasTheShortestWayWins() {
+        // #1024: Udine - Bamberg went through Switzerland and Rome - Warsaw through Ukraine, 160 and 340 km more than the straight line.
+        val udine = LatLon(46.06, 13.24)
+        val bamberg = LatLon(49.89, 10.89)
+        val berlin = LatLon(52.52, 13.40)
+        val rome = LatLon(41.9, 12.5)
+        val warsaw = LatLon(52.23, 21.01)
+        for (ride in listOf(listOf(udine, bamberg), listOf(udine, berlin), listOf(rome, warsaw), listOf(bari, bamberg))) {
+            val legs = assertNotNull(CrossArea.split(areas, ride))
+            assertTrue(lineKm(ride, legs) < distanceKm(ride[0], ride[1]) * 1.05, "${legs.map { it.area }}")
+        }
+    }
+
+    /** An area whose cells cover it all, on the phone ([installed]) or with nothing useful in it. */
+    private fun onPhone(id: String, installed: Boolean = true): LocalArea {
+        val packs = listOf(0, 1).map { RoutingPack("l$it-1", it, byId.getValue(id).bbox, "l$it-1-7.zip", 1, 1, "ff") }
+        return LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), if (installed) packs.map { it.id }.toSet() else emptySet())
+    }
+
+    private val northOut = listOf(LatLon(46.06, 13.24), LatLon(49.89, 10.89))
+
+    @Test
+    fun theDataOnThePhoneThatGoesALongWayRoundIsUsed() {
+        val round = listOf("it", "switzerland", "germany-south").map { onPhone(it) }
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, round, northOut)).parts.map { it.leg.area })
+    }
+
+    @Test
+    fun anAreaOnTheShortWayWithoutTheCellsIsGoneRound() {
+        // A few packs of Austria on the phone, not the ones of this ride: Switzerland, complete, still does.
+        val between = CrossArea.split(areas, northOut)!!.filter { it.passesThrough }.map { it.area }
+        val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + between.map { onPhone(it, installed = false) }
+        // Only when asked: otherwise the missing cells are to be fetched.
+        assertNull(CrossArea.local(areas, local, northOut))
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut, around = true)).parts.map { it.leg.area })
+    }
+
+    @Test
+    fun anAreaWithAStopIsLeftOutWhenAnotherHoldsIt() {
+        // Bolzano is in Italy and in the Alps: the one without the cells is left out, whichever comes first.
+        val ride = listOf(LatLon(46.50, 11.35), LatLon(49.89, 10.89))
+        for (empty in listOf("it", "alps")) {
+            assertTrue(byId.getValue(empty).covers(ride[0]))
+            val local = listOf("it", "austria-hungary", "alps", "germany-south").map { onPhone(it, installed = it != empty) }
+            val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg.area }
+            assertTrue(empty !in legs, "$legs")
+        }
+    }
+
+    @Test
+    fun manyStopsLeaveWorkForTheLastOnes() {
+        // Twenty crossings, no two alike: the search for shorter ways must not use up what the others need.
+        val ends = listOf(bari, LatLon(52.52, 13.40), madrid, LatLon(52.23, 21.01), paris, LatLon(47.5, 19.04), lisbon, tromso)
+        val stops = (0..20).map { ends[it % ends.size].let { p -> LatLon(p.lat + it * 0.01, p.lon + it * 0.01) } }
+        val start = System.nanoTime()
+        val legs = assertNotNull(CrossArea.split(areas, stops), "no way across")
+        assertEquals(stops.lastIndex, legs.last().last)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 20_000)
     }
 }

@@ -302,9 +302,9 @@ class RouteService(context: Context) {
      * area whose outline holds every stop (see [RoutingAreas.local]); otherwise any area whose
      * cells cover them. A ride across areas uses each area's cells for its own legs
      * ([CrossArea.local]): when re-routing on the move the first leg is the area of the current
-     * position. Then the whole regions from before #45.
+     * position. Then the whole regions from before #45. [around]: when an area on the way misses cells, a longer way round it too (#1024), last.
      */
-    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): RoutingData? {
+    fun localData(points: List<LatLon>, strict: Boolean = true, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), around: Boolean = false): RoutingData? {
         val areas = areas()
         val local = localAreas(compatibleOnly = true)
         // Without counting the fuel stops along the road first (#1023), then as plain stops: data fetched for them before is good too.
@@ -316,8 +316,10 @@ class RouteService(context: Context) {
         if (!strict) for (along in ways) {
             RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
         }
-        return RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
-            ?.let { RoutingData.Region(it) }
+        RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
+            ?.let { return RoutingData.Region(it) }
+        if (around) for (along in ways) CrossArea.local(areas, local, points, deferDetails, along, onRoad, around = true)?.let { return it }
+        return null
     }
 
     /**
@@ -325,7 +327,7 @@ class RouteService(context: Context) {
      * has published cells (then whole regions are used, as before #45). Without network but with
      * data on the phone that covers the stops: an empty list, so that data is used.
      */
-    fun publishedAreas(points: List<LatLon>, fuel: Set<Int> = emptySet()): List<PublishedArea>? {
+    fun publishedAreas(points: List<LatLon>, fuel: Set<Int> = emptySet(), around: Boolean = false): List<PublishedArea>? {
         val areas = refreshAreas()
         val found = LinkedHashMap<String, PublishedArea>()
         val tried = HashSet<String>()
@@ -346,7 +348,7 @@ class RouteService(context: Context) {
                     is CellsRead.Failed -> {
                         // An area in between is skipped (the way may go round it); one that holds a stop is needed.
                         if (points.any(area::covers)) {
-                            if (localData(points, strict = false, fuel = fuel) != null) return emptyList()
+                            if (localData(points, strict = false, fuel = fuel, around = around) != null) return emptyList()
                             throw RouteException(RouteError.NETWORK, read.error.javaClass.simpleName)
                         }
                         unavailable += area.id

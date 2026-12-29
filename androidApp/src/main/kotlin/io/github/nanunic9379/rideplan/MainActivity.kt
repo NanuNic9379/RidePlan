@@ -1787,7 +1787,7 @@ class MainActivity : ComponentActivity() {
                     var missing: MissingCoverage? = null
                     val download: DataDownload? = withContext(Dispatchers.IO) {
                         // Areas of road data (#14): the one covering the ride, see RoutingAreas.
-                        val published = router.publishedAreas(points, fuel)
+                        val published = router.publishedAreas(points, fuel, around = true)
                         outside = outsideStops(ride.stops, published.orEmpty())
                         val plan = if (published != null) router.plan(published, points, store.data.settings.routeFirst, fuel)
                         else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
@@ -1800,7 +1800,7 @@ class MainActivity : ComponentActivity() {
                         // Stops with no area's data, or areas that do not meet: say which (#14, #270).
                         download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
-                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel) }
+                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = true) }
                             ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
@@ -2095,10 +2095,16 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
-            val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = DataPoints.fuelIn(all)) ?: return@withContext null
+            val fuel = DataPoints.fuelIn(all)
+            fun local(around: Boolean) = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = around)
+            val direct = local(around = false)
+            val data = direct ?: local(around = true) ?: return@withContext null
             val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
+            // Better to follow the planned road than a way round other areas, longer than the whole ride (#1024).
+            val most = if (direct != null) Double.MAX_VALUE else (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
+                ?.takeIf { (it.route?.km ?: 0.0) <= most }
         }
 
     /**
@@ -2128,6 +2134,8 @@ class MainActivity : ComponentActivity() {
 
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
+/** A new road from off the route that goes round an area with no data may be this much longer than the whole planned one. */
+private const val MAX_LONGER_KM = 50.0
 /** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
 private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
