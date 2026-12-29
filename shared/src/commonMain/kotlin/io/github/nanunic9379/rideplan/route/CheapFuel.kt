@@ -14,6 +14,8 @@ data class CheapFuelPricing(
     /** The day of the ride: ages are counted to it. */
     val today: String,
     val suggestion: FuelSuggestion?,
+    /** Every station of the road, with or without a price: the Ride plan needs them where no price is known (#1047). */
+    val road: List<StationOnRide> = emptyList(),
 ) {
     /** Who to credit for the prices on this route (MIMIT, French open data). */
     val sources: String get() = StationPrices.sourceNames(priced.map { it.price.country }.toSet().ifEmpty { setOf("IT") })
@@ -55,7 +57,7 @@ object CheapFuel {
         val suggestion = if (safe != null && kmPerLitre != null && kmPerLitre > 0) {
             FuelPlanner.suggest(priced, totalKm, 0.0, safe, safe, kmPerLitre)
         } else null
-        return CheapFuelPricing(priced, prices.extracted, today, suggestion)
+        return CheapFuelPricing(priced, prices.extracted, today, suggestion, onRide.filter { it.offKm <= FuelAlong.NEAR_KM })
     }
 
     /**

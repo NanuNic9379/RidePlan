@@ -103,6 +103,7 @@
     <string name="route_missing_country">%1$s ist noch nicht abgedeckt: RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
     <string name="route_missing_countries">Noch nicht abgedeckt: %1$s. RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
     <string name="route_missing_between">Alle Stopps haben Straßendaten, aber der Weg dazwischen führt durch %1$s, noch nicht abgedeckt: Die Tour bleibt als gerade Linie gezeichnet.</string>
+    <string name="route_no_way_between">Alle Stopps haben Straßendaten, aber RidePlan findet keine Straße oder Fähre dazwischen. Die Tour bleibt als gerade Linie gezeichnet. Plane für jede Seite eine eigene Tour.</string>
     <string name="route_outside_stop_n">Stopp %1$d</string>
     <string name="route_areas_title">Diese Fahrt braucht %1$d Gebiete mit Straßendaten:</string>
     <string name="route_areas_total">Gesamt</string>

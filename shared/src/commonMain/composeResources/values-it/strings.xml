@@ -103,6 +103,7 @@
     <string name="route_missing_country">%1$s: zona non ancora coperta. RidePlan non ha dati stradali lì, quindi il giro resta disegnato in linea retta.</string>
     <string name="route_missing_countries">Zone non ancora coperte: %1$s. RidePlan non ha dati stradali lì, quindi il giro resta disegnato in linea retta.</string>
     <string name="route_missing_between">Tutte le tappe hanno i dati stradali, ma la strada tra loro attraversa %1$s, zona non ancora coperta: il giro resta disegnato in linea retta.</string>
+    <string name="route_no_way_between">Tutte le tappe hanno i dati stradali, ma RidePlan non trova strade o traghetti che le uniscano. Il giro resta disegnato in linea retta. Crea un giro per ogni sponda.</string>
     <string name="route_outside_stop_n">tappa %1$d</string>
     <string name="route_areas_title">Questo giro richiede %1$d aree di dati stradali:</string>
     <string name="route_areas_total">Totale</string>

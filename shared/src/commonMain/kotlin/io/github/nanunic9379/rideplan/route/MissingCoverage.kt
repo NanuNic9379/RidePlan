@@ -10,14 +10,16 @@ import kotlin.math.max
  * "Turkey is not covered yet" instead of a generic "no data for this area".
  * [countries]: ISO codes (see [Countries.named]) in the order the ride meets them.
  * [between]: every stop has road data, but no area joins them and the way from one to the next
- * crosses [countries] (origin and destination covered, the land in between not).
+ * crosses [countries] (origin and destination covered, the land in between not). With no country
+ * then, no data is missing: no road or ferry joins the stops, as across an ocean (#1048).
  */
 data class MissingCoverage(val countries: List<String>, val between: Boolean) {
-    enum class Kind { ONE_COUNTRY, COUNTRIES, BETWEEN }
+    enum class Kind { ONE_COUNTRY, COUNTRIES, BETWEEN, NO_WAY }
 
-    /** Which sentence tells it: one country, several, or the land between covered stops. */
+    /** Which sentence tells it: one country, several, the land between covered stops, or no way between them. */
     val kind: Kind
         get() = when {
+            between && countries.isEmpty() -> Kind.NO_WAY
             between -> Kind.BETWEEN
             countries.size == 1 -> Kind.ONE_COUNTRY
             else -> Kind.COUNTRIES
@@ -30,7 +32,7 @@ data class MissingCoverage(val countries: List<String>, val between: Boolean) {
         /**
          * What is missing for [points] given every published area [areas] (the index, not only the
          * areas near the ride: a ride in Turkey has none near it). Null when nothing can be named:
-         * every stop and the land between them covered, a stop at sea or in a country with no
+         * areas that join, a stop at sea or land in between in a country with no
          * outline (then the stops themselves are named), or no area known at all.
          */
         fun of(areas: List<RoutingArea>, points: List<LatLon>): MissingCoverage? {
@@ -51,10 +53,12 @@ data class MissingCoverage(val countries: List<String>, val between: Boolean) {
                 for (k in 1 until parts) {
                     val t = k.toDouble() / parts
                     val p = LatLon(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
-                    if (!covered(p)) Countries.named(p)?.let(codes::add)
+                    if (covered(p)) continue
+                    // Land with no data and no name to give: not "there is no way".
+                    codes += Countries.named(p) ?: if (Countries.onLand(p)) return null else continue
                 }
             }
-            return if (codes.isEmpty()) null else MissingCoverage(codes.toList(), between = true)
+            return MissingCoverage(codes.toList(), between = true)
         }
     }
 }

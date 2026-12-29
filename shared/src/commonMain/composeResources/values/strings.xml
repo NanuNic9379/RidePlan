@@ -104,6 +104,7 @@
     <string name="route_missing_country">%1$s is not covered yet: RidePlan has no road data there, so the ride stays drawn with straight lines.</string>
     <string name="route_missing_countries">Not covered yet: %1$s. RidePlan has no road data there, so the ride stays drawn with straight lines.</string>
     <string name="route_missing_between">Every stop has road data, but the way between them crosses %1$s, which is not covered yet: the ride stays drawn with straight lines.</string>
+    <string name="route_no_way_between">Every stop has road data, but RidePlan finds no road or ferry that joins them. The ride stays drawn with straight lines. Plan one ride for each side.</string>
     <string name="route_outside_stop_n">stop %1$d</string>
     <string name="route_areas_title">This ride needs %1$d areas of road data:</string>
     <string name="route_areas_total">Total</string>

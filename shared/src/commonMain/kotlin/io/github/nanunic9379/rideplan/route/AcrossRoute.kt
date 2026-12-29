@@ -24,6 +24,10 @@ object AcrossRoute {
     /** Legs routed in all, retries included: a ride must not search for ever. */
     const val MAX_ROUTINGS = 40
 
+    /** How many times a ride that can not be routed is tried with another junction, and how many of these for one leg that fails. */
+    const val MAX_OTHERS = 16
+    private const val MAX_OTHERS_PER_LEG = 8
+
     private const val FERRY_ENTER = 28
     private const val FERRY_EXIT = 29
 
@@ -107,6 +111,11 @@ object AcrossRoute {
      * A ride that can be routed with the junctions as [CrossArea.split] chose them is never failed
      * by the search: when it finds nothing better, it goes back to the best junction it saw, and in
      * the end to the first one. The number of legs routed in all stays within [MAX_ROUTINGS].
+     *
+     * A ride that can not be routed with the first ones either gets others, up to [others] times (#1049): in the
+     * wilderness the place can be on a forest road that joins the rest only beyond the edge of the area. One change of area
+     * is moved at a time, at the far end of the leg that fails and at its start in turn; a new place is kept only when the
+     * ride then gets further. The legs routed for all of them together stay within [MAX_ROUTINGS] more.
      */
     fun route(
         legs: List<AreaLeg>,
@@ -114,6 +123,77 @@ object AcrossRoute {
         hints: Map<LatLon, LatLon> = emptyMap(),
         finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result = { _, _, part -> part },
         settled: Map<Int, LatLon> = emptyMap(),
+        others: Int = MAX_OTHERS,
+        routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
+    ): Routed {
+        val byId = areas.associateBy { it.id }
+        // The ride as far as it is known to get, the leg it stops at, and what is being tried.
+        var base = legs
+        var baseKept = settled
+        var stuck = -1
+        var ways = legs
+        var kept = settled
+        val places = arrayOfNulls<ArrayDeque<LatLon>>(legs.size)
+        var first: RouteException? = null
+        var left = others
+        var here = 0
+        // The legs asked for while other places are tried: the same one again costs nothing.
+        val asked = HashSet<Triple<Int, LatLon?, LatLon?>>()
+        var spent = false
+
+        /** Another place for the change after leg [k]: a main road across the border first. */
+        fun other(k: Int): LatLon? {
+            val from = legs.getOrNull(k)?.after ?: return null
+            val a = byId[legs[k].area] ?: return null
+            val b = byId[legs[k + 1].area] ?: return null
+            val queue = places[k] ?: ArrayDeque(
+                BorderGates.near(a, b, from).take(MAX_OTHERS / 4) + CrossArea.alternatives(a, b, from, listOf(from), MAX_OTHERS / 2),
+            ).also { places[k] = it }
+            return queue.removeFirstOrNull()
+        }
+        while (true) {
+            var at = -1
+            try {
+                val found = routeOnce(ways, areas, hints, finish, kept) { k, leg ->
+                    first?.let { if (spent || asked.add(Triple(k, leg.before, leg.after)) && asked.size > MAX_ROUTINGS) { spent = true; throw it } }
+                    try { routeLeg(k, leg) } catch (e: RouteException) { at = k; throw e }
+                }
+                if (first == null) return found
+                // The places by the ones the caller asked with.
+                val moved = legs.indices.mapNotNull { k ->
+                    val was = legs[k].after
+                    val used = found.legs[k].after
+                    if (was != null && used != null && was != used) was to used else null
+                }.toMap()
+                return Routed(found.parts, found.legs, moved, found.complete)
+            } catch (e: RouteException) {
+                val failure = first ?: e
+                first = failure
+                if (e.error != RouteError.NO_ROUTE || at < 0 || spent) throw failure
+                if (at > stuck) {
+                    // It gets further than before: the places tried last are good.
+                    base = ways
+                    baseKept = kept
+                    stuck = at
+                    here = 0
+                }
+                if (left-- <= 0 || here >= MAX_OTHERS_PER_LEG) throw failure
+                // The far end of the leg that fails first, then the end it starts from, in turn.
+                val ends = if (here % 2 == 0) listOf(stuck, stuck - 1) else listOf(stuck - 1, stuck)
+                here++
+                val (k, next) = ends.firstNotNullOfOrNull { k -> other(k)?.let { k to it } } ?: throw failure
+                ways = base.mapIndexed { i, l -> if (i == k) l.copy(after = next) else if (i == k + 1) l.copy(before = next) else l }
+                kept = baseKept - k
+            }
+        }
+    }
+
+    private fun routeOnce(
+        legs: List<AreaLeg>,
+        areas: List<RoutingArea>,
+        hints: Map<LatLon, LatLon>,
+        finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result,
+        settled: Map<Int, LatLon>,
         routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
     ): Routed {
         val byId = areas.associateBy { it.id }
@@ -255,7 +335,7 @@ object AcrossRoute {
                 val e = failure!!
                 val afterMoved = after[i] != legs[i].after
                 val startMoved = start[i] != legs[i].before
-                // A ride that does not route with its first junctions fails as it always did.
+                // A ride that does not route with its first junctions fails here, and [route] looks for others.
                 if ((!afterMoved && !startMoved) || routings > 2 * MAX_ROUTINGS) throw e
                 val blameAfter = when {
                     !startMoved -> true

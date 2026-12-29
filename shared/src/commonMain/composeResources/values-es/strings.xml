@@ -103,6 +103,7 @@
     <string name="route_missing_country">%1$s: zona aún sin cobertura. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
     <string name="route_missing_countries">Zonas aún sin cobertura: %1$s. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
     <string name="route_missing_between">Todas las paradas tienen datos de carreteras, pero el camino entre ellas cruza %1$s, zona aún sin cobertura: la ruta sigue dibujada en línea recta.</string>
+    <string name="route_no_way_between">Todas las paradas tienen datos de carreteras, pero RidePlan no encuentra ninguna carretera ni ferri que las una. La ruta sigue dibujada en línea recta. Crea una ruta para cada lado.</string>
     <string name="route_outside_stop_n">parada %1$d</string>
     <string name="route_areas_title">Este recorrido necesita %1$d zonas de datos de carreteras:</string>
     <string name="route_areas_total">Total</string>

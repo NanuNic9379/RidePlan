@@ -198,8 +198,11 @@ object RidePlanAdvisor {
     /**
      * The stations the plan chooses from (#1008): the [priced] ones, and every other station of the [road] with no price
      * said, as prices are known only in some countries. With both in a window the priced ones win.
+     * [road] null: the stations of the road are not known yet, and none is given: from the priced ones alone the plan
+     * would say that a country without prices has no station (#1047).
      */
-    fun stations(priced: List<PricedStation>, road: List<StationOnRide>): List<PricedStation> {
+    fun stations(priced: List<PricedStation>, road: List<StationOnRide>?): List<PricedStation> {
+        if (road == null) return emptyList()
         // A price too old to use still says that there is a station.
         val usable = FuelPlanner.candidates(priced)
         val byPoint = usable.groupBy { it.station.station.point }
