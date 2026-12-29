@@ -6,7 +6,7 @@ package io.github.nanunic9379.rideplan.profile
  */
 data class ManualSource(
     val title: String,
-    /** Year and month printed on the manual, "2012-07". */
+    /** Year and month printed on the manual, "2012-07"; only the year when there is no month. */
     val edition: String,
     val page: Int,
     /** The page of the manufacturer with the manual; null when there is none to link. */
@@ -39,11 +39,18 @@ data class BikeModel(
     val reserveLitres: Double? = null,
     val limits: ModelLimits? = null,
 ) {
-    val engine: Engine get() = if (cc <= 150) Engine.UP_TO_150 else Engine.OVER_150
+    val engine: Engine get() = when {
+        cooling == Cooling.ELECTRIC -> Engine.ELECTRIC
+        cc <= 150 -> Engine.UP_TO_150
+        else -> Engine.OVER_150
+    }
+
+    /** A 50 cc: the restricted zones have rules of their own for it (#287). */
+    val moped: Boolean get() = cc in 1..50
 }
 
 /** The makes, models and years to choose from when a bike is added (#1043). */
-class BikeCatalog(private val models: List<BikeModel>) {
+class BikeCatalog(private val models: List<BikeModel>, /** Grows with every change of the file. */ val revision: Int = 0) {
     val makes: List<String> = models.map { it.make }.distinct().sortedBy { it.lowercase() }
 
     /** The names of the models of [make], each once, however many entries its years have. */
@@ -57,10 +64,6 @@ class BikeCatalog(private val models: List<BikeModel>) {
         models.firstOrNull { it.make == make && it.name == name && year in it.years }
 
     fun hasLimits(make: String, name: String): Boolean = models.any { it.make == make && it.name == name && it.limits != null }
-
-    companion object {
-        val BUILT_IN = BikeCatalog(BIKE_MODELS)
-    }
 }
 
 /** What the rider says of the last service when a bike is added. */

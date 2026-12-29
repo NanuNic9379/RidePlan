@@ -107,6 +107,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1575_stop_or_through
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_1752_service
 import io.github.nanunic9379.rideplan.resources.whats_new_1771_add_bike
+import io.github.nanunic9379.rideplan.resources.whats_new_1776_bike_models
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -664,6 +665,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1771,
             listOf(Highlight(AppIcons.Add, Res.string.whats_new_1771_add_bike)),
+        ),
+        // The models come from a data file that grows on its own (#1043).
+        WhatsNewRelease(
+            1776,
+            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_1776_bike_models)),
         ),
     )
 

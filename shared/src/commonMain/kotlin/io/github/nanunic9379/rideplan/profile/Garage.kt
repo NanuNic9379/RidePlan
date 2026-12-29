@@ -504,6 +504,8 @@ data class AppSettings(
      * Off: the values built into the app. A price typed by the rider always wins.
      */
     val autoPrices: Boolean = true,
+    /** Download newer bike models (#1043) when a bike is added, a plain GET of a public file. Off: the ones in the app. */
+    val autoBikeModels: Boolean = true,
     /**
      * The cheapest fuel stops along a ride (#743): prices of the stations on the route, a stop
      * suggested only when it saves at least 1 EUR with a detour of 3 km or less, and chips on the

@@ -297,7 +297,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 * **Terms**: <https://www.google.com/intl/en/help/terms_maps/>. No credit is required for
   following a link the rider provides.
 
-## Bike models and maintenance limits (`BikeModels.kt`, #1043)
+## Bike models and maintenance limits (`bike-models.json`, #1043)
 
 Collected by this project, from the manuals of the manufacturers. No collection made by others is
 used, not even as a starting point.
@@ -309,9 +309,19 @@ used, not even as a starting point.
 - Distances stay as the manual gives them. A manual for another market can have other intervals.
 - What the manual does not say stays out, and the app calls its own values "suggested".
 - A model with no manual is left out: the rider adds it by hand.
+- A site that refuses programs, asks for an account or a licence is not read by a program.
+- The file is `shared/src/commonMain/composeResources/files/bike-models.json`, one model a line. It ships with the app,
+  and the app downloads the one of the `main` branch (at most once a week, when a bike is added): a merged change
+  reaches every rider without a release. Keep its path and `version`, and raise `revision` with every change, or the app keeps
+  the older one. `BikeModelsFile` leaves out a model with an impossible figure, `BikeModelsDataTest` fails on it.
+- The manuals themselves are never stored in the repository: they belong to the manufacturers.
 
 | Models | Manual | Read on | Official link |
 |---|---|---|---|
+| BMW Motorrad, 2018-2027 | rider's manuals, maintenance schedule read by eye | 2026-12-29 | https://manuals.bmw-motorrad.com/ |
+| KTM road models, 2010-2027 | owner's manuals, service schedule | 2026-12-29 | https://www.ktm.com/en-int/service/manuals.html |
+| Voge, current models | Italian manuals and maintenance tables, read by eye | 2026-12-29 | https://vogeitaly.it/ |
+| Yamaha motorcycles and scooters, 2010-2026 | owner's manuals, periodic maintenance charts | 2026-12-29 | https://www.yamaha-motor.eu/gb/en/service-support/owner-manuals/library/ |
 | Moto Guzzi V7 Racer, V7 Special, V7 Stone (2012) | workshop manual, 2012-07, p. 42 | 2026-12-29 | none yet: read on a site that is not the manufacturer's |
 
 ## Not used

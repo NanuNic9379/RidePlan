@@ -4072,6 +4072,10 @@
     </plurals>
     <string name="whats_new_1752_service">Choisissez les travaux de votre révision et changez chaque limite avec moins et plus. La page de la moto est plus courte, avec une ligne par partie.</string>
     <string name="whats_new_1771_add_bike">Ajoutez une moto en trois étapes : marque, modèle et année, distance parcourue, puis ses limites. Si elle n’est pas dans la liste, quelques questions simples suffisent.</string>
+    <string name="whats_new_1776_bike_models">La liste des motos s'est agrandie : Yamaha, KTM, BMW, Benelli et Voge, avec les limites de chaque manuel. Elle continue de grandir sans nouvelle version de l'app.</string>
+    <string name="bike_models_switch">Mettre à jour les modèles de moto</string>
+    <string name="bike_models_help">Quand vous ajoutez une moto, au plus une fois par semaine, l'app télécharge la liste publique des modèles avec les limites de leurs manuels. Rien n'est envoyé sur vous ni sur vos motos. Avec les données routières en Wi-Fi seulement, elle attend le Wi-Fi. Désactivé : la liste fournie avec l'app est utilisée.</string>
+    <string name="settings_syn_bike_models">moto, modèle, marque, manuel, limites, mise à jour</string>
     <string name="maint_job_gearbox">Boîte de vitesses</string>
     <string name="add_title">Ajouter une moto</string>
     <string name="add_step">Étape %1$d sur 3</string>
@@ -4091,7 +4095,6 @@
     <string name="add_has_limits">Limites du manuel</string>
     <string name="add_suggested">Valeurs suggérées</string>
     <string name="add_filled">Rempli pour toi</string>
-    <string name="add_correct">Corriger</string>
     <string name="add_call">Comment tu l'appelles</string>
     <string name="add_next">Suivant</string>
     <string name="add_km">Quelle distance a-t-elle parcourue ?</string>
