@@ -1095,16 +1095,13 @@ class RouteService(context: Context) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
             // uses cheap trial routings (the shape and the ferries); the legs are then finished.
-            val split = data.parts.map { it.leg }
-            val legs = CrossArea.passingThrough(split, ride.stops)
-            // The points the rider chose to pass through stay where they are.
-            val chosen = legs.indices.filter { split[it].after == null }.mapNotNull { k -> legs[k].after?.let { k to it } }.toMap()
+            val legs = data.parts.map { it.leg }
             val hints = junctionHints.toMap()
             // With other local roads on the phone another place may be better: the packs count, not only the build.
             val ids = data.parts.map { part -> part.data.dataId + (part.data as? RoutingData.Cells)?.let { files(it.area).installedPacks().sorted() } }
             // What the roads avoid counts, not only the preferences, and the closures of the day: they can change where to pass.
             val asked = "$options ${ride.avoid.map { it.area }} ${ride.date.takeIf { options.byRideDate }}"
-            val settled = junctions.settled(legs, ride.stops, ids, asked) + chosen
+            val settled = junctions.settled(legs, ride.stops, ids, asked)
             val firstChoice = legs.mapIndexed { k, l -> l.after?.let { settled[k] ?: hints[it] ?: it } }
             val open = data.parts.map { engineFor(it.data) }
             fun inArea(leg: AreaLeg) = ride.copy(stops = leg.stops(ride.stops))
@@ -1141,7 +1138,7 @@ class RouteService(context: Context) {
                     if (instructions) walked(road, part, open[index], options, priority, cancelled) else road.copy(maneuvers = emptyList())
                 }
             }
-            return CrossArea.join(legs.indices.map { done[it] }, across.legs)
+            return CrossArea.join(legs.indices.map { done[it] }, across.legs, ride.stops)
         }
         return inOneArea(ride, data, engineFor(data), options, instructions, startHeading, alternatives, priority, cancelled, trial, soFar)
     }
