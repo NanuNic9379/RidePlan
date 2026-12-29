@@ -234,7 +234,7 @@ object CrossArea {
             if (without == null) return search(areas, a, b, points[e], points[e + 1], budget)
             val left = areas.filter { !out(it, e) }
             val key = listOf(a.id, b.id, points[e], points[e + 1], left.map { it.id })
-            return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget).also { if (!it.gaveUp) without.found[key] = it }
+            return without.found[key] ?: search(left, a, b, points[e], points[e + 1], budget).also { if (!it.gaveUp && !it.hurried) without.found[key] = it }
         }
 
         /** The last stop of the run that [area] holds from [start] on. */
@@ -327,8 +327,9 @@ object CrossArea {
     /** Junction searches left: shared by every [through] of one split. */
     internal class Budget(var left: Int)
 
-    /** The way found by [search]: [steps] null when there is none; [gaveUp]: the search ran out of work, so that proves nothing. */
-    internal class Way(val steps: List<Pair<RoutingArea, LatLon>>?, val gaveUp: Boolean)
+    /** The way found by [search]: [steps] null when there is none; [gaveUp]: the search ran out of work, so that proves nothing.
+     * [hurried]: the work left was for the other stops, so there may be a shorter way. */
+    internal class Way(val steps: List<Pair<RoutingArea, LatLon>>?, val gaveUp: Boolean, val hurried: Boolean = false)
 
     /**
      * How the ride goes from area [a] (which holds [from]) to area [b] (which holds [to]) when the
@@ -376,6 +377,8 @@ object CrossArea {
         // A way was left out for its length or for want of work: "none" does not mean that there is none.
         var cut = false
 
+        var hurried = false
+
         // The searches done when the first way across was found.
         var foundAt = -1
 
@@ -391,6 +394,7 @@ object CrossArea {
             if (foundAt >= 0 && (searches - foundAt >= SHORTER_SEARCHES || budget.left <= SPLIT_RESERVE)) {
                 // There is a way already: the work left is for the other stops.
                 cut = true
+                if (searches - foundAt < SHORTER_SEARCHES) hurried = true
                 return emptyList()
             }
             if (searches >= MAX_SEARCHES || budget.left <= 0) {
@@ -462,7 +466,7 @@ object CrossArea {
         }
         // The fewest areas in between first: every one is a leg routed, and a junction on the way. Among as many, the shortest way.
         for (between in 0..MAX_BETWEEN) {
-            go(a, from, setOf(a.id), between, Double.MAX_VALUE)?.let { return Way(it.steps, false) }
+            go(a, from, setOf(a.id), between, Double.MAX_VALUE)?.let { return Way(it.steps, false, hurried) }
             if (gaveUp) break
         }
         return Way(null, gaveUp)
@@ -893,10 +897,13 @@ object CrossArea {
             return by
         }
 
+        // The ways already found serve both searches below: most stretches are the same.
+        val found = HashMap<List<Any>, Way>()
+
         /** The ways across, each time without the area that [leaveOut] says, until one has all its cells. */
         fun search(leaveOut: (missing: List<AreaLeg>, without: Without) -> Set<Pair<String, Int>>): RoutingData.Across? {
             var legs = split(withData, points, fuel) ?: return null
-            var without = Without(emptySet())
+            var without = Without(emptySet(), found)
             while (true) {
                 val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }
                 if (missing.isEmpty()) {

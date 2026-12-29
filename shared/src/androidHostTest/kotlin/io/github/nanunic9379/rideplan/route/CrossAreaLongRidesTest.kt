@@ -289,6 +289,20 @@ class CrossAreaLongRidesTest {
         assertNull(CrossArea.local(areas, local, listOf(vienna, udine, bamberg), around = true))
     }
 
+    @Test
+    fun aLongRideNoDataCoversAnswersFastToo() {
+        // Every area holds some cells and misses others: the search leaves out one after the other and finds nothing.
+        val random = kotlin.random.Random(7)
+        val ends = listOf(bari, LatLon(52.52, 13.40), udine, bamberg, LatLon(47.5, 19.04), paris, madrid)
+        val ride = (0..14).map { ends[it % ends.size].let { p -> LatLon(p.lat + it * 0.01, p.lon + it * 0.01) } }
+        val local = areas.map { a -> onPhone(a.id, installed = random.nextInt(3) > 0) }
+        val start = System.nanoTime()
+        val found = CrossArea.local(areas, local, ride, around = true)
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("not covered: ${found == null}, $ms ms")
+        assertTrue(ms < 10_000, "$ms ms")
+    }
+
     /** An area on the phone with a few packs, none of use. */
     private fun useless(id: String) = onPhone(id, installed = false)
 
@@ -337,6 +351,7 @@ class CrossAreaLongRidesTest {
         val ids = listOf("it", "alps", "switzerland", "austria-hungary", "germany-south", "france-south")
         var before = 0
         var now = 0
+        var slowest = 0L
         repeat(500) {
             val local = ids.map { id ->
                 val (w, s, e, n) = byId.getValue(id).bbox
@@ -347,7 +362,9 @@ class CrossAreaLongRidesTest {
                 LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), packs.map { it.id }.toSet() - gone)
             }
             val ride = List(random.nextInt(2, 7)) { LatLon(random.nextDouble(44.0, 50.0), random.nextDouble(6.0, 14.0)) }
+            val start = System.nanoTime()
             val found = CrossArea.local(areas, local, ride, around = true)
+            if (it > 20) slowest = maxOf(slowest, (System.nanoTime() - start) / 1_000_000)
             if (found != null) {
                 now++
                 assertInOrder(ride, found.parts.map { it.leg })
@@ -358,7 +375,7 @@ class CrossAreaLongRidesTest {
                 assertNotNull(found, "$ride")
             }
         }
-        println("covered: $before before, $now now")
+        println("covered: $before before, $now now, slowest $slowest ms")
         assertTrue(before > 10 && now > before, "$before before, $now now")
     }
 
