@@ -331,7 +331,7 @@ class RouteService(context: Context) {
      * has published cells (then whole regions are used, as before #45). Without network but with
      * data on the phone that covers the stops: an empty list, so that data is used.
      */
-    fun publishedAreas(points: List<LatLon>, fuel: Set<Int> = emptySet()): List<PublishedArea>? {
+    fun publishedAreas(points: List<LatLon>, fuel: Set<Int> = emptySet(), around: Boolean = false): List<PublishedArea>? {
         val areas = refreshAreas()
         val found = LinkedHashMap<String, PublishedArea>()
         val tried = HashSet<String>()
@@ -352,7 +352,7 @@ class RouteService(context: Context) {
                     is CellsRead.Failed -> {
                         // An area in between is skipped (the way may go round it); one that holds a stop is needed.
                         if (points.any(area::covers)) {
-                            if (localData(points, strict = false, fuel = fuel, around = true) != null) return emptyList()
+                            if (localData(points, strict = false, fuel = fuel, around = around) != null) return emptyList()
                             throw RouteException(RouteError.NETWORK, read.error.javaClass.simpleName)
                         }
                         unavailable += area.id
@@ -452,12 +452,9 @@ class RouteService(context: Context) {
     fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) =
         areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
 
-    private fun downloadLocked(asked: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
-        val area = files(asked.area)
-        // Another download may have brought some of the packs while this one waited for the area (#1024).
-        val same = !asked.wipe && area.cells().let { it != null && it.build == asked.cells.build && it.format == asked.cells.format }
-        val plan = if (same) area.installedPacks().let { have -> asked.copy(packs = asked.packs.filter { it.id !in have }) } else asked
+    private fun downloadLocked(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
         checkRoom(plan.tileBytes)
+        val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
         val base = releaseUrl(plan.release)
         val staging = File(area.root, "staging")
