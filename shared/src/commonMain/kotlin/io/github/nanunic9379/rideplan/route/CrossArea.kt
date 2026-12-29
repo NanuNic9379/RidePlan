@@ -121,11 +121,10 @@ object CrossArea {
 
     /**
      * Areas left out ([stretches]: the id of each with the position of the stop where the stretch starts), and what the
-     * splits of one ride share: the work left for all of them, and the ways found, as most stretches do not change.
+     * splits of one ride share: the ways found, as most stretches do not change from one to the next.
      */
     private data class Without(
         val stretches: Set<Pair<String, Int>>,
-        val budget: Budget = Budget(MAX_SPLIT_SEARCHES),
         val found: HashMap<List<Any>, Way> = HashMap(),
     )
 
@@ -225,7 +224,7 @@ object CrossArea {
         val held = points.map { p -> areas.filter { it.covers(p) } }
         if (held.any { it.isEmpty() }) return null to false
         // All the junction searches of this ride, whatever the pair of stops: a long ride with many stops must not search for ever.
-        val budget = without?.budget ?: Budget(MAX_SPLIT_SEARCHES)
+        val budget = Budget(MAX_SPLIT_SEARCHES)
         var gaveUp = false
 
         /** [area] is not to be used from the stop [i] to the next one. */
@@ -507,15 +506,16 @@ object CrossArea {
     }
 
     /** [sign]: the id and build of each area, as for [Split]: no outline is kept. */
-    private class Neighbours(val sign: List<Pair<String, String>>, val of: Map<String, List<String>>)
+    private class Neighbours(val sign: Set<Pair<String, String>>, val of: Map<String, List<String>>)
 
     /** Replaced as a whole, never changed (like [recent]): the neighbours of the last list of areas asked about. */
     private var neighbours: Neighbours? = null
 
     /** Which areas of the list share ground with which, worked out once per list of areas. */
     private fun neighbours(areas: List<RoutingArea>): Neighbours {
-        val sign = areas.map { it.id to it.release }
-        return neighbours?.takeIf { it.sign == sign } ?: run {
+        val sign = areas.mapTo(LinkedHashSet()) { it.id to it.release }
+        // The ones of a longer list do for a part of it (#1027): who asks looks only at its own areas.
+        return neighbours?.takeIf { it.sign.containsAll(sign) } ?: run {
             val of = HashMap<String, MutableList<String>>()
             for (i in areas.indices) for (k in i + 1 until areas.size) {
                 if (overlap(areas[i], areas[k])) {
@@ -556,9 +556,10 @@ object CrossArea {
         if (areas.none { it.id == a.id } || areas.none { it.id == b.id }) return true
         var layer = listOf(a.id)
         val seen = hashSetOf(a.id)
+        val ids = areas.mapTo(HashSet()) { it.id }
         repeat(MAX_BETWEEN + 1) {
             if (b.id in layer) return true
-            layer = layer.flatMap { n.of[it].orEmpty() }.filter { seen.add(it) }
+            layer = layer.flatMap { n.of[it].orEmpty() }.filter { it in ids && seen.add(it) }
         }
         return b.id in layer
     }
@@ -882,7 +883,7 @@ object CrossArea {
         fun covered(area: String, data: DataPoints) = byId.getValue(area).let { CellsDownload.coveredLocally(it.cells, it.installed, data, deferDetails, onRoad) }
         var legs = split(withData, points, fuel) ?: return null
         var without = Without(emptySet())
-        repeat(MAX_AROUND) {
+        while (true) {
             val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }
             if (missing.isEmpty()) {
                 if (legs.size == 1) return null
@@ -891,18 +892,16 @@ object CrossArea {
             if (!around) return null
             val more = missing.flatMap { leg ->
                 val stretches = stretches(leg, points, fuel)
-                // All of them when each one alone has its cells: together they need more (the junction of a fuel stop).
+                // All of them when each one alone has its cells: together they need more.
                 val bad = stretches.filter { (_, data) -> !covered(leg.area, data) }.ifEmpty { stretches }
                 bad.flatMap { (at, _) -> at.map { leg.area to it } }
             }
+            // Every way round leaves out at least one more area on a stretch, so this ends.
+            if (without.stretches.containsAll(more)) return null
             without = without.copy(stretches = without.stretches + more)
             legs = split(withData, points, fuel, without) ?: return null
         }
-        return null
     }
-
-    /** Ways round tried by one [local]: each one leaves out at least one more area on a stretch. */
-    private const val MAX_AROUND = 24
 
     /** The stretches [leg] is on, from a stop that is not in [fuel] to the next: the positions in [points] from its start to before its end, and its data in the area. */
     private fun stretches(leg: AreaLeg, points: List<LatLon>, fuel: Set<Int>): List<Pair<IntRange, DataPoints>> {
@@ -915,7 +914,9 @@ object CrossArea {
             val mine = listOfNotNull(before) + own.map(points::get) + listOfNotNull(after)
             if (mine.size < 2) return@mapNotNull null
             val shift = if (before != null) 1 else 0
-            (from until to) to DataPoints(mine, own.indices.filter { own[it] != from && own[it] != to }.map { it + shift }.filterTo(LinkedHashSet()) { it in 1 until mine.lastIndex })
+            // The way to the fuel stop where the ride changes area is part of the stretch the stop is on.
+            val links = leg.data?.links.orEmpty().filter { (stop, _) -> own.any { it != from && it != to && points[it] == stop } }
+            (from until to) to DataPoints(mine, own.indices.filter { own[it] != from && own[it] != to }.map { it + shift }.filterTo(LinkedHashSet()) { it in 1 until mine.lastIndex }, links)
         }
     }
 }

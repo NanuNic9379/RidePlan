@@ -315,15 +315,17 @@ class CrossAreaLongRidesTest {
 
     @Test
     fun manyStopsWithIncompleteAreasAnswerFast() {
-        // Every area but two of a long ride with many stops has nothing: the limit on the work is for the whole ride.
+        // Twenty crossings with areas in the middle that have nothing: each stretch still finds the way round.
         val ends = listOf(bari, LatLon(52.52, 13.40), udine, bamberg, LatLon(47.5, 19.04), paris)
         val ride = (0..20).map { ends[it % ends.size].let { p -> LatLon(p.lat + it * 0.01, p.lon + it * 0.01) } }
-        val empty = setOf("alps", "switzerland", "germany-east", "austria-hungary")
+        val empty = setOf("alps", "switzerland")
         val local = areas.map { onPhone(it.id, installed = it.id !in empty) }
         val start = System.nanoTime()
-        CrossArea.local(areas, local, ride, around = true)?.let { assertInOrder(ride, it.parts.map { p -> p.leg }) }
+        val legs = assertNotNull(CrossArea.local(areas, local, ride, around = true)).parts.map { it.leg }
         val ms = (System.nanoTime() - start) / 1_000_000
         println("many stops, incomplete areas: $ms ms")
+        assertInOrder(ride, legs)
+        assertTrue(legs.none { it.area in empty }, "$legs")
         assertTrue(ms < 20_000, "$ms ms")
     }
 
