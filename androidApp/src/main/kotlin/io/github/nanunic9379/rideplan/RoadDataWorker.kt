@@ -65,6 +65,8 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val holder = AutoData.savedHolder(rideId)
         try {
             val download = withContext(Dispatchers.IO) {
+                // After a restart of the phone this may run before the app is opened (#1031).
+                runCatching { router.removeDamaged() }
                 router.publishedAreas(points, fuel)?.let { router.plan(it, points, fuel = fuel) }
             }
             // No data for this ride, or a whole region (before grid cells): nothing to do in the background.
