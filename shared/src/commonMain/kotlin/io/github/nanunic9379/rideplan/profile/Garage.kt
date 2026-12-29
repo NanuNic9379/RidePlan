@@ -194,6 +194,11 @@ data class Bike(
     /** "Remind me after 500 km": a reminder stays quiet until the odometer reaches this km (#611). */
     val maintenanceSnoozedUntilKm: Map<String, Int> = emptyMap(),
     val maintenanceLog: List<MaintenanceRecord> = emptyList(),
+    /**
+     * The jobs of the service (#1043, see BikeService.kt). Null: the rider never chose them, and every reminder counts
+     * by itself as before; nothing moves into the service on its own, as that would change when a job is due.
+     */
+    val serviceJobs: List<ServiceJob>? = null,
     /** Number of cylinders; null when not known (and always for an electric bike). */
     val cylinders: Int? = null,
     val layout: EngineLayout = EngineLayout.UNKNOWN,

@@ -61,7 +61,8 @@ val Bike.followedRules: List<MaintenanceRule>
         val saved = maintenance.associateBy { it.task }
         val standard = defaultMaintenanceRules(finalDrive, cooling).map { saved[it.task] ?: it }
         val extra = maintenance.filter { r -> standard.none { it.task == r.task } && r.task.appliesTo(finalDrive, cooling) }
-        return (standard + extra).filter { it.task !in maintenanceStopped && (it.everyKm != null || it.everyMonths != null) }
+        val inService = serviceTasks
+        return (standard + extra).filter { it.task !in maintenanceStopped && it.task !in inService && (it.everyKm != null || it.everyMonths != null) }
     }
 
 /** The list of the bike, the most urgent first. */
@@ -113,7 +114,11 @@ fun Bike.withoutRule(task: MaintenanceTask): Bike =
  */
 fun Bike.markedDone(task: MaintenanceTask, id: String, now: Long): Bike {
     val (items, preset) = taskStart(task)
-    val all = if (preset != null) preset.items(finalDrive, cooling) else items
+    val all = when {
+        preset == MaintenancePreset.SERVICE && serviceJobs != null -> nextServiceItems()
+        preset != null -> preset.items(finalDrive, cooling)
+        else -> items
+    }
     return withRecord(MaintenanceRecord(id = id, odometerKm = odometerKm, completedAt = now, items = all, preset = preset, savedAt = now))
 }
 
