@@ -610,7 +610,9 @@ class NavigationSession(
         val current = update ?: return
         if (navigator.route.canReroute) {
             // A road already being computed may have a stop this one has not, as a fuel stop just added.
-            val stops = reroutingTo?.takeIf { rerouteJob?.isActive == true }?.minus(mark.stop)?.ifEmpty { null } ?: navigator.remainingStops(excludingStopIndex = mark.index)
+            val ahead = navigator.remainingStops(excludingStopIndex = mark.index)
+            val stops = reroutingTo?.takeIf { rerouteJob?.isActive == true }
+                ?.filter { it in ahead || it !in navigator.route.ride.stops }?.minus(mark.stop)?.ifEmpty { null } ?: ahead
             // Passed at once: without a new road guidance goes on along this one, and must not lead back to it.
             navigator.skipNextStop()
             reroute(fix, current, stops)
@@ -651,7 +653,7 @@ class NavigationSession(
         nearStop = null
         val after = navigator.stopsAfter(mark)
         // Passed at once: also without a new road guidance does not lead back to it.
-        while (navigator.nextStop?.index == mark.index) navigator.skipNextStop() ?: break
+        while (navigator.nextStop?.index == mark.index) navigator.skipNextStop(reached = true) ?: break
         speak(Announcement.Arrived(mark))
         // A road being computed still leads to this stop.
         rerouteJob?.cancel()
@@ -673,6 +675,7 @@ class NavigationSession(
     /** The rider filled the tank (#109): the range counts from a full tank again. */
     fun refueled() {
         range?.refuel()
+        gap = null
         rangeLeftKm = range?.leftKm
     }
 
@@ -754,18 +757,21 @@ class NavigationSession(
         val route = navigator.route
         val long = step >= MAX_STEP_KM
         if (long && gap == null && before?.onRoute == true) gap = Gap(previous, before.alongM, route)
+        // Aboard with the GPS on: moving, but not on fuel.
+        if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
         val open = gap ?: return if (long) 0.0 else step
         if (!now.onRoute && open.route === route) return if (long) 0.0 else step.also { open.km += it }
         gap = null
         val counted = if (long) 0.0 else step
         if (open.route !== route) return counted
         val straight = distanceKm(open.fix.point, fix.point)
+        val ferry = route.ferryM(open.alongM, now.alongM) / 1000
         val road = (now.alongM - open.alongM) / 1000
         // Much longer than the straight line: a shortcut was taken, not that road.
         val ridden = if (road in straight..straight * MAX_GAP_BEND) road else straight
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
         if (ridden * 1000 > seconds * MAX_GAP_MPS) return counted
-        return (ridden - open.km).coerceAtLeast(counted)
+        return (ridden - ferry - open.km).coerceAtLeast(if (ferry > 0) 0.0 else counted)
     }
 
     /**

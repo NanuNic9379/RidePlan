@@ -40,6 +40,9 @@ data class Maneuver(
     companion object {
         private val DESTINATIONS = setOf(4, 5, 6)
 
+        /** Boarding a ferry: the stretch after it is the crossing. */
+        const val FERRY_ENTER = 28
+
         /** Reads one element of `legs[].maneuvers`; [mapIndex] turns leg indices into track indices. */
         internal fun fromJson(m: JsonObject, mapIndex: (Int) -> Int): Maneuver {
             fun str(key: String) = m[key]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }

@@ -346,7 +346,52 @@ class NavigationRerouteTest {
         assertEquals(listOf(null, "Pump", "Bar"), s.ride.stops.map { it.name })
     }
 
+    @Test
+    fun aPointToPassThroughBeforeASkippedStopStays() {
+        val stops = listOf(Stop("Home", shape.first()), Stop("Pass", at(3500.0), Stop.Kind.VIA), Stop("Coffee", at(4000.0)), Stop("Bar", shape.last()))
+        val nav = Navigator(NavRoute(withStop.copy(stops = stops)))
+        (0..30).forEach { nav.update(Fix(at(it * 100.0), it * 5_000L, speedMps = 20.0, accuracyM = 5.0)) }
+        nav.skipNextStop()
+        assertEquals(listOf("Pass", "Bar"), nav.remainingStops().map { it.name })
+    }
+
     // --- the fuel range across a gap ---
+
+    /** 6 km with a ferry from 1 to 5 km. */
+    private val byFerry = Ride("road", emptyList(), ride.stops, Ride.Source.GOOGLE_LINK).routed(
+        ValhallaRoute.Result(
+            shape, 6.0, 360.0,
+            listOf(
+                Maneuver(1, "Go.", 0, 10, km = 1.0, seconds = 60.0), Maneuver(28, "Take the ferry.", 10, 50, km = 4.0, seconds = 240.0),
+                Maneuver(29, "Go.", 50, 60, km = 1.0, seconds = 60.0), Maneuver(4, "You have arrived.", 60, 60),
+            ),
+        ),
+        region, RouteOptions(),
+    )
+
+    @Test
+    fun aFerryBurnsNoFuelWithOrWithoutGps() {
+        for (gps in listOf(true, false)) {
+            val p = FakePlatform().also { it.fail = true }
+            val s = NavigationSession(byFerry, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+            fix(p, at(0.0))
+            val full = s.rangeLeftKm!!
+            for (i in 1..60) if (gps || i !in 11..49) fix(p, at(i * 100.0), advanceMs = if (!gps && i == 50) 600_000 else 5_000)
+            assertEquals(2.0, full - s.rangeLeftKm!!, 0.15, "gps $gps")
+        }
+    }
+
+    @Test
+    fun fillingUpDuringAGapStartsAgainFromAFullTank() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        val full = s.rangeLeftKm!!
+        fix(p, at(4000.0, 80.0), advanceMs = 180_000)
+        s.refueled()
+        fix(p, at(4100.0))
+        assertEquals(0.13, full - s.rangeLeftKm!!, 0.05)
+    }
 
     private fun leftAfter(gap: (FakePlatform) -> Unit): Double {
         val p = FakePlatform().also { it.fail = true }

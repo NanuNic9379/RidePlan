@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.ride.stopTags
 import io.github.nanunic9379.rideplan.ride.StopTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.FuelRange
@@ -84,6 +85,12 @@ class NavRoute(val ride: Ride) {
         val points = stops.filter { it.arrival && !it.finish }
             .map { TimeModel.StopPoint(it.along, it.stop.plan?.pauseMinutes ?: 0, it.index in overnight) }
         return TimeModel(knots, points)
+    }
+
+    /** Metres of ferry between two places of the line: the engine is off there. */
+    fun ferryM(fromM: Double, toM: Double): Double = maneuvers.indices.filter { maneuvers[it].maneuver.type == Maneuver.FERRY_ENTER }.sumOf { i ->
+        val end = maneuvers.getOrNull(i + 1)?.along ?: line.length
+        (minOf(toM, end) - maxOf(fromM, maneuvers[i].along)).coerceAtLeast(0.0)
     }
 
     private fun placeStops(): List<StopMark> {
@@ -225,15 +232,18 @@ class Navigator(
     private var lastArrival: StopMark? = null
     private var lastNextIndex: Int? = null
     /** The stops the rider left out ([skipNextStop]), by index in the ride. */
-    private val skipped = HashSet<Int>()
+    private var skipped by mutableStateOf(emptySet<Int>())
+
+    /** The stops not passed yet nor left out. */
+    private val ahead: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.index !in skipped }
     /** Stages already said for each maneuver. */
     private val said = HashMap<Int, Stage>()
 
     /** The next named/real stop ahead, excluding pass-throughs and the finish. */
-    val nextStop: StopMark? get() = route.stops.drop(nextStopIndex).firstOrNull { it.arrival && !it.finish }
+    val nextStop: StopMark? get() = ahead.firstOrNull { it.arrival && !it.finish }
 
     /** The stops still to visit (pass-throughs and the finish excluded), the next one first (#107). */
-    val upcomingStops: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.arrival && !it.finish }
+    val upcomingStops: List<StopMark> get() = ahead.filter { it.arrival && !it.finish }
 
     /**
      * Where today ends (#12): the next overnight stop ahead, with the riding time to it from
@@ -241,14 +251,14 @@ class Navigator(
      */
     fun dayEnd(alongM: Double): DayEnd? {
         val overnight = Stages.overnightIndices(route.ride).toSet()
-        val mark = route.stops.drop(nextStopIndex).firstOrNull { it.index in overnight } ?: return null
+        val mark = ahead.firstOrNull { it.index in overnight } ?: return null
         val model = route.time ?: return null
         val seconds = model.ridingSeconds(alongM, mark.along)
         return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along))
     }
 
     /** Pauses count for the stops not yet passed: those at or after the next stop. */
-    private fun pauseFloorM(): Double = route.stops.getOrNull(nextStopIndex)?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
+    private fun pauseFloorM(): Double = ahead.firstOrNull()?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
 
     /** Minutes of pause still to take on the way to the finish. */
     fun pauseMinutesAhead(): Int = route.time?.pauseMinutes(pauseFloorM()) ?: 0
@@ -271,13 +281,14 @@ class Navigator(
     /** Everything after [mark], to compute a road that leaves it behind (#1001). */
     fun stopsAfter(mark: StopMark): List<Stop> = route.stops.filter { it.index > mark.index }.map { it.stop }
 
-    /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
-    fun skipNextStop(): StopMark? {
+    /**
+     * Leave the next stop out: guidance goes on along the road, whose pass-through points before it stay (#1041).
+     * [reached]: it counts as reached (#1001), and so does what comes before it.
+     */
+    fun skipNextStop(reached: Boolean = false): StopMark? {
         val mark = nextStop ?: return null
-        val index = route.stops.indexOfFirst { it.index == mark.index }
-        if (index < 0) return null
-        nextStopIndex = index + 1
-        skipped += mark.index
+        skipped = skipped + mark.index
+        if (reached) nextStopIndex = route.stops.indexOfFirst { it.index == mark.index } + 1
         return mark
     }
 
@@ -388,7 +399,7 @@ class Navigator(
             return FuelRange.withStation(all.map { it.value }, all.map { alongOf[it.index] ?: 0.0 }, station, stationM)
         }
         val at = referenceAlong()
-        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM }
+        val ahead = ahead.filter { it.along > at + config.arriveM }
         if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
         return FuelRange.withStation(ahead.map { it.stop }, ahead.map { it.along }, station, stationM)
     }
@@ -446,7 +457,7 @@ class Navigator(
         fromBeginning()?.let { all -> return all.filter { it.index != excludingStopIndex }.map { it.value } }
         val at = referenceAlong()
         // A stop already passed or counted as reached (#1001) does not come back.
-        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
+        val ahead = ahead.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
     }
 
@@ -529,7 +540,7 @@ class Navigator(
             val passed = at >= mark.along - config.arriveM
             if (!close && !passed) break
             nextStopIndex++
-            if (mark.arrival) {
+            if (mark.arrival && mark.index !in skipped) {
                 lastArrival = mark
                 if (mark.finish) finished = true
                 out += Announcement.Arrived(mark)
