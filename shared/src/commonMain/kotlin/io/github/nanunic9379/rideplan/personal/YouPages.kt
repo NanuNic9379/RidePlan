@@ -579,8 +579,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
     if (id != null && old == null) {
-        // Deleted, or gone with a restore: there is nothing to show.
-        LaunchedEffect(Unit) { rides.back() }
+        // Gone, with a restore for one: leave, but only when this page is the one on top. A page on its way out after
+        // the delete must not close the one below it.
+        LaunchedEffect(Unit) { if ((rides.stack.lastOrNull() as? Dest.BikePage)?.id == id) rides.back() }
         return
     }
     if (old != null && topic == null) {

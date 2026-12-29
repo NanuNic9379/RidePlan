@@ -2653,14 +2653,11 @@
     <string name="mnt_no_km_title">Combien de km a ta moto ?</string>
     <string name="mnt_no_km_text">Indique une fois le relevé du compteur avec « Mettre à jour les km » : la liste compte à partir de là. Tes trajets ajoutent leurs km si tu actives le comptage des km dans Réglages.</string>
     <string name="mnt_km_not_counted">Les km n'augmentent pas tout seuls. Mets-les à jour ici à la main, ou active le comptage des km dans Réglages.</string>
-    <string name="mnt_level_due">En retard</string>
     <string name="mnt_level_soon">Bientôt</string>
-    <string name="mnt_level_ok">À jour</string>
     <string name="mnt_not_followed">Rappels désactivés</string>
     <string name="mnt_in_km">dans %1$s</string>
     <string name="mnt_over_km">en retard de %1$s</string>
     <string name="mnt_every">tous les %1$s</string>
-    <string name="mnt_last_at">dernier à %1$s</string>
     <string name="mnt_generic_note">Les chiffres sont des valeurs suggérées : consulte le manuel de ta moto.</string>
     <string name="mnt_add">Ajouter un élément</string>
     <string name="mnt_close">Fermer</string>

@@ -2646,14 +2646,11 @@
     <string name="mnt_no_km_title">How many km does your bike have?</string>
     <string name="mnt_no_km_text">Write the odometer reading once with “Update km”: the list counts from there. The rides you ride add their km if you turn on km counting in Settings.</string>
     <string name="mnt_km_not_counted">The km do not add up by themselves. Update them by hand here, or turn on km counting in Settings.</string>
-    <string name="mnt_level_due">Overdue</string>
     <string name="mnt_level_soon">Coming up</string>
-    <string name="mnt_level_ok">On track</string>
     <string name="mnt_not_followed">Reminders off</string>
     <string name="mnt_in_km">in %1$s</string>
     <string name="mnt_over_km">overdue by %1$s</string>
     <string name="mnt_every">every %1$s</string>
-    <string name="mnt_last_at">last at %1$s</string>
     <string name="mnt_generic_note">The numbers are suggested values: check your bike's manual.</string>
     <string name="mnt_add">Add item</string>
     <string name="mnt_close">Close</string>

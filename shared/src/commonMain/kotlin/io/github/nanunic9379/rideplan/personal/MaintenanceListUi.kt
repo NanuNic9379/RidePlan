@@ -111,15 +111,6 @@ internal fun ruleIntervalText(rule: MaintenanceRule, units: Units): String {
     return stringResource(Res.string.mnt_every, parts.joinToString(" / "))
 }
 
-@Composable
-private fun levelText(level: ReminderLevel): String = stringResource(
-    when (level) {
-        ReminderLevel.DUE -> Res.string.mnt_level_due
-        ReminderLevel.SOON -> Res.string.mnt_level_soon
-        ReminderLevel.OK -> Res.string.mnt_level_ok
-    },
-)
-
 /** The maintenance list of one bike (#611): the service first (#1043), then the other jobs, the most urgent first. */
 @Composable
 fun MaintenanceListPage(
@@ -296,7 +287,12 @@ private fun ServiceCard(bike: Bike, status: ReminderStatus, units: Units, onDone
                     Text(left, style = MaterialTheme.typography.titleSmall, color = levelColor(status.level, dim), textAlign = TextAlign.End, modifier = Modifier.weight(1f))
                 }
             }
-            ServiceBar(status.progress, if (dim) colors.outline else levelColor(status.level, false), 8.dp)
+            val bar = when {
+                dim -> colors.outline
+                status.level == ReminderLevel.OK -> colors.primary
+                else -> levelColor(status.level, false)
+            }
+            ServiceBar(status.progress, bar, 8.dp)
             if (bike.serviceJobs == null) {
                 Text(stringResource(Res.string.mnt_choose_jobs_line), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             } else {
@@ -324,14 +320,15 @@ private fun levelColor(level: ReminderLevel, dim: Boolean): Color = when {
     else -> MaterialTheme.colorScheme.onSurface
 }
 
-/** How far, with the state in words when it needs saying: "Coming up · in 300 km". Never by colour alone. */
+/** How far, with the state in words: "Coming up · in 300 km", "overdue by 620 km". Never by colour alone. */
 @Composable
 private fun stateLeftText(status: ReminderStatus, units: Units, dim: Boolean): String {
     val left = reminderLeftText(status, units)
     val state = when {
         dim -> stringResource(Res.string.mnt_not_followed)
-        status.level == ReminderLevel.OK -> null
-        else -> levelText(status.level)
+        // "Overdue by 60 days" says it itself; "in 340 km" does not say it is close.
+        status.level == ReminderLevel.SOON -> stringResource(Res.string.mnt_level_soon)
+        else -> null
     }
     return listOfNotNull(state, left.ifEmpty { null }).joinToString(" · ")
 }
@@ -344,7 +341,8 @@ private fun stateLeftText(status: ReminderStatus, units: Units, dim: Boolean): S
 private fun JobReminderRow(status: ReminderStatus, units: Units, dim: Boolean, onDone: (() -> Unit)?, onClick: () -> Unit) {
     val rule = status.rule
     // The chip is short: the distance, or the months of an item that goes by time.
-    val interval = ruleIntervalText(rule.copy(everyMonths = rule.everyMonths.takeIf { rule.everyKm == null }), units)
+    val interval = rule.everyKm?.let { stringResource(Res.string.mnt_every, "${groupedText(intervalShown(it, units).toLong())}\u00A0${units.symbol}") }
+        ?: ruleIntervalText(rule, units)
     val chip: @Composable () -> Unit = {
         FilledTonalButton(onClick = onClick, shape = Radius.Control, modifier = Modifier.heightIn(min = Touch.Min)) { Text(interval) }
     }

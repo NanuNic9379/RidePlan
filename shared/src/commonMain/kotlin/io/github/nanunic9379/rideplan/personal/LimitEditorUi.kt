@@ -205,15 +205,7 @@ internal fun LimitEditor(start: MaintenanceRule, form: LimitForm, onForm: (Limit
             val last = if (form.fromToday) now else start.lastAt
             if (last != null) Text("${stringResource(Res.string.limit_last_date)}: ${dateText(last)}", style = MaterialTheme.typography.bodyLarge)
         } else {
-            OutlinedTextField(
-                value = form.last,
-                onValueChange = { onForm(form.copy(last = it.filter(Char::isDigit).take(7), fromToday = false)) },
-                label = { Text(stringResource(Res.string.mnt_edit_last)) },
-                suffix = { Text(units.symbol) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            LastDistanceField(stringResource(Res.string.mnt_edit_last), form.last) { onForm(form.copy(last = it, fromToday = false)) }
         }
         TextButton(onClick = { onForm(form.startedToday(units, odometerKm)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(
@@ -222,6 +214,21 @@ internal fun LimitEditor(start: MaintenanceRule, form: LimitForm, onForm: (Limit
             )
         }
     }
+}
+
+/** The odometer of the last time. Its name stands above the field, where large text can wrap it. */
+@Composable
+internal fun LastDistanceField(label: String, value: String, onValueChange: (String) -> Unit) {
+    val units = LocalUnits.current
+    Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onValueChange(it.filter(Char::isDigit).take(7)) },
+        suffix = { Text(units.symbol) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+    )
 }
 
 private const val DEFAULT_EXTRA_KM = 5_000
@@ -237,7 +244,7 @@ internal fun LimitPreview(rule: MaintenanceRule) {
     rule.everyMonths?.let { parts += pluralStringResource(Res.plurals.mnt_edit_preview_months, it, it) }
     val warn = rule.everyKm?.let { stringResource(Res.string.mnt_edit_preview_warn, kmText(soonKm(it), units)) }
     Text(
-        if (valid) listOfNotNull(parts.joinToString(" · "), warn).joinToString(" ") else stringResource(Res.string.mnt_edit_needs_interval),
+        if (valid) listOfNotNull("${parts.joinToString(" · ")}.", warn).joinToString(" ") else stringResource(Res.string.mnt_edit_needs_interval),
         style = MaterialTheme.typography.bodyMedium,
         color = if (valid) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
         modifier = Modifier.padding(horizontal = 4.dp),

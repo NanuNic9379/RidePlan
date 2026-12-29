@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -16,7 +15,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.LimitForm
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
@@ -109,15 +106,7 @@ fun ServicePage(store: ProfileStore, rides: RideScreenState, bikeId: String) {
         }
         RowGroup {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = form.last,
-                    onValueChange = { typed = typed.copy(last = it.filter(Char::isDigit).take(7), fromToday = false) },
-                    label = { Text(stringResource(Res.string.svc_last)) },
-                    suffix = { Text(units.symbol) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                LastDistanceField(stringResource(Res.string.svc_last), form.last) { typed = typed.copy(last = it, fromToday = false) }
                 TextButton(onClick = { typed = typed.startedToday(units, bike.odometerKm) }, modifier = Modifier.heightIn(min = Touch.Min)) {
                     Text(
                         if (bike.odometerKm > 0) stringResource(Res.string.mnt_edit_from_today, kmText(bike.odometerKm, units))
