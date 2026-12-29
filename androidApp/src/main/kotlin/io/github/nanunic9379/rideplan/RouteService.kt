@@ -1855,8 +1855,11 @@ class RouteService(context: Context) {
     }
 
     private companion object {
-        /** The longest route asked of the engine in one piece, as the crow flies. */
-        const val MAX_ROUTE_M = 2_000_000
+        /**
+         * The longest route asked of the engine in one piece, as the crow flies: as for a car. Western Canada alone is
+         * 2,300 km from the Alaska Highway to Montana, and halfway on the straight line there is no road (#1049).
+         */
+        const val MAX_ROUTE_M = 5_000_000
         const val CELLS_ID = "cells"
         const val CELLS_PREFIX = "cells-"
         /** The index is a few kB per area: anything this big is not one. */

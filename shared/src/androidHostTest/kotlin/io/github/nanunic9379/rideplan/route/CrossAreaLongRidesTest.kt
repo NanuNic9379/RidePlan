@@ -89,7 +89,8 @@ class CrossAreaLongRidesTest {
     fun alaskaToMexicoLeavesOnTheOnlyRoad() {
         // It met Canada in the Pacific: no country outside Europe had an outline (#1049).
         for (ride in listOf(split(nenana, oaxaca), split(oaxaca, nenana).asReversed())) {
-            assertEquals(listOf("us-alaska-hawaii", "ca-west", "us-pnw", "us-southwest", "mexico"), ride.map { it.area })
+            // On from there by California or by the inland states.
+            assertEquals(listOf("us-alaska-hawaii", "ca-west", "us-pnw", "mexico"), ride.map { it.area }.filter { it != "us-southwest" && it != "us-california" })
             val gate = assertNotNull(ride.first().after ?: ride.first().before)
             assertTrue(distanceKm(gate, LatLon(62.965, -141.638)) < 1, "$gate")
         }
