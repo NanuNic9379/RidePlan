@@ -201,8 +201,6 @@ class Session(app: Application) : AndroidViewModel(app) {
             .collect { now ->
                 val before = known
                 known = now
-                // Before the first look, so that data damaged by a sudden power-off is fetched again with the rest (#1031).
-                if (before == null) withContext(Dispatchers.IO) { runCatching { router.removeDamaged() } }
                 val today = today()
                 val arrivals = arrivals()
                 val saved = store?.data?.rides.orEmpty().associateBy { it.id }

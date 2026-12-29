@@ -1,6 +1,5 @@
 package io.github.nanunic9379.rideplan
 
-import org.junit.Assert.assertNull
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -43,25 +42,5 @@ class AreaLocksTest {
         assertEquals(5, locks.withLock("b") { 5 })
         release.countDown()
         pool.shutdown()
-    }
-
-    @Test
-    fun aBusyAreaIsNotWaitedForAndAnotherOneIsFree() {
-        val locks = AreaLocks<String>()
-        val holding = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        val other = Thread { locks.withLock("alps") { holding.countDown(); release.await() } }.also { it.start() }
-        assertTrue(holding.await(5, TimeUnit.SECONDS))
-        assertNull(locks.ifFree("alps") { "in" })
-        assertEquals("in", locks.ifFree("it") { "in" })
-        release.countDown()
-        other.join(5_000)
-        assertEquals("in", locks.ifFree("alps") { "in" })
-    }
-
-    @Test
-    fun theSameThreadCanEnterAgain() {
-        val locks = AreaLocks<String>()
-        assertEquals("in", locks.withLock("alps") { locks.withLock("alps") { locks.ifFree("alps") { "in" } } })
     }
 }

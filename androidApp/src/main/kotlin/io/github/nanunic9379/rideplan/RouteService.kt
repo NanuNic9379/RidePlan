@@ -126,16 +126,29 @@ class RouteService(context: Context) {
         val places = File(root, PlaceIndex.FILE)
         /** The tiles of each pack (<pack id>.txt), so one pack can be removed alone (#418). */
         val packLists = File(root, "packs")
-        /** Packs the rider had downloaded by hand and [repair] removed: theirs again once fetched, whoever fetches them (#1031). */
-        val owned = File(root, "owned.txt")
-
-        fun ownedPacks(): Set<String> = runCatching { owned.readLines().filter { it.isNotEmpty() }.toSet() }.getOrDefault(emptySet())
 
         fun cells(): RoutingCells? = runCatching { RoutingCells.parse(manifest.readText()) }.getOrNull()
 
-        fun installedPacks(): Set<String> =
+        /**
+         * The packs whose files are all there. One cut short, as after the phone switched off while it was being
+         * written (#1031), is not: a ride that needs it fetches it again instead of finding no road.
+         */
+        fun installedPacks(): Set<String> = listedPacks() - damaged()
+
+        /** The files are looked at once: what is written after the app started is whole. */
+        private fun damaged(): Set<String> = damagedPacks.computeIfAbsent(id) {
+            val packs = cells()?.packs.orEmpty().associateBy { it.id }
+            listedPacks().filterTo(HashSet()) { p -> packs[p]?.let { PackDisk.isShort(File(packLists, "$p.txt"), tiles, it.tileBytes) } == true }
+                .also { if (it.isNotEmpty()) android.util.Log.w("RoadData", "damaged in $id: $it") }
+        }
+
+        /** Every pack in the list, the damaged ones too. */
+        fun listedPacks(): Set<String> =
             runCatching { installed.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toSet() }.getOrDefault(emptySet())
     }
+
+    /** By area, the packs found damaged and not fetched again yet ([AreaFiles.installedPacks]). */
+    private val damagedPacks = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     private fun files(area: String): AreaFiles {
         // No id can lead outside the routing directory.
@@ -459,21 +472,18 @@ class RouteService(context: Context) {
         val staging = File(area.root, "staging")
         val mine = HashSet<PackRef>()
         try {
-            // Damaged packs of this area go first, and come back with this download: its plan took them for good ones (#1031).
-            val broken = repair(plan.area).toSet()
-            val wanted = plan.packs + plan.cells.packs.filter { it.id in broken && it !in plan.packs }
             // What is on the phone is looked at again under the lock (#1033): several rides ask for the same packs, one after
             // the other, and the first download may have brought them, or the new build, since this one was planned.
-            // Another manifest format, engine version or map date of the same build is replaced too: the pack ids mean other contents (#898).
+            // Another manifest format of the same build is replaced too: the pack ids mean other contents (#898).
             val replace = area.cells().let {
                 it == null || it.build != plan.cells.build || it.format != plan.cells.format ||
-                    it.valhalla != plan.cells.valhalla || it.osmDate != plan.cells.osmDate
+                    (plan.wipe && (it.valhalla != plan.cells.valhalla || it.osmDate != plan.cells.osmDate))
             }
             // In one step with the claim on them: no cleanup removes a pack found here before this ride holds it.
             val (ready, packs) = synchronized(packLock) {
                 val here = if (replace) emptySet() else area.installedPacks()
-                val parts = wanted.partition { it.id in here }
-                wanted.mapTo(mine) { PackRef(plan.area, it.id) }
+                val parts = plan.packs.partition { it.id in here }
+                plan.packs.mapTo(mine) { PackRef(plan.area, it.id) }
                 installing += mine
                 val refs = parts.first.map { PackRef(plan.area, it.id) }
                 if (refs.isNotEmpty()) changeLedger { if (holder == null) it.adopt(refs) else it.hold(holder, refs) }
@@ -487,7 +497,7 @@ class RouteService(context: Context) {
                 area.tiles.deleteRecursively()
                 area.fuel.deleteRecursively()
                 area.packLists.deleteRecursively()
-                area.owned.delete()
+                damagedPacks[plan.area] = emptySet()
                 changeLedger { it.forgetArea(plan.area) }
                 area.root.mkdirs()
                 area.manifest.writeText(plan.cells.toJson())
@@ -532,7 +542,9 @@ class RouteService(context: Context) {
                 synchronized(packLock) {
                     area.packLists.mkdirs()
                     PackDisk.writeText(File(area.packLists, pack.id + ".txt"), tiles.joinToString("\n"))
-                    if (holder != null && pack.id !in area.ownedPacks()) changeLedger { it.fetched(plan.area, listOf(pack.id), holder) }
+                    // Listed but not in the ledger: the rider's own, fetched again because it was damaged. It stays theirs.
+                    val own = pack.id in area.listedPacks() && ledger().packs.none { it.area == plan.area && it.id == pack.id }
+                    if (holder != null && !own) changeLedger { it.fetched(plan.area, listOf(pack.id), holder) }
                 }
                 tiles.forEach { rel ->
                     val target = File(area.tiles, rel)
@@ -546,9 +558,8 @@ class RouteService(context: Context) {
                     fuelBytes = downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles, active = active)
                 }
                 synchronized(packLock) {
-                    PackDisk.writeText(area.installed, pack.id + "\n", append = true)
-                    val owned = area.ownedPacks()
-                    if (pack.id in owned) PackDisk.writeText(area.owned, (owned - pack.id).joinToString("") { it + "\n" })
+                    if (pack.id !in area.listedPacks()) PackDisk.writeText(area.installed, pack.id + "\n", append = true)
+                    damagedPacks.computeIfPresent(plan.area) { _, ids -> ids - pack.id }
                     // Asked for by the rider: theirs now, even if an earlier automatic try left it listed.
                     if (holder == null) changeLedger { it.adopt(listOf(PackRef(plan.area, pack.id))) }
                 }
@@ -1718,38 +1729,6 @@ class RouteService(context: Context) {
         }
     }
 
-    /** The areas whose packs were checked since the app started ([repair]): what is written from then on is whole. */
-    private val checked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-
-    /**
-     * Packs listed as installed whose files are cut short, as after the phone switched off while they were being
-     * written (#1031), are removed, so that a ride that needs them fetches them again instead of finding no road.
-     * Looks at each area once. One that is downloading is not waited for: the download checks it ([repair]).
-     */
-    fun removeDamaged() {
-        for (id in areaIds()) if (id !in checked) areaLocks.ifFree(id) { repair(id) }
-    }
-
-    /** [removeDamaged] of one area, under its lock: the ids of the packs removed. */
-    private fun repair(id: String): List<String> {
-        if (!checked.add(id)) return emptyList()
-        val area = files(id)
-        val packs = area.cells()?.packs.orEmpty().associateBy { it.id }
-        val damaged = area.installedPacks().mapNotNull(packs::get)
-            .filter { PackDisk.isShort(File(area.packLists, it.id + ".txt"), area.tiles, it.tileBytes) }.map { it.id }
-        if (damaged.isEmpty()) return damaged
-        android.util.Log.w("RoadData", "damaged, removed from $id: $damaged")
-        synchronized(this) {
-            synchronized(packLock) {
-                closeEngine()
-                val automatic = ledger().packs.filter { it.area == id }.map { it.id }.toSet()
-                PackDisk.writeText(area.owned, (area.ownedPacks() + (damaged - automatic)).joinToString("") { it + "\n" })
-                damaged.forEach { deletePack(PackRef(id, it)) }
-            }
-        }
-        return damaged
-    }
-
     /** Bytes of the packs of [area] fetched by themselves, for Settings > Downloaded data (#418). */
     private fun autoBytes(area: String, ledger: AutoDataLedger): Long {
         val f = files(area)
@@ -1772,7 +1751,7 @@ class RouteService(context: Context) {
             f.delete()
         }
         File(area.fuel, ref.pack + ".tsv").let { freed += it.length(); it.delete() }
-        val left = area.installedPacks() - ref.pack
+        val left = area.listedPacks() - ref.pack
         PackDisk.writeText(area.installed, left.joinToString("") { it + "\n" })
         list.delete()
         return freed
