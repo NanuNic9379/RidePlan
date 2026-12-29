@@ -294,11 +294,13 @@ data class CellsDownload(
     /**
      * With the other packs of the area on the phone ([installed]) that the new build still has: it replaces the whole
      * area, and the data of the other rides would be lost. Nothing to add when the build stays the same.
+     * [format]: of the data on the phone. A cell pack of the old one held the local roads too, now apart (#898).
      */
-    fun keeping(installed: Set<String>): CellsDownload {
+    fun keeping(installed: Set<String>, format: Int?): CellsDownload {
         if (!wipe) return this
         val asked = packs.mapTo(HashSet()) { it.id }
-        val others = cells.packs.filter { it.id in installed && it.id !in asked }
+        val split = format == 1 && cells.format == RoutingCells.FORMAT_SPLIT
+        val others = cells.packs.filter { it.id !in asked && (it.id in installed || (split && it.level == 2 && "l1-" + it.cellNumber in installed)) }
         return copy(packs = packs + others, kept = others.mapTo(HashSet()) { it.id })
     }
 

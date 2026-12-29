@@ -528,6 +528,8 @@ class RouteService(context: Context) {
                     damagedPacks[next.root.path] = emptySet()
                     DurableFile(next.manifest).write(plan.cells.toJson())
                 }
+                // Wanted now: see [dropAbandoned].
+                else next.manifest.setLastModified(System.currentTimeMillis())
             }
             val beside = to !== area
             // In one step with the claim on them: no cleanup removes a pack found here before this ride holds it.
@@ -677,9 +679,29 @@ class RouteService(context: Context) {
 
     /** [plan] with the other packs of its areas that a new build would leave behind ([CellsDownload.keeping]). */
     fun keepingOthers(plan: DataDownload): DataDownload = when (plan) {
-        is CellsDownload -> plan.keeping(files(plan.area).listedPacks())
-        is AreasDownload -> plan.copy(parts = plan.parts.map { it.keeping(files(it.area).listedPacks()) })
+        is CellsDownload -> files(plan.area).let { plan.keeping(it.listedPacks(), it.cells()?.format) }
+        is AreasDownload -> plan.copy(parts = plan.parts.map { part -> keepingOthers(part) as CellsDownload })
         is RegionDownload -> plan
+    }
+
+    /** The bytes of [plan] still to fetch: an earlier try may have brought some of a new build already. */
+    fun bytesLeft(plan: DataDownload): Long = when (plan) {
+        is CellsDownload -> plan.copy(packs = missing(plan)).bytes
+        is AreasDownload -> plan.parts.sumOf(::bytesLeft)
+        is RegionDownload -> plan.bytes
+    }
+
+    /** What was gathered of a new build and then left there: after [NEXT_KEPT_MS] with no other try, its space is given back. */
+    private fun dropAbandoned(): Long {
+        var freed = 0L
+        val limit = System.currentTimeMillis() - NEXT_KEPT_MS
+        for (id in areaIds()) {
+            val next = nextOf(files(id))
+            if (!next.root.exists() || next.manifest.lastModified() > limit || installing.any { it.area == id }) continue
+            freed += next.root.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+            next.root.deleteRecursively()
+        }
+        return freed
     }
 
     /**
@@ -1803,16 +1825,17 @@ class RouteService(context: Context) {
      */
     @Synchronized
     fun releaseAndClean(release: (AutoDataLedger) -> AutoDataLedger, keepRoutes: List<List<LatLon>>): Long {
-        if (!ledgerFile.isFile) return 0
+        val abandoned = dropAbandoned()
+        if (!ledgerFile.isFile) return abandoned
         changeLedger(release)
         // The damaged packs too: one that a ride still holds stays until it is fetched again (#1031).
         val local = localAreas().map { it.copy(installed = files(it.id).listedPacks()) }
         return synchronized(packLock) {
             val installed = local.associate { it.id to it.installed }
             val plan = AutoData.cleanup(ledger(), AutoData.keep(local, keepRoutes), installed, installing.toSet())
-            if (plan.isEmpty) return@synchronized 0L
+            if (plan.isEmpty) return@synchronized abandoned
             closeEngine()
-            var freed = 0L
+            var freed = abandoned
             val deleted = plan.delete.filter { ref -> deletePack(ref)?.let { freed += it } != null }
             // Not installed: only what a killed download moved in, if anything.
             plan.drop.forEach { ref -> deletePack(ref)?.let { freed += it } }
@@ -1925,6 +1948,8 @@ class RouteService(context: Context) {
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         const val MAX_ON_ROAD = 200
+        /** A new build gathered in part waits this long for the rest. */
+        const val NEXT_KEPT_MS = 3L * 24 * 60 * 60 * 1000
 
         /** Other junctions tried for a new route on the way, when there is none with the first ones (#1049). */
         const val OTHERS_RIDING = 4

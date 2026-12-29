@@ -11,6 +11,7 @@ import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.routed
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,6 +64,8 @@ class GroupDetourTest {
     private inner class DetourPlatform : NavigationPlatform {
         var onFix: ((Fix) -> Unit)? = null
         var fail = false
+        /** The road is not ready until this is completed. */
+        var computing: CompletableDeferred<Unit>? = null
         val calls = mutableListOf<Call>()
         val spoken = mutableListOf<String>()
         override suspend fun requestLocation() = true
@@ -74,6 +77,7 @@ class GroupDetourTest {
         override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
             calls += Call(from, stops, options)
             if (fail) return null
+            computing?.await()
             return road(listOf(Stop(null, from)) + stops, straight(from, stops.last().point), options)
         }
     }
@@ -181,6 +185,30 @@ class GroupDetourTest {
         assertFalse(s.rerouting)
         assertSame(ride, s.ride)
         s.dismissDetourFailed()
+        assertFalse(s.detourFailed)
+        s.close()
+    }
+
+    @Test
+    fun aRoadGivenUpWhileItIsComputedIsNoFailure() {
+        val p = DetourPlatform().apply { computing = CompletableDeferred() }
+        val s = session(p)
+        along(p, (0..20).map { at(it * 25.0) })
+        s.goToRider("m", "Marco", at(500.0, 600.0))
+        assertTrue(s.rerouting)
+        // Another rider instead: still computing, for them.
+        s.goToRider("a", "Anna", at(500.0, 900.0))
+        assertTrue(s.rerouting)
+        assertFalse(s.detourFailed)
+        s.resumeGroupRoute()
+        assertFalse(s.rerouting)
+        assertFalse(s.detourFailed)
+        assertNull(s.detour)
+        assertSame(ride, s.ride)
+        // The long pause comes while a road is computed.
+        s.takeFastestWay()
+        s.stop()
+        assertFalse(s.rerouting)
         assertFalse(s.detourFailed)
         s.close()
     }

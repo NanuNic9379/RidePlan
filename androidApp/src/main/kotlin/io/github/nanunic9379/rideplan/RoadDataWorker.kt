@@ -88,7 +88,8 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val download = withContext(Dispatchers.IO) {
                 router.publishedAreas(points, fuel)?.let { router.plan(it, points, fuel = fuel) }
                     // A new build of an area replaces it whole: with the data of the other rides, or it would be lost.
-                    ?.let(router::keepingOthers)
+                    // "Download now" on mobile data fetches what the card said, and no more.
+                    ?.let { if (force && metered(app)) it else router.keepingOthers(it) }
             }
             // No data for this ride, or a whole region (before grid cells): nothing to do in the background.
             if (download == null || download is RegionDownload) return Result.success()
@@ -102,10 +103,12 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 return Result.success()
             }
             val free = router.freeBytes()
+            // An earlier try may have brought a part of it. Never nothing: what is all there still has to be put in place.
+            val left = withContext(Dispatchers.IO) { router.bytesLeft(download) }.coerceAtLeast(1)
             // "Download now" ignores the mobile-data limit, never the free-space check.
             val verdict = AutoData.plan(
                 settings.autoRoadData || force, metered = !force && metered(app), settings.autoOnMobile,
-                settings.wifiOnly && !force, missing, free,
+                settings.wifiOnly && !force, left, free,
             )
             if (covered && (verdict != AutoData.Plan.DOWNLOAD || (!force && metered(app)))) {
                 withContext(Dispatchers.IO) { runCatching { router.hold(holder, points, fuel) } }
@@ -116,15 +119,15 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
             when (verdict) {
                 AutoData.Plan.READY -> RoadDataBoard.set(rideId, RoadDataStatus.Ready)
                 AutoData.Plan.MANUAL -> RoadDataBoard.set(rideId, RoadDataStatus.Manual)
-                AutoData.Plan.NO_SPACE -> RoadDataBoard.set(rideId, RoadDataStatus.NoSpace(missing, free))
+                AutoData.Plan.NO_SPACE -> RoadDataBoard.set(rideId, RoadDataStatus.NoSpace(left, free))
                 AutoData.Plan.WAIT_WIFI -> {
-                    RoadDataBoard.set(rideId, RoadDataStatus.WaitingForWifi(missing))
+                    RoadDataBoard.set(rideId, RoadDataStatus.WaitingForWifi(left))
                     enqueue(app, rideId, force = false, unmetered = true)
                 }
                 AutoData.Plan.DOWNLOAD -> {
                     val job = currentCoroutineContext().job
                     var last = -1
-                    if (!covered && inputData.getBoolean(UNMETERED, false)) fallback = RoadDataStatus.WaitingForWifi(missing)
+                    if (!covered && inputData.getBoolean(UNMETERED, false)) fallback = RoadDataStatus.WaitingForWifi(left)
                     fun say(done: Long) = RoadDataBoard.set(rideId, RoadDataStatus.Downloading(done, missing), by = this)
                     say(0)
                     val progress = { done: Long ->
@@ -142,9 +145,13 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
                             is RegionDownload -> Unit
                         }
                     }
-                    // Changed meanwhile: its request was dropped, as this one was running. The new road is looked at soon.
+                    // Changed meanwhile: its request was dropped, as this one was running. The new road is looked at next, by the
+                    // usual rules: "Download now" was said of the old one.
                     val now = store.data.rides.firstOrNull { it.id == rideId }?.let { AutoData.planPoints(it.toRide()) }
-                    if (now != null && now != points) return Result.retry()
+                    if (now != null && now != points) {
+                        enqueue(app, rideId, after = true)
+                        return Result.success()
+                    }
                     RoadDataBoard.set(rideId, RoadDataStatus.Ready)
                 }
             }
@@ -154,9 +161,15 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 RoadDataBoard.set(rideId, fallback?.takeIf { it is RoadDataStatus.Ready } ?: RoadDataStatus.NoSpace(0, router.freeBytes()))
                 return Result.success()
             }
-            return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
+            if (runAttemptCount < MAX_ATTEMPTS) return Result.retry()
+            // Nothing waits for Wi-Fi any more: the card offers the download.
+            fallback = fallback?.takeIf { it is RoadDataStatus.Ready }
+            return Result.success()
         } catch (e: java.io.IOException) {
-            return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
+            if (runAttemptCount < MAX_ATTEMPTS) return Result.retry()
+            // Nothing waits for Wi-Fi any more: the card offers the download.
+            fallback = fallback?.takeIf { it is RoadDataStatus.Ready }
+            return Result.success()
         } finally {
             // Out of tries, no signal, or stopped by the system: the card must not wait for a download that is over.
             RoadDataBoard.stopped(rideId, this, fallback)
@@ -211,8 +224,9 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
         /**
          * Fetches the road data of saved ride [rideId] now, or when the network allows. [force]
          * ("Download now"): whatever the network, still not without room. [unmetered]: only on Wi-Fi.
+         * [after]: once the run going on now is over.
          */
-        fun enqueue(context: Context, rideId: String, force: Boolean = false, unmetered: Boolean = false) {
+        fun enqueue(context: Context, rideId: String, force: Boolean = false, unmetered: Boolean = false, after: Boolean = false) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (unmetered) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
@@ -224,7 +238,11 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val name = (if (unmetered) "road-data-wifi-" else "road-data-") + rideId
             // A forced run replaces the waiting one; otherwise a ride already queued is left alone.
             WorkManager.getInstance(context.applicationContext)
-                .enqueueUniqueWork(name, if (force) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
+                .enqueueUniqueWork(
+                    name,
+                    if (force) ExistingWorkPolicy.REPLACE else if (after) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP,
+                    request,
+                )
         }
     }
 }

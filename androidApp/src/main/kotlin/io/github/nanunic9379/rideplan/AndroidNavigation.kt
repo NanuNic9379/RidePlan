@@ -92,7 +92,7 @@ class AndroidNavigation(
 
     override fun speakThen(text: String, onDone: () -> Unit) {
         if (stoppedOutside) return
-        if (tts == null) tts = createVoice()
+        if (tts == null) startVoice()
         val id = "nav-${System.nanoTime()}"
         whenDone[id] = onDone
         if (ttsReady) say(text, id) else { queued = text; queuedId = id }
@@ -401,7 +401,7 @@ class AndroidNavigation(
 
     override fun speak(text: String) {
         if (stoppedOutside) return
-        if (tts == null) tts = createVoice()
+        if (tts == null) startVoice()
         if (ttsReady) say(text) else { queued = text; queuedId = null }
     }
 
@@ -409,6 +409,15 @@ class AndroidNavigation(
         if (stoppedOutside) return
         if (tone == null) tone = ToneGenerator(AudioManager.STREAM_MUSIC, 80)
         tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 250)
+    }
+
+    /** The last voice engine could not start; the system may say so before it is even created. */
+    private var voiceFailed = false
+
+    private fun startVoice() {
+        voiceFailed = false
+        val voice = createVoice()
+        if (voiceFailed) runCatching { voice.shutdown() } else tts = voice
     }
 
     /** The voice engine starts asynchronously: the first text waits for it. */
@@ -425,6 +434,7 @@ class AndroidNavigation(
         } else {
             id?.let { whenDone.remove(it) }
             // The next words try again.
+            voiceFailed = true
             closeVoice()
         }
     }.apply {
@@ -450,7 +460,7 @@ class AndroidNavigation(
         voiceLostMs = now
         queued = text
         queuedId = id
-        tts = createVoice()
+        startVoice()
     }
 
     /** When a new voice engine was last started in place of one that was gone: not over and over on a phone whose engine is broken. */
