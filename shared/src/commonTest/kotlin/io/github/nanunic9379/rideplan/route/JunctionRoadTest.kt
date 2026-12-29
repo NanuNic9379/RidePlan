@@ -120,12 +120,12 @@ class JunctionRoadTest {
         assertEquals(null, JunctionRoad.on(road(start, LatLon(44.0, 3.0)).shape, areas[0], areas[1], start, finish))
     }
 
-    /** Fast is by time, not by what the road costs the engine. */
+    /** On the way: the planned place is tried first and is enough. */
     @Test
-    fun inFastTheQuickestIsTheBest() {
-        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 1, before = valley))
-        fun priced(l: AreaLeg) = engine(l).let { it.copy(cost = it.seconds * if (valley in listOf(l.before, l.after)) 1 else 10) }
-        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::priced), legs), areas, byTime = true) { _, l -> priced(l) }
-        assertEquals(distanceKm(start, finish), km(better), 1.0)
+    fun aRerouteStopsAtTheRoadItKnows() {
+        val at = LatLon(42.5, 3.0)
+        val better = JunctionRoad.improve(through(valley), areas, quick = true, places = { _, _, _, _ -> listOf(at) }) { _, leg -> engine(leg) }
+        assertEquals(at, better.legs[0].after)
+        assertEquals(2, asked.size)
     }
 }

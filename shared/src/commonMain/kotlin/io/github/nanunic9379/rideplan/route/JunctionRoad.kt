@@ -34,15 +34,14 @@ object JunctionRoad {
     /**
      * [settled]: the changes of area, by the position of the leg before them, to leave as they are. [places]: others to try
      * between two areas on the way from one place to another, as the [BorderGates]: from a place in the mountains the steps
-     * above only find the best road around it. [byTime]: the quickest is the best, whatever it costs the engine.
+     * above only find the best road around it. [quick]: the rider waits for directions: a place given that is good is enough.
      */
     fun improve(
         found: AcrossRoute.Routed,
         areas: List<RoutingArea>,
         settled: Set<Int> = emptySet(),
-        byTime: Boolean = false,
+        quick: Boolean = false,
         places: (RoutingArea, RoutingArea, LatLon, LatLon) -> List<LatLon> = { _, _, _, _ -> emptyList() },
-        rounds: Int = MAX_ROUNDS,
         /** Does the work for each of the places given, at the same time where it can: no two of them share a leg. */
         together: (List<Int>, (Int) -> Unit) -> Unit = { all, work -> all.forEach(work) },
         routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
@@ -56,7 +55,7 @@ object JunctionRoad {
             /** Takes a [way] when it is better; how much it saves. */
             fun take(way: () -> Better?): Double {
                 val better = try { way() } catch (e: RouteException) { null } ?: return 0.0
-                val saved = saved(parts[k], parts[k + 1], better, byTime)
+                val saved = saved(parts[k], parts[k + 1], better)
                 if (saved < MIN_S) return 0.0
                 legs[k] = legs[k].copy(after = better.at)
                 legs[k + 1] = legs[k + 1].copy(before = better.before.shape.last())
@@ -65,14 +64,19 @@ object JunctionRoad {
                 return saved
             }
             fun smooth() {
-                for (round in 1..rounds) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
+                for (round in 1..(if (quick) 1 else MAX_ROUNDS)) if (take { better(k, legs, parts, a, b, routeLeg) } < WORTH_S) break
             }
-            smooth()
+            if (!quick) smooth()
+            var good = false
             for (at in places(a, b, toJunction(parts[k]).first(), fromJunction(parts[k + 1]).last()).take(MAX_PLACES)) {
-                // Already ridden over.
-                if ((toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
-                if (take { via(k, legs, parts, at, routeLeg) } > 0) take { better(k, legs, parts, a, b, routeLeg) }
+                // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back.
+                val road = if (quick) listOfNotNull(legs[k].after) else toJunction(parts[k]) + fromJunction(parts[k + 1])
+                if (road.any { distanceKm(it, at) <= ON_ROAD_KM }) { good = true; continue }
+                if (take { via(k, legs, parts, at, routeLeg) } <= 0) continue
+                good = true
+                if (!quick) take { better(k, legs, parts, a, b, routeLeg) }
             }
+            if (quick && !good) smooth()
         }
         // Every other one: the legs around a change are its own while it moves.
         val changes = (0 until legs.lastIndex).filter { it !in settled && legs[it].after != null }
@@ -83,12 +87,10 @@ object JunctionRoad {
     private class Better(val at: LatLon, val before: ValhallaRoute.Result, val after: ValhallaRoute.Result)
 
     /** In the engine's cost, about seconds; in seconds when it gave none. */
-    private fun saved(before: ValhallaRoute.Result, after: ValhallaRoute.Result, way: Better, byTime: Boolean): Double {
-        val seconds = before.seconds + after.seconds - way.before.seconds - way.after.seconds
-        if (byTime) return seconds
+    private fun saved(before: ValhallaRoute.Result, after: ValhallaRoute.Result, way: Better): Double {
         val was = (before.cost ?: Double.NaN) + (after.cost ?: Double.NaN)
         val now = (way.before.cost ?: Double.NaN) + (way.after.cost ?: Double.NaN)
-        return (was - now).takeUnless { it.isNaN() } ?: seconds
+        return (was - now).takeUnless { it.isNaN() } ?: (before.seconds + after.seconds - way.before.seconds - way.after.seconds)
     }
 
     private fun better(k: Int, legs: List<AreaLeg>, parts: List<ValhallaRoute.Result>, a: RoutingArea, b: RoutingArea, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Better? {
@@ -125,7 +127,9 @@ object JunctionRoad {
 
     /** Where [road], ridden so far, changes from [a] to [b] on the way [from]-[to]; null when it does not. */
     fun on(road: List<LatLon>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? =
-        places(road).filter { CrossArea.depth(a, b, it) >= CrossArea.DEEP_KM }.minByOrNull { distanceKm(from, it) + distanceKm(it, to) }
+        places(road).map { it to CrossArea.depth(a, b, it) }.filter { it.second >= BorderGates.DEPTH_KM }
+            .let { all -> all.filter { it.second >= CrossArea.DEEP_KM }.ifEmpty { all } }
+            .minByOrNull { (p, _) -> distanceKm(from, p) + distanceKm(p, to) }?.first
 
     /** Places along [road], [STEP_KM] apart, away from its ends. */
     private fun places(road: List<LatLon>): List<LatLon> {

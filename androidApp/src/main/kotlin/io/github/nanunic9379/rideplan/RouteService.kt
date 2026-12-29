@@ -1205,9 +1205,8 @@ class RouteService(context: Context) {
             val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
             val across = JunctionRoad.improve(
                 searched, areas(), good,
-                byTime = fast && !options.avoidTolls,
-                // On the way the rider waits for directions: one look, and the place where the road ridden so far changes area.
-                rounds = if (riding) 1 else JunctionRoad.MAX_ROUNDS,
+                // On the way the place where the road ridden so far changes area is tried first.
+                quick = riding,
                 places = { a, b, from, to ->
                     if (riding) listOfNotNull(JunctionRoad.on(like, a, b, from, to))
                     else if (fast && !options.avoidTolls) BorderGates.between(a, b, from, to) else emptyList()
