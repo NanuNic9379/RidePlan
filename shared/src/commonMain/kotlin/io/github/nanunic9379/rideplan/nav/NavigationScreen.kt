@@ -1786,8 +1786,8 @@ internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? =
         if (a.stage == Stage.NOW) m.verbalPre ?: m.instruction
         else getString(Res.string.nav_say_in, spokenText(a.distanceM.toDouble(), units), m.verbalAlert ?: m.verbalPre ?: m.instruction)
     }
-    // Valhalla says "Continue for 12 kilometers": in miles the app says it itself (#15).
-    is Announcement.Continue -> a.distanceM?.takeIf { units == Units.MILES }
+    // Valhalla says "Continue for 12 kilometers": in miles the app says it itself (#15), and where two areas meet (#1029).
+    is Announcement.Continue -> a.distanceM?.takeIf { units == Units.MILES || a.text.isEmpty() }
         ?.let { getString(Res.string.nav_say_continue, spokenText(it, units)) } ?: a.text
     is Announcement.NearStop -> a.stop.stop.name?.let { getString(Res.string.near_stop_say, it.substringBefore(','), a.seconds) } ?: getString(Res.string.near_stop_say_unnamed, a.seconds)
     is Announcement.Arrived -> when {

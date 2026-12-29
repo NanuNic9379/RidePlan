@@ -379,7 +379,7 @@ class CrossAreaTest {
             assertEquals(2.0, joined.maneuvers[0].km)
             // What the engine wrote for the arrival that is gone.
             assertNull(joined.maneuvers[0].verbalPre)
-            assertNull(joined.maneuvers[0].verbalPost)
+            assertEquals("", joined.maneuvers[0].verbalPost)
             // One time per leg between two stops, as the engine gives inside one area.
             assertEquals(ValhallaRoute.breaks(stops).size - 1, joined.legSeconds.size)
             assertEquals(240.0, joined.legSeconds.single())

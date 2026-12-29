@@ -859,8 +859,9 @@ object CrossArea {
                     km = last.km + start.km,
                     seconds = last.seconds + start.seconds,
                     // Written by the engine for the arrival that is gone: "then you will arrive", "continue for 3 kilometers".
+                    // Empty: the app says how far to go on, with the distance to the next turn.
                     verbalPre = null,
-                    verbalPost = null,
+                    verbalPost = last.verbalPost?.let { "" },
                 )
                 mine = mine.drop(1)
             }

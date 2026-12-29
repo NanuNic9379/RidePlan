@@ -26,7 +26,7 @@ data class Maneuver(
     val verbalAlert: String? = null,
     /** Said just before the maneuver. */
     val verbalPre: String? = null,
-    /** Said right after the maneuver ("Continue for 12 kilometers."). */
+    /** Said right after the maneuver ("Continue for 12 kilometers."). Empty: the app says it, the engine did not know the distance. */
     val verbalPost: String? = null,
     val streets: List<String> = emptyList(),
     /** Exit to take in a roundabout, when known. */
