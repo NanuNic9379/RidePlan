@@ -1042,16 +1042,25 @@ private fun Bike.mergedWith(other: Bike): Bike {
         val interval = if (task == MaintenanceTask.GENERAL_SERVICE && serviceJobs == null && other.serviceJobs != null) theirs ?: mine else mine
         // The local interval settings stay; the last-done values are the newest of both rules and the merged log.
         val newest = log.filter { it.covers(task) }.minWithOrNull(MaintenanceRecordOrder)
-        val candidates = listOfNotNull(
-            mine.lastKm to mine.lastAt,
-            theirs?.let { it.lastKm to it.lastAt },
-            newest?.let { it.odometerKm to it.completedAt },
-        )
+        // "From the day the bike was added" is not a time it was done: anything real wins over it (#1043).
+        val (guesses, done) = listOfNotNull(mine, theirs).partition { it.isGuess }
+        val real = done.map { it.lastKm to it.lastAt } + listOfNotNull(newest?.let { it.odometerKm to it.completedAt })
+        val guessed = guesses.map { it.lastKm to it.lastAt }.minByOrNull { it.second ?: Long.MAX_VALUE }
         // A date without km only says when the interval was set: the km of the last time win over it.
-        val known = if (task.dateOnly) candidates else candidates.filter { it.first != null }.ifEmpty { candidates }
+        val withKm = if (task.dateOnly) real else real.filter { it.first != null }
+        val known = when {
+            withKm.isNotEmpty() -> withKm
+            interval.everyKm == null && real.any { it.second != null } -> real
+            else -> listOfNotNull(guessed).ifEmpty { real }
+        }
+        // The km said when the bike was added have the date of that day, not of the service: then the km tell the newest.
+        val byKm = done.any { it.start?.told == true && it.lastKm != null && it.lastKm == it.start.km && it.lastAt == it.start.at }
         // maxByOrNull keeps the first of equal values, so a tie stays with the local rule.
-        val best = known.maxByOrNull { it.second ?: Long.MIN_VALUE }
-        val rule = mine.copy(everyKm = interval.everyKm, everyMonths = interval.everyMonths, source = interval.source)
+        val best = if (byKm) known.maxByOrNull { it.first ?: -1 } else known.maxByOrNull { it.second ?: Long.MIN_VALUE }
+        val start = listOfNotNull(mine.start, theirs?.start).let { all ->
+            all.firstOrNull { best == it.km to it.at } ?: all.firstOrNull { it.told } ?: all.firstOrNull()
+        }
+        val rule = mine.copy(everyKm = interval.everyKm, everyMonths = interval.everyMonths, source = interval.source, start = start)
         if (best == null) rule else rule.copy(lastKm = best.first, lastAt = best.second)
     }
     val fuelFromBackup = (other.lastRefuelAt ?: Long.MIN_VALUE) > (lastRefuelAt ?: Long.MIN_VALUE)

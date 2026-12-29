@@ -97,9 +97,14 @@ data class NewBike(
         val engine: Engine = Engine.OVER_150,
         val finalDrive: FinalDrive = FinalDrive.UNKNOWN,
         val cooling: Cooling = Cooling.UNKNOWN,
+        val moped: Boolean = false,
     )
 
     fun found(catalog: BikeCatalog): BikeModel? = year?.let { catalog.find(make, model, it) }
+
+    /** The last service needs its distance, and the bike cannot have gone less than that. Null: nothing is asked. */
+    val lastFits: Boolean?
+        get() = if (last != Last.AT) null else lastAt.toIntOrNull()?.let { it <= (odometer.toIntOrNull() ?: -1) } ?: false
 
     val title: String get() = (name ?: model).trim()
 
@@ -120,6 +125,7 @@ data class NewBike(
             name = title,
             type = hand.type,
             engine = hand.engine,
+            moped = hand.moped && hand.engine == Engine.UP_TO_150,
             finalDrive = hand.finalDrive,
             cooling = hand.cooling,
             cylinders = found?.cylinders.takeIf { hand.engine != Engine.ELECTRIC },
@@ -147,7 +153,7 @@ fun AddBikePage(
 ) {
     val answers = rides.newBike
     val change = { new: NewBike -> rides.newBike = new }
-    val next = { to: AddBikeStep -> rides.open(Dest.AddBike(to)) }
+    val next = { to: AddBikeStep -> Dest.AddBike(to).let { if (rides.stack.lastOrNull() != it) rides.open(it) } }
     SubPage(stringResource(Res.string.add_title), onBack = { rides.back() }) {
         StepHeader(step.number)
         when (step) {
@@ -414,6 +420,16 @@ private fun ByHandStep(answers: NewBike, catalog: BikeCatalog, change: (NewBike)
                 },
             )
         }
+        // The restricted zones have rules of their own for a 50 cc moped (#287).
+        if (hand.engine == Engine.UP_TO_150) {
+            SettingDivider()
+            SettingRow(
+                stringResource(Res.string.bike_moped),
+                checked = hand.moped,
+                onChecked = { set(hand.copy(moped = it)) },
+                explanation = stringResource(Res.string.bike_moped_sub),
+            )
+        }
     }
     if (hand.engine != Engine.ELECTRIC) {
         SectionLabel(stringResource(Res.string.add_drive), Modifier.padding(start = 4.dp))
@@ -455,12 +471,14 @@ private fun DrivePicture(drive: FinalDrive) {
 }
 
 @Composable
-private fun DistanceField(label: String, value: String, onChange: (String) -> Unit) {
+private fun DistanceField(label: String, value: String, error: String? = null, onChange: (String) -> Unit) {
     val units = LocalUnits.current
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(it.filter(Char::isDigit).take(7)) },
         suffix = { Text(units.symbol) },
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
         singleLine = true,
         textStyle = MaterialTheme.typography.headlineSmall,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -488,12 +506,15 @@ private fun DistanceStep(answers: NewBike, change: (NewBike) -> Unit, next: (Add
                     Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
                 }
                 if (choice == NewBike.Last.AT && answers.last == choice) {
-                    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) { DistanceField(lastQuestion, answers.lastAt) { change(answers.copy(lastAt = it)) } }
+                    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                        val wrong = if (answers.lastAt.isNotEmpty() && answers.lastFits == false) stringResource(Res.string.add_last_wrong) else null
+                        DistanceField(lastQuestion, answers.lastAt, wrong) { change(answers.copy(lastAt = it)) }
+                    }
                 }
             }
         }
     }
-    MainButton(stringResource(Res.string.add_next)) { next(AddBikeStep.CARE) }
+    MainButton(stringResource(Res.string.add_next), enabled = answers.lastFits != false) { next(AddBikeStep.CARE) }
 }
 
 /** What the bike will be reminded of, and Save. */
@@ -505,14 +526,15 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
     val source = answers.found(catalog)?.limits?.takeIf { bike.serviceJobs != null }
     var asking by remember { mutableStateOf(false) }
     var thenLimits by remember { mutableStateOf(false) }
-    val saveWith = { count: Boolean ->
+    // Once only: a second tap lands here while the page slides out.
+    val saveWith = saved@{ count: Boolean ->
+        if (rides.stack.none { it is Dest.AddBike }) return@saved
         val isDefault = store.data.bikes.isEmpty()
         val id = ProfileData.newId()
         store.update { it.saveBike(bike.copy(id = id, odometerFromRides = count), isDefault) }
         // A new default bike that counts its rides starts the background count (consent was asked before).
         if (count && isDefault) detection?.odometerChanged(true)
         rides.stack = rides.stack.filterNot { it is Dest.AddBike }
-        rides.newBike = NewBike()
         if (thenLimits) rides.open(Dest.MaintenanceList(id))
     }
     Question(stringResource(Res.string.add_care))

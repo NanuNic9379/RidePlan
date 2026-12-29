@@ -4078,6 +4078,7 @@
     <string name="add_last_at">Bei diesem Stand</string>
     <string name="add_last_never">Noch nicht gemacht</string>
     <string name="add_last_unknown">Weiß ich nicht</string>
+    <string name="add_last_wrong">Der Kilometerstand oben muss mindestens so hoch sein.</string>
     <string name="add_care">Die Wartung</string>
     <string name="add_service">Inspektion</string>
     <string name="add_service_next">Die nächste bei %1$s</string>

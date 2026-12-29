@@ -4079,6 +4079,7 @@
     <string name="add_last_at">At this distance</string>
     <string name="add_last_never">Not done yet</string>
     <string name="add_last_unknown">I don't know</string>
+    <string name="add_last_wrong">The distance of the bike, above, must be at least this.</string>
     <string name="add_care">The maintenance</string>
     <string name="add_service">Service</string>
     <string name="add_service_next">The next one at %1$s</string>

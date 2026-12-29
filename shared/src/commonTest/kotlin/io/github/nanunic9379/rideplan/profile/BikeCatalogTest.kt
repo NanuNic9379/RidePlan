@@ -71,4 +71,60 @@ class BikeCatalogTest {
         assertEquals(1609, bike.odometerKm)
         assertEquals(1609, bike.serviceRule.lastKm)
     }
+
+    private val day = 86_400_000L
+    private val chain = v7.copy(byHand = NewBike.ByHand(finalDrive = FinalDrive.CHAIN), odometer = "45000")
+    private fun Bike.rule(task: MaintenanceTask) = maintenance.first { it.task == task }
+    private fun service(id: String, km: Int, at: Long) = MaintenanceRecord(id = id, odometerKm = km, completedAt = at, preset = MaintenancePreset.SERVICE)
+    private fun data(bike: Bike) =
+        ProfileData(version = ProfileData.CURRENT_VERSION, profile = Profile(id = "p", createdAt = 0), bikes = listOf(bike), defaultBikeId = bike.id)
+
+    @Test
+    fun aServiceNotDoneYetSaysNothingOfTheChainAndTheTires() {
+        val bike = chain.copy(odometer = "5500", last = NewBike.Last.NEVER).bike(catalog, Units.KM, now)
+        assertTrue(bike.reminderStatuses(now).none { it.level == ReminderLevel.DUE && it.rule.task in setOf(MaintenanceTask.CHAIN_LUBE, MaintenanceTask.CHAIN_TENSION, MaintenanceTask.TIRES) })
+        assertNull(bike.serviceRule.lastKm)
+        assertEquals(5_500, bike.rule(MaintenanceTask.CHAIN_LUBE).lastKm)
+    }
+
+    @Test
+    fun theLastServiceToldWhenAddingSurvivesTheLogbook() {
+        val bike = chain.copy(last = NewBike.Last.AT, lastAt = "44000").bike(catalog, Units.KM, now)
+        assertEquals(44_000, bike.withRecord(service("x", 45_000, now + day)).withoutRecord("x").serviceRule.lastKm)
+        assertEquals(44_000, bike.withRecord(service("old", 20_000, now - 900 * day)).serviceRule.lastKm)
+        assertEquals(46_000, bike.withRecord(service("new", 46_000, now + day)).serviceRule.lastKm)
+        // Not told: the real one is worth more than the day the bike was added.
+        val unknown = chain.copy(last = NewBike.Last.UNKNOWN).bike(catalog, Units.KM, now)
+        assertEquals(36_000, unknown.withRecord(service("real", 36_000, now - 90 * day)).serviceRule.lastKm)
+    }
+
+    @Test
+    fun aBackupIsWorthMoreThanTheDayTheBikeWasAdded() {
+        val old = Bike(id = "old", name = "V7 Stone", finalDrive = FinalDrive.CHAIN, odometerKm = 44_000, maintenance = defaultMaintenanceRules(FinalDrive.CHAIN, Cooling.UNKNOWN))
+            .withRecord(service("s", 36_000, now - 90 * day))
+        fun restored(added: NewBike) = data(added.bike(catalog, Units.KM, now).copy(id = "new")).merge(data(old)).first.bikes.single()
+        val unknown = restored(chain.copy(last = NewBike.Last.UNKNOWN))
+        assertEquals(36_000 to now - 90 * day, unknown.serviceRule.lastKm to unknown.serviceRule.lastAt)
+        // Told, and later than the one of the backup.
+        assertEquals(44_000, restored(chain.copy(last = NewBike.Last.AT, lastAt = "44000")).serviceRule.lastKm)
+        // Told, but the backup has a later one.
+        assertEquals(36_000, restored(chain.copy(last = NewBike.Last.AT, lastAt = "30000")).serviceRule.lastKm)
+        assertEquals(36_000, restored(chain.copy(last = NewBike.Last.NEVER)).serviceRule.lastKm)
+    }
+
+    @Test
+    fun theLastServiceMustFitTheDistanceOfTheBike() {
+        val at = NewBike(last = NewBike.Last.AT)
+        assertEquals(
+            listOf<Boolean?>(false, false, false, true, null),
+            listOf(at, at.copy(lastAt = "10000"), at.copy(odometer = "9000", lastAt = "10000"), at.copy(odometer = "10000", lastAt = "10000"), NewBike()).map { it.lastFits },
+        )
+    }
+
+    @Test
+    fun aMopedIsOnlyASmallOne() {
+        val hand = NewBike.ByHand(engine = Engine.UP_TO_150, moped = true)
+        assertTrue(NewBike(name = "Vespa", byHand = hand).bike(catalog, Units.KM, now).moped)
+        assertTrue(!NewBike(name = "Vespa", byHand = hand.copy(engine = Engine.OVER_150)).bike(catalog, Units.KM, now).moped)
+    }
 }

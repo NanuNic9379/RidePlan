@@ -78,10 +78,13 @@ private val BETWEEN_SERVICES = setOf(MaintenanceTask.CHAIN_LUBE, MaintenanceTask
  * [last]; when it is not known they count from today, so that a bike with many km does not start with everything overdue.
  */
 fun Bike.withFirstReminders(limits: ModelLimits?, last: LastService, now: Long): Bike {
-    fun start(rule: MaintenanceRule): MaintenanceRule = when {
-        last == LastService.Never -> rule.copy(lastKm = null, lastAt = now)
-        last is LastService.AtKm && rule.task !in BETWEEN_SERVICES -> rule.copy(lastKm = last.km.coerceIn(0, maxOf(0, odometerKm)), lastAt = now)
-        else -> rule.copy(lastKm = odometerKm.takeIf { it > 0 }, lastAt = now)
+    fun start(rule: MaintenanceRule): MaintenanceRule {
+        val start = when {
+            rule.task in BETWEEN_SERVICES || last == LastService.Unknown -> RuleStart(odometerKm.takeIf { it > 0 }, now)
+            last is LastService.AtKm -> RuleStart(last.km.coerceIn(0, maxOf(0, odometerKm)), now, told = true)
+            else -> RuleStart(null, now, told = true)
+        }
+        return rule.copy(lastKm = start.km, lastAt = start.at, start = start)
     }
     val standard = defaultMaintenanceRules(finalDrive, cooling)
     if (limits == null) return copy(maintenance = standard.map(::start), serviceJobs = null)

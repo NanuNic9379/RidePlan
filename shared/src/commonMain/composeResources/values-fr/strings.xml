@@ -4100,6 +4100,7 @@
     <string name="add_last_at">À cette distance</string>
     <string name="add_last_never">Pas encore faite</string>
     <string name="add_last_unknown">Je ne sais pas</string>
+    <string name="add_last_wrong">La distance de la moto, au-dessus, doit être au moins celle-ci.</string>
     <string name="add_care">L'entretien</string>
     <string name="add_service">Révision</string>
     <string name="add_service_next">La prochaine à %1$s</string>

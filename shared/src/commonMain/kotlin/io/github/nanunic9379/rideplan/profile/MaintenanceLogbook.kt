@@ -242,14 +242,22 @@ val MaintenanceRecordOrder: Comparator<MaintenanceRecord> =
 /** The logbook, newest entry first. */
 val Bike.logbook: List<MaintenanceRecord> get() = maintenanceLog.sortedWith(MaintenanceRecordOrder)
 
-/** Sets the last-done values of [tasks] from the newest entry that covers each (none: cleared). */
+/** The last time by the logbook: its [newest] entry, or what the rider said when the bike was added if that came after it. */
+private fun MaintenanceRule.lastDone(newest: MaintenanceRecord?): MaintenanceRule {
+    val told = start?.takeIf { it.told && it.km != null }
+    val before = newest != null && told?.km != null && newest.odometerKm < told.km && newest.completedAt < (told.at ?: Long.MIN_VALUE)
+    return if (newest == null || before) copy(lastKm = start?.km, lastAt = start?.at)
+    else copy(lastKm = newest.odometerKm, lastAt = newest.completedAt)
+}
+
+/** Sets the last-done values of [tasks] from the newest entry that covers each (none: as when the bike was added). */
 private fun Bike.refreshReminders(tasks: Set<MaintenanceTask>): Bike {
     var rules = maintenance
     for (t in tasks) {
         val newest = maintenanceLog.filter { it.covers(t) }.minWithOrNull(MaintenanceRecordOrder)
         val known = rules.any { it.task == t }
         rules = when {
-            known -> rules.map { if (it.task == t) it.copy(lastKm = newest?.odometerKm, lastAt = newest?.completedAt) else it }
+            known -> rules.map { if (it.task == t) it.lastDone(newest) else it }
             newest != null && t.appliesTo(finalDrive, cooling) ->
                 rules + (defaultMaintenanceRules(finalDrive, cooling).firstOrNull { it.task == t } ?: genericRule(t) ?: MaintenanceRule(t))
                     .copy(lastKm = newest.odometerKm, lastAt = newest.completedAt)
