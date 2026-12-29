@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.nav
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.FuelStation
@@ -355,7 +356,54 @@ class NavigationRerouteTest {
         assertEquals(listOf("Pass", "Bar"), nav.remainingStops().map { it.name })
     }
 
+    @Test
+    fun theMinutesOfASkippedStopAreNotInTheTimeLeft() {
+        val stops = listOf(
+            Stop("Home", shape.first()), Stop("Pass", at(3500.0), Stop.Kind.VIA),
+            Stop("Coffee", at(4000.0), plan = StopPlan(pauseMinutes = 60)), Stop("Bar", shape.last()),
+        )
+        val nav = Navigator(NavRoute(withStop.copy(stops = stops)))
+        (0..30).forEach { nav.update(Fix(at(it * 100.0), it * 5_000L, speedMps = 20.0, accuracyM = 5.0)) }
+        assertEquals(60, nav.pauseMinutesAhead())
+        val before = nav.etaSecondsToFinish(3000.0)!!
+        nav.skipNextStop()
+        assertEquals(0, nav.pauseMinutesAhead())
+        assertEquals(before - 3600, nav.etaSecondsToFinish(3000.0)!!, 1.0)
+    }
+
+    @Test
+    fun aRoadThatTurnsBackAtASkippedStopStillShowsIt() {
+        val points = (0..40).map { at(it * 100.0) } + (39 downTo 0).map { at(it * 100.0) }
+        val there = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("Coffee", at(4000.0)), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(
+                points, 8.0, 480.0,
+                listOf(
+                    Maneuver(1, "Go.", 0, 40, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 40, 40),
+                    Maneuver(1, "Go.", 40, 80, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 80, 80),
+                ),
+            ),
+            region, RouteOptions(),
+        )
+        val nav = Navigator(NavRoute(there))
+        fun ride(m: Int) = nav.update(Fix(at(m.toDouble()), m * 50L, speedMps = 20.0, accuracyM = 5.0))
+        (0..30).forEach { ride(it * 100) }
+        nav.skipNextStop()
+        assertEquals(4000.0, ride(3100).next!!.along, 5.0)
+    }
+
     // --- the fuel range across a gap ---
+
+    @Test
+    fun theRoadToThePumpIsNotOnTheNewTank() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        s.refueled()
+        val full = s.rangeLeftKm!!
+        fix(p, at(4000.0), advanceMs = 600_000)
+        fix(p, at(4100.0))
+        assertEquals(0.1, full - s.rangeLeftKm!!, 0.05)
+    }
 
     /** 6 km with a ferry from 1 to 5 km. */
     private val byFerry = Ride("road", emptyList(), ride.stops, Ride.Source.GOOGLE_LINK).routed(

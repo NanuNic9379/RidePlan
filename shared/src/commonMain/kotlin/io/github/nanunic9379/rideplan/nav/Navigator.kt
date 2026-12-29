@@ -254,14 +254,19 @@ class Navigator(
         val mark = ahead.firstOrNull { it.index in overnight } ?: return null
         val model = route.time ?: return null
         val seconds = model.ridingSeconds(alongM, mark.along)
-        return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along))
+        return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along) - skippedPauseMinutes(mark.along))
     }
 
     /** Pauses count for the stops not yet passed: those at or after the next stop. */
     private fun pauseFloorM(): Double = ahead.firstOrNull()?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
 
+    /** The pauses ahead, up to [toM], at stops left out: the time of the ride still has them, the rider does not. */
+    private fun skippedPauseMinutes(toM: Double = Double.POSITIVE_INFINITY): Int = pauseFloorM().let { floor ->
+        route.stops.filter { it.index in skipped && it.arrival && !it.finish && it.along >= floor && it.along <= toM }.sumOf { it.stop.plan?.pauseMinutes ?: 0 }
+    }
+
     /** Minutes of pause still to take on the way to the finish. */
-    fun pauseMinutesAhead(): Int = route.time?.pauseMinutes(pauseFloorM()) ?: 0
+    fun pauseMinutesAhead(): Int = route.time?.let { it.pauseMinutes(pauseFloorM()) - skippedPauseMinutes() } ?: 0
 
     /**
      * Time left to the finish from [alongM]: riding time plus the pauses still to take.
@@ -269,7 +274,7 @@ class Navigator(
      */
     fun etaSecondsToFinish(alongM: Double): Double? {
         val model = route.time ?: return null
-        return model.etaSeconds(alongM, route.line.length, pauseFloorM())
+        return model.etaSeconds(alongM, route.line.length, pauseFloorM())?.minus(skippedPauseMinutes() * 60)
     }
 
     /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
@@ -292,9 +297,16 @@ class Navigator(
         return mark
     }
 
-    /** The maneuver the rider hears and sees: not a departure, nor the arrival at a stop left out (#1041). */
+    /**
+     * The maneuver the rider hears and sees: not a departure, nor the arrival at a stop left out (#1041), unless the road
+     * turns there, as at the end of a road ridden in and out: nothing else would say it.
+     */
     private fun shown(m: PlacedManeuver): Boolean = m.maneuver.sign != TurnSign.DEPART &&
-        !(m.maneuver.isArrival && route.stops.any { it.index in skipped && kotlin.math.abs(it.along - m.along) < 1.0 })
+        !(m.maneuver.isArrival && !turnsAt(m.along) && route.stops.any { it.index in skipped && kotlin.math.abs(it.along - m.along) < 1.0 })
+
+    private fun turnsAt(alongM: Double): Boolean = kotlin.math.abs(
+        RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M)),
+    ) > TURN_DEG
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
@@ -562,6 +574,10 @@ class Navigator(
 
         /** The last part of the ride, where nobody begins it. */
         const val FINAL_SHARE = 0.1
+
+        /** The road turns at a stop when its direction this far before and after differs by more than [TURN_DEG]. */
+        const val TURN_LOOK_M = 20.0
+        const val TURN_DEG = 45.0
 
         /** Two places of the line this far apart along it are two passes, not one. */
         const val PASSES_APART_M = 60.0

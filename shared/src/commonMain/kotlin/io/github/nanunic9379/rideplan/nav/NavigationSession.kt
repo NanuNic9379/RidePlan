@@ -676,6 +676,7 @@ class NavigationSession(
     fun refueled() {
         range?.refuel()
         gap = null
+        justRefueled = true
         rangeLeftKm = range?.leftKm
     }
 
@@ -746,6 +747,8 @@ class NavigationSession(
     /** A step too long to be ridden road by itself: from [fix] at [alongM] of [route]; [km] counted since. */
     private class Gap(val fix: Fix, val alongM: Double, val route: NavRoute, var km: Double = 0.0)
     private var gap: Gap? = null
+    /** Refueled since the last fix: a long step to the next one is road ridden before the fill-up. */
+    private var justRefueled = false
 
     /**
      * Km burned between two fixes (#1040). A step over [MAX_STEP_KM] is a glitch or a tunnel: once the position is on
@@ -756,7 +759,9 @@ class NavigationSession(
         val step = distanceKm(previous.point, fix.point)
         val route = navigator.route
         val long = step >= MAX_STEP_KM
-        if (long && gap == null && before?.onRoute == true) gap = Gap(previous, before.alongM, route)
+        val fresh = justRefueled
+        justRefueled = false
+        if (long && !fresh && gap == null && before?.onRoute == true) gap = Gap(previous, before.alongM, route)
         // Aboard with the GPS on: moving, but not on fuel.
         if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
         val open = gap ?: return if (long) 0.0 else step
