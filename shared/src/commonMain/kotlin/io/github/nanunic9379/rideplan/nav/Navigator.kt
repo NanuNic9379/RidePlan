@@ -320,9 +320,9 @@ class Navigator(
         // The corner next to the stop: the engine says that one itself. Turning back it says nowhere.
         val back = ridesBack(m.along)
         val type = Maneuver.turnType(if (back) 180.0 else turn.coerceIn(-SHARPEST_DEG, SHARPEST_DEG))
-        // A hairpin of the same road is no turn; a road ridden back over itself is.
+        // A hairpin of the same road is no turn; a sharp corner is, and a road ridden back over itself.
         val before = route.maneuvers.lastOrNull { it.index < m.index && !it.maneuver.isArrival }?.maneuver?.streets.orEmpty()
-        if (!back && (before.any(go.streets::contains) || (before.isEmpty() && go.streets.isEmpty()))) return null
+        if (!back && kotlin.math.abs(turnAt(m.along, CORNER_LOOK_M)) <= CORNER_DEG && (before.any(go.streets::contains) || (before.isEmpty() && go.streets.isEmpty()))) return null
         if (!back && route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
         val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
         return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
@@ -340,8 +340,8 @@ class Navigator(
     }
 
     /** Degrees the road turns at [alongM], positive to the right. */
-    private fun turnAt(alongM: Double): Double =
-        RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M))
+    private fun turnAt(alongM: Double, lookM: Double = TURN_LOOK_M): Double =
+        RiderMotion.angleDelta(route.line.bearingAt((alongM - lookM).coerceAtLeast(0.0)), route.line.bearingAt(alongM + lookM))
 
     /** [u] with the maneuvers ahead as they are after a stop was left out, before the next fix. */
     fun refreshed(u: NavUpdate): NavUpdate {
@@ -631,6 +631,9 @@ class Navigator(
         const val TURN_LOOK_M = 20.0
         /** Two points this close are on the same road: the sides of a hairpin are further apart. */
         const val SAME_ROAD_M = 8.0
+        /** A corner turns this much within a few metres, a hairpin little by little. */
+        const val CORNER_LOOK_M = 3.0
+        const val CORNER_DEG = 60.0
         /** More than this and the words would be to turn back. */
         const val SHARPEST_DEG = 150.0
         const val TURN_DEG = 20.0

@@ -528,7 +528,7 @@ class NavigationRerouteTest {
         (0..11).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
         val port = s.rangeLeftKm!!
         (1..50).forEach { fix(p, at(1100.0, it * 100.0), advanceMs = 5_000) }
-        assertEquals(4.0, port - s.rangeLeftKm!!, 0.3)
+        assertEquals(4.7, port - s.rangeLeftKm!!, 0.3)
     }
 
     /** A viewpoint at the top of a hairpin of the SP3: the road only goes on. */
@@ -556,6 +556,26 @@ class NavigationRerouteTest {
             assertEquals(turns, !next.isArrival, after)
             assertTrue(next.sign != TurnSign.UTURN_LEFT)
         }
+    }
+
+    /** Two country roads without a name that cross at the stop. */
+    @Test
+    fun aCornerOfUnnamedRoadsAtASkippedStopIsSaid() {
+        val points = (0..40).map { at(it * 25.0) } + (1..40).map { at(1000.0, it * 25.0) }
+        val corner = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("Shrine", points[40]), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(
+                points, 2.0, 120.0,
+                listOf(
+                    Maneuver(1, "Go.", 0, 40, km = 1.0, seconds = 60.0), Maneuver(4, "You have arrived.", 40, 40),
+                    Maneuver(1, "Go east.", 40, 80, km = 1.0, seconds = 60.0), Maneuver(4, "You have arrived.", 80, 80),
+                ),
+            ),
+            region, RouteOptions(),
+        )
+        val nav = Navigator(NavRoute(corner))
+        nav.update(Fix(at(0.0), 0, speedMps = 20.0, accuracyM = 5.0))
+        nav.skipNextStop()
+        assertEquals(TurnSign.RIGHT, nav.update(Fix(at(100.0), 5_000, speedMps = 20.0, accuracyM = 5.0)).next!!.maneuver.sign)
     }
 
     @Test
