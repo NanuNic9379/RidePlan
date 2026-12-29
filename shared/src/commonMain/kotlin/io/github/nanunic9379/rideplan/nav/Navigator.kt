@@ -298,15 +298,21 @@ class Navigator(
     }
 
     /**
-     * The maneuver the rider hears and sees: not a departure, nor the arrival at a stop left out (#1041), unless the road
-     * turns there, as at the end of a road ridden in and out: nothing else would say it.
+     * What the rider hears and sees of [m]; null for a departure and for the arrival at a stop left out (#1041), unless the
+     * road turns there, as at the end of a road ridden in and out: nothing else would say it, so the departure becomes the turn.
      */
-    private fun shown(m: PlacedManeuver): Boolean = m.maneuver.sign != TurnSign.DEPART &&
-        !(m.maneuver.isArrival && !turnsAt(m.along) && route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }.let { here -> here.isNotEmpty() && here.all { it.index in skipped } })
+    private fun shown(m: PlacedManeuver): PlacedManeuver? {
+        if (m.maneuver.sign == TurnSign.DEPART) return null
+        val here = if (m.maneuver.isArrival) route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 } else emptyList()
+        if (here.isEmpty() || here.any { it.index !in skipped }) return m
+        val turn = turnAt(m.along)
+        val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
+        return if (go == null || kotlin.math.abs(turn) <= TURN_DEG) null else m.copy(maneuver = go.copy(type = Maneuver.turnType(turn)))
+    }
 
-    private fun turnsAt(alongM: Double): Boolean = kotlin.math.abs(
-        RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M)),
-    ) > TURN_DEG
+    /** Degrees the road turns at [alongM], positive to the right. */
+    private fun turnAt(alongM: Double): Double =
+        RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M))
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
@@ -345,10 +351,10 @@ class Navigator(
 
         val at = along ?: 0.0
         val onRoute = !away
-        val next = route.maneuvers.firstOrNull { it.along > at + PASSED_M && shown(it) }
+        val next = route.maneuvers.firstNotNullOfOrNull { m -> if (m.along > at + PASSED_M) shown(m) else null }
         val distance = next?.let { it.along - at }
         val then = next?.let { n ->
-            route.maneuvers.firstOrNull { it.index > n.index && shown(it) }
+            route.maneuvers.firstNotNullOfOrNull { m -> if (m.index > n.index) shown(m) else null }
                 ?.takeIf { it.along - n.along <= THEN_M }
         }
 

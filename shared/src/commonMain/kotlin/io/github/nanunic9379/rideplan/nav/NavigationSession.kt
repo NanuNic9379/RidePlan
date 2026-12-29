@@ -756,6 +756,8 @@ class NavigationSession(
      * ridden in that time.
      */
     private fun riddenKm(previous: Fix, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
+        // The last fix again, on a road just computed: nothing ridden, and a fill-up still waits for the next one.
+        if (fix === previous) return 0.0
         val step = distanceKm(previous.point, fix.point)
         val route = navigator.route
         val long = step >= MAX_STEP_KM
@@ -765,13 +767,14 @@ class NavigationSession(
         // Aboard with the GPS on: moving, but not on fuel.
         if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
         val open = gap ?: return if (long) 0.0 else step
-        if (open.route === route && (!now.onRoute || (fix.accuracyM ?: 0.0) > GAP_ACCURACY_M)) return if (long) 0.0 else step.also { open.km += it }
+        val same = open.route === route
+        if ((same && !now.onRoute) || (fix.accuracyM ?: 0.0) > GAP_ACCURACY_M) return if (long) 0.0 else step.also { open.km += it }
         gap = null
         val counted = if (long) 0.0 else step
         val straight = distanceKm(open.fix.point, fix.point)
-        // A road computed again in between: only the straight line is known.
-        val same = open.route === route
-        val ferry = if (same) route.ferryM(open.alongM, now.alongM) / 1000 else 0.0
+        // A road computed again in between: only the straight line is known, less the ferries of the old road up to here.
+        val end = if (same) now.alongM else open.route.line.snap(fix.point, open.alongM)?.along ?: open.alongM
+        val ferry = open.route.ferryM(open.alongM, end) / 1000
         val road = if (same) (now.alongM - open.alongM) / 1000 else straight
         // Much longer than the straight line: a shortcut was taken, not that road.
         val ridden = if (road in straight..straight * MAX_GAP_BEND) road else straight

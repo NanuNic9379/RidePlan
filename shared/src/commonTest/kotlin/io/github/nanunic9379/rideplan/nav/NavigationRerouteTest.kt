@@ -8,6 +8,7 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.Maneuver
+import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.StationOnRide
@@ -379,7 +380,7 @@ class NavigationRerouteTest {
                 points, 8.0, 480.0,
                 listOf(
                     Maneuver(1, "Go.", 0, 40, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 40, 40),
-                    Maneuver(1, "Go.", 40, 80, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 80, 80),
+                    Maneuver(1, "Drive back.", 40, 80, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 80, 80),
                 ),
             ),
             region, RouteOptions(),
@@ -389,6 +390,9 @@ class NavigationRerouteTest {
         (0..30).forEach { ride(it * 100) }
         nav.skipNextStop()
         assertEquals(4000.0, ride(3100).next!!.along, 5.0)
+        val said = (32..40).flatMap { ride(it * 100).announcements }.filterIsInstance<Announcement.Turn>()
+        assertEquals(Stage.NOW, said.last().stage)
+        assertTrue(said.all { it.maneuver.instruction == "Drive back." && it.maneuver.sign == TurnSign.UTURN_LEFT })
     }
 
     /** 5 km with a stop at the end of a side road of 400 m, left at 4.2 km; the finish is where the side road begins. */
@@ -467,6 +471,47 @@ class NavigationRerouteTest {
             for (i in 1..60) if (gps || i !in 11..49) fix(p, at(i * 100.0), advanceMs = if (!gps && i == 50) 600_000 else 5_000)
             assertEquals(2.0, full - s.rangeLeftKm!!, 0.15, "gps $gps")
         }
+    }
+
+    /** Ashore 400 m beside the road, a new one is computed before the position is on the old one again. */
+    @Test
+    fun aFerryBurnsNoFuelWhenTheRoadIsComputedAgainAshore() {
+        val p = FakePlatform()
+        val s = NavigationSession(byFerry, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        (0..10).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
+        val aboard = s.rangeLeftKm!!
+        fix(p, at(5000.0, 400.0), advanceMs = 600_000)
+        repeat(20) { fix(p, at(5000.0, 400.0)) }
+        assertTrue(p.calls.isNotEmpty())
+        assertEquals(0.0, aboard - s.rangeLeftKm!!, 0.15)
+    }
+
+    /** A coarse position does not end the gap on a new road either. */
+    @Test
+    fun aCoarsePositionOnANewRoadBurnsNoFuel() {
+        val p = FakePlatform()
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        val full = s.rangeLeftKm!!
+        repeat(20) {
+            now += if (it == 0) 180_000 else 1000
+            p.onFix!!(Fix(at(3000.0, 900.0), now, speedMps = 0.0, accuracyM = 400.0))
+        }
+        assertTrue(p.calls.isNotEmpty())
+        assertEquals(0.0, full - s.rangeLeftKm!!, 0.05)
+    }
+
+    @Test
+    fun aNewRoadAfterFillingUpDoesNotCountTheRoadToThePump() {
+        val p = FakePlatform()
+        val s = NavigationSession(withStop, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        s.refueled()
+        val full = s.rangeLeftKm!!
+        s.skipNextStop()
+        fix(p, at(4000.0), advanceMs = 600_000)
+        fix(p, at(4100.0))
+        assertEquals(0.1, full - s.rangeLeftKm!!, 0.05)
     }
 
     @Test
