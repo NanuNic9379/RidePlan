@@ -10,24 +10,50 @@ import kotlin.test.assertTrue
 /** The catalogue of models and the bike it makes (#1043). */
 class BikeCatalogTest {
     private val now = 1_800_000_000_000L
-    private val catalog = BikeCatalog.BUILT_IN
+    private val catalog = assertNotNull(BikeModelsFile.parse(MODELS))
     private val v7 = NewBike(make = "Moto Guzzi", model = "V7 Stone", year = 2012, odometer = "13300", last = NewBike.Last.AT, lastAt = "10000")
 
     @Test
-    fun everyModelCanBeChosenAndItsFiguresAreSound() {
-        for (make in catalog.makes) for (model in catalog.models(make)) for (year in catalog.years(make, model)) {
-            val m = assertNotNull(catalog.find(make, model, year), "$make $model $year")
-            assertTrue(m.cc in 49..2_500 && m.cylinders in 1..6, "$m")
-            assertTrue(m.finalDrive != FinalDrive.UNKNOWN && m.cooling != Cooling.UNKNOWN, "$m")
-            assertTrue((m.reserveLitres ?: 0.0) < (m.tankLitres ?: 1.0), "$m")
-            val limits = m.limits ?: continue
-            assertTrue(limits.everyKm != null || limits.everyMonths != null, "$m")
-            assertTrue(limits.everyKm?.let { it in 1_000..60_000 } != false && limits.source.page > 0, "$m")
-            assertTrue(Regex("""\d{4}-\d{2}""").matches(limits.source.edition), "$m")
-            assertTrue(limits.jobs.all { it.job.appliesTo(m.finalDrive, m.cooling) && it.every in SERVICE_JOB_EVERY }, "$m")
-            assertTrue(limits.jobs.map { it.job }.let { it.size == it.toSet().size }, "$m")
-            assertTrue(limits.others.all { it.task.appliesTo(m.finalDrive, m.cooling) }, "$m")
-        }
+    fun aFileWithAnImpossibleFigureLosesOnlyThatModel() {
+        fun names(text: String) = BikeModelsFile.parse(text)?.models("Moto Guzzi")
+        assertEquals(listOf("V7 Stone"), names(MODELS))
+        val two = { bad: String -> MODELS.replace("\n]", ",\n" + V7.replace("V7 Stone", "V9").let(change(bad)) + "\n]") }
+        assertEquals(listOf("V7 Stone", "V9"), names(two("")))
+        for (bad in listOf(
+            "\"cc\":744>\"cc\":7", "\"everyKm\":10000>\"everyKm\":10", "\"OIL\":1>\"OIL\":0", "\"OIL\":1>\"ROCKET\":1", "\"OIL\":1>\"CHAIN\":1",
+            "\"2012-07\">\"July\"", "\"page\":42>\"page\":0", "[2012,2012]>[2012,2010]", "\"reserve\":4>\"reserve\":40", "\"SHAFT\",>\"WINGS\",",
+            "\"km\":20000,\"months\":24>\"note\":1",
+        )) assertEquals(listOf("V7 Stone"), names(two(bad)), bad)
+        for (broken in listOf("", "[]", "{}", MODELS.dropLast(5), MODELS.replace("\"version\":1", "\"version\":2"), MODELS.replace("2026-12-29", "soon")))
+            assertNull(BikeModelsFile.parse(broken), broken.take(40))
+    }
+
+    private fun change(what: String): (String) -> String = { entry ->
+        if (what.isEmpty()) entry else what.split(">").let { (from, to) -> entry.replace(from, to).also { assertTrue(it != entry, what) } }
+    }
+
+    @Test
+    fun theNewerListIsUsedUnlessUpdatesAreOff() {
+        val newer = assertNotNull(BikeModelsFile.parse(MODELS.replace("2026-12-29", "2027-01-15")))
+        assertEquals(newer, BikeModelsFile.newest(catalog, newer, auto = true))
+        assertEquals(catalog, BikeModelsFile.newest(catalog, newer, auto = false))
+        assertEquals(catalog, BikeModelsFile.newest(catalog, null, auto = true))
+        // The app was updated after the last download.
+        assertEquals(newer, BikeModelsFile.newest(newer, catalog, auto = true))
+        val hour = 3_600_000L
+        assertTrue(BikeModelsFile.isDue(now, null, null) && !BikeModelsFile.isDue(now, null, now - hour) && BikeModelsFile.isDue(now, null, now - 7 * hour))
+        assertTrue(!BikeModelsFile.isDue(now, now - 6 * day, null) && BikeModelsFile.isDue(now, now - 8 * day, now - 8 * day))
+    }
+
+    @Test
+    fun aSmallAndAnElectricModelAreWhatTheyAre() {
+        val small = assertNotNull(BikeModelsFile.parse(MODELS.replace("\"cc\":744", "\"cc\":49"))).find("Moto Guzzi", "V7 Stone", 2012)
+        assertTrue(small != null && small.moped && small.engine == Engine.UP_TO_150)
+        val text = """{"version":1,"updated":"2026-12-29","models":[{"make":"BMW","name":"CE 04","years":[2023,2027],"type":"SCOOTER","cc":0,"cylinders":0,"layout":"UNKNOWN","drive":"BELT","cooling":"ELECTRIC","everyKm":10000,"everyMonths":24,"jobs":{"BELT":1},"source":{"title":"CE 04","edition":"2023-06","page":213}}]}"""
+        val electric = assertNotNull(BikeModelsFile.parse(text))
+        val bike = NewBike("BMW", "CE 04", 2024).bike(electric, Units.KM, now)
+        assertEquals(listOf<Any?>(Engine.ELECTRIC, FinalDrive.BELT, null, false), listOf(bike.engine, bike.finalDrive, bike.cylinders, bike.moped))
+        assertTrue(bike.followedRules.none { it.task == MaintenanceTask.ENGINE_OIL || it.task == MaintenanceTask.COOLANT })
     }
 
     @Test
@@ -49,7 +75,7 @@ class BikeCatalogTest {
     @Test
     fun aBikeWithManyKmDoesNotStartOverdue() {
         for (last in listOf(NewBike.Last.UNKNOWN, NewBike.Last.AT)) for (hand in listOf(null, NewBike.ByHand(finalDrive = FinalDrive.CHAIN, cooling = Cooling.LIQUID))) {
-            val bike = v7.copy(byHand = hand, odometer = "45000", last = last, lastAt = "44000").bike(catalog, Units.KM, now)
+            val bike = v7.copy(year = if (hand == null) 2012 else null, byHand = hand, odometer = "45000", last = last, lastAt = "44000").bike(catalog, Units.KM, now)
             assertTrue(bike.reminderStatuses(now).none { it.level == ReminderLevel.DUE }, "$last $hand")
         }
         // Never serviced: that is due.
@@ -57,11 +83,13 @@ class BikeCatalogTest {
     }
 
     @Test
-    fun aCorrectedDriveIsNoLongerTheBikeOfTheManual() {
-        val hand = NewBike.ByHand(BikeType.CUSTOM, Engine.OVER_150, FinalDrive.SHAFT, Cooling.AIR)
-        assertNotNull(v7.copy(byHand = hand).bike(catalog, Units.KM, now).serviceJobs)
-        val chain = v7.copy(byHand = hand.copy(finalDrive = FinalDrive.CHAIN)).bike(catalog, Units.KM, now)
+    fun whatIsSaidByHandCountsOnlyForABikeThatIsNotInTheList() {
+        val hand = NewBike.ByHand(BikeType.CUSTOM, Engine.OVER_150, FinalDrive.CHAIN, Cooling.LIQUID)
+        assertEquals(FinalDrive.SHAFT, v7.copy(byHand = hand).bike(catalog, Units.KM, now).finalDrive)
+        // The make and the model are in the list, the year is not.
+        val chain = v7.copy(year = null, byHand = hand).bike(catalog, Units.KM, now)
         assertNull(chain.serviceJobs)
+        assertEquals("V7 Stone" to "Moto Guzzi", chain.name to chain.make)
         assertTrue(chain.followedRules.any { it.task == MaintenanceTask.CHAIN_LUBE } && chain.followedRules.none { it.source == IntervalSource.MANUAL })
     }
 
@@ -73,7 +101,7 @@ class BikeCatalogTest {
     }
 
     private val day = 86_400_000L
-    private val chain = v7.copy(byHand = NewBike.ByHand(finalDrive = FinalDrive.CHAIN), odometer = "45000")
+    private val chain = v7.copy(year = null, byHand = NewBike.ByHand(finalDrive = FinalDrive.CHAIN), odometer = "45000")
     private fun Bike.rule(task: MaintenanceTask) = maintenance.first { it.task == task }
     private fun service(id: String, km: Int, at: Long) = MaintenanceRecord(id = id, odometerKm = km, completedAt = at, preset = MaintenancePreset.SERVICE)
     private fun data(bike: Bike) =
@@ -128,3 +156,6 @@ class BikeCatalogTest {
         assertTrue(!NewBike(name = "Vespa", byHand = hand.copy(engine = Engine.OVER_150)).bike(catalog, Units.KM, now).moped)
     }
 }
+
+private const val V7 = """{"make":"Moto Guzzi","name":"V7 Stone","years":[2012,2012],"type":"NAKED","cc":744,"cylinders":2,"layout":"V","drive":"SHAFT","cooling":"AIR","tank":21,"reserve":4,"everyKm":10000,"jobs":{"OIL":1,"OIL_FILTER":1,"AIR_FILTER":1,"SPARK_PLUGS":1,"VALVES":1,"BRAKE_PADS":1,"CLUTCH":1,"GEARBOX":2,"SHAFT":2,"FORK":2},"others":[{"task":"BRAKE_FLUID","km":20000,"months":24}],"source":{"title":"V7 Stone","edition":"2012-07","page":42},"halvedWhenHard":true}"""
+private const val MODELS = "{\"version\":1,\"updated\":\"2026-12-29\",\"models\":[\n$V7\n]}"

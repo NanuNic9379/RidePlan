@@ -12,6 +12,9 @@ import io.github.nanunic9379.rideplan.resources.mnt_notifications_title
 import io.github.nanunic9379.rideplan.resources.mnt_notifications_text
 import io.github.nanunic9379.rideplan.resources.settings_syn_maintenance
 import io.github.nanunic9379.rideplan.resources.bh_title
+import io.github.nanunic9379.rideplan.resources.bike_models_help
+import io.github.nanunic9379.rideplan.resources.bike_models_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_bike_models
 import io.github.nanunic9379.rideplan.resources.bh_setting_text
 import io.github.nanunic9379.rideplan.resources.settings_syn_bike_history
 import io.github.nanunic9379.rideplan.resources.bike_fuel_estimate
@@ -655,6 +658,10 @@ object SettingEntries {
         "bike_history", SettingsSection.RIDES, Res.string.bh_title, Res.string.bh_setting_text, Res.string.settings_syn_bike_history,
         toggle = switchOf({ it.bikeHistory }) { copy(bikeHistory = it) },
     )
+    val BikeModels = SettingEntry(
+        "bike_models", SettingsSection.RIDES, Res.string.bike_models_switch, Res.string.bike_models_help, Res.string.settings_syn_bike_models,
+        toggle = switchOf({ it.autoBikeModels }) { copy(autoBikeModels = it) },
+    )
     // The three fuel switches are set for each bike, on its page in the Garage.
     val BikeFuelEstimate = SettingEntry("bike_fuel_estimate", SettingsSection.RIDES, Res.string.bike_fuel_estimate, Res.string.bike_fuel_estimate_text, Res.string.settings_syn_bike_fuel, page = Dest.Garage)
     val BikeFuelReserveWidget = SettingEntry("bike_fuel_reserve_widget", SettingsSection.RIDES, Res.string.bike_fuel_reserve_widget, Res.string.bike_fuel_reserve_widget_text, Res.string.settings_syn_bike_fuel, page = Dest.Garage)
@@ -705,7 +712,7 @@ object SettingEntries {
         ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, MapData, WifiOnly, ElevationDownload, ElevationShow, ElevationText, AutoData, DeferDetails, DeferDetailsWifi, LazyPieces, FreeRidden, PhotoSpots,
         BackgroundData, PhotoHint, OfflineNotice, AskLocation,
         // Rides and bike
-        AutoRide, AutoRideKeepRoute, AutoRideRecognise, OdometerKm, TrackMode, TrackSessions, Lean, Trends, Report, MaintenanceNotices, BikeHistory, BikeFuelEstimate, BikeFuelReserveWidget, BikeFuelReserveNotice, RidesFilters,
+        AutoRide, AutoRideKeepRoute, AutoRideRecognise, OdometerKm, TrackMode, TrackSessions, Lean, Trends, Report, MaintenanceNotices, BikeHistory, BikeModels, BikeFuelEstimate, BikeFuelReserveWidget, BikeFuelReserveNotice, RidesFilters,
         RawRide,
         // Groups and sharing
         RoomShare, Groups, MemberDetails, RideToYouNotify, RideToYouTell, KeepSharing, GroupMenuSpeeds, GroupMenuWarnings, GroupMenuWarningsMoving, GroupMenuWarningsVoice, GroupMenuDetours, GroupMenuFollow, GroupMenuNearby, Nostr, Moderation,

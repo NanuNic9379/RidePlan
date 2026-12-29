@@ -114,6 +114,8 @@ class Session(app: Application) : AndroidViewModel(app) {
     val nearbyRadio by lazy { AndroidNearbyRadio(app) }
     /** Fuel prices and toll rates downloaded at most once a day (#436). */
     val prices by lazy { PriceDownloads(app, { store?.data?.settings }, ::metered) }
+    /** Newer bike models with the limits of their manuals (#1043). */
+    val bikeModels by lazy { BikeModelDownloads(app, { store?.data?.settings }, ::metered) }
     /** Per-station petrol prices of the tiles a ride crosses (#743), under the same rules. */
     val stationPrices by lazy { StationPriceDownloads(app, { store?.data?.settings }, ::metered) }
     /** Elevation tiles for gain and highest point (#84), fetched in the background during navigation. */

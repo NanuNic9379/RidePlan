@@ -4051,6 +4051,10 @@
     </plurals>
     <string name="whats_new_1752_service">Choose the jobs of your service and change any limit with minus and plus. The bike page is now short, with one row for each part.</string>
     <string name="whats_new_1771_add_bike">Add a bike in three steps: make, model and year, how far it has gone, then its limits. A bike that is not in the list takes a few easy questions.</string>
+    <string name="whats_new_1776_bike_models">The bike list has grown: Yamaha, KTM, BMW and Voge, with the service limits of each manual. It keeps growing without a new version of the app.</string>
+    <string name="bike_models_switch">Update bike models</string>
+    <string name="bike_models_help">When you add a bike, at most once a week, the app downloads the public list of models with the limits of their manuals. Nothing about you or your bikes is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the list that came with the app is used.</string>
+    <string name="settings_syn_bike_models">bike, model, make, manual, limits, update</string>
     <string name="maint_job_gearbox">Gearbox</string>
     <string name="add_title">Add a bike</string>
     <string name="add_step">Step %1$d of 3</string>
@@ -4070,7 +4074,6 @@
     <string name="add_has_limits">Limits from the manual</string>
     <string name="add_suggested">Suggested values</string>
     <string name="add_filled">Filled in for you</string>
-    <string name="add_correct">Correct it</string>
     <string name="add_call">What you call it</string>
     <string name="add_next">Next</string>
     <string name="add_km">How far has it gone?</string>

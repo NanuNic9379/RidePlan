@@ -1261,6 +1261,13 @@ private fun RidesSettings(store: ProfileStore, rides: RideScreenState, platform:
             checked = s.bikeHistory,
             onChecked = { v -> store.editSettings { copy(bikeHistory = v) } },
         )
+        SettingDivider()
+        // Newer models and limits, asked for only when a bike is added (#1043).
+        SettingRow(
+            SettingEntries.BikeModels,
+            checked = s.autoBikeModels,
+            onChecked = { v -> store.editSettings { copy(autoBikeModels = v) } },
+        )
     }
     SettingGroup(stringResource(Res.string.settings_h_rides_list)) {
         SettingRow(

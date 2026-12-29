@@ -782,6 +782,7 @@ class MainActivity : ComponentActivity() {
             homeWidgets = io.github.nanunic9379.rideplan.personal.HomeWidgetActions,
             pickPicture = ::pickPicture,
             prices = session.prices.updates,
+            bikeModels = session.bikeModels.updates,
             rawRide = RawRideActions(
                 size = {
                     maxOf(
@@ -1683,6 +1684,7 @@ class MainActivity : ComponentActivity() {
         File(filesDir, "group-pictures").deleteRecursively()
         VoskModels.wipe()
         session.prices.wipe()
+        session.bikeModels.wipe()
         session.stationPrices.wipe()
         session.elevation.wipe()
         // Left on purpose (#909):

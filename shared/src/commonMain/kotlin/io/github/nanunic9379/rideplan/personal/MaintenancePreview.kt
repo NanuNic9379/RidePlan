@@ -10,6 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.profile.ModelLimits
+import io.github.nanunic9379.rideplan.profile.ManualSource
+import io.github.nanunic9379.rideplan.profile.EngineLayout
+import io.github.nanunic9379.rideplan.profile.BikeModel
+import io.github.nanunic9379.rideplan.profile.BikeCatalog
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
 import io.github.nanunic9379.rideplan.profile.Cooling
@@ -112,8 +117,27 @@ fun AddBikePreview(step: AddBikeStep, chosen: Boolean = true) {
             }
         }
     }
-    AddBikePage(store, rides, step)
+    AddBikePage(store, rides, step, catalog = PREVIEW_MODELS)
 }
+
+private val PREVIEW_MODELS = BikeCatalog(
+    listOf(
+        BikeModel(
+            "Moto Guzzi", "V7 Stone", 2012..2012, BikeType.NAKED, cc = 744, cylinders = 2, EngineLayout.V, FinalDrive.SHAFT, Cooling.AIR,
+            tankLitres = 21.0, reserveLitres = 4.0,
+            limits = ModelLimits(
+                everyKm = 10_000, everyMonths = null,
+                jobs = listOf(
+                    MaintenanceJob.OIL, MaintenanceJob.OIL_FILTER, MaintenanceJob.AIR_FILTER, MaintenanceJob.SPARK_PLUGS, MaintenanceJob.VALVES,
+                    MaintenanceJob.BRAKE_PADS, MaintenanceJob.CLUTCH,
+                ).map { ServiceJob(it) } + listOf(MaintenanceJob.GEARBOX, MaintenanceJob.SHAFT, MaintenanceJob.FORK).map { ServiceJob(it, 2) },
+                others = listOf(MaintenanceRule(MaintenanceTask.BRAKE_FLUID, everyKm = 20_000, everyMonths = 24)),
+                source = ManualSource("V7 Stone", "2012-07", page = 42),
+                halvedWhenHard = true,
+            ),
+        ),
+    ),
+)
 
 /** The list of the makes as the sheet lays it out, with more of them than the catalogue has, for the screenshot tests (#1043). */
 @Composable

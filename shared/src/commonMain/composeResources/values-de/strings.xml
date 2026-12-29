@@ -4050,6 +4050,10 @@
     </plurals>
     <string name="whats_new_1752_service">Wähle die Arbeiten deiner Inspektion und ändere jedes Intervall mit Minus und Plus. Die Motorradseite ist jetzt kurz, mit einer Zeile je Bereich.</string>
     <string name="whats_new_1771_add_bike">Füge ein Motorrad in drei Schritten hinzu: Marke, Modell und Baujahr, Kilometerstand, dann die Intervalle. Fehlt es in der Liste, reichen ein paar einfache Fragen.</string>
+    <string name="whats_new_1776_bike_models">Die Motorradliste ist gewachsen: Yamaha, KTM, BMW und Voge, mit den Wartungsgrenzen jedes Handbuchs. Sie wächst weiter, ohne neue App-Version.</string>
+    <string name="bike_models_switch">Motorradmodelle aktualisieren</string>
+    <string name="bike_models_help">Wenn du ein Motorrad hinzufügst, höchstens einmal pro Woche, lädt die App die öffentliche Liste der Modelle mit den Wartungsgrenzen aus ihren Handbüchern. Über dich oder deine Motorräder wird nichts gesendet. Bei Straßendaten nur im WLAN wartet sie auf WLAN. Aus: Es gilt die Liste aus der App.</string>
+    <string name="settings_syn_bike_models">Motorrad, Modell, Marke, Handbuch, Wartung, aktualisieren</string>
     <string name="maint_job_gearbox">Getriebe</string>
     <string name="add_title">Motorrad hinzufügen</string>
     <string name="add_step">Schritt %1$d von 3</string>
@@ -4069,7 +4073,6 @@
     <string name="add_has_limits">Werte aus dem Handbuch</string>
     <string name="add_suggested">Empfohlene Werte</string>
     <string name="add_filled">Für dich ausgefüllt</string>
-    <string name="add_correct">Korrigieren</string>
     <string name="add_call">So nennst du es</string>
     <string name="add_next">Weiter</string>
     <string name="add_km">Wie weit ist es gefahren?</string>

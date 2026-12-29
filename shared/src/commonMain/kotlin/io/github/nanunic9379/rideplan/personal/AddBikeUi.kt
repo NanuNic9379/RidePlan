@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeCatalog
 import io.github.nanunic9379.rideplan.profile.BikeModel
+import io.github.nanunic9379.rideplan.profile.BikeModelUpdates
+import io.github.nanunic9379.rideplan.profile.BikeModelsFile
 import io.github.nanunic9379.rideplan.profile.BikeType
 import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.Engine
@@ -84,7 +88,7 @@ data class NewBike(
     val year: Int? = null,
     /** Null: the name of the model. */
     val name: String? = null,
-    /** Set by hand, or corrected; null while the catalogue speaks. */
+    /** For a bike that is not in the catalogue: what the rider says of it. */
     val byHand: ByHand? = null,
     val odometer: String = "",
     val last: Last = Last.UNKNOWN,
@@ -111,10 +115,8 @@ data class NewBike(
     /** The bike as it will be saved, with no id yet. */
     fun bike(catalog: BikeCatalog, units: Units, now: Long): Bike {
         val found = found(catalog)
-        val hand = byHand ?: found?.let { ByHand(it.type, it.engine, it.finalDrive, it.cooling) } ?: ByHand()
+        val hand = found?.let { ByHand(it.type, it.engine, it.finalDrive, it.cooling, it.moped) } ?: byHand ?: ByHand()
         val odometerKm = odometer.toIntOrNull()?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0
-        // Corrected by the rider: another drive has other jobs, so the manual no longer speaks of this bike.
-        val limits = found?.limits?.takeIf { hand.finalDrive == found.finalDrive && hand.cooling == found.cooling && hand.engine == found.engine }
         val service = when (last) {
             Last.AT -> lastAt.toIntOrNull()?.let { LastService.AtKm(units.toKm(it.toDouble()).roundToInt()) } ?: LastService.Unknown
             Last.NEVER -> LastService.Never
@@ -136,7 +138,7 @@ data class NewBike(
             make = make,
             model = model,
             year = year,
-        ).withFirstReminders(limits, service, now)
+        ).withFirstReminders(found?.limits, service, now)
     }
 }
 
@@ -149,7 +151,8 @@ fun AddBikePage(
     rides: RideScreenState,
     step: AddBikeStep,
     detection: RideDetectionActions? = null,
-    catalog: BikeCatalog = BikeCatalog.BUILT_IN,
+    updates: BikeModelUpdates? = null,
+    catalog: BikeCatalog = bikeCatalog(updates, store.data.settings.autoBikeModels),
 ) {
     val answers = rides.newBike
     val change = { new: NewBike -> rides.newBike = new }
@@ -163,6 +166,15 @@ fun AddBikePage(
             AddBikeStep.CARE -> CareStep(answers, catalog, store, rides, detection)
         }
     }
+}
+
+/** The models to choose from: the ones of the app, then the newer file when one has come. */
+@Composable
+private fun bikeCatalog(updates: BikeModelUpdates?, auto: Boolean): BikeCatalog {
+    val builtIn by produceState(BikeCatalog(emptyList())) { value = BikeModelsFile.builtIn() }
+    LaunchedEffect(updates, auto) { if (auto) updates?.refresh() }
+    val downloaded = updates?.downloaded
+    return remember(builtIn, downloaded, auto) { BikeModelsFile.newest(builtIn, downloaded, auto) }
 }
 
 @Composable
@@ -210,17 +222,15 @@ private fun ModelStep(answers: NewBike, catalog: BikeCatalog, change: (NewBike) 
             onClick = { picking = Picking.YEAR },
         )
     }
-    val byHand = { change(answers.copy(make = "", model = "", year = null, byHand = answers.byHand ?: NewBike.ByHand())); next(AddBikeStep.BY_HAND) }
+    // Only for a bike that is not in the list. What was found of it, the make or the model, stays.
+    val byHand = { change(answers.copy(year = null, byHand = answers.byHand ?: NewBike.ByHand())); next(AddBikeStep.BY_HAND) }
     if (found == null) {
         OutlinedButton(onClick = byHand, shape = Radius.Control, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove)) {
             Text(stringResource(Res.string.add_not_listed), textAlign = TextAlign.Center)
         }
     } else {
         SectionLabel(stringResource(Res.string.add_filled), Modifier.padding(start = 4.dp))
-        Facts(found, answers, onCorrect = {
-            change(answers.copy(byHand = answers.byHand ?: NewBike.ByHand(found.type, found.engine, found.finalDrive, found.cooling)))
-            next(AddBikeStep.BY_HAND)
-        })
+        Facts(found)
         NameField(answers.name ?: answers.model) { change(answers.copy(name = it)) }
     }
     MainButton(stringResource(Res.string.add_next), enabled = found != null && answers.title.isNotEmpty()) { next(AddBikeStep.DISTANCE) }
@@ -236,12 +246,13 @@ private fun ModelStep(answers: NewBike, catalog: BikeCatalog, change: (NewBike) 
             PickSheet(
                 answers.make, catalog.models(answers.make), answers.model, onDismiss = { picking = null },
                 note = { if (catalog.hasLimits(answers.make, it)) manual else suggested },
-                missing = { picking = null; byHand() },
+                missing = { picking = null; change(answers.copy(model = "", year = null, name = null, byHand = NewBike.ByHand())); next(AddBikeStep.BY_HAND) },
             ) { model ->
                 val years = catalog.years(answers.make, model)
                 // One year only: nothing to choose.
                 picking = if (years.size > 1) Picking.YEAR else null
                 if (model != answers.model) change(answers.copy(model = model, year = years.singleOrNull(), name = null, byHand = null))
+                else if (answers.year == null) change(answers.copy(year = years.singleOrNull()))
             }
         }
         Picking.YEAR -> PickSheet(
@@ -341,23 +352,20 @@ private fun PickTile(text: String, chosen: Boolean, modifier: Modifier = Modifie
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Facts(found: BikeModel, answers: NewBike, onCorrect: () -> Unit) {
-    val hand = answers.byHand
+private fun Facts(found: BikeModel) {
     val fuel = LocalFuelUnits.current
     fun litres(l: Double) = "${decimalText(fuel.tankFromLitres(l))} ${fuel.tankSymbol}"
-    val drive = hand?.finalDrive ?: found.finalDrive
-    val cooling = hand?.cooling ?: found.cooling
-    val corrected = hand != null && hand.engine != found.engine
+    val electric = found.engine == Engine.ELECTRIC
     RowGroup {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val facts = listOfNotNull(
-                stringResource(Res.string.bike_type) to bikeTypeText(hand?.type ?: found.type),
-                stringResource(Res.string.bike_engine) to if (corrected) engineText(hand.engine) else "${found.cc} cc",
-                (stringResource(Res.string.bike_cylinders) to found.cylinders.toString()).takeIf { !corrected },
-                stringResource(Res.string.maintenance_drive) to driveText(drive),
-                stringResource(Res.string.maintenance_cooling) to stringResource(
-                    when (cooling) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown },
-                ),
+                stringResource(Res.string.bike_type) to bikeTypeText(found.type),
+                stringResource(Res.string.bike_engine) to if (electric) engineText(found.engine) else "${found.cc} cc",
+                (stringResource(Res.string.bike_cylinders) to found.cylinders.toString()).takeIf { !electric },
+                stringResource(Res.string.maintenance_drive) to driveText(found.finalDrive),
+                (stringResource(Res.string.maintenance_cooling) to stringResource(
+                    if (found.cooling == Cooling.AIR) Res.string.maintenance_air else Res.string.maintenance_liquid,
+                )).takeIf { !electric },
                 found.tankLitres?.let { tank ->
                     stringResource(Res.string.bike_tank) to
                         (found.reserveLitres?.let { stringResource(Res.string.add_tank, litres(tank), litres(it)) } ?: litres(tank))
@@ -371,7 +379,6 @@ private fun Facts(found: BikeModel, answers: NewBike, onCorrect: () -> Unit) {
                     }
                 }
             }
-            TextButton(onClick = onCorrect, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.add_correct)) }
         }
     }
 }
