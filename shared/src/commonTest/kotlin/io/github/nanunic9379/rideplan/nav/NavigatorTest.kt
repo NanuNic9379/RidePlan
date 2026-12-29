@@ -142,6 +142,26 @@ class NavigatorTest {
         listOf(1000.0, 2000.0, 3000.0, 6000.0).forEachIndexed { i, along -> near(along, marks[i].along) }
     }
 
+    /** Through a village, a loop back to its bar, and on: with or without another pass-through point later. */
+    @Test
+    fun aStopWhereAPassThroughPointIsTooIsAtItsOwnPass() {
+        val shape = (0..20).map { at(it * 100.0) } + (19 downTo 10).map { at(it * 100.0) } + (9 downTo 0).map { at(it * 100.0) } + (1..40).map { at(0.0, it * 100.0) }
+        val village = at(1000.0)
+        fun via(p: LatLon) = Stop(null, p, kind = Stop.Kind.VIA)
+        val ends = listOf(10, 30, 80)
+        val maneuvers = ends.flatMapIndexed { i, end ->
+            listOf(depart.copy(beginIndex = ends.getOrElse(i - 1) { 0 }, endIndex = end), arrive.copy(beginIndex = end, endIndex = end))
+        }
+        val home = Stop("Home", shape.first())
+        val lake = Stop("Lake", shape.last())
+        for (later in listOf(emptyList(), listOf(via(at(0.0, 2000.0))))) {
+            val marks = NavRoute(routedRide(shape, listOf(home, via(village), Stop("Bar", village)) + later + lake, maneuvers)).stops
+            near(1000.0, marks[0].along)
+            near(3000.0, marks[1].along)
+            near(8000.0, marks.last().along)
+        }
+    }
+
     // Navigator
 
     @Test

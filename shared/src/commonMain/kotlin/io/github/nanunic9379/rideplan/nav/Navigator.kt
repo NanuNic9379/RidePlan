@@ -108,23 +108,25 @@ class NavRoute(val ride: Ride) {
 
     /**
      * Where the legs of a route computed on the phone end, by stop: exactly at the "break" stops. A pass-through
-     * point where the area changes can keep an arrival too (#1029, #1038): of the arrivals a stop can have, given the
-     * pass-through points before it, it takes the closest one. Empty when they do not match the stops (GPX track).
+     * point where the area changes can keep an arrival too (#1029, #1038), and nothing says which one did: arrivals
+     * and stops are matched in order, every break with one arrival and every pass-through point with one or none, so
+     * that they are the closest in all. Empty when they cannot match (GPX track).
      */
     private fun legEnds(): Map<Int, Double> {
-        val arrivals = maneuvers.filter { it.maneuver.isArrival }
-        val breaks = ride.stops.indices.filter(::isBreak)
-        val extra = arrivals.size - breaks.size
-        if (extra < 0 || extra > ride.stops.size - 1 - breaks.size) return emptyMap()
+        val arrivals = maneuvers.filter { it.maneuver.isArrival }.map { it.along }
+        val n = ride.stops.lastIndex
+        if (arrivals.isEmpty() || arrivals.size > n) return emptyMap()
+        val points = arrivals.map { line.pointAt(it) ?: return emptyMap() }
+        // cost[i][j]: km between the first i stops after the start and the first j arrivals.
+        val cost = Array(n + 1) { DoubleArray(points.size + 1) { Double.POSITIVE_INFINITY } }
+        cost[0][0] = 0.0
+        fun matched(i: Int, j: Int) = if (j == 0) Double.POSITIVE_INFINITY else cost[i - 1][j - 1] + distanceKm(ride.stops[i].point, points[j - 1])
+        fun left(i: Int, j: Int) = if (isBreak(i)) Double.POSITIVE_INFINITY else cost[i - 1][j]
+        for (i in 1..n) for (j in 0..points.size) cost[i][j] = minOf(matched(i, j), left(i, j))
+        if (cost[n][points.size].isInfinite()) return emptyMap()
         val out = HashMap<Int, Double>()
-        var taken = -1
-        breaks.forEachIndexed { n, i ->
-            // Before stop i: the arrivals of the n stops already placed and at most those of the pass-through points.
-            val passed = i - 1 - n
-            val range = taken + 1..n + minOf(extra, passed)
-            taken = range.minBy { k -> line.pointAt(arrivals[k].along)?.let { distanceKm(it, ride.stops[i].point) } ?: Double.MAX_VALUE }
-            out[i] = arrivals[taken].along
-        }
+        var j = points.size
+        for (i in n downTo 1) if (matched(i, j) <= left(i, j)) out[i] = arrivals[--j]
         return out
     }
 
