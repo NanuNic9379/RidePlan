@@ -4048,5 +4048,5 @@
         <item quantity="one">every %1$d service</item>
         <item quantity="other">every %1$d services</item>
     </plurals>
-    <string name="whats_new_1735_service">Choose the jobs of your service and change any limit with minus and plus. The bike page is now short, with one row for each part.</string>
+    <string name="whats_new_1752_service">Choose the jobs of your service and change any limit with minus and plus. The bike page is now short, with one row for each part.</string>
 </resources>

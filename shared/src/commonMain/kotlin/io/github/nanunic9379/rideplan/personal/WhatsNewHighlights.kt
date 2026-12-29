@@ -105,7 +105,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1548_existing_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_1575_near_stop
 import io.github.nanunic9379.rideplan.resources.whats_new_1575_stop_or_through
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
-import io.github.nanunic9379.rideplan.resources.whats_new_1735_service
+import io.github.nanunic9379.rideplan.resources.whats_new_1752_service
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -656,8 +656,8 @@ object WhatsNewHighlights {
         ),
         // The jobs of the service chosen by the rider, limits with minus and plus, and a shorter bike page (#1043).
         WhatsNewRelease(
-            1735,
-            listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_1735_service)),
+            1752,
+            listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_1752_service)),
         ),
     )
 

@@ -4047,5 +4047,5 @@
         <item quantity="one">ogni %1$d tagliando</item>
         <item quantity="other">ogni %1$d tagliandi</item>
     </plurals>
-    <string name="whats_new_1735_service">Scegli i lavori del tuo tagliando e cambia ogni limite con meno e più. La pagina della moto ora è corta, con una riga per ogni parte.</string>
+    <string name="whats_new_1752_service">Scegli i lavori del tuo tagliando e cambia ogni limite con meno e più. La pagina della moto ora è corta, con una riga per ogni parte.</string>
 </resources>

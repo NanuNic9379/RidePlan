@@ -4069,5 +4069,5 @@
         <item quantity="one">toutes les %1$d révision</item>
         <item quantity="other">toutes les %1$d révisions</item>
     </plurals>
-    <string name="whats_new_1735_service">Choisissez les travaux de votre révision et changez chaque limite avec moins et plus. La page de la moto est plus courte, avec une ligne par partie.</string>
+    <string name="whats_new_1752_service">Choisissez les travaux de votre révision et changez chaque limite avec moins et plus. La page de la moto est plus courte, avec une ligne par partie.</string>
 </resources>

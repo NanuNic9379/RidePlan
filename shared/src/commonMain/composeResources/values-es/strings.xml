@@ -4069,5 +4069,5 @@
         <item quantity="one">cada %1$d revisión</item>
         <item quantity="other">cada %1$d revisiones</item>
     </plurals>
-    <string name="whats_new_1735_service">Elige los trabajos de tu revisión y cambia cualquier límite con menos y más. La página de la moto ahora es corta, con una fila para cada parte.</string>
+    <string name="whats_new_1752_service">Elige los trabajos de tu revisión y cambia cualquier límite con menos y más. La página de la moto ahora es corta, con una fila para cada parte.</string>
 </resources>

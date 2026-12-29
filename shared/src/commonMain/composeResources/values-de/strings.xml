@@ -4047,5 +4047,5 @@
         <item quantity="one">alle %1$d Inspektion</item>
         <item quantity="other">alle %1$d Inspektionen</item>
     </plurals>
-    <string name="whats_new_1735_service">Wähle die Arbeiten deiner Inspektion und ändere jedes Intervall mit Minus und Plus. Die Motorradseite ist jetzt kurz, mit einer Zeile je Bereich.</string>
+    <string name="whats_new_1752_service">Wähle die Arbeiten deiner Inspektion und ändere jedes Intervall mit Minus und Plus. Die Motorradseite ist jetzt kurz, mit einer Zeile je Bereich.</string>
 </resources>
