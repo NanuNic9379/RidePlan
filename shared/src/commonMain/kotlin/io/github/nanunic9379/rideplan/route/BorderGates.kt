@@ -34,8 +34,6 @@ object BorderGates {
         listOf(LatLon(49.03, -119.46), LatLon(48.94, -119.43)), // Osoyoos, British Columbia - Washington
         listOf(LatLon(49.15, -112.08), LatLon(48.88, -111.91)), // Coutts, Alberta - Montana
         listOf(LatLon(49.36, -97.36), LatLon(48.80, -97.24)), // Emerson, Manitoba - North Dakota
-        listOf(LatLon(45.08, -73.46), LatLon(44.70, -73.46)), // Lacolle, Quebec - New York
-        listOf(LatLon(46.15, -67.60), LatLon(46.13, -67.84)), // Woodstock, New Brunswick - Maine
         listOf(LatLon(31.77, -106.45), LatLon(31.55, -106.45)), // El Paso - Ciudad Juarez
         listOf(LatLon(27.55, -99.50), LatLon(27.42, -99.55)), // Laredo - Nuevo Laredo
     )

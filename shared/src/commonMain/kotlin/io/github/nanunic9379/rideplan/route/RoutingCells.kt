@@ -106,7 +106,11 @@ data class RoutingCells(
         val near = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
         val linked = CellLinks.missing(cells, near, legs)
         val chosen = if (linked.isEmpty()) near else cells.filter { it in near || it in linked }
-        val bases = packs.filter { it.level == 0 && chosen.any(it::containsCenterOf) }
+        // The main roads of a long leg stray further from the line than its cells (#1049): a block is a MB or two.
+        val wide = legs.filter { (a, b) -> Corridor.mainRoadsKm(distanceKm(a, b)) > Corridor.marginKm(distanceKm(a, b)) }
+        val bases = packs.filter { p ->
+            p.level == 0 && (chosen.any(p::containsCenterOf) || chosen.isNotEmpty() && wide.any { (a, b) -> Corridor.near(a, b, p.bbox, Corridor.mainRoadsKm(distanceKm(a, b))) })
+        }
         // Format 1 has no level 2 packs: the cell pack holds the local roads too.
         val details = packs.filter { d -> d.level == 2 && chosen.any { it.cellNumber == d.cellNumber } }
         if (!deferDetails) return bases + chosen + details
@@ -329,6 +333,12 @@ internal object Corridor {
     const val MAX_MARGIN_KM = 80.0
 
     fun marginKm(legKm: Double): Double = min(MAX_MARGIN_KM, MIN_MARGIN_KM + MARGIN_SHARE * legKm)
+
+    /**
+     * How far the main roads of a leg may stray from the line, where that is more than [marginKm]: from Alaska to
+     * Montana the only highways are 300 km from it (#1049).
+     */
+    fun mainRoadsKm(legKm: Double): Double = min(350.0, 0.15 * legKm)
 
     /** Is the cell [bbox] within the margin of leg a-b? [fixedMarginKm]: instead of [marginKm]. */
     fun near(a: LatLon, b: LatLon, bbox: List<Double>, fixedMarginKm: Double? = null): Boolean {
