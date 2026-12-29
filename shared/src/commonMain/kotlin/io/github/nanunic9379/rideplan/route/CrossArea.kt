@@ -171,11 +171,20 @@ object CrossArea {
     private const val OVERLAP_DETOUR_SHARE = 0.4
     const val MIN_OVERLAP_DETOUR_KM = 100.0
 
+    /** A way across shorter by less than this is no better: the roads differ more than that from the straight lines. */
+    private const val SAME_WAY_KM = 20.0
+
+    /** The areas on the phone are not enough when the way through others is shorter by more than this share, and [MIN_OVERLAP_DETOUR_KM] / 2. */
+    private const val BETTER_WAY_SHARE = 0.05
+
     /** On land only: a shallow junction on the line gives way to a deep one that adds at most this much riding. */
     private const val SHALLOW_SWAP_KM = 50.0
 
     /** A place deep inside two areas, and the piece of each outline it is on ([RoutingArea.ringOf]). */
     internal class Place(val at: LatLon, val ringA: Int, val ringB: Int)
+
+    /** A way across: the areas entered with their junctions, and the length of the straight lines through them. */
+    private class Steps(val km: Double, val steps: List<Pair<RoutingArea, LatLon>>)
 
     /** Junction searches left: shared by every [through] of one split. */
     internal class Budget(var left: Int)
@@ -188,7 +197,7 @@ object CrossArea {
      * two do not need to overlap: directly, or through areas in between (Paris is in the north of
      * France and Madrid in Iberia, with the south of France between them). Each element is the
      * area entered and the hidden junction where the ride enters it: the last is [b]. The fewest areas
-     * in between win (none, then one...), those nearest to [to] first; at most [MAX_BETWEEN] of them.
+     * in between win (none, then one...), among as many the shortest way; at most [MAX_BETWEEN] of them.
      * A junction is on the same piece of each outline as the stop or junction before it (a ride
      * does not leave Sardinia for the Alps by road), and off the straight line only when that adds
      * little riding. Gives up after [MAX_SEARCHES] searches. Null if none.
@@ -264,8 +273,20 @@ object CrossArea {
         // the closest to the destination it failed from. Reaching it again no closer fails again; closer may not.
         val dead = HashMap<Pair<Triple<String, Int, Int>, Set<String>>, Double>()
 
-        fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
-            meets(cur, b, at).firstOrNull()?.let { return listOf(b to it) }
+        // A way was left out only for its length: "none" does not mean that there is none.
+        var cut = false
+
+        /**
+         * The shortest way on from [cur] at [at] with [left] more areas in between, shorter than [limit]; null if there
+         * is none. Of ways as long as each other ([SAME_WAY_KM]) the one whose junction is nearest to [to].
+         */
+        fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int, limit: Double): Steps? {
+            meets(cur, b, at).firstOrNull()?.let { j ->
+                val km = distanceKm(at, j) + distanceKm(j, to)
+                if (km < limit) return Steps(km, listOf(b to j))
+                cut = true
+                return null
+            }
             if (left == 0 || gaveUp) return null
             val state = Triple(cur.id, cur.ringOf(at), left) to used
             val here = distanceKm(at, to)
@@ -273,16 +294,26 @@ object CrossArea {
             val next = touching(cur).filter { it.id != b.id && it.id !in used }
                 .flatMap { c -> meets(cur, c, at).filter { distanceKm(it, to) < here }.map { c to it } }
                 .sortedBy { (_, j) -> distanceKm(j, to) }
+            var best: Steps? = null
+            val cutBefore = cut
+            cut = false
             for ((c, j) in next) {
-                val rest = go(c, j, used + c.id, left - 1) ?: continue
-                return listOf(c to j) + rest
+                val step = distanceKm(at, j)
+                val most = best?.let { it.km - SAME_WAY_KM } ?: limit
+                if (step + distanceKm(j, to) >= most) {
+                    cut = true
+                    continue
+                }
+                val rest = go(c, j, used + c.id, left - 1, most - step) ?: continue
+                best = Steps(step + rest.km, listOf(c to j) + rest.steps)
             }
-            if (!gaveUp) dead[state] = minOf(here, dead[state] ?: Double.MAX_VALUE)
-            return null
+            if (best == null && !cut && !gaveUp) dead[state] = minOf(here, dead[state] ?: Double.MAX_VALUE)
+            cut = cut || cutBefore
+            return best
         }
-        // The fewest areas in between first: every one is a leg routed, and a junction on the way.
+        // The fewest areas in between first: every one is a leg routed, and a junction on the way. Among as many, the shortest way.
         for (between in 0..MAX_BETWEEN) {
-            go(a, from, setOf(a.id), between)?.let { return Way(it, false) }
+            go(a, from, setOf(a.id), between, Double.MAX_VALUE)?.let { return Way(it.steps, false) }
             if (gaveUp) break
         }
         return Way(null, gaveUp)
@@ -689,13 +720,23 @@ object CrossArea {
         return AreasDownload(parts.values.toList(), legs, published.filter { p -> legs.any { it.area == p.area.id } }.associate { it.area.id to it.area.name })
     }
 
+    /** The length of the straight lines through the stops and the junctions of [legs]. */
+    private fun lineKm(legs: List<AreaLeg>, points: List<LatLon>): Double =
+        legs.sumOf { leg -> leg.points(points).zipWithNext().sumOf { (p, q) -> distanceKm(p, q) } }
+
     /**
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
+     * [best]: null also when they lead a long way round and another area, not on the phone, does not (#1024).
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false): RoutingData.Across? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, best: Boolean = false): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val legs = split(withData, points)?.takeIf { it.size > 1 } ?: return null
+        if (best && withData.size < areas.size) {
+            val short = split(areas, points)?.let { lineKm(it, points) }
+            val mine = lineKm(legs, points)
+            if (short != null && mine - short > maxOf(MIN_OVERLAP_DETOUR_KM / 2, BETTER_WAY_SHARE * short)) return null
+        }
         return RoutingData.Across(
             legs.map { leg ->
                 val mine = local.first { it.id == leg.area }

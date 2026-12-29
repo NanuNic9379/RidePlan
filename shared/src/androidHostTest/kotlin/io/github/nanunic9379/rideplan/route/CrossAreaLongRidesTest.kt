@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -186,5 +187,38 @@ class CrossAreaLongRidesTest {
         assertTrue(allPlaces.isNotEmpty(), "the outlines overlap")
         assertTrue(landPlaces.all { CrossArea.onLand(it.at) })
         for (p in allPlaces.filter { !CrossArea.onLand(it.at) }) assertTrue(p !in landPlaces)
+    }
+
+    private fun lineKm(ride: List<LatLon>, legs: List<AreaLeg>) =
+        legs.sumOf { leg -> leg.points(ride).zipWithNext().sumOf { (p, q) -> distanceKm(p, q) } }
+
+    @Test
+    fun amongAsManyAreasTheShortestWayWins() {
+        // #1024: Udine - Bamberg went through Switzerland and Rome - Warsaw through Ukraine, 160 and 340 km more than the straight line.
+        val udine = LatLon(46.06, 13.24)
+        val bamberg = LatLon(49.89, 10.89)
+        val berlin = LatLon(52.52, 13.40)
+        val rome = LatLon(41.9, 12.5)
+        val warsaw = LatLon(52.23, 21.01)
+        for (ride in listOf(listOf(udine, bamberg), listOf(udine, berlin), listOf(rome, warsaw), listOf(bari, bamberg))) {
+            val legs = assertNotNull(CrossArea.split(areas, ride))
+            assertTrue(lineKm(ride, legs) < distanceKm(ride[0], ride[1]) * 1.05, "${legs.map { it.area }}")
+        }
+    }
+
+    @Test
+    fun theDataOnThePhoneIsNotUsedForALongWayRound() {
+        val ride = listOf(LatLon(46.06, 13.24), LatLon(49.89, 10.89))
+        fun onPhone(vararg ids: String) = ids.map { id ->
+            val b = byId.getValue(id).bbox
+            val packs = listOf(0, 1).map { RoutingPack("l$it-1", it, b, "l$it-1-7.zip", 1, 1, "ff") }
+            LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), packs.map { it.id }.toSet())
+        }
+        val round = onPhone("it", "switzerland", "germany-south")
+        assertNull(CrossArea.local(areas, round, ride, best = true))
+        // Without a signal it is better than nothing.
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, round, ride)).parts.map { it.leg.area })
+        val good = CrossArea.split(areas, ride)!!.map { it.area }
+        assertNotNull(CrossArea.local(areas, onPhone(*good.toTypedArray()), ride, best = true))
     }
 }
