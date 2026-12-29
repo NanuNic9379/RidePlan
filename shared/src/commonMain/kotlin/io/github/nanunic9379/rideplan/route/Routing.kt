@@ -385,6 +385,8 @@ object ValhallaRoute {
          * [surfaces] known, and "none" means none rather than "not asked".
          */
         val roadsWalked: Boolean = false,
+        /** What the road costs the engine for the options asked (time, curves, tolls and so on); null when it did not say. */
+        val cost: Double? = null,
     )
 
     /**
@@ -434,6 +436,7 @@ object ValhallaRoute {
             seconds = summary.getValue("time").jsonPrimitive.double,
             maneuvers = maneuvers,
             legSeconds = if (legsTimed) legSeconds else emptyList(),
+            cost = summary["cost"]?.jsonPrimitive?.doubleOrNull,
         )
     }
 }

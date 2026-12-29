@@ -2109,7 +2109,7 @@ class MainActivity : ComponentActivity() {
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             // Better to follow the planned road than a way round other areas, longer than the whole ride (#1024).
             val most = if (direct != null) Double.MAX_VALUE else (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
-            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
+            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }, like = ride.track), data, options) }.getOrNull()
                 ?.takeIf { (it.route?.km ?: 0.0) <= most }
         }
 

@@ -81,7 +81,13 @@ object AcrossRoute {
      * starts at the real end of the part before) and the junctions that were moved, by the place
      * they were first chosen at (to be given back as `hints`, so that a reroute does not search again).
      */
-    class Routed(val parts: List<ValhallaRoute.Result>, val legs: List<AreaLeg>, val moved: Map<LatLon, LatLon> = emptyMap())
+    class Routed(
+        val parts: List<ValhallaRoute.Result>,
+        val legs: List<AreaLeg>,
+        val moved: Map<LatLon, LatLon> = emptyMap(),
+        /** False when the engine failed on a way: a better one may have been missed, so the places are not worth keeping. */
+        val complete: Boolean = true,
+    )
 
     /** The best junction found so far for one change of area: how far from good it is, and the leg routed with it from [startUsed]. */
     private class Best(val score: Double, val junction: LatLon, val part: ValhallaRoute.Result, val startUsed: LatLon?)
