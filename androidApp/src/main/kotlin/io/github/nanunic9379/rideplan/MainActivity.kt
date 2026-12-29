@@ -1809,14 +1809,12 @@ class MainActivity : ComponentActivity() {
                         rides.savedId?.let { RoadDataBoard.status.value[it] } is RoadDataStatus.Downloading ->
                             rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        // The download has to wait for the rider or for Wi-Fi: until then a longer way with the data on the phone (#1024).
-                        else -> withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = true) }
-                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NeedsData(
+                        else -> rides.route = RouteState.NeedsData(
                             download,
                             freeBytes = router.freeBytes(),
                             // Automatic downloads on, too big for mobile data: it waits for Wi-Fi (#418).
                             waitingForWifi = download !is RegionDownload && store.data.settings.autoRoadData && session.metered(),
-                        ) }
+                        )
                     }
                 }
             }
@@ -2097,11 +2095,14 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
-            val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = DataPoints.fuelIn(all), around = true) ?: return@withContext null
+            val fuel = DataPoints.fuelIn(all)
+            fun local(around: Boolean) = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = around)
+            val direct = local(around = false)
+            val data = direct ?: local(around = true) ?: return@withContext null
             val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             // Better to follow the planned road than a way round other areas, longer than the whole ride (#1024).
-            val most = (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
+            val most = if (direct != null) Double.MAX_VALUE else (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
                 ?.takeIf { (it.route?.km ?: 0.0) <= most }
         }
@@ -2133,9 +2134,9 @@ class MainActivity : ComponentActivity() {
 
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
-/** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
-/** A new road from off the route may be this much longer than the whole planned one. */
+/** A new road from off the route that goes round an area with no data may be this much longer than the whole planned one. */
 private const val MAX_LONGER_KM = 50.0
+/** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
 private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
