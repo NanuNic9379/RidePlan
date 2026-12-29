@@ -33,7 +33,8 @@ Status on 2026-12-23:
 - Stable and beta update channels (#183). **Not met**, next in line.
 - Release notes (#182). **Met.**
 - Maintenance guide (#181). **Met.**
-- Signing key custody documented (#125). **Partly met:** secrets are listed, custody text is open.
+- Signing key custody documented (#125). **Met:** see
+  [MAINTAINING.md](MAINTAINING.md#signing-key-custody-rotation-leaks).
 
 The iPhone app is not part of v1.0: it follows in v1.4.
 
@@ -48,7 +49,7 @@ Open decisions that the dates depend on (status 2026-12-23):
 3. Google Play: recommended is GitHub-only for v1.0 and Play as a later track.
 4. Elevation source for #84 (Valhalla height or an external DEM).
 5. Google Assistant integration (#794), a privacy decision.
-6. Weblate project (#120), user Pages repo (#127), Discussions (#133), key custody facts (#125).
+6. Weblate project (#120), user Pages repo (#127), Discussions (#133).
 7. UI redesign epic (#497) is not a v1.0 blocker unless the owner decides otherwise.
 8. iPhone stays on hold (v1.4).
 
