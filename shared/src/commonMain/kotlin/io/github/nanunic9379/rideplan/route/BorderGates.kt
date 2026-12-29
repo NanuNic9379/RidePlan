@@ -38,6 +38,17 @@ object BorderGates {
     /** Less than for a place in the open: a motorway is there on both sides of the edge, and [JunctionRoad] then moves the place along it. */
     internal const val DEPTH_KM = 2.0
 
+    /**
+     * The only road between two areas that meet along a wilderness (#1049): the search starts there, as it would try
+     * mountains and ports first. By the ids of the areas, in either order.
+     */
+    private val ONLY = mapOf(
+        setOf("us-alaska-hawaii", "ca-west") to LatLon(62.965, -141.638), // the Alaska Highway
+    )
+
+    /** The place of the only road between [a] and [b], when there is one. */
+    fun only(a: RoutingArea, b: RoutingArea): LatLon? = ONLY[setOf(a.id, b.id)]?.takeIf { CrossArea.depth(a, b, it) >= DEPTH_KM }
+
     /** For each gate on the way [from]-[to], its place deepest in both [a] and [b]; the straightest first. */
     fun between(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<LatLon> {
         fun km(p: LatLon) = distanceKm(from, p) + distanceKm(p, to)

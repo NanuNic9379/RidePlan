@@ -438,6 +438,8 @@ object CrossArea {
             val here = distanceKm(at, to)
             val limit = maxOf(MIN_OVERLAP_DETOUR_KM, reach.detourShare * here)
             fun rightPiece(inX: Int, inY: Int) = !reach.onePiece || inX == ringX && (ringY == -2 || inY == ringY)
+            // From the panhandle of Alaska it is a long way back: the ride goes on through the port next to it.
+            BorderGates.only(x, y)?.takeIf { distanceKm(at, it) + distanceKm(it, to) - here <= limit }?.let { g -> return listOf(g).also { met[key] = it } }
             val found = junction(x, y, at, to, landKm)?.takeIf { rightPiece(x.ringOf(it), y.ringOf(it)) }
             // With the sea left out, a shallow place on the line gives way to a deep one near it, on the same piece too (#959).
             // Only where leaving the sea out changed the answer: the place on the line that was deep is at sea.

@@ -79,6 +79,49 @@ class CrossAreaLongRidesTest {
         assertNotNull(CrossArea.split(toRead, ride))
     }
 
+    private fun split(from: LatLon, to: LatLon): List<AreaLeg> = assertNotNull(CrossArea.split(areas, listOf(from, to)), "no way across")
+
+    private val nenana = LatLon(64.56, -149.09)
+    private val oaxaca = LatLon(17.07, -96.72)
+    private val barletta = LatLon(41.32, 16.28)
+
+    @Test
+    fun alaskaToMexicoLeavesOnTheOnlyRoad() {
+        // It met Canada in the Pacific: no country outside Europe had an outline (#1049).
+        for (ride in listOf(split(nenana, oaxaca), split(oaxaca, nenana).asReversed())) {
+            assertEquals(listOf("us-alaska-hawaii", "ca-west", "us-pnw", "us-southwest", "mexico"), ride.map { it.area })
+            val gate = assertNotNull(ride.first().after ?: ride.first().before)
+            assertTrue(distanceKm(gate, LatLon(62.965, -141.638)) < 1, "$gate")
+        }
+        // Skagway is on the panhandle: its own road goes to Canada.
+        val near = assertNotNull(split(LatLon(59.46, -135.31), LatLon(49.28, -123.12)).first().after)
+        assertTrue(distanceKm(near, LatLon(59.46, -135.31)) < 150, "$near")
+    }
+
+    @Test
+    fun outsideEuropeTheAreaChangesOnLand() {
+        val rides = listOf(
+            nenana to oaxaca, LatLon(40.71, -74.0) to LatLon(34.05, -118.24), LatLon(34.05, -118.24) to LatLon(8.98, -79.52),
+            LatLon(30.04, 31.24) to LatLon(-33.92, 18.42), LatLon(10.4, -75.51) to LatLon(-54.8, -68.3), LatLon(-31.95, 115.86) to LatLon(-33.87, 151.2),
+            LatLon(1.35, 103.82) to LatLon(39.9, 116.4),
+        )
+        for ((a, b) in rides) for (leg in split(a, b)) leg.after?.let { assertTrue(CrossArea.onLand(it), "$a - $b: $it is at sea") }
+        assertTrue(!CrossArea.onLand(LatLon(54.3, -137.7)) && CrossArea.onLand(LatLon(39.0, -100.0)) && CrossArea.onLand(LatLon(-25.0, 135.0)))
+    }
+
+    @Test
+    fun newYorkToLosAngelesStaysInTheUnitedStates() {
+        // One area less through Canada, and 700 km more.
+        assertTrue(split(LatLon(40.71, -74.0), LatLon(34.05, -118.24)).all { it.area.startsWith("us-") })
+    }
+
+    @Test
+    fun italyToTurkeyAndIndiaAreFound() {
+        // The Balkans area holds Apulia on a piece of its own, for the ferry; round the Adriatic it is far off the line.
+        assertEquals("tr", split(barletta, LatLon(39.9, 32.8)).last().area)
+        assertEquals("in-north", split(barletta, LatLon(28.61, 77.21)).last().area)
+    }
+
     @Test
     fun anAreaOnBothSidesOfTheAntimeridianIsNotNearEverywhere() {
         val ak = byId.getValue("us-alaska-hawaii")
