@@ -27,6 +27,9 @@ object JunctionRoad {
     /** A change of area moved this far may move the one next to it. */
     const val MOVED_KM = 20.0
 
+    /** Ways tried in all, two or three legs each. */
+    const val MAX_WAYS = 40
+
     /** Spacing of the places tried along a road. */
     const val STEP_KM = 2.0
 
@@ -44,6 +47,8 @@ object JunctionRoad {
         areas: List<RoutingArea>,
         settled: Set<Int> = emptySet(),
         quick: Boolean = false,
+        /** The stops of the ride, for the pass-through ones, which are no arrival. */
+        points: List<LatLon> = emptyList(),
         places: (RoutingArea, RoutingArea, LatLon, LatLon) -> List<LatLon> = { _, _, _, _ -> emptyList() },
         /** Does the work for each of the places given, at the same time where it can: no two of them share a leg. */
         together: (List<Int>, (Int) -> Unit) -> Unit = { all, work -> all.forEach(work) },
@@ -53,11 +58,15 @@ object JunctionRoad {
         val legs = found.legs.toMutableList()
         val parts = found.parts.toMutableList()
         val complete = MutableList(legs.size) { true }
+        // A ride must not search for ever: each change its share, so that two at the same time do not depend on each other.
+        val most = (MAX_WAYS / legs.lastIndex.coerceAtLeast(1)).coerceAtLeast(1)
+        val ways = MutableList(legs.size) { 0 }
         fun change(k: Int) {
             val a = byId[legs[k].area] ?: return
             val b = byId[legs[k + 1].area] ?: return
             /** Takes a [way] when it is better; how much it saves, less than nothing when it is worse, null when there is no such way. */
             fun take(way: () -> Better?): Double? {
+                if (ways[k]++ >= most) return null
                 val better = try {
                     way()
                 } catch (e: RouteException) {
@@ -73,17 +82,17 @@ object JunctionRoad {
                 return saved
             }
             fun smooth() {
-                for (round in 1..(if (quick) 1 else MAX_ROUNDS)) if ((take { better(k, legs, parts, a, b, routeLeg) } ?: 0.0) < WORTH_S) break
+                for (round in 1..(if (quick) 1 else MAX_ROUNDS)) if ((take { better(k, legs, parts, a, b, points, routeLeg) } ?: 0.0) < WORTH_S) break
             }
             if (!quick) smooth()
             var good = false
-            for (at in places(a, b, toJunction(parts[k]).first(), fromJunction(parts[k + 1]).last()).take(MAX_PLACES)) {
+            for (at in places(a, b, toJunction(parts[k], legs[k], points).first(), fromJunction(parts[k + 1], legs[k + 1], points).last()).take(MAX_PLACES)) {
                 // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back: tried all the same.
-                if (!quick && (toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
+                if (!quick && (toJunction(parts[k], legs[k], points) + fromJunction(parts[k + 1], legs[k + 1], points)).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
                 val saved = take { via(k, legs, parts, at, routeLeg) } ?: continue
                 // As good as the planned road: no need to look around.
                 if (saved > -MIN_S) good = true
-                if (!quick && saved >= MIN_S) take { better(k, legs, parts, a, b, routeLeg) }
+                if (!quick && saved >= MIN_S) take { better(k, legs, parts, a, b, points, routeLeg) }
             }
             if (quick && !good) smooth()
         }
@@ -102,10 +111,12 @@ object JunctionRoad {
             if (legs[k].before == null || legs[k].before == end) continue
             try {
                 val leg = legs[k].copy(before = end)
-                parts[k] = routeLeg(k, leg)
+                val part = routeLeg(k, leg)
+                if (!AcrossRoute.startsOnLand(part, end) || (leg.after != null && !AcrossRoute.endsOnLand(part, leg.after)) || (wet(part) && !wet(parts[k]))) continue
+                parts[k] = part
                 legs[k] = leg
             } catch (e: RouteException) {
-                complete[k] = false
+                if (e.error != RouteError.NO_ROUTE) complete[k] = false
             }
         }
         return AcrossRoute.Routed(parts, legs, found.moved, complete.all { it })
@@ -120,10 +131,10 @@ object JunctionRoad {
         return (was - now).takeUnless { it.isNaN() } ?: (before.seconds + after.seconds - way.before.seconds - way.after.seconds)
     }
 
-    private fun better(k: Int, legs: List<AreaLeg>, parts: List<ValhallaRoute.Result>, a: RoutingArea, b: RoutingArea, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Better? {
-        val far = shared(places(fromJunction(parts[k + 1])).asReversed(), a, b) ?: return null
+    private fun better(k: Int, legs: List<AreaLeg>, parts: List<ValhallaRoute.Result>, a: RoutingArea, b: RoutingArea, points: List<LatLon>, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Better? {
+        val far = shared(places(fromJunction(parts[k + 1], legs[k + 1], points)).asReversed(), a, b) ?: return null
         val there = routeLeg(k, legs[k].copy(after = far))
-        val at = shared(places(toJunction(there)), a, b) ?: return null
+        val at = shared(places(toJunction(there, legs[k], points)), a, b) ?: return null
         return via(k, legs, parts, at, routeLeg)
     }
 
@@ -137,16 +148,25 @@ object JunctionRoad {
         return if (wet(before, after) && !wet(parts[k], parts[k + 1])) null else Better(at, before, after)
     }
 
+    private fun wet(part: ValhallaRoute.Result) = AcrossRoute.usesFerry(AcrossRoute.afterJunction(part.maneuvers))
+
     private fun wet(before: ValhallaRoute.Result, after: ValhallaRoute.Result) =
         AcrossRoute.usesFerry(AcrossRoute.beforeJunction(before.maneuvers)) || AcrossRoute.usesFerry(AcrossRoute.afterJunction(after.maneuvers))
 
-    /** The road of [part] from its last stop to the junction it ends at. */
-    private fun toJunction(part: ValhallaRoute.Result): List<LatLon> =
-        part.shape.subList(part.maneuvers.dropLast(1).lastOrNull { it.isArrival }?.beginIndex ?: 0, part.shape.size)
+    /** The road of [part] from the last of its [points] in the ride, a pass-through one too, to the junction [leg] ends at. */
+    private fun toJunction(part: ValhallaRoute.Result, leg: AreaLeg, points: List<LatLon>): List<LatLon> {
+        val from = part.maneuvers.dropLast(1).lastOrNull { it.isArrival }?.beginIndex ?: 0
+        val road = part.shape.subList(from, part.shape.size)
+        val own = points.getOrNull(leg.last)?.takeIf { !leg.passesThrough } ?: return road
+        return road.subList(road.indices.minBy { distanceKm(road[it], own) }, road.size)
+    }
 
-    /** The road of [part] from the junction it starts at to its first stop. */
-    private fun fromJunction(part: ValhallaRoute.Result): List<LatLon> =
-        part.shape.subList(0, (part.maneuvers.firstOrNull { it.isArrival }?.beginIndex ?: part.shape.lastIndex) + 1)
+    /** The road of [part] from the junction [leg] starts at to the first of its [points] in the ride. */
+    private fun fromJunction(part: ValhallaRoute.Result, leg: AreaLeg, points: List<LatLon>): List<LatLon> {
+        val road = part.shape.subList(0, (part.maneuvers.firstOrNull { it.isArrival }?.beginIndex ?: part.shape.lastIndex) + 1)
+        val own = points.getOrNull(leg.first)?.takeIf { !leg.passesThrough } ?: return road
+        return road.subList(0, road.indices.minBy { distanceKm(road[it], own) } + 1)
+    }
 
     /** The first of [places] with complete roads of both areas around it; where they overlap less, the first one well in both. */
     private fun shared(places: List<LatLon>, a: RoutingArea, b: RoutingArea): LatLon? =

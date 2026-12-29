@@ -1207,6 +1207,7 @@ class RouteService(context: Context) {
                 searched, areas(), good,
                 // On the way the place where the road ridden so far changes area is tried first.
                 quick = riding,
+                points = ride.stops.map { it.point },
                 places = { a, b, from, to ->
                     if (riding) listOfNotNull(JunctionRoad.on(like, a, b, from, to))
                     else if (fast && !options.avoidTolls) BorderGates.between(a, b, from, to) else emptyList()

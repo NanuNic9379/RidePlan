@@ -171,4 +171,21 @@ class JunctionRoadTest {
         val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), three) { _, l -> leg(l) }
         for ((a, b) in better.parts.zipWithNext()) assertEquals(a.shape.last(), b.shape.first())
     }
+
+    /** A point to ride through inside both areas: the junction goes after it, not before. */
+    @Test
+    fun aJunctionStaysAfterAPointToRideThrough() {
+        val by = LatLon(42.6, 3.0)
+        val legs = listOf(AreaLeg("north", 0, 1, after = valley), AreaLeg("south", 2, 2, before = valley))
+        fun leg(l: AreaLeg): ValhallaRoute.Result {
+            val end = l.after ?: return road(l.before!!, finish)
+            val one = road(start, by)
+            val two = road(by, end)
+            val shape = one.shape + two.shape.drop(1)
+            return ValhallaRoute.Result(shape, one.km + two.km, one.seconds + two.seconds, listOf(Maneuver(1, "Go.", 0, shape.lastIndex), Maneuver(4, "Arrive.", shape.lastIndex, shape.lastIndex)))
+        }
+        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), areas, points = listOf(start, by, finish)) { _, l -> leg(l) }
+        assertEquals(distanceKm(start, finish), km(better), 1.0)
+        assertTrue(better.legs[0].after!!.lat < by.lat)
+    }
 }
