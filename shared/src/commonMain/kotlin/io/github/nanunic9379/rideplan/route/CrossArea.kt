@@ -881,30 +881,50 @@ object CrossArea {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val byId = local.associateBy { it.id }
         fun covered(area: String, data: DataPoints) = byId.getValue(area).let { CellsDownload.coveredLocally(it.cells, it.installed, data, deferDetails, onRoad) }
-        var legs = split(withData, points, fuel) ?: return null
-        var without = Without(emptySet())
-        while (true) {
-            val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }
-            if (missing.isEmpty()) {
-                if (legs.size == 1) return null
-                return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
-            }
-            if (!around) return null
-            // One area at a time on a stretch, the first: the junctions of the ones after it move with the next way.
-            val more = HashSet<Pair<String, Int>>()
-            val changed = HashSet<Int>()
-            for (leg in missing) {
+        /** The stretches with missing cells, and the areas that miss them there, in the order of the ride. */
+        fun blame(legs: List<AreaLeg>): Map<IntRange, List<String>> {
+            val by = LinkedHashMap<IntRange, MutableList<String>>()
+            for (leg in legs) {
                 val stretches = stretches(leg, points, fuel)
                 // All of them when each one alone has its cells: together they need more.
                 val bad = stretches.filter { (_, data) -> !covered(leg.area, data) }.ifEmpty { stretches }
-                bad.flatMap { (at, _) -> at.filter { it !in changed } }.forEach { more += leg.area to it }
-                bad.forEach { (at, _) -> changed += at }
+                for ((at, _) in bad) by.getOrPut(at) { ArrayList() } += leg.area
             }
-            // Every way round leaves out at least one more area on a stretch, so this ends.
-            if (without.stretches.containsAll(more)) return null
-            without = without.copy(stretches = without.stretches + more)
-            legs = split(withData, points, fuel, without) ?: return null
+            return by
         }
+
+        /** The ways across, each time without the area that [leaveOut] says, until one has all its cells. */
+        fun search(leaveOut: (missing: List<AreaLeg>, without: Without) -> Set<Pair<String, Int>>): RoutingData.Across? {
+            var legs = split(withData, points, fuel) ?: return null
+            var without = Without(emptySet())
+            while (true) {
+                val missing = legs.filter { !covered(it.area, it.dataPoints(points)) }
+                if (missing.isEmpty()) {
+                    if (legs.size == 1) return null
+                    return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
+                }
+                if (!around) return null
+                val more = leaveOut(missing, without)
+                // Every way round leaves out at least one more area on a stretch, so this ends.
+                if (without.stretches.containsAll(more)) return null
+                without = without.copy(stretches = without.stretches + more)
+                legs = split(withData, points, fuel, without) ?: return null
+            }
+        }
+        val byStretch = search { missing, without ->
+            blame(missing).flatMapTo(HashSet()) { (at, ids) ->
+                // One area at a time, as the junctions of the others move with the next way: the first one that is not alone
+                // in holding a stop of the stretch, since without that one there is no way at all.
+                fun alone(id: String) = listOf(at.first, at.last + 1).any { i ->
+                    withData.none { it.id != id && it.id to at.first !in without.stretches && it.covers(points[i]) }
+                }
+                val out = ids.firstOrNull { !alone(it) } ?: ids.first()
+                at.map { out to it }
+            }
+        }
+        if (byStretch != null || !around) return byStretch
+        // Which area to leave out first is a guess: the other one, a whole area at a time (#1024), finds some more ways.
+        return search { missing, _ -> points.indices.mapTo(HashSet()) { missing.first().area to it } }
     }
 
     /** The stretches [leg] is on, from a stop that is not in [fuel] to the next: the positions in [points] from its start to before its end, and its data in the area. */

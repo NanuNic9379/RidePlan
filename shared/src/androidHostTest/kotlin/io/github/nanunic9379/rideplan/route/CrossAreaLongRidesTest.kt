@@ -320,6 +320,48 @@ class CrossAreaLongRidesTest {
         assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut, around = true)).parts.map { it.leg.area })
     }
 
+    /** What [CrossArea.local] did before #1027: the first area that misses cells is left out of the whole ride. */
+    private fun wholeAreasLeftOut(local: List<LocalArea>, ride: List<LatLon>): Boolean {
+        var usable = areas.filter { a -> local.any { it.id == a.id } }
+        while (true) {
+            val legs = CrossArea.split(usable, ride) ?: return false
+            val missing = legs.firstOrNull { leg -> local.first { it.id == leg.area }.let { !CellsDownload.coveredLocally(it.cells, it.installed, leg.dataPoints(ride)) } } ?: return legs.size > 1
+            usable = usable.filter { it.id != missing.area }
+        }
+    }
+
+    @Test
+    fun noRideThatWasCoveredIsLost() {
+        // Random rides around the Alps with one-degree cells missing here and there: always the same ones (fixed seed).
+        val random = kotlin.random.Random(1027)
+        val ids = listOf("it", "alps", "switzerland", "austria-hungary", "germany-south", "france-south")
+        var before = 0
+        var now = 0
+        repeat(500) {
+            val local = ids.map { id ->
+                val (w, s, e, n) = byId.getValue(id).bbox
+                val cells = (kotlin.math.floor(w).toInt()..e.toInt()).flatMap { x -> (kotlin.math.floor(s).toInt()..n.toInt()).map { y -> x to y } }
+                val packs = listOf(RoutingPack("l0-1", 0, listOf(w - 1, s - 1, e + 1, n + 1), "a.zip", 1, 1, "ff")) +
+                    cells.map { (x, y) -> RoutingPack("l1-${(y + 90) * 360 + x + 180}", 1, listOf(x.toDouble(), y.toDouble(), x + 1.0, y + 1.0), "b.zip", 1, 1, "ff") }
+                val gone = if (random.nextInt(3) == 0) emptySet() else List(random.nextInt(1, 6)) { packs[random.nextInt(1, packs.size)].id }.toSet()
+                LocalArea(id, RoutingCells("7", "2026-12-01T00:00:00Z", "3.9.2", packs), packs.map { it.id }.toSet() - gone)
+            }
+            val ride = List(random.nextInt(2, 7)) { LatLon(random.nextDouble(44.0, 50.0), random.nextDouble(6.0, 14.0)) }
+            val found = CrossArea.local(areas, local, ride, around = true)
+            if (found != null) {
+                now++
+                assertInOrder(ride, found.parts.map { it.leg })
+                for (p in found.parts) assertTrue(local.first { it.id == p.leg.area }.let { CellsDownload.coveredLocally(it.cells, it.installed, p.leg.dataPoints(ride)) }, "$ride ${p.leg}")
+            }
+            if (wholeAreasLeftOut(local, ride)) {
+                before++
+                assertNotNull(found, "$ride")
+            }
+        }
+        println("covered: $before before, $now now")
+        assertTrue(before > 10 && now > before, "$before before, $now now")
+    }
+
     @Test
     fun onlyTheStretchWithoutTheCellsGoesRound() {
         // Austria has the data from Udine to Klagenfurt and back but not the one to Bamberg.
