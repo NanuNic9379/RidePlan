@@ -188,4 +188,20 @@ class JunctionRoadTest {
         assertEquals(distanceKm(start, finish), km(better), 1.0)
         assertTrue(better.legs[0].after!!.lat < by.lat)
     }
+
+    /** The next area cannot go on from the new end: the legs found first, which meet. */
+    @Test
+    fun legsThatCannotMeetAreNotUsed() {
+        val three = areas + box("far", 0.0, 34.0, 6.0, 39.0)
+        val low = LatLon(38.5, 3.0)
+        val other = LatLon(38.5, 3.0002)
+        val legs = listOf(AreaLeg("north", 0, 0, after = valley), AreaLeg("south", 1, 0, before = valley, after = low), AreaLeg("far", 1, 1, before = low))
+        fun leg(l: AreaLeg): ValhallaRoute.Result {
+            if (l.before == other) throw RouteException(RouteError.NO_ROUTE, "no road")
+            val r = road(l.before ?: start, l.after ?: LatLon(35.0, 3.0))
+            return if (l.after == low && l.before != valley) r.copy(shape = r.shape.dropLast(1) + other) else r
+        }
+        val better = JunctionRoad.improve(AcrossRoute.Routed(legs.map(::leg), legs), three) { _, l -> leg(l) }
+        for ((a, b) in better.parts.zipWithNext()) assertEquals(a.shape.last(), b.shape.first())
+    }
 }

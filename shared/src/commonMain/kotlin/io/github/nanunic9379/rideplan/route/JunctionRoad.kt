@@ -89,10 +89,18 @@ object JunctionRoad {
             for (at in places(a, b, toJunction(parts[k], legs[k], points).first(), fromJunction(parts[k + 1], legs[k + 1], points).last()).take(MAX_PLACES)) {
                 // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back: tried all the same.
                 if (!quick && (toJunction(parts[k], legs[k], points) + fromJunction(parts[k + 1], legs[k + 1], points)).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
-                val saved = take { via(k, legs, parts, at, routeLeg) } ?: continue
+                val saved = take {
+                    // The place itself may be off the motorway: judged with the junction moved along the road it leads to.
+                    val way = via(k, legs, parts, at, routeLeg)
+                    if (way == null || quick) way else {
+                        val on = legs.toMutableList().also { it[k] = it[k].copy(after = way.at); it[k + 1] = it[k + 1].copy(before = way.before.shape.last()) }
+                        val road = parts.toMutableList().also { it[k] = way.before; it[k + 1] = way.after }
+                        val along = try { better(k, on, road, a, b, points, routeLeg) } catch (e: RouteException) { null }
+                        along?.takeIf { saved(way.before, way.after, it) > 0 } ?: way
+                    }
+                } ?: continue
                 // As good as the planned road: no need to look around.
                 if (saved > -MIN_S) good = true
-                if (!quick && saved >= MIN_S) take { better(k, legs, parts, a, b, points, routeLeg) }
             }
             if (quick && !good) smooth()
         }
@@ -108,16 +116,21 @@ object JunctionRoad {
         // A leg routed again may end on the other side of the road: the next one goes on from there.
         for (k in 1..legs.lastIndex) {
             val end = parts[k - 1].shape.last()
-            if (legs[k].before == null || legs[k].before == end) continue
-            try {
-                val leg = legs[k].copy(before = end)
-                val part = routeLeg(k, leg)
-                if (!AcrossRoute.startsOnLand(part, end) || (leg.after != null && !AcrossRoute.endsOnLand(part, leg.after)) || (wet(part) && !wet(parts[k]))) continue
-                parts[k] = part
-                legs[k] = leg
+            if (legs[k].before == null || legs[k].before == end || parts[k].shape.first() == end) continue
+            val leg = legs[k].copy(before = end)
+            val part = try {
+                routeLeg(k, leg)
             } catch (e: RouteException) {
                 if (e.error != RouteError.NO_ROUTE) complete[k] = false
+                null
             }
+            if (part == null || !AcrossRoute.startsOnLand(part, end) || (leg.after != null && !AcrossRoute.endsOnLand(part, leg.after)) || (wet(part) && !wet(parts[k]))) {
+                // As it was found: worse than the ways above, but its legs meet.
+                if (parts[k] === found.parts[k] && parts[k - 1] === found.parts[k - 1]) continue
+                return found
+            }
+            parts[k] = part
+            legs[k] = leg
         }
         return AcrossRoute.Routed(parts, legs, found.moved, complete.all { it })
     }
