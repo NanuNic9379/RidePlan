@@ -621,9 +621,11 @@ class NavigationSession(
                 ?.filter { it in ahead || it !in navigator.route.ride.stops }?.minus(mark.stop)?.ifEmpty { null } ?: ahead
             // Passed at once: without a new road guidance goes on along this one, and must not lead back to it.
             navigator.skipNextStop()
+            update = navigator.refreshed(current)
             reroute(fix, current, stops, joinIfNone = joining && rerouteJob?.isActive == true)
         } else {
             navigator.skipNextStop()
+            update = navigator.refreshed(current)
         }
     }
 
@@ -682,6 +684,7 @@ class NavigationSession(
     fun refueled() {
         range?.refuel()
         gap = null
+        onRoad = null
         justRefueled = true
         rangeLeftKm = range?.leftKm
     }
@@ -713,7 +716,7 @@ class NavigationSession(
         val u = navigator.update(fix)
         update = u
         updateRoute = navigator.route
-        if (range != null && previousFix != null) {
+        if (range != null) {
             range.add(riddenKm(previousFix, fix, before, u))
             rangeLeftKm = range.leftKm
         }
@@ -752,9 +755,12 @@ class NavigationSession(
         if (finished) stopBackground() else publishNotice()
     }
 
-    /** A step too long to be ridden road by itself: from [fix] at [alongM] of [route]; [km] counted since. */
+    /** A good position [fix] at [alongM] of [route]; [km] counted since. */
     private class Gap(val fix: Fix, val alongM: Double, val route: NavRoute, var km: Double = 0.0)
+    /** Set while a step too long to be ridden road by itself waits for a position on the road again. */
     private var gap: Gap? = null
+    /** The last good position on the road: a gap begins there, not at a coarse one at the mouth of a tunnel. */
+    private var onRoad: Gap? = null
     /** The road [update] is on. */
     private var updateRoute: NavRoute? = null
     /** Refueled since the last fix: a long step to the next one is road ridden before the fill-up. */
@@ -765,29 +771,43 @@ class NavigationSession(
      * the road again (the first one after a tunnel is often beside it), the road ridden meanwhile counts, if it can be
      * ridden in that time.
      */
-    private fun riddenKm(previous: Fix, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
+    private fun riddenKm(previous: Fix?, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
         // The last fix again, on a road just computed: nothing ridden, and a fill-up still waits for the next one.
         if (fix === previous) return 0.0
-        val step = distanceKm(previous.point, fix.point)
         val route = navigator.route
+        val good = (fix.accuracyM ?: 0.0) <= GAP_ACCURACY_M
+        val step = if (previous == null) 0.0 else distanceKm(previous.point, fix.point)
         val long = step >= MAX_STEP_KM
-        val fresh = justRefueled
-        justRefueled = false
-        if (long && !fresh && gap == null && before?.onRoute == true && (previous.accuracyM ?: 0.0) <= GAP_ACCURACY_M) gap = Gap(previous, before.alongM, route)
-        // Aboard with the GPS on: moving, but not on fuel.
-        if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
-        val open = gap ?: return if (long) 0.0 else step
-        val same = open.route === route
-        if ((same && !now.onRoute) || (fix.accuracyM ?: 0.0) > GAP_ACCURACY_M) return if (long) 0.0 else step.also { open.km += it }
-        gap = null
         val counted = if (long) 0.0 else step
+        if (justRefueled) onRoad = null
+        justRefueled = false
+        if (long && gap == null) gap = onRoad?.takeIf { it.route === route }
+        val open = gap
+        val km = when {
+            // Aboard with the GPS on: moving, but not on fuel.
+            open == null -> if (!long && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) 0.0 else counted
+            // Beside the road for a while: it goes on along another one, and the planned road says nothing.
+            !good || (open.route === route && !now.onRoute && open.km < BESIDE_KM) -> counted
+            else -> closeGap(open, fix, now, counted).also { gap = null }
+        }
+        if (good && now.onRoute) onRoad = Gap(fix, now.alongM, route)
+        // The same object as an open gap: counted once.
+        else onRoad?.let { it.km += km }
+        gap?.takeIf { it !== onRoad }?.let { it.km += km }
+        return km
+    }
+
+    /** The km ridden since [open], less the ones counted; at least [counted], the ones of the last step. */
+    private fun closeGap(open: Gap, fix: Fix, now: NavUpdate, counted: Double): Double {
         val straight = distanceKm(open.fix.point, fix.point)
-        // A road computed again in between: only the straight line is known, less the ferries of the old road up to here.
-        val end = if (same) now.alongM else open.route.line.snap(fix.point, open.alongM)?.along ?: open.alongM
+        val most = straight * MAX_GAP_BEND
+        // A road computed again in between, or left: only the straight line is known, less the ferries of the old road up to here.
+        val same = open.route === navigator.route && now.onRoute
+        val end = if (same) now.alongM else open.route.line.snap(fix.point, open.alongM, open.alongM + most * 1000)?.along ?: open.alongM
         val road = if (same) (now.alongM - open.alongM) / 1000 else straight
         // Much longer than the straight line: a shortcut was taken, not that road, nor its ferry.
         // The straight line between two raw positions may be a little longer than the road they are placed on.
-        val taken = road in straight * 0.95 - 0.1..straight * MAX_GAP_BEND
+        val taken = road in straight * 0.95 - 0.1..most
         val ridden = if (taken) road else straight
         val ferry = if (taken) open.route.ferryM(open.alongM, end) / 1000 else 0.0
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
@@ -1290,6 +1310,8 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
+        /** Ridden this far beside the road after a gap: it was left. */
+        const val BESIDE_KM = 1.0
         /** A pass with hairpins is this many times the straight line at most; a road still longer was not ridden. */
         const val MAX_GAP_BEND = 3.0
         /** A coarse position, as from the phone network, does not end a gap: the next good one does. */

@@ -473,6 +473,49 @@ class NavigationRerouteTest {
     }
 
     @Test
+    fun aCoarsePositionAtTheMouthOfATunnelLosesNoKm() = assertEquals(4.2, leftAfter {
+        now += 10_000
+        it.onFix!!(Fix(at(200.0), now, speedMps = 20.0, accuracyM = 70.0))
+        fix(it, at(4200.0), advanceMs = 180_000)
+    }, 0.1)
+
+    /** 3 km without GPS, then 4 km on another road 900 m beside, and back: what was ridden, not the planned road. */
+    @Test
+    fun aRoadLeftAfterATunnelIsNotCharged() = assertEquals(3.1 + 2.0 + 0.9, leftAfter {
+        fix(it, at(3000.0, 900.0), advanceMs = 180_000)
+        (1..20).forEach { i -> fix(it, at(3000.0 + i * 100, 900.0), advanceMs = 5_000) }
+        (1..9).forEach { i -> fix(it, at(5000.0, 900.0 - i * 100), advanceMs = 5_000) }
+    }, 0.3)
+
+    @Test
+    fun aStopSkippedLeavesTheBannerAtOnce() {
+        val p = FakePlatform().also { it.fail = true }
+        val stops = listOf(Stop("Home", shape.first()), Stop("Coffee", at(4000.0)), Stop("Bar", shape.last()))
+        val two = Ride("road", emptyList(), stops, Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(
+                shape, 6.0, 360.0,
+                listOf(
+                    Maneuver(1, "Go.", 0, 35, km = 3.5, seconds = 210.0),
+                    Maneuver(10, "Turn right.", 35, 40, km = 0.5, seconds = 30.0, verbalPre = "Turn right. Then you will arrive.", verbalPost = "Continue for 500 meters."),
+                    Maneuver(4, "You have arrived.", 40, 40), Maneuver(1, "Go.", 40, 60, km = 2.0, seconds = 120.0), Maneuver(4, "You have arrived.", 60, 60),
+                ),
+            ),
+            region, RouteOptions(),
+        )
+        val s = NavigationSession(two, p, scope, say = { null }, clock = { now }).also { it.start() }
+        (0..36).forEach { fix(p, at(it * 100.0)) }
+        assertEquals(4000.0, s.update!!.next!!.along, 5.0)
+        s.skipNextStop()
+        assertEquals(6000.0, s.update!!.next!!.along, 5.0)
+        val nav = Navigator(NavRoute(two))
+        nav.update(Fix(at(0.0), 0, speedMps = 20.0, accuracyM = 5.0))
+        nav.skipNextStop()
+        val turn = nav.update(Fix(at(100.0), 5_000, speedMps = 20.0, accuracyM = 5.0)).next!!.maneuver
+        assertEquals(null, turn.verbalPre)
+        assertEquals("", turn.verbalPost)
+    }
+
+    @Test
     fun theRoadToThePumpIsNotOnTheNewTank() {
         val p = FakePlatform().also { it.fail = true }
         val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }

@@ -307,14 +307,20 @@ class Navigator(
      */
     private fun shown(m: PlacedManeuver): PlacedManeuver? {
         if (m.maneuver.sign == TurnSign.DEPART) return null
-        val here = if (m.maneuver.isArrival) route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 } else emptyList()
+        if (!m.maneuver.isArrival) {
+            // "Then you will arrive", and the distance up to a stop left out: not any more.
+            val hidden = route.maneuvers.getOrNull(m.index + 1)?.takeIf { it.maneuver.isArrival && shown(it) == null }
+            return if (hidden == null) m else m.copy(maneuver = m.maneuver.copy(verbalPre = null, verbalPost = m.maneuver.verbalPost?.let { "" }))
+        }
+        val here = route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }
         if (here.isEmpty() || here.any { it.index !in skipped }) return m
         val turn = turnAt(m.along)
         val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
         if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
-        // The corner next to the stop: the engine says that one itself.
-        if (route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
+        // The corner next to the stop: the engine says that one itself. Turning back it says nowhere.
         val type = Maneuver.turnType(turn)
+        val back = TurnSign.of(type).let { it == TurnSign.UTURN_LEFT || it == TurnSign.UTURN_RIGHT }
+        if (!back && route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
         val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
         return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
     }
@@ -322,6 +328,21 @@ class Navigator(
     /** Degrees the road turns at [alongM], positive to the right. */
     private fun turnAt(alongM: Double): Double =
         RiderMotion.angleDelta(route.line.bearingAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)), route.line.bearingAt(alongM + TURN_LOOK_M))
+
+    /** [u] with the maneuvers ahead as they are after a stop was left out, before the next fix. */
+    fun refreshed(u: NavUpdate): NavUpdate {
+        val (next, then) = nextFrom(u.alongM)
+        return u.copy(next = next, distanceToNextM = next?.let { it.along - u.alongM }, then = then)
+    }
+
+    private fun nextFrom(at: Double): Pair<PlacedManeuver?, PlacedManeuver?> {
+        val next = route.maneuvers.firstNotNullOfOrNull { m -> if (m.along > at + PASSED_M) shown(m) else null }
+        val then = next?.let { n ->
+            route.maneuvers.firstNotNullOfOrNull { m -> if (m.index > n.index) shown(m) else null }
+                ?.takeIf { it.along - n.along <= THEN_M }
+        }
+        return next to then
+    }
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
@@ -360,12 +381,8 @@ class Navigator(
 
         val at = along ?: 0.0
         val onRoute = !away
-        val next = route.maneuvers.firstNotNullOfOrNull { m -> if (m.along > at + PASSED_M) shown(m) else null }
+        val (next, then) = nextFrom(at)
         val distance = next?.let { it.along - at }
-        val then = next?.let { n ->
-            route.maneuvers.firstNotNullOfOrNull { m -> if (m.index > n.index) shown(m) else null }
-                ?.takeIf { it.along - n.along <= THEN_M }
-        }
 
         if (onRoute && !started) {
             started = true
@@ -538,7 +555,7 @@ class Navigator(
         val passed = lastNextIndex
         if (passed != null && next?.index != passed && next != null && distance != null) {
             val d = AnnounceDistances.forSpeed(speed)
-            route.maneuvers.getOrNull(passed)?.maneuver?.verbalPost?.let { post ->
+            route.maneuvers.getOrNull(passed)?.let(::shown)?.maneuver?.verbalPost?.let { post ->
                 if (distance > d.far * 1.5) out += Announcement.Continue(post, distance)
             }
         }
