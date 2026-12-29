@@ -4086,6 +4086,7 @@
     <string name="add_service">Tagliando</string>
     <string name="add_service_next">Il prossimo a %1$s</string>
     <string name="add_source">Dal manuale %1$s, %2$s, pagina %3$d.</string>
+    <string name="add_source_undated">Dal manuale %1$s, pagina %2$d.</string>
     <string name="add_hard">Con pioggia, polvere o guida sportiva dimezza gli intervalli.</string>
     <string name="add_generic">Sono valori suggeriti, non del costruttore: controlla il manuale della moto.</string>
     <string name="add_save">Salva la moto</string>

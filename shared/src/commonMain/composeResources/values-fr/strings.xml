@@ -4108,6 +4108,7 @@
     <string name="add_service">Révision</string>
     <string name="add_service_next">La prochaine à %1$s</string>
     <string name="add_source">D'après le manuel %1$s, %2$s, page %3$d.</string>
+    <string name="add_source_undated">D'après le manuel %1$s, page %2$d.</string>
     <string name="add_hard">Avec la pluie, la poussière ou une conduite sportive, divise les intervalles par deux.</string>
     <string name="add_generic">Ce sont des valeurs suggérées, pas celles du constructeur : vérifie le manuel de la moto.</string>
     <string name="add_save">Enregistrer la moto</string>

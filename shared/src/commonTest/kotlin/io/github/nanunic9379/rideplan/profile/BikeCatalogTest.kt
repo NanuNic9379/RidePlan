@@ -46,6 +46,14 @@ class BikeCatalogTest {
     }
 
     @Test
+    fun aManualWithNoDateIsKeptAndAWrongDateIsNot() {
+        val undated = assertNotNull(BikeModelsFile.parse(MODELS.replace("\"edition\":\"2012-07\",", "")))
+        assertNull(assertNotNull(undated.find("Moto Guzzi", "V7 Stone", 2012)?.limits).source.edition)
+        val wrong = BikeModelsFile.parse(MODELS.replace("\"edition\":\"2012-07\"", "\"edition\":\"2012-13\""))
+        assertNull(wrong?.find("Moto Guzzi", "V7 Stone", 2012))
+    }
+
+    @Test
     fun aSmallAndAnElectricModelAreWhatTheyAre() {
         val small = assertNotNull(BikeModelsFile.parse(MODELS.replace("\"cc\":744", "\"cc\":49"))).find("Moto Guzzi", "V7 Stone", 2012)
         assertTrue(small != null && small.moped && small.engine == Engine.UP_TO_150)

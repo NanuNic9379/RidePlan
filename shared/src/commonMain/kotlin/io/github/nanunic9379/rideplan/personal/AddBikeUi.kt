@@ -569,7 +569,8 @@ private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore
     Hint(
         if (source == null) stringResource(Res.string.add_generic)
         else listOfNotNull(
-            stringResource(Res.string.add_source, answers.make, source.source.edition.take(4), source.source.page),
+            source.source.edition?.let { stringResource(Res.string.add_source, answers.make, it.take(4), source.source.page) }
+                ?: stringResource(Res.string.add_source_undated, answers.make, source.source.page),
             if (source.halvedWhenHard) stringResource(Res.string.add_hard) else null,
         ).joinToString(" "),
     )
