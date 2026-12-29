@@ -75,15 +75,15 @@ object BikeModelsFile {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
         return runCatching {
             if (root["version"]?.jsonPrimitive?.intOrNull != SCHEMA) return null
-            val updated = root.getValue("updated").jsonPrimitive.content.takeIf { DATE.matches(it) } ?: return null
+            val revision = root["revision"]?.jsonPrimitive?.intOrNull?.takeIf { it > 0 } ?: return null
             val models = root.getValue("models").jsonArray.mapNotNull { runCatching { json.decodeFromJsonElement<Entry>(it).model() }.getOrNull() }
-            if (models.isEmpty()) null else BikeCatalog(models, updated)
+            if (models.isEmpty()) null else BikeCatalog(models, revision)
         }.getOrNull()
     }
 
-    private val DATE = Regex("""\d{4}-\d{2}-\d{2}""")
-
-    private var shipped: BikeCatalog? = null
+    /** The models that came with the app, once [builtIn] has read them. */
+    var shipped: BikeCatalog? = null
+        private set
 
     /** The models that came with the app. */
     suspend fun builtIn(): BikeCatalog =
@@ -91,7 +91,7 @@ object BikeModelsFile {
 
     /** The [downloaded] file, unless the app has come with a newer one, or updates are off. */
     fun newest(builtIn: BikeCatalog, downloaded: BikeCatalog?, auto: Boolean): BikeCatalog =
-        if (auto && downloaded != null && downloaded.updated > builtIn.updated) downloaded else builtIn
+        if (auto && downloaded != null && downloaded.revision > builtIn.revision) downloaded else builtIn
 
     /** Whether to ask for the file again: once a week, and not at once after a try that failed. */
     fun isDue(now: Long, lastSuccess: Long?, lastAttempt: Long?): Boolean =

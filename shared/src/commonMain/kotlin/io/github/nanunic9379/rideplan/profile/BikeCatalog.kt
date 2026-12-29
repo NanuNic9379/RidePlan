@@ -50,7 +50,7 @@ data class BikeModel(
 }
 
 /** The makes, models and years to choose from when a bike is added (#1043). */
-class BikeCatalog(private val models: List<BikeModel>, /** The date of the file, "2026-12-29". */ val updated: String = "") {
+class BikeCatalog(private val models: List<BikeModel>, /** Grows with every change of the file. */ val revision: Int = 0) {
     val makes: List<String> = models.map { it.make }.distinct().sortedBy { it.lowercase() }
 
     /** The names of the models of [make], each once, however many entries its years have. */

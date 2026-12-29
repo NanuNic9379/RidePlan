@@ -4050,7 +4050,7 @@
     </plurals>
     <string name="whats_new_1752_service">Scegli i lavori del tuo tagliando e cambia ogni limite con meno e più. La pagina della moto ora è corta, con una riga per ogni parte.</string>
     <string name="whats_new_1771_add_bike">Aggiungi una moto in tre passi: marca, modello e anno, quanta strada ha fatto, poi i suoi limiti. Se non è nell’elenco bastano poche domande facili.</string>
-    <string name="whats_new_1776_bike_models">L'elenco delle moto è cresciuto: Yamaha, KTM, BMW e Voge, con i limiti di ogni manuale. Continua a crescere senza dover aggiornare l'app.</string>
+    <string name="whats_new_1776_bike_models">L'elenco delle moto è cresciuto: Yamaha, KTM, BMW, Benelli e Voge, con i limiti di ogni manuale. Continua a crescere senza dover aggiornare l'app.</string>
     <string name="bike_models_switch">Aggiorna i modelli di moto</string>
     <string name="bike_models_help">Quando aggiungi una moto, al massimo una volta a settimana, l'app scarica l'elenco pubblico dei modelli con i limiti dei loro manuali. Non viene inviato nulla su di te o sulle tue moto. Con i dati stradali solo in Wi-Fi, aspetta il Wi-Fi. Disattivato: si usa l'elenco incluso nell'app.</string>
     <string name="settings_syn_bike_models">moto, modello, marca, manuale, libretto, limiti, aggiorna</string>

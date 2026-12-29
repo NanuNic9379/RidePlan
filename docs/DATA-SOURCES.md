@@ -312,7 +312,7 @@ used, not even as a starting point.
 - A site that refuses programs, asks for an account or a licence is not read by a program.
 - The file is `shared/src/commonMain/composeResources/files/bike-models.json`, one model a line. It ships with the app,
   and the app downloads the one of the `main` branch (at most once a week, when a bike is added): a merged change
-  reaches every rider without a release. Keep its path and `version`, and raise `updated` with every change, or the app keeps
+  reaches every rider without a release. Keep its path and `version`, and raise `revision` with every change, or the app keeps
   the older one. `BikeModelsFile` leaves out a model with an impossible figure, `BikeModelsDataTest` fails on it.
 - The manuals themselves are never stored in the repository: they belong to the manufacturers.
 

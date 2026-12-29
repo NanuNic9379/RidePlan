@@ -675,9 +675,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String, detection:
                     if (engine == Engine.ELECTRIC) {
                         finalDrive = FinalDrive.ELECTRIC
                         cooling = Cooling.ELECTRIC
-                    } else if (finalDrive == FinalDrive.ELECTRIC) {
-                        finalDrive = FinalDrive.UNKNOWN
-                        cooling = Cooling.UNKNOWN
+                    } else {
+                        if (finalDrive == FinalDrive.ELECTRIC) finalDrive = FinalDrive.UNKNOWN
+                        if (cooling == Cooling.ELECTRIC) cooling = Cooling.UNKNOWN
                     }
                 }
                 if (engine == Engine.UP_TO_150) {
@@ -998,7 +998,7 @@ private fun DriveGroup(
 ) {
     val units = LocalUnits.current
     SettingGroup(stringResource(Res.string.maintenance_title)) {
-        val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
+        val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.BELT, FinalDrive.CHAIN, FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
         ChoiceSettingRow(
             stringResource(Res.string.maintenance_drive),
             drives.map { stringResource(when (it) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown }) },

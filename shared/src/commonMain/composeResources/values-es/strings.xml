@@ -4072,7 +4072,7 @@
     </plurals>
     <string name="whats_new_1752_service">Elige los trabajos de tu revisión y cambia cualquier límite con menos y más. La página de la moto ahora es corta, con una fila para cada parte.</string>
     <string name="whats_new_1771_add_bike">Añade una moto en tres pasos: marca, modelo y año, la distancia recorrida y después sus límites. Si no está en la lista, bastan unas preguntas fáciles.</string>
-    <string name="whats_new_1776_bike_models">La lista de motos ha crecido: Yamaha, KTM, BMW y Voge, con los límites de cada manual. Sigue creciendo sin necesidad de actualizar la app.</string>
+    <string name="whats_new_1776_bike_models">La lista de motos ha crecido: Yamaha, KTM, BMW, Benelli y Voge, con los límites de cada manual. Sigue creciendo sin necesidad de actualizar la app.</string>
     <string name="bike_models_switch">Actualizar los modelos de moto</string>
     <string name="bike_models_help">Cuando añades una moto, como máximo una vez por semana, la app descarga la lista pública de modelos con los límites de sus manuales. No se envía nada sobre ti ni sobre tus motos. Con los datos de carreteras solo por Wi-Fi, espera al Wi-Fi. Desactivado: se usa la lista incluida en la app.</string>
     <string name="settings_syn_bike_models">moto, modelo, marca, manual, límites, actualizar</string>

@@ -10,6 +10,7 @@ import io.github.nanunic9379.rideplan.route.PriceBooks
 import io.github.nanunic9379.rideplan.route.PriceUpdates
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -64,14 +65,17 @@ class PublicFileDownload<T : Any>(
         if (!isDue(now, ok, tried)) return
         if (s.wifiOnly && metered()) return
         prefs.edit().putLong(KEY_TRIED, now).apply()
-        val content = withContext(Dispatchers.IO) {
-            val text = download()
-            val parsed = parse(text) ?: throw IOException("invalid ${file.name}")
-            DurableFile(file).write(text)
-            parsed
+        // The rider may leave the page that asked for it: a file on its way is still kept and used.
+        withContext(NonCancellable) {
+            val content = withContext(Dispatchers.IO) {
+                val text = download()
+                val parsed = parse(text) ?: throw IOException("invalid ${file.name}")
+                DurableFile(file).write(text)
+                parsed
+            }
+            prefs.edit().putLong(KEY_OK, now).apply()
+            withContext(Dispatchers.Main) { publish(content) }
         }
-        prefs.edit().putLong(KEY_OK, now).apply()
-        withContext(Dispatchers.Main) { publish(content) }
     }
 
     private fun readCached(): T? = runCatching { if (file.isFile) parse(file.readText()) else null }.getOrNull()

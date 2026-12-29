@@ -432,7 +432,7 @@ class BuildTest(unittest.TestCase):
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         with open(os.path.join(root, ".github", "workflows", "prices.yml"), encoding="utf-8") as f:
             workflow = f.read()
-        kotlin = os.path.join(root, "androidApp", "src", "main", "kotlin", "io", "github", "nanunic9379", "rideplan", "PriceDownloads.kt")
+        kotlin = os.path.join(root, "androidApp", "src", "main", "kotlin", "io", "github", "nanunic9379", "rideplan", "PublicFileDownload.kt")
         with open(kotlin, encoding="utf-8") as f:
             app = f.read()
         url = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/prices.json"

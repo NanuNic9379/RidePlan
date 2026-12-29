@@ -24,7 +24,7 @@ class BikeCatalogTest {
             "\"2012-07\">\"July\"", "\"page\":42>\"page\":0", "[2012,2012]>[2012,2010]", "\"reserve\":4>\"reserve\":40", "\"SHAFT\",>\"WINGS\",",
             "\"km\":20000,\"months\":24>\"note\":1",
         )) assertEquals(listOf("V7 Stone"), names(two(bad)), bad)
-        for (broken in listOf("", "[]", "{}", MODELS.dropLast(5), MODELS.replace("\"version\":1", "\"version\":2"), MODELS.replace("2026-12-29", "soon")))
+        for (broken in listOf("", "[]", "{}", MODELS.dropLast(5), MODELS.replace("\"version\":1", "\"version\":2"), MODELS.replace("\"revision\":3", "\"revision\":0")))
             assertNull(BikeModelsFile.parse(broken), broken.take(40))
     }
 
@@ -34,7 +34,7 @@ class BikeCatalogTest {
 
     @Test
     fun theNewerListIsUsedUnlessUpdatesAreOff() {
-        val newer = assertNotNull(BikeModelsFile.parse(MODELS.replace("2026-12-29", "2027-01-15")))
+        val newer = assertNotNull(BikeModelsFile.parse(MODELS.replace("\"revision\":3", "\"revision\":4")))
         assertEquals(newer, BikeModelsFile.newest(catalog, newer, auto = true))
         assertEquals(catalog, BikeModelsFile.newest(catalog, newer, auto = false))
         assertEquals(catalog, BikeModelsFile.newest(catalog, null, auto = true))
@@ -49,7 +49,7 @@ class BikeCatalogTest {
     fun aSmallAndAnElectricModelAreWhatTheyAre() {
         val small = assertNotNull(BikeModelsFile.parse(MODELS.replace("\"cc\":744", "\"cc\":49"))).find("Moto Guzzi", "V7 Stone", 2012)
         assertTrue(small != null && small.moped && small.engine == Engine.UP_TO_150)
-        val text = """{"version":1,"updated":"2026-12-29","models":[{"make":"BMW","name":"CE 04","years":[2023,2027],"type":"SCOOTER","cc":0,"cylinders":0,"layout":"UNKNOWN","drive":"BELT","cooling":"ELECTRIC","everyKm":10000,"everyMonths":24,"jobs":{"BELT":1},"source":{"title":"CE 04","edition":"2023-06","page":213}}]}"""
+        val text = """{"version":1,"revision":3,"models":[{"make":"BMW","name":"CE 04","years":[2023,2027],"type":"SCOOTER","cc":0,"cylinders":0,"layout":"UNKNOWN","drive":"BELT","cooling":"ELECTRIC","everyKm":10000,"everyMonths":24,"jobs":{"BELT":1},"source":{"title":"CE 04","edition":"2023-06","page":213}}]}"""
         val electric = assertNotNull(BikeModelsFile.parse(text))
         val bike = NewBike("BMW", "CE 04", 2024).bike(electric, Units.KM, now)
         assertEquals(listOf<Any?>(Engine.ELECTRIC, FinalDrive.BELT, null, false), listOf(bike.engine, bike.finalDrive, bike.cylinders, bike.moped))
@@ -158,4 +158,4 @@ class BikeCatalogTest {
 }
 
 private const val V7 = """{"make":"Moto Guzzi","name":"V7 Stone","years":[2012,2012],"type":"NAKED","cc":744,"cylinders":2,"layout":"V","drive":"SHAFT","cooling":"AIR","tank":21,"reserve":4,"everyKm":10000,"jobs":{"OIL":1,"OIL_FILTER":1,"AIR_FILTER":1,"SPARK_PLUGS":1,"VALVES":1,"BRAKE_PADS":1,"CLUTCH":1,"GEARBOX":2,"SHAFT":2,"FORK":2},"others":[{"task":"BRAKE_FLUID","km":20000,"months":24}],"source":{"title":"V7 Stone","edition":"2012-07","page":42},"halvedWhenHard":true}"""
-private const val MODELS = "{\"version\":1,\"updated\":\"2026-12-29\",\"models\":[\n$V7\n]}"
+private const val MODELS = "{\"version\":1,\"revision\":3,\"updated\":\"2026-12-29\",\"models\":[\n$V7\n]}"

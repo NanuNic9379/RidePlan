@@ -152,14 +152,15 @@ fun AddBikePage(
     step: AddBikeStep,
     detection: RideDetectionActions? = null,
     updates: BikeModelUpdates? = null,
-    catalog: BikeCatalog = bikeCatalog(updates, store.data.settings.autoBikeModels),
+    catalog: BikeCatalog? = bikeCatalog(updates, store.data.settings.autoBikeModels),
 ) {
     val answers = rides.newBike
     val change = { new: NewBike -> rides.newBike = new }
     val next = { to: AddBikeStep -> Dest.AddBike(to).let { if (rides.stack.lastOrNull() != it) rides.open(it) } }
     SubPage(stringResource(Res.string.add_title), onBack = { rides.back() }) {
         StepHeader(step.number)
-        when (step) {
+        // Nothing to answer before the models are read: a bike made without them would lose the limits of its manual.
+        if (catalog != null) when (step) {
             AddBikeStep.MODEL -> ModelStep(answers, catalog, change, next)
             AddBikeStep.BY_HAND -> ByHandStep(answers, catalog, change, next)
             AddBikeStep.DISTANCE -> DistanceStep(answers, change, next)
@@ -168,13 +169,13 @@ fun AddBikePage(
     }
 }
 
-/** The models to choose from: the ones of the app, then the newer file when one has come. */
+/** The models to choose from: the ones of the app, then the newer file when one has come. Null while they are read. */
 @Composable
-private fun bikeCatalog(updates: BikeModelUpdates?, auto: Boolean): BikeCatalog {
-    val builtIn by produceState(BikeCatalog(emptyList())) { value = BikeModelsFile.builtIn() }
+private fun bikeCatalog(updates: BikeModelUpdates?, auto: Boolean): BikeCatalog? {
+    val builtIn by produceState(BikeModelsFile.shipped) { value = BikeModelsFile.builtIn() }
     LaunchedEffect(updates, auto) { if (auto) updates?.refresh() }
     val downloaded = updates?.downloaded
-    return remember(builtIn, downloaded, auto) { BikeModelsFile.newest(builtIn, downloaded, auto) }
+    return remember(builtIn, downloaded, auto) { builtIn?.let { BikeModelsFile.newest(it, downloaded, auto) } }
 }
 
 @Composable
@@ -529,7 +530,7 @@ private fun DistanceStep(answers: NewBike, change: (NewBike) -> Unit, next: (Add
 private fun CareStep(answers: NewBike, catalog: BikeCatalog, store: ProfileStore, rides: RideScreenState, detection: RideDetectionActions?) {
     val units = LocalUnits.current
     val now = remember { store.time() }
-    val bike = remember(answers, units) { answers.bike(catalog, units, now) }
+    val bike = remember(answers, units, catalog) { answers.bike(catalog, units, now) }
     val source = answers.found(catalog)?.limits?.takeIf { bike.serviceJobs != null }
     var asking by remember { mutableStateOf(false) }
     var thenLimits by remember { mutableStateOf(false) }
