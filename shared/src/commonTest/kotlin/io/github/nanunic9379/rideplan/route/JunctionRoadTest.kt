@@ -74,6 +74,8 @@ class JunctionRoadTest {
         val same = JunctionRoad.improve(found, areas) { _, _ -> throw RouteException(RouteError.NO_ROUTE, "no data") }
         assertSame(found.parts[0], same.parts[0])
         assertEquals(valley, same.legs[0].after)
+        assertTrue(same.complete)
+        assertTrue(!JunctionRoad.improve(found, areas) { _, _ -> throw RouteException(RouteError.ENGINE, "broken") }.complete)
     }
 
     @Test

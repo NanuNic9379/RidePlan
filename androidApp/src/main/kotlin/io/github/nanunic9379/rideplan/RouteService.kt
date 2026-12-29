@@ -1218,8 +1218,8 @@ class RouteService(context: Context) {
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
             junctionHints.putAll(across.moved)
-            // A quick look is not one to keep.
-            if (!riding) junctions.keep(legs, ride.stops, ids, asked, across.legs)
+            // A quick look, or one the engine failed in, is not one to keep.
+            if (!riding && across.complete) junctions.keep(legs, ride.stops, ids, asked, across.legs)
             val done = java.util.concurrent.atomic.AtomicReferenceArray<ValhallaRoute.Result>(legs.size)
             together(legs.indices.sortedByDescending { across.parts[it].km }, priority, cancelled) { index ->
                 val found = across.parts[index]

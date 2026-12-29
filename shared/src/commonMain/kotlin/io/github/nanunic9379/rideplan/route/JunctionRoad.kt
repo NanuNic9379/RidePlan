@@ -49,12 +49,18 @@ object JunctionRoad {
         val byId = areas.associateBy { it.id }
         val legs = found.legs.toMutableList()
         val parts = found.parts.toMutableList()
+        val complete = MutableList(legs.size) { true }
         fun change(k: Int) {
             val a = byId[legs[k].area] ?: return
             val b = byId[legs[k + 1].area] ?: return
             /** Takes a [way] when it is better; how much it saves. */
             fun take(way: () -> Better?): Double {
-                val better = try { way() } catch (e: RouteException) { null } ?: return 0.0
+                val better = try {
+                    way()
+                } catch (e: RouteException) {
+                    if (e.error != RouteError.NO_ROUTE) complete[k] = false
+                    null
+                } ?: return 0.0
                 val saved = saved(parts[k], parts[k + 1], better)
                 if (saved < MIN_S) return 0.0
                 legs[k] = legs[k].copy(after = better.at)
@@ -69,9 +75,8 @@ object JunctionRoad {
             if (!quick) smooth()
             var good = false
             for (at in places(a, b, toJunction(parts[k]).first(), fromJunction(parts[k + 1]).last()).take(MAX_PLACES)) {
-                // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back.
-                val road = if (quick) listOfNotNull(legs[k].after) else toJunction(parts[k]) + fromJunction(parts[k + 1])
-                if (road.any { distanceKm(it, at) <= ON_ROAD_KM }) { good = true; continue }
+                // Already ridden over. Before [smooth] the road may pass there and still go up a valley and back: tried all the same.
+                if (!quick && (toJunction(parts[k]) + fromJunction(parts[k + 1])).any { distanceKm(it, at) <= ON_ROAD_KM }) continue
                 if (take { via(k, legs, parts, at, routeLeg) } <= 0) continue
                 good = true
                 if (!quick) take { better(k, legs, parts, a, b, routeLeg) }
@@ -81,7 +86,7 @@ object JunctionRoad {
         // Every other one: the legs around a change are its own while it moves.
         val changes = (0 until legs.lastIndex).filter { it !in settled && legs[it].after != null }
         for (turn in 0..1) changes.filter { it % 2 == turn }.let { if (it.isNotEmpty()) together(it, ::change) }
-        return AcrossRoute.Routed(parts, legs, found.moved)
+        return AcrossRoute.Routed(parts, legs, found.moved, complete.all { it })
     }
 
     private class Better(val at: LatLon, val before: ValhallaRoute.Result, val after: ValhallaRoute.Result)
