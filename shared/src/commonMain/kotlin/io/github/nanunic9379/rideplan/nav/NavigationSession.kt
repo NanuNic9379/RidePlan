@@ -773,7 +773,7 @@ class NavigationSession(
         val long = step >= MAX_STEP_KM
         val fresh = justRefueled
         justRefueled = false
-        if (long && !fresh && gap == null && before?.onRoute == true) gap = Gap(previous, before.alongM, route)
+        if (long && !fresh && gap == null && before?.onRoute == true && (previous.accuracyM ?: 0.0) <= GAP_ACCURACY_M) gap = Gap(previous, before.alongM, route)
         // Aboard with the GPS on: moving, but not on fuel.
         if (!long && gap == null && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) return 0.0
         val open = gap ?: return if (long) 0.0 else step
@@ -786,7 +786,8 @@ class NavigationSession(
         val end = if (same) now.alongM else open.route.line.snap(fix.point, open.alongM)?.along ?: open.alongM
         val road = if (same) (now.alongM - open.alongM) / 1000 else straight
         // Much longer than the straight line: a shortcut was taken, not that road, nor its ferry.
-        val taken = road in straight..straight * MAX_GAP_BEND
+        // The straight line between two raw positions may be a little longer than the road they are placed on.
+        val taken = road in straight * 0.95 - 0.1..straight * MAX_GAP_BEND
         val ridden = if (taken) road else straight
         val ferry = if (taken) open.route.ferryM(open.alongM, end) / 1000 else 0.0
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0

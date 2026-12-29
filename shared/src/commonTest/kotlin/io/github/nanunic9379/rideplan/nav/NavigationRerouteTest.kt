@@ -462,6 +462,17 @@ class NavigationRerouteTest {
     }, 0.05)
 
     @Test
+    fun aCoarseFirstPositionStartsNoGap() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        p.onFix!!(Fix(at(3000.0), now, speedMps = 0.0, accuracyM = 400.0))
+        val full = s.rangeLeftKm!!
+        fix(p, at(0.0), advanceMs = 90_000)
+        fix(p, at(0.0))
+        assertEquals(0.0, full - s.rangeLeftKm!!, 0.05)
+    }
+
+    @Test
     fun theRoadToThePumpIsNotOnTheNewTank() {
         val p = FakePlatform().also { it.fail = true }
         val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
@@ -492,7 +503,7 @@ class NavigationRerouteTest {
             val s = NavigationSession(byFerry, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
             fix(p, at(0.0))
             val full = s.rangeLeftKm!!
-            for (i in 1..60) if (gps || i !in 11..49) fix(p, at(i * 100.0), advanceMs = if (!gps && i == 50) 600_000 else 5_000)
+            for (i in 1..60) if (gps || i !in 11..49) fix(p, at(i * 100.0, if (i == 50) 15.0 else 0.0), advanceMs = if (!gps && i == 50) 600_000 else 5_000)
             assertEquals(2.0, full - s.rangeLeftKm!!, 0.15, "gps $gps")
         }
     }
