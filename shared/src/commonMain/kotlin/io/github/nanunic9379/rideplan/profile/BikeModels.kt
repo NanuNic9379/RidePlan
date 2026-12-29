@@ -45,13 +45,14 @@ object BikeModelsFile {
         val others: List<Other> = emptyList(),
         val source: Source,
         val halvedWhenHard: Boolean = false,
+        val twoStroke: Boolean = false,
     )
 
     @Serializable
     private class Other(val task: MaintenanceTask, val km: Int? = null, val months: Int? = null)
 
     @Serializable
-    private class Source(val title: String, val edition: String, val page: Int, val url: String? = null)
+    private class Source(val title: String, val edition: String? = null, val page: Int, val url: String? = null)
 
     private fun Entry.model(): BikeModel? {
         if (years.size != 2 || make.isBlank() || name.isBlank()) return null
@@ -64,6 +65,7 @@ object BikeModelsFile {
                 ManualSource(source.title, source.edition, source.page, source.url),
                 halvedWhenHard,
             ),
+            twoStroke,
         ).takeIf { it.isSound() }
     }
 
@@ -119,7 +121,7 @@ internal fun BikeModel.isSound(): Boolean {
                 (rule.everyKm == null || rule.everyKm in 100..200_000) && (rule.everyMonths == null || rule.everyMonths in 1..120)
         } &&
         limits.others.map { it.task }.let { it.size == it.toSet().size } &&
-        limits.source.page > 0 && EDITION.matches(limits.source.edition) &&
+        limits.source.page > 0 && limits.source.edition?.let { EDITION.matches(it) } != false &&
         limits.source.url?.startsWith("https://") != false
 }
 

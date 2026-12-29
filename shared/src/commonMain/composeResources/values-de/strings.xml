@@ -4086,6 +4086,7 @@
     <string name="add_service">Inspektion</string>
     <string name="add_service_next">Die nächste bei %1$s</string>
     <string name="add_source">Aus dem Handbuch %1$s, %2$s, Seite %3$d.</string>
+    <string name="add_source_undated">Aus dem Handbuch %1$s, Seite %2$d.</string>
     <string name="add_hard">Bei Regen, Staub oder sportlicher Fahrt die Intervalle halbieren.</string>
     <string name="add_generic">Das sind empfohlene Werte, nicht die des Herstellers: Sieh im Handbuch nach.</string>
     <string name="add_save">Motorrad speichern</string>

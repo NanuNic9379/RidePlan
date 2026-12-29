@@ -307,6 +307,10 @@ used, not even as a starting point.
 - `url` is set only to a page of the manufacturer; it stays null when the manual was read elsewhere.
 - Every figure is read twice, on the page itself: text taken out of a PDF can shift the rows of a table.
 - Distances stay as the manual gives them. A manual for another market can have other intervals.
+- A manual with no date printed has no `edition`. Its model gets only the current year, and only if it is in the current range;
+  a manual the importer files under a year, or put online in one, starts from that year.
+- A task is either a job of the service (`jobs`) or on its own (`others`), never both: the app would hide the second one.
+- A model whose oil interval cannot be read is left out. A `twoStroke` has no oil to change.
 - What the manual does not say stays out, and the app calls its own values "suggested".
 - A model with no manual is left out: the rider adds it by hand.
 - A site that refuses programs, asks for an account or a licence is not read by a program.
@@ -322,6 +326,19 @@ used, not even as a starting point.
 | KTM road models, 2010-2027 | owner's manuals, service schedule | 2026-12-29 | https://www.ktm.com/en-int/service/manuals.html |
 | Voge, current models | Italian manuals and maintenance tables, read by eye | 2026-12-29 | https://vogeitaly.it/ |
 | Yamaha motorcycles and scooters, 2010-2026 | owner's manuals, periodic maintenance charts | 2026-12-29 | https://www.yamaha-motor.eu/gb/en/service-support/owner-manuals/library/ |
+| Benelli, 2008-2026 | owner's manuals, maintenance tables | 2026-12-29 | https://media.benellimoto.com/ |
+| CFMoto, 2022-2026 | owner's manuals of the importers of Sweden, Estonia, Croatia and Romania | 2026-12-29 | https://cfmoto.se/manualer/ |
+| Ducati Hypermotard 698 Mono and V2, 2024-2026 | owner's manuals, downloaded by hand | 2026-12-29 | https://www.ducati.com/ww/en/service-maintenance/manuals-genuine-parts-and-maintenance-schedules |
+| Fantic Caballero 500 and 700, Stealth, XEF and XMF 125 | owner's manuals of the Japanese importer | 2026-12-29 | https://motorists.jp/manual-dl/ |
+| Honda, 1996-2026 | owner's manuals of Honda Spain | 2026-12-29 | https://motos.honda.es/manuales/ |
+| Husqvarna and GasGas road models, 2016-2027 | owner's manuals, service schedule | 2026-12-29 | https://www.husqvarna-motorcycles.com/en-gb/service/user-manuals.html |
+| Kawasaki, 1995-2027, not every year | owner's manuals for Europe | 2026-12-29 | https://pws.ktivs.net/manuals |
+| Kymco, 2011-2026 | manuals of the importers of Italy and, for models they do not have, Greece | 2026-12-29 | https://kymco.it/ |
+| Moto Morini, 2022-2026 | owner's manuals, maintenance charts | 2026-12-29 | https://motomorini.eu/documents-and-reviews/ |
+| Royal Enfield, 2016-2026 | owner's manuals for Europe | 2026-12-29 | https://www.royalenfield.com/ |
+| Suzuki, 2016-2027 | owner's manuals of Suzuki Austria and Germany, chart for Europe | 2026-12-29 | https://www.suzuki.at/zubehoer-service/dokumente/motorrad/fahrerhandbuecher |
+| SYM, 2021-2026 | manuals of the German importer and of the maker | 2026-12-29 | https://sym-motor.de/downloads/ |
+| Zontes, 2020-2026 | manuals of the importers of Portugal and Mexico | 2026-12-29 | https://zontes.pt/ |
 | Moto Guzzi V7 Racer, V7 Special, V7 Stone (2012) | workshop manual, 2012-07, p. 42 | 2026-12-29 | none yet: read on a site that is not the manufacturer's |
 
 ## Not used

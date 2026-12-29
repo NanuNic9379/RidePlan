@@ -39,4 +39,20 @@ class BikeModelsDataTest {
             assertTrue(bike.reminderStatuses(1_800_000_000_000L).none { it.level == ReminderLevel.DUE }, "$make $model $year")
         }
     }
+
+    @Test
+    fun everyLimitOfTheManualIsFollowedAndTheOilIsNeverForgotten() {
+        for (make in catalog.makes) for (model in catalog.models(make)) for (year in catalog.years(make, model)) {
+            val found = assertNotNull(catalog.find(make, model, year))
+            val bike = NewBike(make, model, year, odometer = "20000").bike(catalog, Units.KM, 1_800_000_000_000L)
+            val followed = bike.followedRules.associateBy { it.task }
+            // A task that is a job of the service too would drop out here: the service would hide a shorter interval.
+            for (rule in found.limits?.others.orEmpty()) {
+                assertEquals(rule.everyKm to rule.everyMonths, followed[rule.task]?.let { it.everyKm to it.everyMonths }, "$make $model $year ${rule.task}")
+            }
+            val oil = MaintenanceTask.ENGINE_OIL in bike.serviceTasks || followed[MaintenanceTask.ENGINE_OIL]?.source == IntervalSource.MANUAL
+            assertEquals(!found.twoStroke && found.cooling != Cooling.ELECTRIC, oil, "$make $model $year: engine oil")
+            if (found.twoStroke) assertTrue(MaintenanceTask.ENGINE_OIL !in followed, "$make $model $year has no oil to change")
+        }
+    }
 }
