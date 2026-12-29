@@ -60,17 +60,18 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
         // Along the saved track when there is one (a GPX with two stops), else between the stops.
         val points = AutoData.planPoints(ride.toRide())
         if (points.size < 2) return Result.success()
+        val fuel = AutoData.planFuel(ride.toRide())
         val router = RouteServices.shared(app)
         val holder = AutoData.savedHolder(rideId)
         try {
             val download = withContext(Dispatchers.IO) {
-                router.publishedAreas(points)?.let { router.plan(it, points) }
+                router.publishedAreas(points, fuel)?.let { router.plan(it, points, fuel = fuel) }
             }
             // No data for this ride, or a whole region (before grid cells): nothing to do in the background.
             if (download == null || download is RegionDownload) return Result.success()
             val missing = download.bytes
             if (missing <= 0) {
-                withContext(Dispatchers.IO) { runCatching { router.hold(holder, points) } }
+                withContext(Dispatchers.IO) { runCatching { router.hold(holder, points, fuel) } }
                 RoadDataBoard.set(rideId, RoadDataStatus.Ready)
                 return Result.success()
             }

@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.route.DataPoints
 import io.github.nanunic9379.rideplan.route.FuelNearby
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.route.FuelMap
@@ -1766,26 +1767,29 @@ class MainActivity : ComponentActivity() {
      * right away, otherwise it offers to download the grid cells around the ride (#45). Whole
      * regions downloaded earlier still work; they are offered only while the cells are not published.
      */
-    private fun planRoute(ride: Ride) {
+    private fun planRoute(ride: Ride, before: List<LatLon> = emptyList()) {
         routeJob?.cancel()
         routeJob = session.viewModelScope.launch {
             rides.route = RouteState.Checking
             launch(Dispatchers.IO) { router.prepareEngine() }
             routeStep(ride) {
                 val points = ride.stops.map { it.point }
-                val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst) }
+                val fuel = DataPoints.fuelIn(ride.stops)
+                // Fuel stops added next to the road calculated [before] need no other data (#1023).
+                if (before.isNotEmpty() && fuel.isNotEmpty()) withContext(Dispatchers.Default) { router.nextToRoad(fuel.map(points::get), before) }
+                val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel) }
                 if (local != null) {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
-                    withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points) } }
+                    withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points, fuel) } }
                     compute(ride, local)
                 } else {
                     var outside = emptyList<OutsideStop>()
                     var missing: MissingCoverage? = null
                     val download: DataDownload? = withContext(Dispatchers.IO) {
                         // Areas of road data (#14): the one covering the ride, see RoutingAreas.
-                        val published = router.publishedAreas(points)
+                        val published = router.publishedAreas(points, fuel)
                         outside = outsideStops(ride.stops, published.orEmpty())
-                        val plan = if (published != null) router.plan(published, points, store.data.settings.routeFirst)
+                        val plan = if (published != null) router.plan(published, points, store.data.settings.routeFirst, fuel)
                         else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
                         // The countries with no data, from every area of the index (#270): a ride in
                         // Turkey has no area near it at all, and would get only "no data here".
@@ -1796,7 +1800,7 @@ class MainActivity : ComponentActivity() {
                         // Stops with no area's data, or areas that do not meet: say which (#14, #270).
                         download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
-                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst) }
+                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel) }
                             ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
@@ -1805,12 +1809,15 @@ class MainActivity : ComponentActivity() {
                         rides.savedId?.let { RoadDataBoard.status.value[it] } is RoadDataStatus.Downloading ->
                             rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        else -> rides.route = RouteState.NeedsData(
+                        else -> withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel, longWay = true) }?.let {
+                            // The data for a shorter way has to wait: the ride goes round with the one on the phone (#1024).
+                            compute(ride, it)
+                        } ?: run { rides.route = RouteState.NeedsData(
                             download,
                             freeBytes = router.freeBytes(),
                             // Automatic downloads on, too big for mobile data: it waits for Wi-Fi (#418).
                             waitingForWifi = download !is RegionDownload && store.data.settings.autoRoadData && session.metered(),
-                        )
+                        ) }
                     }
                 }
             }
@@ -1843,7 +1850,7 @@ class MainActivity : ComponentActivity() {
         rides.route = RouteState.Downloading(data, 0, automatic, names)
         val progress = { done: Long -> rides.route = RouteState.Downloading(data, done, automatic, names) }
         // The rider pressed the button: the packs fetched earlier by themselves for this ride are theirs too.
-        if (!automatic) withContext(Dispatchers.IO) { runCatching { router.adopt(ride.stops.map { it.point }) } }
+        if (!automatic) withContext(Dispatchers.IO) { runCatching { router.adopt(ride.stops.map { it.point }, DataPoints.fuelIn(ride.stops)) } }
         when (data) {
             is RegionDownload -> {
                 withContext(Dispatchers.IO) { router.download(data.region, isActive = { isActive }, progress) }
@@ -1894,10 +1901,14 @@ class MainActivity : ComponentActivity() {
         applyRideSettings(rides.options, bikeId, makeDefault = false)
     }
 
+    /** The road of the ride on screen, when it is calculated: not the line of an imported track. */
+    private fun calculatedRoad(): List<LatLon> = rides.ride?.takeIf { it.route != null }?.track.orEmpty()
+
     /** Ride changed (preferences or stops): route it again, if possible already. */
     private fun reroute(fresh: Ride) {
+        val before = calculatedRoad()
         rides.ride = fresh
-        if (fresh.routable && rides.route !is RouteState.Downloading && rides.route !is RouteState.NeedsData) planRoute(fresh)
+        if (fresh.routable && rides.route !is RouteState.Downloading && rides.route !is RouteState.NeedsData) planRoute(fresh, before)
     }
 
     /**
@@ -1905,9 +1916,10 @@ class MainActivity : ComponentActivity() {
      * planned again, since the new stops may need other cells.
      */
     private fun editStops(fresh: Ride) {
+        val before = calculatedRoad()
         rides.ride = fresh
         when {
-            fresh.routable -> if (rides.route !is RouteState.Downloading) planRoute(fresh)
+            fresh.routable -> if (rides.route !is RouteState.Downloading) planRoute(fresh, before)
             // A ride being planned with less than two points (#33): nothing to route yet.
             rides.route !is RouteState.Downloading -> { routeJob?.cancel(); rides.route = RouteState.Idle }
         }
@@ -2086,7 +2098,7 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
-            val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst) ?: return@withContext null
+            val data = router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = DataPoints.fuelIn(all)) ?: return@withContext null
             val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
