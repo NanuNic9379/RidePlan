@@ -417,6 +417,8 @@ class NavigationSession(
     private var guideJob: Job? = null
     private var lastGuideMs: Long? = null
     private var rerouteJob: Job? = null
+    /** The stops of the road [rerouteJob] computes, or computed last: only for a job still active. */
+    private var reroutingTo: List<Stop>? = null
     /** Areas the rider asked to go around while riding (#287): every later reroute keeps them out. */
     private var avoidedWhileRiding: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList()
     private val rerouteBase: Ride get() = if (avoidedWhileRiding.isEmpty()) original else original.copy(avoid = original.avoid + avoidedWhileRiding)
@@ -607,7 +609,8 @@ class NavigationSession(
         val fix = lastFix ?: return
         val current = update ?: return
         if (navigator.route.canReroute) {
-            val stops = navigator.remainingStops(excludingStopIndex = mark.index)
+            // A road already being computed may have a stop this one has not, as a fuel stop just added.
+            val stops = reroutingTo?.takeIf { rerouteJob?.isActive == true }?.minus(mark.stop)?.ifEmpty { null } ?: navigator.remainingStops(excludingStopIndex = mark.index)
             // Passed at once: without a new road guidance goes on along this one, and must not lead back to it.
             navigator.skipNextStop()
             reroute(fix, current, stops)
@@ -737,18 +740,32 @@ class NavigationSession(
         if (finished) stopBackground() else publishNotice()
     }
 
+    /** A step too long to be ridden road by itself: from [fix] at [alongM] of [route]; [km] counted since. */
+    private class Gap(val fix: Fix, val alongM: Double, val route: NavRoute, var km: Double = 0.0)
+    private var gap: Gap? = null
+
     /**
-     * Km burned between two fixes. A long jump is a glitch, unless both ends are on the road and the road between them
-     * can be ridden in that time: a tunnel, whose km count as any other. [before] and [now] can be on two roads
-     * (a route computed again in between): then what they say does not match the jump, and it is skipped.
+     * Km burned between two fixes (#1040). A step over [MAX_STEP_KM] is a glitch or a tunnel: once the position is on
+     * the road again (the first one after a tunnel is often beside it), the road ridden meanwhile counts, if it can be
+     * ridden in that time.
      */
     private fun riddenKm(previous: Fix, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
         val step = distanceKm(previous.point, fix.point)
-        if (step < MAX_STEP_KM) return step
-        if (before?.onRoute != true || !now.onRoute) return 0.0
-        val road = (now.alongM - before.alongM) / 1000
-        val seconds = (fix.timeMs - previous.timeMs) / 1000.0
-        return if (road >= step - ROAD_SLACK_KM && road * 1000 <= seconds * MAX_GAP_MPS) road else 0.0
+        val route = navigator.route
+        val long = step >= MAX_STEP_KM
+        if (long && gap == null && before?.onRoute == true) gap = Gap(previous, before.alongM, route)
+        val open = gap ?: return if (long) 0.0 else step
+        if (!now.onRoute && open.route === route) return if (long) 0.0 else step.also { open.km += it }
+        gap = null
+        val counted = if (long) 0.0 else step
+        if (open.route !== route) return counted
+        val straight = distanceKm(open.fix.point, fix.point)
+        val road = (now.alongM - open.alongM) / 1000
+        // Much longer than the straight line: a shortcut was taken, not that road.
+        val ridden = if (road in straight..straight * MAX_GAP_BEND) road else straight
+        val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
+        if (ridden * 1000 > seconds * MAX_GAP_MPS) return counted
+        return (ridden - open.km).coerceAtLeast(counted)
     }
 
     /**
@@ -1218,6 +1235,7 @@ class NavigationSession(
         // One at a time: a road still being computed is to the old stops.
         rerouteJob?.cancel()
         rerouting = true
+        reroutingTo = to
         publishNotice()
         rerouteJob = scope.launch {
             val fresh = runCatching { platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, to, options) }
@@ -1244,8 +1262,8 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
-        /** The road between two fixes is never shorter than the straight line, but for the error of the two positions. */
-        const val ROAD_SLACK_KM = 0.2
+        /** The road under a mountain bends little: at most this many times the straight line. */
+        const val MAX_GAP_BEND = 1.5
         /** About 180 km/h: a gap crossed faster than this was not ridden. */
         const val MAX_GAP_MPS = 50.0
         const val OFF_ROAD_STEP_M = 15.0

@@ -224,6 +224,8 @@ class Navigator(
     private var nextStopIndex by mutableIntStateOf(0)
     private var lastArrival: StopMark? = null
     private var lastNextIndex: Int? = null
+    /** The stops the rider left out ([skipNextStop]), by index in the ride. */
+    private val skipped = HashSet<Int>()
     /** Stages already said for each maneuver. */
     private val said = HashMap<Int, Stage>()
 
@@ -275,8 +277,13 @@ class Navigator(
         val index = route.stops.indexOfFirst { it.index == mark.index }
         if (index < 0) return null
         nextStopIndex = index + 1
+        skipped += mark.index
         return mark
     }
+
+    /** The maneuver the rider hears and sees: not a departure, nor the arrival at a stop left out (#1041). */
+    private fun shown(m: PlacedManeuver): Boolean = m.maneuver.sign != TurnSign.DEPART &&
+        !(m.maneuver.isArrival && route.stops.any { it.index in skipped && kotlin.math.abs(it.along - m.along) < 1.0 })
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
@@ -315,10 +322,10 @@ class Navigator(
 
         val at = along ?: 0.0
         val onRoute = !away
-        val next = route.maneuvers.firstOrNull { it.along > at + PASSED_M && it.maneuver.sign != TurnSign.DEPART }
+        val next = route.maneuvers.firstOrNull { it.along > at + PASSED_M && shown(it) }
         val distance = next?.let { it.along - at }
         val then = next?.let { n ->
-            route.maneuvers.firstOrNull { it.index > n.index && it.maneuver.sign != TurnSign.DEPART }
+            route.maneuvers.firstOrNull { it.index > n.index && shown(it) }
                 ?.takeIf { it.along - n.along <= THEN_M }
         }
 
@@ -426,7 +433,7 @@ class Navigator(
     private fun fromBeginning(): List<IndexedValue<Stop>>? {
         val point = lastFix?.point ?: return null
         val from = route.line.snap(point)?.let { beginning(point, it) } ?: return null
-        return route.ride.stops.withIndex().filter { (i, _) -> i > 0 || from == Beginning.FROM_START }
+        return route.ride.stops.withIndex().filter { (i, _) -> (i > 0 || from == Beginning.FROM_START) && i !in skipped }
     }
 
     /** From now on the ride is joined where the rider is: it was begun, or no road to its beginning can be computed. */
