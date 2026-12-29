@@ -61,6 +61,7 @@ class AndroidNavigation(
     private val onStopRequested: () -> Unit = {},
     /** The rider chose the offline voice model also where the phone has a recognizer (#227). */
     private val preferVoiceModel: () -> Boolean = { false },
+    private val turnWords: (io.github.nanunic9379.rideplan.route.TurnSign, String?) -> String? = { _, _ -> null },
 ) : NavigationPlatform {
     override val nowPlaying get() = MediaSessionBridge.current
     override fun observeNowPlaying(enabled: Boolean) = MediaSessionBridge.navigationActive(enabled)
@@ -485,6 +486,8 @@ class AndroidNavigation(
 
     override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? =
         reroute.invoke(ride, from, heading, stops, options)
+
+    override fun turnText(sign: io.github.nanunic9379.rideplan.route.TurnSign, street: String?): String? = turnWords(sign, street)
 
     /** Frees the voice engine; call it when the activity is destroyed. */
     fun close() {

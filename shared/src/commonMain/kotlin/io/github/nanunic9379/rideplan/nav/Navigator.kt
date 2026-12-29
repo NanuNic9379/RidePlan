@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.ride.stopTags
 import io.github.nanunic9379.rideplan.ride.StopTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.FuelRange
@@ -84,6 +85,12 @@ class NavRoute(val ride: Ride) {
         val points = stops.filter { it.arrival && !it.finish }
             .map { TimeModel.StopPoint(it.along, it.stop.plan?.pauseMinutes ?: 0, it.index in overnight) }
         return TimeModel(knots, points)
+    }
+
+    /** Metres of ferry between two places of the line: the engine is off there. */
+    fun ferryM(fromM: Double, toM: Double): Double = maneuvers.indices.filter { maneuvers[it].maneuver.type == Maneuver.FERRY_ENTER }.sumOf { i ->
+        val end = maneuvers.getOrNull(i + 1)?.along ?: line.length
+        (minOf(toM, end) - maxOf(fromM, maneuvers[i].along)).coerceAtLeast(0.0)
     }
 
     private fun placeStops(): List<StopMark> {
@@ -211,6 +218,8 @@ class Navigator(
      * begin, not one almost over. False for a road computed again on the way.
      */
     private var notBegun: Boolean = false,
+    /** The words for a turn no engine described: see [shown]. */
+    private val turnText: (TurnSign, String?) -> String? = { _, _ -> null },
 ) {
     private var along: Double? = null
     private var awaySince: Long? = null
@@ -224,14 +233,19 @@ class Navigator(
     private var nextStopIndex by mutableIntStateOf(0)
     private var lastArrival: StopMark? = null
     private var lastNextIndex: Int? = null
+    /** The stops the rider left out ([skipNextStop]), by index in the ride. */
+    private var skipped by mutableStateOf(emptySet<Int>())
+
+    /** The stops not passed yet nor left out. */
+    private val ahead: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.index !in skipped }
     /** Stages already said for each maneuver. */
     private val said = HashMap<Int, Stage>()
 
     /** The next named/real stop ahead, excluding pass-throughs and the finish. */
-    val nextStop: StopMark? get() = route.stops.drop(nextStopIndex).firstOrNull { it.arrival && !it.finish }
+    val nextStop: StopMark? get() = ahead.firstOrNull { it.arrival && !it.finish }
 
     /** The stops still to visit (pass-throughs and the finish excluded), the next one first (#107). */
-    val upcomingStops: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.arrival && !it.finish }
+    val upcomingStops: List<StopMark> get() = ahead.filter { it.arrival && !it.finish }
 
     /**
      * Where today ends (#12): the next overnight stop ahead, with the riding time to it from
@@ -239,17 +253,22 @@ class Navigator(
      */
     fun dayEnd(alongM: Double): DayEnd? {
         val overnight = Stages.overnightIndices(route.ride).toSet()
-        val mark = route.stops.drop(nextStopIndex).firstOrNull { it.index in overnight } ?: return null
+        val mark = ahead.firstOrNull { it.index in overnight } ?: return null
         val model = route.time ?: return null
         val seconds = model.ridingSeconds(alongM, mark.along)
-        return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along))
+        return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along) - skippedPauseMinutes(mark.along))
     }
 
     /** Pauses count for the stops not yet passed: those at or after the next stop. */
-    private fun pauseFloorM(): Double = route.stops.getOrNull(nextStopIndex)?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
+    private fun pauseFloorM(): Double = ahead.firstOrNull()?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
+
+    /** The pauses ahead, up to [toM], at stops left out: the time of the ride still has them, the rider does not. */
+    private fun skippedPauseMinutes(toM: Double = route.line.length): Int = pauseFloorM().let { floor ->
+        route.stops.filter { it.index in skipped && it.arrival && !it.finish && it.along > floor && it.along < toM }.sumOf { it.stop.plan?.pauseMinutes ?: 0 }
+    }
 
     /** Minutes of pause still to take on the way to the finish. */
-    fun pauseMinutesAhead(): Int = route.time?.pauseMinutes(pauseFloorM()) ?: 0
+    fun pauseMinutesAhead(): Int = route.time?.let { it.pauseMinutes(pauseFloorM()) - skippedPauseMinutes() } ?: 0
 
     /**
      * Time left to the finish from [alongM]: riding time plus the pauses still to take.
@@ -257,7 +276,7 @@ class Navigator(
      */
     fun etaSecondsToFinish(alongM: Double): Double? {
         val model = route.time ?: return null
-        return model.etaSeconds(alongM, route.line.length, pauseFloorM())
+        return model.etaSeconds(alongM, route.line.length, pauseFloorM())?.minus(skippedPauseMinutes() * 60)
     }
 
     /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
@@ -269,13 +288,74 @@ class Navigator(
     /** Everything after [mark], to compute a road that leaves it behind (#1001). */
     fun stopsAfter(mark: StopMark): List<Stop> = route.stops.filter { it.index > mark.index }.map { it.stop }
 
-    /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
-    fun skipNextStop(): StopMark? {
+    /**
+     * Leave the next stop out: guidance goes on along the road, whose pass-through points before it stay (#1041).
+     * [reached]: it counts as reached (#1001), and so does what comes before it.
+     */
+    fun skipNextStop(reached: Boolean = false): StopMark? {
         val mark = nextStop ?: return null
-        val index = route.stops.indexOfFirst { it.index == mark.index }
-        if (index < 0) return null
-        nextStopIndex = index + 1
+        skipped = skipped + mark.index
+        // What was said so far was of an arrival, not of the turn that may take its place.
+        route.maneuvers.forEach { if (it.maneuver.isArrival && kotlin.math.abs(it.along - mark.along) < 1.0) said.remove(it.index) }
+        if (reached) nextStopIndex = route.stops.indexOfFirst { it.index == mark.index } + 1
         return mark
+    }
+
+    /**
+     * What the rider hears and sees of [m]; null for a departure and for the arrival at a stop left out (#1041), unless the
+     * road turns there, as at the end of a road ridden in and out: nothing else would say it, so the departure becomes the turn.
+     */
+    private fun shown(m: PlacedManeuver): PlacedManeuver? {
+        if (m.maneuver.sign == TurnSign.DEPART) return null
+        if (!m.maneuver.isArrival) {
+            // "Then you will arrive", and the distance up to a stop left out: not any more.
+            val arrival = route.maneuvers.getOrNull(m.index + 1)?.takeIf(::leftOut) ?: return m
+            val post = if (shown(arrival) == null) m.maneuver.verbalPost?.let { "" } else m.maneuver.verbalPost
+            return m.copy(maneuver = m.maneuver.copy(verbalPre = null, verbalPost = post))
+        }
+        if (!leftOut(m)) return m
+        val turn = turnAt(m.along)
+        val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
+        if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
+        // The corner next to the stop: the engine says that one itself. Turning back it says nowhere.
+        val back = ridesBack(m.along)
+        val type = Maneuver.turnType(if (back) 180.0 else turn.coerceIn(-SHARPEST_DEG, SHARPEST_DEG))
+        // A hairpin of the same road is no turn; a sharp corner is, and a road ridden back over itself.
+        val before = route.maneuvers.lastOrNull { it.index < m.index && !it.maneuver.isArrival }?.maneuver?.streets.orEmpty()
+        if (!back && kotlin.math.abs(turnAt(m.along, CORNER_LOOK_M)) <= CORNER_DEG && (before.any(go.streets::contains) || (before.isEmpty() && go.streets.isEmpty()))) return null
+        if (!back && route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
+        val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
+        return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
+    }
+
+    /** The arrival at a stop left out, and at no other one. */
+    private fun leftOut(m: PlacedManeuver): Boolean = m.maneuver.isArrival &&
+        route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }.let { here -> here.isNotEmpty() && here.all { it.index in skipped } }
+
+    /** Whether the road after [alongM] is the one before it, ridden back. */
+    private fun ridesBack(alongM: Double): Boolean {
+        val a = route.line.pointAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)) ?: return false
+        val b = route.line.pointAt(alongM + TURN_LOOK_M) ?: return false
+        return distanceKm(a, b) * 1000 < SAME_ROAD_M
+    }
+
+    /** Degrees the road turns at [alongM], positive to the right. */
+    private fun turnAt(alongM: Double, lookM: Double = TURN_LOOK_M): Double =
+        RiderMotion.angleDelta(route.line.bearingAt((alongM - lookM).coerceAtLeast(0.0)), route.line.bearingAt(alongM + lookM))
+
+    /** [u] with the maneuvers ahead as they are after a stop was left out, before the next fix. */
+    fun refreshed(u: NavUpdate): NavUpdate {
+        val (next, then) = nextFrom(u.alongM)
+        return u.copy(next = next, distanceToNextM = next?.let { it.along - u.alongM }, then = then)
+    }
+
+    private fun nextFrom(at: Double): Pair<PlacedManeuver?, PlacedManeuver?> {
+        val next = route.maneuvers.firstNotNullOfOrNull { m -> if (m.along > at + PASSED_M) shown(m) else null }
+        val then = next?.let { n ->
+            route.maneuvers.firstNotNullOfOrNull { m -> if (m.index > n.index) shown(m) else null }
+                ?.takeIf { it.along - n.along <= THEN_M }
+        }
+        return next to then
     }
 
     fun update(fix: Fix): NavUpdate {
@@ -315,12 +395,8 @@ class Navigator(
 
         val at = along ?: 0.0
         val onRoute = !away
-        val next = route.maneuvers.firstOrNull { it.along > at + PASSED_M && it.maneuver.sign != TurnSign.DEPART }
+        val (next, then) = nextFrom(at)
         val distance = next?.let { it.along - at }
-        val then = next?.let { n ->
-            route.maneuvers.firstOrNull { it.index > n.index && it.maneuver.sign != TurnSign.DEPART }
-                ?.takeIf { it.along - n.along <= THEN_M }
-        }
 
         if (onRoute && !started) {
             started = true
@@ -381,7 +457,7 @@ class Navigator(
             return FuelRange.withStation(all.map { it.value }, all.map { alongOf[it.index] ?: 0.0 }, station, stationM)
         }
         val at = referenceAlong()
-        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM }
+        val ahead = ahead.filter { it.along > at + config.arriveM }
         if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
         return FuelRange.withStation(ahead.map { it.stop }, ahead.map { it.along }, station, stationM)
     }
@@ -426,7 +502,7 @@ class Navigator(
     private fun fromBeginning(): List<IndexedValue<Stop>>? {
         val point = lastFix?.point ?: return null
         val from = route.line.snap(point)?.let { beginning(point, it) } ?: return null
-        return route.ride.stops.withIndex().filter { (i, _) -> i > 0 || from == Beginning.FROM_START }
+        return route.ride.stops.withIndex().filter { (i, _) -> (i > 0 || from == Beginning.FROM_START) && i !in skipped }
     }
 
     /** From now on the ride is joined where the rider is: it was begun, or no road to its beginning can be computed. */
@@ -439,7 +515,7 @@ class Navigator(
         fromBeginning()?.let { all -> return all.filter { it.index != excludingStopIndex }.map { it.value } }
         val at = referenceAlong()
         // A stop already passed or counted as reached (#1001) does not come back.
-        val ahead = route.stops.drop(nextStopIndex).filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
+        val ahead = ahead.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
     }
 
@@ -493,7 +569,7 @@ class Navigator(
         val passed = lastNextIndex
         if (passed != null && next?.index != passed && next != null && distance != null) {
             val d = AnnounceDistances.forSpeed(speed)
-            route.maneuvers.getOrNull(passed)?.maneuver?.verbalPost?.let { post ->
+            route.maneuvers.getOrNull(passed)?.let(::shown)?.maneuver?.verbalPost?.let { post ->
                 if (distance > d.far * 1.5) out += Announcement.Continue(post, distance)
             }
         }
@@ -514,15 +590,21 @@ class Navigator(
     }
 
     private fun arrivals(fix: Fix, at: Double, out: MutableList<Announcement>) {
-        while (nextStopIndex < route.stops.size) {
-            val mark = route.stops[nextStopIndex]
+        var i = nextStopIndex
+        while (i < route.stops.size) {
+            val mark = route.stops[i]
             // Close to the stop counts only near its place on the line: on a loop the finish is
             // also where the ride starts.
             val close = at >= mark.along - 1000 && distanceKm(fix.point, mark.stop.point) * 1000 <= config.arriveM
             val passed = at >= mark.along - config.arriveM
-            if (!close && !passed) break
-            nextStopIndex++
-            if (mark.arrival) {
+            if (!close && !passed) {
+                // A stop left out, as at the end of a side road, does not hide the one after it; nor do the points on the way to it.
+                if (mark.index !in skipped && (mark.arrival || route.stops.drop(i).firstOrNull { it.arrival }?.index !in skipped)) break
+                i++
+                continue
+            }
+            nextStopIndex = ++i
+            if (mark.arrival && mark.index !in skipped) {
                 lastArrival = mark
                 if (mark.finish) finished = true
                 out += Announcement.Arrived(mark)
@@ -544,6 +626,17 @@ class Navigator(
 
         /** The last part of the ride, where nobody begins it. */
         const val FINAL_SHARE = 0.1
+
+        /** The road turns at a stop when its direction this far before and after differs by more than [TURN_DEG]. */
+        const val TURN_LOOK_M = 20.0
+        /** Two points this close are on the same road: the sides of a hairpin are further apart. */
+        const val SAME_ROAD_M = 8.0
+        /** A corner turns this much within a few metres, a hairpin little by little. */
+        const val CORNER_LOOK_M = 3.0
+        const val CORNER_DEG = 60.0
+        /** More than this and the words would be to turn back. */
+        const val SHARPEST_DEG = 150.0
+        const val TURN_DEG = 20.0
 
         /** Two places of the line this far apart along it are two passes, not one. */
         const val PASSES_APART_M = 60.0

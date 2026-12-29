@@ -184,7 +184,7 @@ class MainActivity : ComponentActivity() {
         // The same Stop ends a track session (#476), saved as an outing.
         rides.circuitSession?.takeIf { it.active }?.finish()
         applyPictureInPicture(false)
-    }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel })
+    }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel }, turnWords = { sign, street -> RouteServices.shared(this).turnText(sign, street) })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
     private var emergencyAsked: CompletableDeferred<Boolean>? = null
     private val emergencyPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
