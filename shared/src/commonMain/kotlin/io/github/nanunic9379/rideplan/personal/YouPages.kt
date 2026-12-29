@@ -83,7 +83,6 @@ import io.github.nanunic9379.rideplan.profile.TyreFitting
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.appliesTo
 import io.github.nanunic9379.rideplan.profile.civilDate
-import io.github.nanunic9379.rideplan.profile.NewBikeOdometer
 import io.github.nanunic9379.rideplan.profile.OdometerConsent
 import io.github.nanunic9379.rideplan.profile.ReminderCounts
 import io.github.nanunic9379.rideplan.profile.ReminderLevel
@@ -124,7 +123,6 @@ import io.github.nanunic9379.rideplan.resources.bike_layout_inline
 import io.github.nanunic9379.rideplan.resources.bike_layout_v
 import io.github.nanunic9379.rideplan.resources.bike_naked
 import io.github.nanunic9379.rideplan.resources.bike_name
-import io.github.nanunic9379.rideplan.resources.bike_new
 import io.github.nanunic9379.rideplan.resources.bike_no_limits
 import io.github.nanunic9379.rideplan.resources.bike_no_motorways
 import io.github.nanunic9379.rideplan.resources.bike_range
@@ -376,7 +374,7 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
             )
         }
         RowGroup {
-            SettingRow(stringResource(Res.string.garage_add), icon = AppIcons.Add, onClick = { rides.open(Dest.BikePage(null)) })
+            SettingRow(stringResource(Res.string.garage_add), icon = AppIcons.Add, onClick = { rides.newBike = NewBike(); rides.open(Dest.AddBike()) })
         }
         Text(stringResource(Res.string.garage_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -537,9 +535,6 @@ private fun BikeHub(store: ProfileStore, rides: RideScreenState, bike: Bike) {
     }
 }
 
-/** Why the consent of the background detection is asked on the bike page: the switch, or saving a new bike with the count on. */
-private enum class ConsentFor { SWITCH, SAVE }
-
 /** A setting that is typed: the row shows the value, the sheet has the field. */
 @Composable
 private fun FieldSettingRow(
@@ -570,59 +565,57 @@ private fun FieldSettingRow(
 }
 
 /**
- * One bike (#21). A new one is a single form; a saved one is a page of parts (#1043), and [topic] opens the form of
- * one of them. The form is in the look of the settings (#499, #497): grouped one-line rows showing the current value,
+ * One bike of the garage (#21): a page of parts (#1043), and [topic] opens the form of one of them. A new bike is
+ * added step by step, see [AddBikePage]. The form is in the look of the settings (#499, #497): grouped one-line rows showing the current value,
  * each choice or number in the sheet it opens. The 150 cc rule is said clearly, the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null, topic: BikeTopic? = null) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String, detection: RideDetectionActions? = null, topic: BikeTopic? = null) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
-    if (id != null && old == null) {
+    if (old == null) {
         // Gone, with a restore for one: leave, but only when this page is the one on top. A page on its way out after
         // the delete must not close the one below it.
         LaunchedEffect(Unit) { if ((rides.stack.lastOrNull() as? Dest.BikePage)?.id == id) rides.back() }
         return
     }
-    if (old != null && topic == null) {
+    if (topic == null) {
         BikeHub(store, rides, old)
         return
     }
-    var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
-    var type by remember(id) { mutableStateOf(old?.type ?: BikeType.NAKED) }
-    var engine by remember(id) { mutableStateOf(old?.engine ?: Engine.OVER_150) }
+    var name by remember(id) { mutableStateOf(old.name) }
+    var type by remember(id) { mutableStateOf(old.type) }
+    var engine by remember(id) { mutableStateOf(old.engine) }
     // A 50 cc moped reads the moped rules of restricted zones (#287); only a bike up to 150 cc can be one.
-    var moped by remember(id) { mutableStateOf(old?.moped == true) }
+    var moped by remember(id) { mutableStateOf(old.moped) }
     val fuel = LocalFuelUnits.current
     val units = LocalUnits.current
-    var finalDrive by remember(id) { mutableStateOf(old?.finalDrive ?: FinalDrive.UNKNOWN) }
-    var cooling by remember(id) { mutableStateOf(old?.cooling ?: Cooling.UNKNOWN) }
-    var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
-    var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
-    var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
-    var plate by remember(id) { mutableStateOf(old?.plate.orEmpty()) }
-    var vin by remember(id) { mutableStateOf(old?.vin.orEmpty()) }
-    var registeredIn by remember(id) { mutableStateOf(old?.registeredIn.orEmpty()) }
-    // A new bike counts the km of its rides (#611); an existing one keeps its choice. Turning it on asks for the consent.
-    var countRides by remember(id) { mutableStateOf(NewBikeOdometer.initial(old)) }
-    var consentFor by remember { mutableStateOf<ConsentFor?>(null) }
-    // Typed for a new bike only: a saved one has its own "Update" on its page.
-    var odometer by remember(id) { mutableStateOf("") }
+    var finalDrive by remember(id) { mutableStateOf(old.finalDrive) }
+    var cooling by remember(id) { mutableStateOf(old.cooling) }
+    var cylinders by remember(id) { mutableStateOf(old.cylinders) }
+    var layout by remember(id) { mutableStateOf(old.layout) }
+    var tyres by remember(id) { mutableStateOf(old.tyres) }
+    var plate by remember(id) { mutableStateOf(old.plate) }
+    var vin by remember(id) { mutableStateOf(old.vin) }
+    var registeredIn by remember(id) { mutableStateOf(old.registeredIn.orEmpty()) }
+    // Turning it on asks for the consent.
+    var countRides by remember(id) { mutableStateOf(old.odometerFromRides) }
+    var askConsent by remember { mutableStateOf(false) }
     // Shown and typed in the units of the settings (#15), stored in litres and km. An unchanged
     // field keeps the stored value, so opening and saving never drifts through the conversion.
-    val tank0 = remember(id) { old?.tankLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
-    val use0 = remember(id) { old?.kmPerLitre?.let { decimalText(fuel.economyFromKmPerLitre(it)) }.orEmpty() }
-    val electric0 = remember(id) { old?.electricRangeKm?.let { decimalText(units.of(it)) }.orEmpty() }
+    val tank0 = remember(id) { old.tankLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
+    val use0 = remember(id) { old.kmPerLitre?.let { decimalText(fuel.economyFromKmPerLitre(it)) }.orEmpty() }
+    val electric0 = remember(id) { old.electricRangeKm?.let { decimalText(units.of(it)) }.orEmpty() }
     var tank by remember(id) { mutableStateOf(tank0) }
     var use by remember(id) { mutableStateOf(use0) }
     var electric by remember(id) { mutableStateOf(electric0) }
     // The fuel left (#878): the switches and the reserve level are saved with the bike; a fill-up is saved at once.
-    var fuelEstimate by remember(id) { mutableStateOf(old?.fuelEstimate ?: true) }
-    var reserveOnWidget by remember(id) { mutableStateOf(old?.reserveOnWidget ?: true) }
-    var reserveNotification by remember(id) { mutableStateOf(old?.reserveNotification == true) }
-    val reserve0 = remember(id) { old?.reserveLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
+    var fuelEstimate by remember(id) { mutableStateOf(old.fuelEstimate) }
+    var reserveOnWidget by remember(id) { mutableStateOf(old.reserveOnWidget) }
+    var reserveNotification by remember(id) { mutableStateOf(old.reserveNotification) }
+    val reserve0 = remember(id) { old.reserveLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
     var reserveText by remember(id) { mutableStateOf(reserve0) }
-    var isDefault by remember(id) { mutableStateOf(old == null && data.bikes.isEmpty() || old != null && data.defaultBike?.id == old.id) }
+    var isDefault by remember(id) { mutableStateOf(data.defaultBike?.id == old.id) }
     var confirmDelete by remember { mutableStateOf(false) }
     val draft = BikeForm(
         name = name,
@@ -633,35 +626,27 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         cooling = cooling,
         cylinders = cylinders,
         layout = layout,
-        odometerKm = if (old != null) null else odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
+        // It has its own "Update" on the page of the bike.
+        odometerKm = null,
         tyres = tyres,
         plate = plate,
         vin = vin,
         registeredIn = registeredIn,
         odometerFromRides = countRides,
-        tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
-        kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
-        electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
+        tankLitres = if (tank == tank0) old.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
+        kmPerLitre = if (use == use0) old.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
+        electricRangeKm = if (electric == electric0) old.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
         fuelEstimate = fuelEstimate,
         reserveOnWidget = reserveOnWidget,
         reserveNotification = reserveNotification,
-        reserveLitres = if (reserveText == reserve0) old?.reserveLitres else parseDecimal(reserveText)?.let(fuel::tankToLitres)?.takeIf { it > 0 },
+        reserveLitres = if (reserveText == reserve0) old.reserveLitres else parseDecimal(reserveText)?.let(fuel::tankToLitres)?.takeIf { it > 0 },
     ).applyTo(old)
-    val saveWith: (Boolean) -> Unit = { count ->
-        val bike = draft.copy(id = old?.id ?: ProfileData.newId(), odometerFromRides = count)
-        store.update { it.saveBike(bike, isDefault) }
-        // A new default bike that counts its rides starts the background count (consent was asked before).
-        if (count && old == null && isDefault) detection?.odometerChanged(true)
-        rides.back()
-    }
-    // A new bike shows every part; a saved one only the part it was opened for.
-    fun shows(part: BikeTopic) = topic == null || topic == part
+    fun shows(part: BikeTopic) = topic == part
     val title = when (topic) {
         BikeTopic.FUEL -> stringResource(Res.string.bike_topic_fuel)
         BikeTopic.TYRES -> stringResource(Res.string.bike_tyres)
         BikeTopic.DATA -> stringResource(Res.string.bike_topic_data)
         BikeTopic.PAPERS -> stringResource(Res.string.bh_bike_group)
-        null -> stringResource(Res.string.bike_new)
     }
     SubPage(title, onBack = { rides.back() }) {
         if (shows(BikeTopic.DATA)) {
@@ -771,7 +756,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
                     MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
-            if (old != null && engine != Engine.ELECTRIC) {
+            if (engine != Engine.ELECTRIC) {
                 FuelLeftGroup(
                     store = store,
                     bike = old,
@@ -801,13 +786,11 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
                 engine = engine,
                 finalDrive = finalDrive,
                 cooling = cooling,
-                odometer = odometer.takeIf { old == null },
                 onFinalDrive = { finalDrive = it },
                 onCooling = { cooling = it },
-                onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
                 countRides = countRides,
                 onCountRides = { on ->
-                    if (on && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SWITCH
+                    if (on && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) askConsent = true
                     else countRides = on
                 },
             )
@@ -856,14 +839,14 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         }
         Button(
             onClick = {
-                if (countRides && old == null && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SAVE
-                else saveWith(countRides)
+                store.update { it.saveBike(draft, isDefault) }
+                rides.back()
             },
             enabled = name.isNotBlank(),
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             shape = Radius.Control,
         ) { Text(stringResource(Res.string.save)) }
-        if (old != null && topic == BikeTopic.DATA) {
+        if (topic == BikeTopic.DATA) {
             OutlinedButton(
                 onClick = { confirmDelete = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -875,20 +858,17 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
             }
         }
     }
-    consentFor?.let { why ->
+    if (askConsent) {
         OdometerConsentDialog(
             onConfirm = {
-                consentFor = null
-                if (why == ConsentFor.SWITCH) detection?.odometerChanged(true)
-                if (why == ConsentFor.SAVE) saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = true)) else countRides = true
+                askConsent = false
+                detection?.odometerChanged(true)
+                countRides = true
             },
-            onDismiss = {
-                consentFor = null
-                if (why == ConsentFor.SAVE) saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = false))
-            },
+            onDismiss = { askConsent = false },
         )
     }
-    if (confirmDelete && old != null) {
+    if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             icon = { Icon(AppIcons.Delete, contentDescription = null) },
@@ -1011,10 +991,8 @@ private fun DriveGroup(
     engine: Engine,
     finalDrive: FinalDrive,
     cooling: Cooling,
-    odometer: String?,
     onFinalDrive: (FinalDrive) -> Unit,
     onCooling: (Cooling) -> Unit,
-    onOdometer: (String) -> Unit,
     countRides: Boolean,
     onCountRides: (Boolean) -> Unit,
 ) {
@@ -1036,16 +1014,6 @@ private fun DriveGroup(
             note = stringResource(Res.string.maintenance_hint),
         ) { onCooling(systems[it]) }
         SettingDivider()
-        if (odometer != null) {
-            FieldSettingRow(
-                stringResource(Res.string.maintenance_odometer),
-                odometer,
-                onChange = onOdometer,
-                keyboard = KeyboardType.Number,
-                suffix = units.symbol,
-            )
-            SettingDivider()
-        }
         SettingRow(
             stringResource(Res.string.bike_count_rides),
             checked = countRides,

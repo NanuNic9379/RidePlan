@@ -110,6 +110,7 @@ internal fun jobName(job: MaintenanceJob): String = stringResource(when (job) {
     MaintenanceJob.COOLANT -> Res.string.maint_job_coolant
     MaintenanceJob.CHAIN -> Res.string.maint_job_chain
     MaintenanceJob.SHAFT -> Res.string.maint_job_shaft
+    MaintenanceJob.GEARBOX -> Res.string.maint_job_gearbox
     MaintenanceJob.BELT -> Res.string.maint_job_belt
     MaintenanceJob.CLUTCH -> Res.string.maint_job_clutch
     MaintenanceJob.BRAKE_PADS -> Res.string.maint_job_brake_pads

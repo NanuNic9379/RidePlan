@@ -160,6 +160,13 @@ internal fun DrawScope.drawJobArt(job: MaintenanceJob, look: JobLook) {
             circle(30f, 28f, 9f); circle(30f, 28f, 3f)
             circle(74f, 28f, 9f); circle(74f, 28f, 3f)
         }
+        // Two gears that meet.
+        MaintenanceJob.GEARBOX -> {
+            spokes(38f, 28f, 12f, 18f, 8)
+            circle(38f, 28f, 13f, filled = false); circle(38f, 28f, 4f)
+            spokes(70f, 28f, 9f, 14f, 8)
+            circle(70f, 28f, 10f, filled = false); circle(70f, 28f, 3f)
+        }
         // A belt round two pulleys.
         MaintenanceJob.BELT -> {
             drawPath(Path().apply { addRoundRect(RoundRect(22f, 12f, 82f, 44f, CornerRadius(16f))) }, look.ink, style = Stroke(6f, cap = StrokeCap.Round, join = StrokeJoin.Round))

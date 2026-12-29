@@ -40,7 +40,7 @@ private val MaintenanceJob.task: MaintenanceTask?
         MaintenanceJob.BRAKE_FLUID -> MaintenanceTask.BRAKE_FLUID
         MaintenanceJob.FORK -> MaintenanceTask.FORK_OIL
         MaintenanceJob.BATTERY -> MaintenanceTask.BATTERY
-        MaintenanceJob.OIL_FILTER, MaintenanceJob.CLUTCH, MaintenanceJob.BRAKE_DISCS, MaintenanceJob.TYRES,
+        MaintenanceJob.OIL_FILTER, MaintenanceJob.GEARBOX, MaintenanceJob.CLUTCH, MaintenanceJob.BRAKE_DISCS, MaintenanceJob.TYRES,
         MaintenanceJob.INSPECTION, MaintenanceJob.INSURANCE, MaintenanceJob.ROAD_TAX -> null
     }
 

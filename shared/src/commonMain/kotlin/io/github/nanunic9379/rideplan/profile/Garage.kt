@@ -241,6 +241,10 @@ data class Bike(
      * instead of the motorcycle ones. Only offered for a bike up to 150 cc.
      */
     val moped: Boolean = false,
+    /** The model chosen from the catalogue (#1043): what the bike is called stays in [name]. Blank or null when it was added by hand. */
+    val make: String = "",
+    val model: String = "",
+    val year: Int? = null,
     /** The plate, as the rider writes it. Phone and backup only: copied to the clipboard only when a check is tapped. */
     val plate: String = "",
     /** The frame number (VIN). Phone and backup only. */
