@@ -103,65 +103,6 @@ class NavigatorTest {
         near(2050.0, assertNotNull(line.snap(at(1950.0), from = 1980.0)).along)
     }
 
-    /**
-     * 3 km north, 200 m east, 3 km south: the bar is by the way back, and the way out passes 200 m from it.
-     * The ride passes through a point at 500 m, where the area changes: the arrival of that leg stays there (#1029).
-     */
-    @Test
-    fun aStopIsAtTheEndOfItsLegWhenAPassThroughPointHasAnArrivalToo() {
-        val shape = (0..30).map { at(it * 100.0) } + (30 downTo 0).map { at(it * 100.0, 200.0) }
-        val stops = listOf(
-            Stop("Home", shape.first()),
-            Stop(null, at(500.0), kind = Stop.Kind.VIA),
-            Stop("Bar", at(1000.0, 200.0)),
-            Stop("Lake", shape.last()),
-        )
-        val maneuvers = listOf(
-            depart, arrive.copy(beginIndex = 5, endIndex = 5),
-            depart.copy(beginIndex = 5, endIndex = 51), arrive.copy(beginIndex = 51, endIndex = 51),
-            depart.copy(beginIndex = 51, endIndex = 61), arrive.copy(beginIndex = 61, endIndex = 61),
-        )
-        val marks = NavRoute(routedRide(shape, stops, maneuvers)).stops
-        near(500.0, marks[0].along)
-        near(5200.0, marks[1].along)
-        near(6200.0, marks[2].along)
-        assertEquals(listOf(false, true, true), marks.map { it.arrival })
-    }
-
-    /** The same stop twice in a ride: each one keeps the end of its own leg. */
-    @Test
-    fun aStopVisitedTwiceKeepsBothPlacesNextToAPassThroughArrival() {
-        val shape = (0..20).map { at(it * 100.0) } + (19 downTo 0).map { at(it * 100.0) } + (1..20).map { at(it * 100.0) }
-        val bar = Stop("Bar", at(1000.0))
-        val stops = listOf(Stop("Home", at(0.0)), bar, Stop(null, at(2000.0), kind = Stop.Kind.VIA), bar, Stop("Lake", at(2000.0)))
-        val ends = listOf(10, 20, 30, 60)
-        val maneuvers = ends.flatMapIndexed { i, end ->
-            listOf(depart.copy(beginIndex = ends.getOrElse(i - 1) { 0 }, endIndex = end), arrive.copy(beginIndex = end, endIndex = end))
-        }
-        val marks = NavRoute(routedRide(shape, stops, maneuvers)).stops
-        listOf(1000.0, 2000.0, 3000.0, 6000.0).forEachIndexed { i, along -> near(along, marks[i].along) }
-    }
-
-    /** Through a village, a loop back to its bar, and on: with or without another pass-through point later. */
-    @Test
-    fun aStopWhereAPassThroughPointIsTooIsAtItsOwnPass() {
-        val shape = (0..20).map { at(it * 100.0) } + (19 downTo 10).map { at(it * 100.0) } + (9 downTo 0).map { at(it * 100.0) } + (1..40).map { at(0.0, it * 100.0) }
-        val village = at(1000.0)
-        fun via(p: LatLon) = Stop(null, p, kind = Stop.Kind.VIA)
-        val ends = listOf(10, 30, 80)
-        val maneuvers = ends.flatMapIndexed { i, end ->
-            listOf(depart.copy(beginIndex = ends.getOrElse(i - 1) { 0 }, endIndex = end), arrive.copy(beginIndex = end, endIndex = end))
-        }
-        val home = Stop("Home", shape.first())
-        val lake = Stop("Lake", shape.last())
-        for (later in listOf(emptyList(), listOf(via(at(0.0, 2000.0))))) {
-            val marks = NavRoute(routedRide(shape, listOf(home, via(village), Stop("Bar", village)) + later + lake, maneuvers)).stops
-            near(1000.0, marks[0].along)
-            near(3000.0, marks[1].along)
-            near(8000.0, marks.last().along)
-        }
-    }
-
     // Navigator
 
     @Test

@@ -390,15 +390,27 @@ class CrossAreaTest {
     }
 
     @Test
-    fun aTurnAtAPointPassedThroughIsNotSilent() {
-        // Up to a viewpoint and down the same road, and onto another road straight ahead: the rider hears the point.
+    fun aTurnAtAPointPassedThroughIsSaidAsATurn() {
+        // Up to a viewpoint and down the same road, and onto another road straight ahead: no arrival, that is for stops (#1038).
         val up = (0..2).map { LatLon(46.0 + it * 0.01, 11.0) }
         val straight = (0..4).map { LatLon(46.0 + it * 0.01, 11.0) }
         // A fork 30 degrees to the right, both branches with the same name.
         val fork = straight.take(3) + listOf(LatLon(46.03, 11.0083), LatLon(46.04, 11.0166))
-        for (joined in listOf(changingAt(Stop.Kind.VIA, up + up.reversed().drop(1)), changingAt(Stop.Kind.VIA, straight, after = "SP3"), changingAt(Stop.Kind.VIA, fork)).map { it.second }) {
-            assertEquals(listOf(1, 4, 1, 4), joined.maneuvers.map { it.type })
+        val right = up + (1..2).map { LatLon(46.02, 11.0 + it * 0.01) }
+        val left = up + (1..2).map { LatLon(46.02, 11.0 - it * 0.01) }
+        fun via(road: List<LatLon>, after: String = "SS12") = changingAt(Stop.Kind.VIA, road, after = after).second
+        val turns = listOf(
+            via(up + up.reversed().drop(1)) to TurnSign.UTURN_LEFT, via(straight, after = "SP3") to TurnSign.STRAIGHT,
+            via(fork) to TurnSign.SLIGHT_RIGHT, via(right) to TurnSign.RIGHT, via(left) to TurnSign.LEFT,
+        )
+        for ((joined, sign) in turns) {
+            assertEquals(listOf(TurnSign.DEPART, sign, TurnSign.ARRIVE), joined.maneuvers.map { it.sign })
             assertEquals(1, joined.legSeconds.size)
+            // The way and the street, as the engine wrote them for the departure; nobody arrives before it.
+            assertEquals("t1", joined.maneuvers[1].instruction)
+            assertEquals(2, joined.maneuvers[1].beginIndex)
+            assertNull(joined.maneuvers[0].verbalPre)
+            assertEquals("Continue for 2 kilometers.", joined.maneuvers[0].verbalPost)
         }
     }
 
