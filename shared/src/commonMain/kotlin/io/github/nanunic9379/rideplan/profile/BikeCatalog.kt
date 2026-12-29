@@ -6,8 +6,8 @@ package io.github.nanunic9379.rideplan.profile
  */
 data class ManualSource(
     val title: String,
-    /** Year and month printed on the manual, "2012-07"; only the year when there is no month. */
-    val edition: String,
+    /** Year and month printed on the manual, "2012-07"; only the year when there is no month. Null when it has no date. */
+    val edition: String?,
     val page: Int,
     /** The page of the manufacturer with the manual; null when there is none to link. */
     val url: String? = null,
@@ -38,6 +38,8 @@ data class BikeModel(
     val tankLitres: Double? = null,
     val reserveLitres: Double? = null,
     val limits: ModelLimits? = null,
+    /** It burns its oil: there is none to change. */
+    val twoStroke: Boolean = false,
 ) {
     val engine: Engine get() = when {
         cooling == Cooling.ELECTRIC -> Engine.ELECTRIC

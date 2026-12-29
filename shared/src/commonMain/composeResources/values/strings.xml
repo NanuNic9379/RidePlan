@@ -4087,6 +4087,7 @@
     <string name="add_service">Service</string>
     <string name="add_service_next">The next one at %1$s</string>
     <string name="add_source">From the %1$s manual, %2$s, page %3$d.</string>
+    <string name="add_source_undated">From the %1$s manual, page %2$d.</string>
     <string name="add_hard">With rain, dust or sporty riding halve the intervals.</string>
     <string name="add_generic">These are suggested values, not the manufacturer's: check your bike's manual.</string>
     <string name="add_save">Save the bike</string>
