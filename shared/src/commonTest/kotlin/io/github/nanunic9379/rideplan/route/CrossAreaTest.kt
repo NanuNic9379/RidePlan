@@ -415,6 +415,15 @@ class CrossAreaTest {
     }
 
     @Test
+    fun theTurnBetweenTwoAreasIsSaidInTheWordsOfTheApp() {
+        val road = (0..2).map { LatLon(46.0 + it * 0.01, 11.0) } + (1..2).map { LatLon(46.02, 11.0 - it * 0.01) }
+        val stops = listOf(Stop("A", road.first()), Stop("M", road[2], Stop.Kind.VIA), Stop("B", road.last()))
+        val parts = listOf(road.take(3), road.drop(2)).map { ValhallaRoute.Result(it, 2.0, 120.0, listOf(m(1, 0, 2).copy(streets = listOf("SP3"), verbalPre = "Drive west."), m(4, 2, 2, 0.0))) }
+        val turn = CrossArea.join(parts, listOf(AreaLeg("it", 0, 1), AreaLeg("alps", 1, 2)), stops) { sign, street -> "$sign $street" }.maneuvers[1]
+        assertEquals(List(3) { "LEFT SP3" }, listOf(turn.instruction, turn.verbalAlert, turn.verbalPre))
+    }
+
+    @Test
     fun legsThatDoNotMeetExactlyAreJoinedByTheirEnds() {
         // The engines may snap the junction a few metres apart: both points stay.
         val a = ValhallaRoute.Result(p.subList(0, 3), 2.0, 120.0)

@@ -293,4 +293,13 @@
     <string name="ride_to_you_arrived">%1$s ist angekommen</string>
     <string name="ride_to_you_show">Auf der Karte zeigen</string>
     <string name="ride_to_you_mute">Für diese Fahrt stummschalten</string>
+    <string name="turn_slight_right">Leicht rechts abbiegen</string>
+    <string name="turn_right">Rechts abbiegen</string>
+    <string name="turn_sharp_right">Scharf rechts abbiegen</string>
+    <string name="turn_slight_left">Leicht links abbiegen</string>
+    <string name="turn_left">Links abbiegen</string>
+    <string name="turn_sharp_left">Scharf links abbiegen</string>
+    <string name="turn_back">Wenden</string>
+    <string name="turn_straight">Geradeaus weiterfahren</string>
+    <string name="turn_onto">%1$s auf %2$s.</string>
 </resources>

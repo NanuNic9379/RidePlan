@@ -823,7 +823,13 @@ object CrossArea {
      * said. Otherwise the departure of the next leg becomes the turn: the engines know nothing of a turn between two areas.
      * Maneuver indices, speed limits and unpaved stretches move onto the joined line.
      */
-    fun join(parts: List<ValhallaRoute.Result>, legs: List<AreaLeg>, stops: List<Stop> = emptyList()): ValhallaRoute.Result {
+    fun join(
+        parts: List<ValhallaRoute.Result>,
+        legs: List<AreaLeg>,
+        stops: List<Stop> = emptyList(),
+        /** The words for a turn between two areas and the street it leads to; without them the departure's own ("Drive east on Via Roma."). */
+        turnText: (TurnSign, String?) -> String? = { _, _ -> null },
+    ): ValhallaRoute.Result {
         require(parts.size == legs.size && parts.isNotEmpty()) { "One route per leg" }
 
         /** The change after leg [k] is at a point the ride passes through, not at a stop. */
@@ -875,9 +881,10 @@ object CrossArea {
                 )
                 mine = mine.drop(1)
             } else if (i > 0 && passing(i - 1) && start != null && start.type in DEPARTURES) {
-                // Its text says the way and the street: "Drive east on Via Roma."
-                val turn = turnBetween(parts[i - 1].shape, part.shape) ?: 0.0
-                mine = listOf(start.copy(type = turnType(turn))) + mine.drop(1)
+                val type = turnType(turnBetween(parts[i - 1].shape, part.shape) ?: 0.0)
+                val text = turnText(TurnSign.of(type), start.streets.firstOrNull())
+                val turn = if (text == null) start.copy(type = type) else start.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text)
+                mine = listOf(turn) + mine.drop(1)
                 // "Then you will arrive": nobody arrives there.
                 maneuvers.lastOrNull()?.let { maneuvers[maneuvers.lastIndex] = it.copy(verbalPre = null) }
             }
