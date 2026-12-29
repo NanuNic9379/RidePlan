@@ -394,7 +394,9 @@ class CrossAreaTest {
         // Up to a viewpoint and down the same road, and onto another road straight ahead: the rider hears the point.
         val up = (0..2).map { LatLon(46.0 + it * 0.01, 11.0) }
         val straight = (0..4).map { LatLon(46.0 + it * 0.01, 11.0) }
-        for (joined in listOf(changingAt(Stop.Kind.VIA, up + up.reversed().drop(1)).second, changingAt(Stop.Kind.VIA, straight, after = "SP3").second)) {
+        // A fork 30 degrees to the right, both branches with the same name.
+        val fork = straight.take(3) + listOf(LatLon(46.03, 11.0083), LatLon(46.04, 11.0166))
+        for (joined in listOf(changingAt(Stop.Kind.VIA, up + up.reversed().drop(1)), changingAt(Stop.Kind.VIA, straight, after = "SP3"), changingAt(Stop.Kind.VIA, fork)).map { it.second }) {
             assertEquals(listOf(1, 4, 1, 4), joined.maneuvers.map { it.type })
             assertEquals(1, joined.legSeconds.size)
         }

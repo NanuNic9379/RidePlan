@@ -797,7 +797,9 @@ object CrossArea {
     }
 
     private const val TURN_LOOK_KM = 0.02
-    private const val TURN_DEG = 45.0
+
+    /** Low: a fork where both branches have the same name is said too. A bend taken for one only costs an arrival too many. */
+    private const val TURN_DEG = 20.0
 
     /** Valhalla's maneuver types for the start of a leg (start, start right, start left). */
     private val DEPARTURES = setOf(1, 2, 3)
