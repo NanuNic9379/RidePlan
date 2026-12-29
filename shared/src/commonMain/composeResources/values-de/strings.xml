@@ -2644,7 +2644,7 @@
     <string name="mnt_update_km">Kilometerstand ändern</string>
     <string name="mnt_update_km_title">Stand des Kilometerzählers</string>
     <string name="mnt_no_km_title">Wie viele Kilometer hat dein Motorrad?</string>
-    <string name="mnt_no_km_text">Gib den Kilometerstand einmal mit „Kilometerstand ändern“ ein: Die Liste zählt ab dort. Deine Fahrten zählen ihre Kilometer dazu, wenn du das Kilometerzählen in den Einstellungen einschaltest.</string>
+    <string name="mnt_no_km_text">Gib den Kilometerstand einmal mit „Kilometerstand ändern“ ein: Die Liste zählt ab dort. Deine Fahrten zählen ihre Kilometer dazu, wenn du das Kilometerzählen unter „Daten zum Motorrad“ einschaltest.</string>
     <string name="mnt_km_not_counted">Die Kilometer zählen nicht von selbst. Ändere sie hier von Hand oder schalte das Kilometerzählen unter „Daten zum Motorrad“ ein.</string>
     <string name="mnt_level_soon">Bald fällig</string>
     <string name="mnt_not_followed">Erinnerungen aus</string>
@@ -3337,7 +3337,7 @@
     <string name="bike_fuel_estimate">Verbleibenden Kraftstoff schätzen</string>
     <string name="bike_fuel_estimate_text">Berechnet aus deiner letzten Tankfüllung und den seitdem gefahrenen km. Nie geraten: ohne Tank, Verbrauch, Tankfüllung oder Kilometerstand aus Fahrten bleibt es leer.</string>
     <string name="bike_fuel_left_text">Etwa %1$s übrig, für rund %2$s.</string>
-    <string name="bike_fuel_needs_odometer">Braucht den aus deinen Fahrten gezählten Kilometerstand. Unten einschalten.</string>
+    <string name="bike_fuel_needs_odometer">Braucht den aus deinen Fahrten gezählten Kilometerstand. Unter „Daten zum Motorrad“ einschalten.</string>
     <string name="bike_fuel_needs_tank">Gib zuerst Tank und Verbrauch ein.</string>
     <string name="bike_fuel_unknown">Noch nicht bekannt. Tippe beim nächsten Tanken auf „Ich habe vollgetankt“.</string>
     <string name="bike_fuel_filled">Ich habe vollgetankt</string>

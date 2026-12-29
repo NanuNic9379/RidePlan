@@ -37,6 +37,9 @@ import io.github.nanunic9379.rideplan.profile.monthsStep
 import io.github.nanunic9379.rideplan.profile.serviceJobChoices
 import io.github.nanunic9379.rideplan.profile.serviceRule
 import io.github.nanunic9379.rideplan.profile.serviceRuleFor
+import io.github.nanunic9379.rideplan.profile.snoozeMaintenance
+import io.github.nanunic9379.rideplan.profile.SNOOZE_KM
+import io.github.nanunic9379.rideplan.resources.mnt_action_snooze
 import io.github.nanunic9379.rideplan.profile.suggestedServiceJobs
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.withService
@@ -67,19 +70,24 @@ fun ServicePage(store: ProfileStore, rides: RideScreenState, bikeId: String) {
         val start = remember(bikeId) { bike.serviceRule }
         // All the jobs of the service: the ones this bike does not have now are kept, not shown.
         var jobs by remember(bikeId) { mutableStateOf(bike.serviceJobs ?: bike.suggestedServiceJobs()) }
+        var lastTouched by remember(bikeId) { mutableStateOf(false) }
         var typed by remember(bikeId) { mutableStateOf(LimitForm.of(start, units).copy(kmOn = true, monthsOn = true, monthsFirst = false)) }
         var intervalTouched by remember(bikeId) { mutableStateOf(false) }
         // The first time the interval follows the jobs, until the rider sets one.
         val proposed = firstTime && !intervalTouched
-        val form = if (!proposed) typed else {
-            val of = LimitForm.of(bike.serviceRuleFor(jobs.filter { it.job.appliesTo(bike.finalDrive, bike.cooling) }), units)
-            typed.copy(km = of.km, months = of.months)
-        }
+        // Its start too: a job done before the last service is not put off.
+        val base = if (firstTime) bike.serviceRuleFor(jobs.filter { it.job.appliesTo(bike.finalDrive, bike.cooling) }) else start
+        val of = LimitForm.of(base, units)
+        val form = typed.copy(
+            km = if (proposed) of.km else typed.km,
+            months = if (proposed) of.months else typed.months,
+            last = if (firstTime && !lastTouched) of.last else typed.last,
+        )
         val change = { new: LimitForm ->
             if (new.km != form.km || new.months != form.months) intervalTouched = true
             typed = new
         }
-        val rule = form.rule(start, units, now, bike.odometerKm).let { if (proposed) it.copy(source = start.source) else it }
+        val rule = form.rule(base, units, now, bike.odometerKm).let { if (proposed) it.copy(source = start.source) else it }
         val valid = rule.everyKm != null || rule.everyMonths != null
 
         RowGroup {
@@ -106,8 +114,8 @@ fun ServicePage(store: ProfileStore, rides: RideScreenState, bikeId: String) {
         }
         RowGroup {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LastDistanceField(stringResource(Res.string.svc_last), form.last) { typed = typed.copy(last = it, fromToday = false) }
-                TextButton(onClick = { typed = typed.startedToday(units, bike.odometerKm) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                LastDistanceField(stringResource(Res.string.svc_last), form.last) { lastTouched = true; typed = form.copy(last = it, fromToday = false) }
+                TextButton(onClick = { lastTouched = true; typed = form.startedToday(units, bike.odometerKm) }, modifier = Modifier.heightIn(min = Touch.Min)) {
                     Text(
                         if (bike.odometerKm > 0) stringResource(Res.string.mnt_edit_from_today, kmText(bike.odometerKm, units))
                         else stringResource(Res.string.limit_from_today),
@@ -152,6 +160,13 @@ fun ServicePage(store: ProfileStore, rides: RideScreenState, bikeId: String) {
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
         ) { Text(stringResource(Res.string.save)) }
         if (bike.followedRules.any { it.task == MaintenanceTask.GENERAL_SERVICE }) {
+            TextButton(
+                onClick = {
+                    store.update { it.snoozeMaintenance(bikeId, MaintenanceTask.GENERAL_SERVICE) }
+                    rides.back()
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+            ) { Text(stringResource(Res.string.mnt_action_snooze, kmText(SNOOZE_KM, units))) }
             TextButton(
                 onClick = {
                     store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bikeId) it.withoutRule(MaintenanceTask.GENERAL_SERVICE) else it }) }

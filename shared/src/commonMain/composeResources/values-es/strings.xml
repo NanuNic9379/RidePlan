@@ -2652,7 +2652,7 @@
     <string name="mnt_update_km">Actualizar km</string>
     <string name="mnt_update_km_title">Lectura del cuentakilómetros</string>
     <string name="mnt_no_km_title">¿Cuántos km tiene tu moto?</string>
-    <string name="mnt_no_km_text">Escribe una vez la lectura del cuentakilómetros con “Actualizar km”: la lista cuenta desde ahí. Tus viajes suman sus km si activas el conteo de km en Ajustes.</string>
+    <string name="mnt_no_km_text">Escribe una vez la lectura del cuentakilómetros con “Actualizar km”: la lista cuenta desde ahí. Tus viajes suman sus km si activas el conteo de km en «Datos de la moto».</string>
     <string name="mnt_km_not_counted">Los km no suben solos. Actualízalos a mano aquí o activa el conteo de km en «Datos de la moto».</string>
     <string name="mnt_level_soon">Próximo</string>
     <string name="mnt_not_followed">Recordatorios apagados</string>
@@ -3358,7 +3358,7 @@
     <string name="bike_fuel_estimate">Estimar el combustible restante</string>
     <string name="bike_fuel_estimate_text">Calculado desde tu último repostaje y los km hechos desde entonces. Nunca se adivina: sin depósito, consumo, repostaje u odómetro de las salidas, queda vacío.</string>
     <string name="bike_fuel_left_text">Quedan unos %1$s, para unos %2$s.</string>
-    <string name="bike_fuel_needs_odometer">Necesita el odómetro contado desde tus salidas. Actívalo más abajo.</string>
+    <string name="bike_fuel_needs_odometer">Necesita el odómetro contado desde tus salidas. Actívalo en «Datos de la moto».</string>
     <string name="bike_fuel_needs_tank">Introduce primero el depósito y el consumo.</string>
     <string name="bike_fuel_unknown">Aún no se sabe. Toca «He repostado» en tu próximo repostaje.</string>
     <string name="bike_fuel_filled">He repostado (depósito lleno)</string>

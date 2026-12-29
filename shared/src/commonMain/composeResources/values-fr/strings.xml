@@ -2652,7 +2652,7 @@
     <string name="mnt_update_km">Mettre à jour les km</string>
     <string name="mnt_update_km_title">Relevé du compteur</string>
     <string name="mnt_no_km_title">Combien de km a ta moto ?</string>
-    <string name="mnt_no_km_text">Indique une fois le relevé du compteur avec « Mettre à jour les km » : la liste compte à partir de là. Tes trajets ajoutent leurs km si tu actives le comptage des km dans Réglages.</string>
+    <string name="mnt_no_km_text">Indique une fois le relevé du compteur avec « Mettre à jour les km » : la liste compte à partir de là. Tes trajets ajoutent leurs km si tu actives le comptage des km dans « La moto ».</string>
     <string name="mnt_km_not_counted">Les km n'augmentent pas tout seuls. Mets-les à jour ici à la main, ou active le comptage des km dans « La moto ».</string>
     <string name="mnt_level_soon">Bientôt</string>
     <string name="mnt_not_followed">Rappels désactivés</string>
@@ -3358,7 +3358,7 @@
     <string name="bike_fuel_estimate">Estimer le carburant restant</string>
     <string name="bike_fuel_estimate_text">Calculé depuis votre dernier plein et les km faits depuis. Jamais deviné : sans réservoir, consommation, plein ou compteur issu des sorties, il reste vide.</string>
     <string name="bike_fuel_left_text">Il reste environ %1$s, soit près de %2$s.</string>
-    <string name="bike_fuel_needs_odometer">Il faut le compteur calculé depuis vos sorties. Activez-le plus bas.</string>
+    <string name="bike_fuel_needs_odometer">Il faut le compteur calculé depuis vos sorties. Activez-le dans « La moto ».</string>
     <string name="bike_fuel_needs_tank">Saisissez d’abord le réservoir et la consommation.</string>
     <string name="bike_fuel_unknown">Pas encore connu. Touchez « J’ai fait le plein » au prochain plein.</string>
     <string name="bike_fuel_filled">J’ai fait le plein</string>

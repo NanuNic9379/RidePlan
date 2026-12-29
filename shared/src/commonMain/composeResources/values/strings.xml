@@ -2645,7 +2645,7 @@
     <string name="mnt_update_km">Update km</string>
     <string name="mnt_update_km_title">Odometer reading</string>
     <string name="mnt_no_km_title">How many km does your bike have?</string>
-    <string name="mnt_no_km_text">Write the odometer reading once with “Update km”: the list counts from there. The rides you ride add their km if you turn on km counting in Settings.</string>
+    <string name="mnt_no_km_text">Write the odometer reading once with “Update km”: the list counts from there. The rides you ride add their km if you turn on km counting under “About the bike”.</string>
     <string name="mnt_km_not_counted">The km do not add up by themselves. Update them by hand here, or turn on km counting under “About the bike”.</string>
     <string name="mnt_level_soon">Coming up</string>
     <string name="mnt_not_followed">Reminders off</string>
@@ -3338,7 +3338,7 @@
     <string name="bike_fuel_estimate">Estimate the fuel left</string>
     <string name="bike_fuel_estimate_text">Counted from your last fill-up and the km since. It is never guessed: without a tank, a consumption, a fill-up or the odometer from rides it stays empty.</string>
     <string name="bike_fuel_left_text">About %1$s left, around %2$s.</string>
-    <string name="bike_fuel_needs_odometer">Needs the odometer counted from your rides. Turn it on below.</string>
+    <string name="bike_fuel_needs_odometer">Needs the odometer counted from your rides. Turn it on under “About the bike”.</string>
     <string name="bike_fuel_needs_tank">Enter the tank and the consumption first.</string>
     <string name="bike_fuel_unknown">Not known yet. Tap “I filled up” at your next fill-up.</string>
     <string name="bike_fuel_filled">I filled up (full tank)</string>

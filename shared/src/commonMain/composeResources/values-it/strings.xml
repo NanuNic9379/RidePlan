@@ -2644,7 +2644,7 @@
     <string name="mnt_update_km">Aggiorna km</string>
     <string name="mnt_update_km_title">Lettura del contachilometri</string>
     <string name="mnt_no_km_title">Quanti km ha la tua moto?</string>
-    <string name="mnt_no_km_text">Scrivi una volta la lettura del contachilometri con “Aggiorna km”: la lista conta da lì. I giri che fai aggiungono i loro km se accendi il conteggio dei km nelle Impostazioni.</string>
+    <string name="mnt_no_km_text">Scrivi una volta la lettura del contachilometri con “Aggiorna km”: la lista conta da lì. I giri che fai aggiungono i loro km se accendi il conteggio dei km in «Dati della moto».</string>
     <string name="mnt_km_not_counted">I km non salgono da soli. Aggiornali a mano qui, oppure accendi il conteggio dei km in «Dati della moto».</string>
     <string name="mnt_level_soon">In scadenza</string>
     <string name="mnt_not_followed">Promemoria spenti</string>
@@ -3337,7 +3337,7 @@
     <string name="bike_fuel_estimate">Stima il carburante rimasto</string>
     <string name="bike_fuel_estimate_text">Calcolato dall’ultimo rifornimento e dai km fatti da allora. Non è mai inventato: senza serbatoio, consumo, rifornimento o chilometraggio dalle uscite resta vuoto.</string>
     <string name="bike_fuel_left_text">Restano circa %1$s, per circa %2$s.</string>
-    <string name="bike_fuel_needs_odometer">Serve il chilometraggio contato dalle tue uscite. Attivalo qui sotto.</string>
+    <string name="bike_fuel_needs_odometer">Serve il chilometraggio contato dalle tue uscite. Attivalo in «Dati della moto».</string>
     <string name="bike_fuel_needs_tank">Inserisci prima serbatoio e consumo.</string>
     <string name="bike_fuel_unknown">Non ancora noto. Tocca «Ho fatto il pieno» al prossimo rifornimento.</string>
     <string name="bike_fuel_filled">Ho fatto il pieno</string>
