@@ -9,6 +9,7 @@ import com.valhalla.valhalla.config.ValhallaConfigManager
 import com.valhalla.valhalla.files.ValhallaFile
 import io.github.nanunic9379.rideplan.personal.MapDataItem
 import io.github.nanunic9379.rideplan.profile.civilDate
+import io.github.nanunic9379.rideplan.profile.DurableFile
 import io.github.nanunic9379.rideplan.ride.DayTowns
 import io.github.nanunic9379.rideplan.ride.Town
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -194,7 +195,7 @@ class RouteService(context: Context) {
 
     private fun changeLedger(change: (AutoDataLedger) -> AutoDataLedger) = synchronized(packLock) {
         val next = change(ledger())
-        if (next.packs.isEmpty()) ledgerFile.delete() else ledgerFile.writeText(next.encode())
+        if (next.packs.isEmpty()) ledgerFile.delete() else DurableFile(ledgerFile).write(next.encode())
     }
 
     /** Marks the road data behind [data] as used now (#266). */
@@ -436,6 +437,7 @@ class RouteService(context: Context) {
 
     /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
     private fun checkRoom(needed: Long) {
+        if (needed <= 0) return
         val free = dir.usableSpace
         if (!StorageFull.hasRoom(free, needed)) throw RouteException(RouteError.NO_SPACE, StorageFull.noSpaceDetail(needed + StorageFull.HEADROOM_BYTES, free))
     }
@@ -445,7 +447,8 @@ class RouteService(context: Context) {
      * them. [holder]: fetched by itself for it (#418), see the other [download].
      */
     fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) {
-        checkRoom(plan.tileBytes)
+        // Without what another download brought since this one was planned (#1033).
+        checkRoom(plan.parts.sumOf { part -> missing(part).sumOf { it.tileBytes } })
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
@@ -465,6 +468,21 @@ class RouteService(context: Context) {
     fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) =
         areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
 
+    /** The data of the area on the phone is not the one of [plan]: it goes, and all the packs of the plan are fetched. */
+    private fun replaces(plan: CellsDownload): Boolean = files(plan.area).cells().let {
+        // Another manifest format of the same build is replaced too: the pack ids mean other contents (#898).
+        it == null || it.build != plan.cells.build || it.format != plan.cells.format ||
+            !ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) ||
+            (plan.wipe && (it.valhalla != plan.cells.valhalla || it.osmDate != plan.cells.osmDate))
+    }
+
+    /** The packs of [plan] not on the phone now. */
+    private fun missing(plan: CellsDownload): List<RoutingPack> {
+        if (replaces(plan)) return plan.packs
+        val here = files(plan.area).installedPacks()
+        return plan.packs.filter { it.id !in here }
+    }
+
     private fun downloadLocked(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String?, parallel: Int) {
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
@@ -472,22 +490,20 @@ class RouteService(context: Context) {
         val staging = File(area.root, "staging")
         val mine = HashSet<PackRef>()
         try {
+            // Stopped while it waited for another download: it claims nothing.
+            if (!isActive()) throw CancellationException()
             // What is on the phone is looked at again under the lock (#1033): several rides ask for the same packs, one after
             // the other, and the first download may have brought them, or the new build, since this one was planned.
-            // Another manifest format of the same build is replaced too: the pack ids mean other contents (#898).
-            val replace = area.cells().let {
-                it == null || it.build != plan.cells.build || it.format != plan.cells.format ||
-                    (plan.wipe && (it.valhalla != plan.cells.valhalla || it.osmDate != plan.cells.osmDate))
-            }
+            val replace = replaces(plan)
             // In one step with the claim on them: no cleanup removes a pack found here before this ride holds it.
-            val (ready, packs) = synchronized(packLock) {
-                val here = if (replace) emptySet() else area.installedPacks()
-                val parts = plan.packs.partition { it.id in here }
-                plan.packs.mapTo(mine) { PackRef(plan.area, it.id) }
+            val (packs, ready) = synchronized(packLock) {
+                val packs = missing(plan)
+                val ready = plan.packs - packs.toSet()
+                packs.mapTo(mine) { PackRef(plan.area, it.id) }
                 installing += mine
-                val refs = parts.first.map { PackRef(plan.area, it.id) }
+                val refs = ready.map { PackRef(plan.area, it.id) }
                 if (refs.isNotEmpty()) changeLedger { if (holder == null) it.adopt(refs) else it.hold(holder, refs) }
-                parts
+                packs to ready
             }
             checkRoom(packs.sumOf { it.tileBytes })
             closeEngine()
@@ -500,12 +516,14 @@ class RouteService(context: Context) {
                 damagedPacks[plan.area] = emptySet()
                 changeLedger { it.forgetArea(plan.area) }
                 area.root.mkdirs()
-                area.manifest.writeText(plan.cells.toJson())
+                DurableFile(area.manifest).write(plan.cells.toJson())
             }
             area.tiles.mkdirs()
             // Bytes of every pack so far, summed for the caller; the packs run at the same time.
             val tally = PackProgress(progress)
-            ready.forEach { tally.finish(it.id, it.bytes + (it.fuel?.bytes ?: 0L)) }
+            // A fuel list shared by several packs counts once, as in the total of the plan.
+            val counted = packs.mapNotNullTo(HashSet()) { it.fuel?.file }
+            ready.forEach { p -> tally.finish(p.id, p.bytes + (p.fuel?.takeIf { counted.add(it.file) }?.bytes ?: 0L)) }
             // A block's fuel list serves all its cells (#653): fetched once per download, counted once.
             val fuelFiles = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<ByteArray?>>()
             fun fetchPack(pack: RoutingPack, active: () -> Boolean) {
@@ -1555,7 +1573,8 @@ class RouteService(context: Context) {
             val latest = if (area != null) runCatching {
                 manifest(releaseUrl(area.release))
             }.getOrNull() else null
-            val installed = local?.installed.orEmpty()
+            // The damaged ones too: the update brings them back whole (#1031).
+            val installed = if (local == null) emptySet() else files(id).listedPacks()
             val changed = current != null && latest != null &&
                 (latest.build != current.build || latest.osmDate > current.osmDate)
             var matchingPacks = latest?.packs?.filter { it.id in installed }.orEmpty()
