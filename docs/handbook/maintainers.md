@@ -111,7 +111,9 @@ and commit its `verification-metadata` artifact as `gradle/verification-metadata
 
 Only GitHub Actions secrets, never in the repository: `RIDEPLAN_KEYSTORE_B64`, `RIDEPLAN_KEYSTORE_PASSWORD`,
 `RIDEPLAN_KEY_ALIAS`, `RIDEPLAN_KEY_PASSWORD`. The decoded key is a temporary runner file removed after the
-build. Never paste a key, password or Nostr private key (`nsec...`) in an issue or chat. Social account
+build. Custody, rotation and what to do after a leak:
+[MAINTAINING.md](https://github.com/NanuNic9379/RidePlan/blob/main/docs/MAINTAINING.md#signing-key-custody-rotation-leaks).
+Never paste a key, password or Nostr private key (`nsec...`) in an issue or chat. Social account
 tokens are handled outside the repository ([social-media.md](../community/social-media.md)).
 
 ## Troubleshooting
