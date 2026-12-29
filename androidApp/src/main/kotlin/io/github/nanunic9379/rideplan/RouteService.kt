@@ -1703,7 +1703,8 @@ class RouteService(context: Context) {
     fun releaseAndClean(release: (AutoDataLedger) -> AutoDataLedger, keepRoutes: List<List<LatLon>>): Long {
         if (!ledgerFile.isFile) return 0
         changeLedger(release)
-        val local = localAreas()
+        // The damaged packs too: one that a ride still holds stays until it is fetched again (#1031).
+        val local = localAreas().map { it.copy(installed = files(it.id).listedPacks()) }
         return synchronized(packLock) {
             val installed = local.associate { it.id to it.installed }
             val plan = AutoData.cleanup(ledger(), AutoData.keep(local, keepRoutes), installed, installing.toSet())
