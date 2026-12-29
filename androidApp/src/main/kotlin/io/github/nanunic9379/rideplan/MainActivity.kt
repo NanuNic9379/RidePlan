@@ -155,6 +155,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlin.coroutines.coroutineContext
@@ -2044,8 +2046,10 @@ class MainActivity : ComponentActivity() {
         }.getOrDefault(emptyList())
     }
 
-    /** Routing errors in the ride card, only if the same ride is still on screen. */
-
+    /**
+     * Routing errors in the ride card, only if the same ride is still on screen. The engine and a download end late
+     * when cancelled: what they throw then is not about the calculation that took their place.
+     */
     private suspend fun routeStep(ride: Ride, block: suspend () -> Unit) {
         try {
             block()
@@ -2054,9 +2058,11 @@ class MainActivity : ComponentActivity() {
         } catch (e: RouteException) {
             // The engine's raw text stays in the log: the card shows a plain sentence (#843).
             android.util.Log.w("RouteFailed", "${e.error}: ${e.detail}")
+            currentCoroutineContext().ensureActive()
             if (RouteState.isAbout(rides.ride, ride, rides.route)) rides.route = RouteState.Failed(e.error, e.detail)
         } catch (e: Exception) {
             android.util.Log.w("RouteFailed", "unexpected", e)
+            currentCoroutineContext().ensureActive()
             if (RouteState.isAbout(rides.ride, ride, rides.route)) rides.route = RouteState.Failed(RouteError.ENGINE, e.javaClass.simpleName)
         }
     }
