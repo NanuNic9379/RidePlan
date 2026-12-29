@@ -40,6 +40,21 @@ data class Maneuver(
     companion object {
         private val DESTINATIONS = setOf(4, 5, 6)
 
+        /** Boarding a ferry: the stretch after it is the crossing. */
+        const val FERRY_ENTER = 28
+
+        /** Valhalla's type for a turn of [degrees], positive to the right. */
+        fun turnType(degrees: Double): Int = when (val a = kotlin.math.abs(degrees)) {
+            in 0.0..20.0 -> 8
+            else -> when {
+                a <= 60 -> if (degrees > 0) 9 else 16
+                a <= 120 -> if (degrees > 0) 10 else 15
+                a <= 160 -> if (degrees > 0) 11 else 14
+                // Straight back: the sign is chance. To the left, as where traffic keeps right.
+                else -> 13
+            }
+        }
+
         /** Reads one element of `legs[].maneuvers`; [mapIndex] turns leg indices into track indices. */
         internal fun fromJson(m: JsonObject, mapIndex: (Int) -> Int): Maneuver {
             fun str(key: String) = m[key]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
