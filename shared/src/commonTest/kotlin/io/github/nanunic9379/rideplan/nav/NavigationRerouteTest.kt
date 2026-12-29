@@ -487,6 +487,27 @@ class NavigationRerouteTest {
         (1..9).forEach { i -> fix(it, at(5000.0, 900.0 - i * 100), advanceMs = 5_000) }
     }, 0.3)
 
+    /** 3 km of bends beside the road that end near where it was left, then a tunnel of 5 km: only the tunnel is a gap. */
+    @Test
+    fun aTunnelFarFromTheRoadCountsFromItsMouth() = assertEquals(3.0 + 5.0, leftAfter {
+        (1..15).forEach { i -> fix(it, at(0.0, i * 100.0), advanceMs = 5_000) }
+        (14 downTo 0).forEach { i -> fix(it, at(0.0, 300.0 + i * 100.0 * 12 / 15), advanceMs = 5_000) }
+        fix(it, at(0.0, 5300.0), advanceMs = 240_000)
+    }, 0.5)
+
+    /** A new road computed inside the tunnel. */
+    @Test
+    fun aRoadComputedInATunnelKeepsItsKm() {
+        val p = FakePlatform().also { it.gate = CompletableDeferred() }
+        val s = NavigationSession(withStop, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        val full = s.rangeLeftKm!!
+        s.skipNextStop()
+        p.gate!!.complete(Unit)
+        fix(p, at(4000.0), advanceMs = 180_000)
+        assertEquals(4.0, full - s.rangeLeftKm!!, 0.05)
+    }
+
     @Test
     fun aStopSkippedLeavesTheBannerAtOnce() {
         val p = FakePlatform().also { it.fail = true }
