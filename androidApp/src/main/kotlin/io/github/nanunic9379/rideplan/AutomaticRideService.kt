@@ -776,7 +776,11 @@ class AutomaticRideService : Service() {
                 repeat(config.countdownS.coerceAtLeast(5)) { delay(1000) }
                 val place = lastFix?.point?.let { emergencyPlace(it.lat, it.lon) }
                 val sms = if (config.sms) text.message(place, config.medicalNote.trim()) else null
+                // The alarm would cover the call, on the speaker.
+                emergencyActions?.silence()
                 emergencyActions?.send(EmergencyRequest(config.contacts, sms, config.call))
+                // Closing below stops the calls: not before they are over.
+                emergencyActions?.awaitCalls()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } finally {
