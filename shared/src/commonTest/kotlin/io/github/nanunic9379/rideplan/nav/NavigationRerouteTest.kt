@@ -508,6 +508,43 @@ class NavigationRerouteTest {
         assertEquals(4.0, full - s.rangeLeftKm!!, 0.05)
     }
 
+    /** The ship sails 150 m beside its line on the map: one position on deck, the next one ashore. */
+    @Test
+    fun aShipBesideItsLineBurnsNoFuel() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(byFerry, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        (0..10).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
+        val aboard = s.rangeLeftKm!!
+        (11..15).forEach { fix(p, at(it * 100.0, 150.0), advanceMs = 5_000) }
+        fix(p, at(5000.0), advanceMs = 900_000)
+        assertEquals(0.0, aboard - s.rangeLeftKm!!, 0.2)
+    }
+
+    /** A viewpoint at the top of a hairpin of the SP3: the road only goes on. */
+    @Test
+    fun aHairpinAtASkippedStopIsNoTurn() {
+        for ((after, turns) in listOf("SP3" to false, "SP4" to true)) {
+            val up = (0..100).map { at(it * 10.0) }
+            val bend = (1..7).map { i -> kotlin.math.PI * i / 8 }.map { a -> at(1000.0 + 10 * kotlin.math.sin(a), 10 - 10 * kotlin.math.cos(a)) }
+            val points = up + bend + (100 downTo 0).map { at(it * 10.0, 20.0) }
+            val top = 104
+            val pass = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("View", points[top]), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+                ValhallaRoute.Result(
+                    points, 2.0, 120.0,
+                    listOf(
+                        Maneuver(1, "Go.", 0, top, km = 1.0, seconds = 60.0, streets = listOf("SP3")), Maneuver(4, "You have arrived.", top, top),
+                        Maneuver(1, "Go on.", top, points.lastIndex, km = 1.0, seconds = 60.0, streets = listOf(after)), Maneuver(4, "You have arrived.", points.lastIndex, points.lastIndex),
+                    ),
+                ),
+                region, RouteOptions(),
+            )
+            val nav = Navigator(NavRoute(pass))
+            nav.update(Fix(at(0.0), 0, speedMps = 20.0, accuracyM = 5.0))
+            nav.skipNextStop()
+            assertEquals(turns, !nav.update(Fix(at(100.0), 5_000, speedMps = 20.0, accuracyM = 5.0)).next!!.maneuver.isArrival, after)
+        }
+    }
+
     @Test
     fun aStopSkippedLeavesTheBannerAtOnce() {
         val p = FakePlatform().also { it.fail = true }

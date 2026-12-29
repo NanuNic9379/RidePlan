@@ -755,8 +755,8 @@ class NavigationSession(
         if (finished) stopBackground() else publishNotice()
     }
 
-    /** A good position [fix] at [alongM] of [route], null beside it; [km] counted since. */
-    private class Gap(val fix: Fix, val alongM: Double?, val route: NavRoute, var km: Double = 0.0)
+    /** A good position [fix], [onRoad] or not, the last place on [route] at [alongM]; [km] counted since. */
+    private class Gap(val fix: Fix, val alongM: Double, val onRoad: Boolean, val route: NavRoute, var km: Double = 0.0)
     /** Set while a step too long to be ridden road by itself waits for a position on the road again. */
     private var gap: Gap? = null
     /** The last good position: a gap begins there, not at a coarse one at the mouth of a tunnel. */
@@ -785,16 +785,17 @@ class NavigationSession(
         val open = gap
         val km = when {
             // Aboard with the GPS on: moving, but not on fuel.
-            open == null -> if (!long && before?.onRoute == true && now.onRoute && route.ferryM(before.alongM, now.alongM) > 0) 0.0 else counted
+            // Also where the ship sails beside its line on the map.
+            open == null -> if (before != null && route.ferryM(before.alongM, maxOf(now.alongM, before.alongM + 1)) > 0) 0.0 else counted
             // Beside the road for a while: it goes on along another one, and the planned road says nothing.
-            !good || (open.route === route && open.alongM != null && !now.onRoute && open.km < BESIDE_KM) -> counted
+            !good || (open.route === route && open.onRoad && !now.onRoute && open.km < BESIDE_KM) -> counted
             else -> closeGap(open, fix, now, counted).also { gap = null }
         }
         // The same object as an open gap: counted once.
         gap?.takeIf { it !== lastGood }?.let { it.km += km }
         if (good) {
             if (gap === lastGood) gap?.let { it.km += km }
-            lastGood = Gap(fix, now.alongM.takeIf { now.onRoute }, route)
+            lastGood = Gap(fix, now.alongM, now.onRoute, route)
         } else lastGood?.let { it.km += km }
         return km
     }
@@ -804,17 +805,14 @@ class NavigationSession(
         val straight = distanceKm(open.fix.point, fix.point)
         val most = straight * MAX_GAP_BEND
         // A road computed again in between, or left: only the straight line is known, less the ferries of the old road up to here.
-        val from = open.alongM
-        val same = from != null && open.route === navigator.route && now.onRoute
-        val road = if (from != null && same) (now.alongM - from) / 1000 else straight
+        val same = open.onRoad && open.route === navigator.route && now.onRoute
+        val road = if (same) (now.alongM - open.alongM) / 1000 else straight
         // Much longer than the straight line: a shortcut was taken, not that road, nor its ferry.
         // The straight line between two raw positions may be a little longer than the road they are placed on.
         val taken = road in straight * 0.95 - 0.1..most
         val ridden = if (taken) road else straight
-        val ferry = if (from == null || !taken) 0.0 else {
-            val end = if (same) now.alongM else open.route.line.snap(fix.point, from, from + most * 1000)?.along ?: from
-            open.route.ferryM(from, end) / 1000
-        }
+        val end = if (open.route === navigator.route && now.onRoute) now.alongM else open.route.line.snap(fix.point, open.alongM, open.alongM + most * 1000)?.along ?: open.alongM
+        val ferry = if (taken) open.route.ferryM(open.alongM, end) / 1000 else 0.0
         val seconds = (fix.timeMs - open.fix.timeMs) / 1000.0
         if (ridden * 1000 > seconds * MAX_GAP_MPS) return counted
         return (ridden - ferry - open.km).coerceAtLeast(if (ferry > 0) 0.0 else counted)

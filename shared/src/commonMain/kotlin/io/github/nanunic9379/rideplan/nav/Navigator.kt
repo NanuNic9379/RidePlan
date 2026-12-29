@@ -309,20 +309,34 @@ class Navigator(
         if (m.maneuver.sign == TurnSign.DEPART) return null
         if (!m.maneuver.isArrival) {
             // "Then you will arrive", and the distance up to a stop left out: not any more.
-            val hidden = route.maneuvers.getOrNull(m.index + 1)?.takeIf { it.maneuver.isArrival && shown(it) == null }
-            return if (hidden == null) m else m.copy(maneuver = m.maneuver.copy(verbalPre = null, verbalPost = m.maneuver.verbalPost?.let { "" }))
+            val arrival = route.maneuvers.getOrNull(m.index + 1)?.takeIf(::leftOut) ?: return m
+            val post = if (shown(arrival) == null) m.maneuver.verbalPost?.let { "" } else m.maneuver.verbalPost
+            return m.copy(maneuver = m.maneuver.copy(verbalPre = null, verbalPost = post))
         }
-        val here = route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }
-        if (here.isEmpty() || here.any { it.index !in skipped }) return m
+        if (!leftOut(m)) return m
         val turn = turnAt(m.along)
         val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
         if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
         // The corner next to the stop: the engine says that one itself. Turning back it says nowhere.
         val type = Maneuver.turnType(turn)
         val back = TurnSign.of(type).let { it == TurnSign.UTURN_LEFT || it == TurnSign.UTURN_RIGHT }
+        // A hairpin of the same road is no turn; a road ridden back over itself is.
+        val before = route.maneuvers.lastOrNull { it.index < m.index && !it.maneuver.isArrival }?.maneuver?.streets.orEmpty()
+        if (before.any(go.streets::contains) && !ridesBack(m.along)) return null
         if (!back && route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
         val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
         return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
+    }
+
+    /** The arrival at a stop left out, and at no other one. */
+    private fun leftOut(m: PlacedManeuver): Boolean = m.maneuver.isArrival &&
+        route.stops.filter { it.arrival && kotlin.math.abs(it.along - m.along) < 1.0 }.let { here -> here.isNotEmpty() && here.all { it.index in skipped } }
+
+    /** Whether the road after [alongM] is the one before it, ridden back. */
+    private fun ridesBack(alongM: Double): Boolean {
+        val a = route.line.pointAt((alongM - TURN_LOOK_M).coerceAtLeast(0.0)) ?: return false
+        val b = route.line.pointAt(alongM + TURN_LOOK_M) ?: return false
+        return distanceKm(a, b) * 1000 < SAME_ROAD_M
     }
 
     /** Degrees the road turns at [alongM], positive to the right. */
@@ -615,6 +629,8 @@ class Navigator(
 
         /** The road turns at a stop when its direction this far before and after differs by more than [TURN_DEG]. */
         const val TURN_LOOK_M = 20.0
+        /** Two points this close are on the same road: the sides of a hairpin are further apart. */
+        const val SAME_ROAD_M = 8.0
         const val TURN_DEG = 20.0
 
         /** Two places of the line this far apart along it are two passes, not one. */
