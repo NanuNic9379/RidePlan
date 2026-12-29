@@ -742,6 +742,32 @@ object CrossArea {
     private const val KM_PER_DEG_LAT = 110.57
     private const val KM_PER_DEG_LON = 111.32
 
+    /**
+     * [legs] with the changes of area at a point of [stops] that the ride only passes through (#1029): there the
+     * engine would arrive and leave again, as at a stop. The point becomes the junction of the two legs instead, which
+     * is routed through and never shows.
+     */
+    fun passingThrough(legs: List<AreaLeg>, stops: List<Stop>): List<AreaLeg> {
+        // The change after leg k is at a point of the ride, in both legs, and not at a stop.
+        val at = List(legs.size) { k ->
+            val leg = legs[k]
+            leg.last.takeIf { i ->
+                k < legs.lastIndex && leg.after == null && legs[k + 1].before == null && !leg.passesThrough &&
+                    legs[k + 1].first == i && i in 1 until stops.lastIndex && stops[i].kind != Stop.Kind.STOP
+            }
+        }
+        return legs.mapIndexed { k, leg ->
+            val from = at.getOrNull(k - 1)
+            val to = at[k]
+            if (from == null && to == null) leg else leg.copy(
+                first = if (from != null) from + 1 else leg.first,
+                last = if (to != null) to - 1 else leg.last,
+                before = from?.let { stops[it].point } ?: leg.before,
+                after = to?.let { stops[it].point } ?: leg.after,
+            )
+        }
+    }
+
     /** Valhalla's maneuver types for the start of a leg (start, start right, start left). */
     private val DEPARTURES = setOf(1, 2, 3)
 

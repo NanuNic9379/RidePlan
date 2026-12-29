@@ -357,6 +357,38 @@ class CrossAreaTest {
     }
 
     @Test
+    fun aPointOnlyPassedThroughIsNoArrival() {
+        // #1029: the same change of area at a point dragged on the map, or at a town to pass near.
+        for (kind in listOf(Stop.Kind.VIA, Stop.Kind.PASS)) {
+            val stops = listOf(Stop("A", p[0]), Stop(null, p[2], kind), Stop("B", p[4]))
+            val legs = CrossArea.passingThrough(listOf(AreaLeg("it", 0, 1), AreaLeg("alps", 1, 2)), stops)
+            assertEquals(listOf(AreaLeg("it", 0, 0, after = p[2]), AreaLeg("alps", 2, 2, before = p[2])), legs)
+            assertEquals(listOf(listOf(p[0], p[2]), listOf(p[2], p[4])), legs.map { l -> l.points(stops.map { it.point }) })
+            val a = ValhallaRoute.Result(p.subList(0, 3), 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
+            val b = ValhallaRoute.Result(p.subList(2, 5), 2.0, 120.0, listOf(m(1, 0, 2), m(4, 2, 2, 0.0)), legSeconds = listOf(120.0))
+            val joined = CrossArea.join(listOf(a, b), legs)
+            assertEquals(listOf(1, 4), joined.maneuvers.map { it.type })
+            // One time per leg between two stops, as the engine gives inside one area.
+            assertEquals(ValhallaRoute.breaks(stops).size - 1, joined.legSeconds.size)
+            assertEquals(240.0, joined.legSeconds.single())
+        }
+    }
+
+    @Test
+    fun changesInARowAtPointsPassedThroughAndAtStops() {
+        val stops = listOf(Stop("A", p[0]), Stop(null, p[1], Stop.Kind.VIA), Stop(null, p[2], Stop.Kind.VIA), Stop("B", p[3]), Stop("C", p[4]))
+        val legs = listOf(AreaLeg("a", 0, 1), AreaLeg("b", 1, 2), AreaLeg("c", 2, 3), AreaLeg("d", 3, 4))
+        val through = CrossArea.passingThrough(legs, stops)
+        assertEquals(
+            listOf(AreaLeg("a", 0, 0, after = p[1]), AreaLeg("b", 2, 1, before = p[1], after = p[2]), AreaLeg("c", 3, 3, before = p[2]), AreaLeg("d", 3, 4)),
+            through,
+        )
+        // A stop, and a hidden junction, stay as they are.
+        val other = listOf(AreaLeg("a", 0, 0, after = p[5]), AreaLeg("b", 1, 3, before = p[5]), AreaLeg("c", 3, 4))
+        assertEquals(other, CrossArea.passingThrough(other, stops))
+    }
+
+    @Test
     fun legsThatDoNotMeetExactlyAreJoinedByTheirEnds() {
         // The engines may snap the junction a few metres apart: both points stay.
         val a = ValhallaRoute.Result(p.subList(0, 3), 2.0, 120.0)
