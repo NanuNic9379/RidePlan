@@ -2644,7 +2644,7 @@
     <string name="mnt_update_km_title">Stand des Kilometerzählers</string>
     <string name="mnt_no_km_title">Wie viele Kilometer hat dein Motorrad?</string>
     <string name="mnt_no_km_text">Gib den Kilometerstand einmal mit „Kilometerstand ändern“ ein: Die Liste zählt ab dort. Deine Fahrten zählen ihre Kilometer dazu, wenn du das Kilometerzählen in den Einstellungen einschaltest.</string>
-    <string name="mnt_km_not_counted">Die Kilometer zählen nicht von selbst. Ändere sie hier von Hand oder schalte das Kilometerzählen in den Einstellungen ein.</string>
+    <string name="mnt_km_not_counted">Die Kilometer zählen nicht von selbst. Ändere sie hier von Hand oder schalte das Kilometerzählen unter „Daten zum Motorrad“ ein.</string>
     <string name="mnt_level_soon">Bald fällig</string>
     <string name="mnt_not_followed">Erinnerungen aus</string>
     <string name="mnt_in_km">in %1$s</string>

@@ -94,7 +94,9 @@ class BikeServiceTest {
 
     @Test
     fun theSuggestedJobsAreOnesOfTheBike() {
-        assertTrue(MaintenanceJob.CHAIN in plain.suggestedServiceJobs().map { it.job })
+        // The chain has a rhythm of its own: with it every service would be as frequent.
+        assertTrue(MaintenanceJob.CHAIN !in plain.suggestedServiceJobs().map { it.job })
+        assertTrue(MaintenanceJob.CHAIN in plain.serviceJobChoices())
         val electric = plain.copy(engine = Engine.ELECTRIC, finalDrive = FinalDrive.ELECTRIC, cooling = Cooling.ELECTRIC)
         assertEquals(listOf(MaintenanceJob.BRAKE_PADS, MaintenanceJob.BATTERY), electric.suggestedServiceJobs().map { it.job })
         assertTrue(electric.serviceJobChoices().none { it == MaintenanceJob.OIL || it == MaintenanceJob.INSURANCE })

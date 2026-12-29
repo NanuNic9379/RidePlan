@@ -2652,7 +2652,7 @@
     <string name="mnt_update_km_title">Lectura del cuentakilómetros</string>
     <string name="mnt_no_km_title">¿Cuántos km tiene tu moto?</string>
     <string name="mnt_no_km_text">Escribe una vez la lectura del cuentakilómetros con “Actualizar km”: la lista cuenta desde ahí. Tus viajes suman sus km si activas el conteo de km en Ajustes.</string>
-    <string name="mnt_km_not_counted">Los km no suben solos. Actualízalos a mano aquí o activa el conteo de km en Ajustes.</string>
+    <string name="mnt_km_not_counted">Los km no suben solos. Actualízalos a mano aquí o activa el conteo de km en «Datos de la moto».</string>
     <string name="mnt_level_soon">Próximo</string>
     <string name="mnt_not_followed">Recordatorios apagados</string>
     <string name="mnt_in_km">en %1$s</string>

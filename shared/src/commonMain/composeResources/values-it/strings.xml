@@ -2644,7 +2644,7 @@
     <string name="mnt_update_km_title">Lettura del contachilometri</string>
     <string name="mnt_no_km_title">Quanti km ha la tua moto?</string>
     <string name="mnt_no_km_text">Scrivi una volta la lettura del contachilometri con “Aggiorna km”: la lista conta da lì. I giri che fai aggiungono i loro km se accendi il conteggio dei km nelle Impostazioni.</string>
-    <string name="mnt_km_not_counted">I km non salgono da soli. Aggiornali a mano qui, oppure accendi il conteggio dei km nelle Impostazioni.</string>
+    <string name="mnt_km_not_counted">I km non salgono da soli. Aggiornali a mano qui, oppure accendi il conteggio dei km in «Dati della moto».</string>
     <string name="mnt_level_soon">In scadenza</string>
     <string name="mnt_not_followed">Promemoria spenti</string>
     <string name="mnt_in_km">fra %1$s</string>

@@ -94,11 +94,14 @@ fun Bike.nextServiceItems(): List<MaintenanceItem> = nextServiceJobs().map { it.
 fun Bike.presetItems(preset: MaintenancePreset): List<MaintenanceItem> =
     if (preset == MaintenancePreset.SERVICE && serviceJobs != null) nextServiceItems() else preset.items(finalDrive, cooling)
 
-/** What the app proposes the first time the rider opens the service: the usual jobs, with their usual rhythm. */
+/**
+ * What the app proposes the first time the rider opens the service: the usual jobs, with their usual rhythm. Not the chain:
+ * it is checked between two services, and its short interval would make every service as frequent.
+ */
 fun Bike.suggestedServiceJobs(): List<ServiceJob> = listOf(
     ServiceJob(MaintenanceJob.OIL), ServiceJob(MaintenanceJob.OIL_FILTER), ServiceJob(MaintenanceJob.AIR_FILTER),
-    ServiceJob(MaintenanceJob.CHAIN), ServiceJob(MaintenanceJob.BELT), ServiceJob(MaintenanceJob.BRAKE_PADS), ServiceJob(MaintenanceJob.BATTERY),
-).filter { it.job in jobsFor(finalDrive, cooling) && (it.job != MaintenanceJob.CHAIN || finalDrive == FinalDrive.CHAIN) && (it.job != MaintenanceJob.BELT || finalDrive == FinalDrive.BELT) }
+    ServiceJob(MaintenanceJob.BELT), ServiceJob(MaintenanceJob.BRAKE_PADS), ServiceJob(MaintenanceJob.BATTERY),
+).filter { it.job in jobsFor(finalDrive, cooling) && (it.job != MaintenanceJob.BELT || finalDrive == FinalDrive.BELT) }
 
 /**
  * The interval to propose with [jobs]: no job may become due later than its own reminder says today, so the shortest
