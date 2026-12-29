@@ -89,22 +89,41 @@ class NavRoute(val ride: Ride) {
     private fun placeStops(): List<StopMark> {
         if (ride.stops.size < 2 || line.points.size < 2) return emptyList()
         val out = ArrayList<StopMark>()
-        // The end of every leg of a route computed on the phone is exactly a "break" stop.
-        val legEnds = maneuvers.filter { it.maneuver.isArrival }.map { it.along }
-        val breaks = ride.stops.indices.filter { it > 0 && (ride.stops[it].kind == Stop.Kind.STOP || it == ride.stops.lastIndex) }
-        val exact = legEnds.size == breaks.size
+        val legEnds = legEnds()
         var from = 0.0
         for (i in 1 until ride.stops.size) {
             val stop = ride.stops[i]
             val last = i == ride.stops.lastIndex
-            val isBreak = i in breaks
             val along = when {
                 last -> line.length
-                exact && isBreak -> legEnds[breaks.indexOf(i)]
-                else -> (line.firstNear(stop.point, STOP_NEAR_M, from) ?: line.snap(stop.point, from))?.along ?: from
+                else -> legEnds[i] ?: (line.firstNear(stop.point, STOP_NEAR_M, from) ?: line.snap(stop.point, from))?.along ?: from
             }
             from = along
-            out += StopMark(i, stop, along, arrival = isBreak, finish = last)
+            out += StopMark(i, stop, along, arrival = isBreak(i), finish = last)
+        }
+        return out
+    }
+
+    private fun isBreak(i: Int): Boolean = i > 0 && (ride.stops[i].kind == Stop.Kind.STOP || i == ride.stops.lastIndex)
+
+    /**
+     * Where the legs of a route computed on the phone end, by stop: exactly at the "break" stops. A pass-through
+     * point where the area changes can keep an arrival too (#1029, #1038): of the arrivals a stop can have, given the
+     * pass-through points before it, it takes the closest one. Empty when they do not match the stops (GPX track).
+     */
+    private fun legEnds(): Map<Int, Double> {
+        val arrivals = maneuvers.filter { it.maneuver.isArrival }
+        val breaks = ride.stops.indices.filter(::isBreak)
+        val extra = arrivals.size - breaks.size
+        if (extra < 0 || extra > ride.stops.size - 1 - breaks.size) return emptyMap()
+        val out = HashMap<Int, Double>()
+        var taken = -1
+        breaks.forEachIndexed { n, i ->
+            // Before stop i: the arrivals of the n stops already placed and at most those of the pass-through points.
+            val passed = i - 1 - n
+            val range = taken + 1..n + minOf(extra, passed)
+            taken = range.minBy { k -> line.pointAt(arrivals[k].along)?.let { distanceKm(it, ride.stops[i].point) } ?: Double.MAX_VALUE }
+            out[i] = arrivals[taken].along
         }
         return out
     }
