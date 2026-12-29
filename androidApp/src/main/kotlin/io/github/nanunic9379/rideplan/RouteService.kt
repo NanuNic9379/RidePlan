@@ -1078,8 +1078,8 @@ class RouteService(context: Context) {
         }
     }
 
-    /** "Turn left onto SP3.": the turn at a point ridden through where the area changes, which no engine describes (#1038). */
-    private fun turnText(sign: TurnSign, street: String?): String {
+    /** "Turn left onto SP3.": a turn no engine describes, as at a point ridden through where the area changes (#1038). */
+    fun turnText(sign: TurnSign, street: String?): String {
         val turn = app.getString(
             when (sign) {
                 TurnSign.SLIGHT_RIGHT -> R.string.turn_slight_right

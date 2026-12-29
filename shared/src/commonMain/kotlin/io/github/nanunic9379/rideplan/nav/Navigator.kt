@@ -218,6 +218,8 @@ class Navigator(
      * begin, not one almost over. False for a road computed again on the way.
      */
     private var notBegun: Boolean = false,
+    /** The words for a turn no engine described: see [shown]. */
+    private val turnText: (TurnSign, String?) -> String? = { _, _ -> null },
 ) {
     private var along: Double? = null
     private var awaySince: Long? = null
@@ -293,6 +295,8 @@ class Navigator(
     fun skipNextStop(reached: Boolean = false): StopMark? {
         val mark = nextStop ?: return null
         skipped = skipped + mark.index
+        // What was said so far was of an arrival, not of the turn that may take its place.
+        route.maneuvers.forEach { if (it.maneuver.isArrival && kotlin.math.abs(it.along - mark.along) < 1.0) said.remove(it.index) }
         if (reached) nextStopIndex = route.stops.indexOfFirst { it.index == mark.index } + 1
         return mark
     }
@@ -307,7 +311,10 @@ class Navigator(
         if (here.isEmpty() || here.any { it.index !in skipped }) return m
         val turn = turnAt(m.along)
         val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
-        return if (go == null || kotlin.math.abs(turn) <= TURN_DEG) null else m.copy(maneuver = go.copy(type = Maneuver.turnType(turn)))
+        if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
+        val type = Maneuver.turnType(turn)
+        val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
+        return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
     }
 
     /** Degrees the road turns at [alongM], positive to the right. */
@@ -558,8 +565,8 @@ class Navigator(
             val close = at >= mark.along - 1000 && distanceKm(fix.point, mark.stop.point) * 1000 <= config.arriveM
             val passed = at >= mark.along - config.arriveM
             if (!close && !passed) {
-                // A stop left out, as at the end of a side road, does not hide the one after it.
-                if (mark.index !in skipped) break
+                // A stop left out, as at the end of a side road, does not hide the one after it; nor do the points on the way to it.
+                if (mark.index !in skipped && (mark.arrival || route.stops.drop(i).firstOrNull { it.arrival }?.index !in skipped)) break
                 i++
                 continue
             }
@@ -589,7 +596,7 @@ class Navigator(
 
         /** The road turns at a stop when its direction this far before and after differs by more than [TURN_DEG]. */
         const val TURN_LOOK_M = 20.0
-        const val TURN_DEG = 45.0
+        const val TURN_DEG = 20.0
 
         /** Two places of the line this far apart along it are two passes, not one. */
         const val PASSES_APART_M = 60.0

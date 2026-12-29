@@ -395,11 +395,35 @@ class NavigationRerouteTest {
         assertTrue(said.all { it.maneuver.instruction == "Drive back." && it.maneuver.sign == TurnSign.UTURN_LEFT })
     }
 
+    @Test
+    fun aTurnAtAStopSkippedCloseToItIsStillSaid() {
+        val points = (0..200).map { at(it * 20.0) } + (199 downTo 0).map { at(it * 20.0) }
+        val there = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("Coffee", at(4000.0)), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(
+                points, 8.0, 480.0,
+                listOf(
+                    Maneuver(1, "Go.", 0, 200, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 200, 200),
+                    Maneuver(1, "Drive back.", 200, 400, km = 4.0, seconds = 240.0, streets = listOf("Via Roma")), Maneuver(4, "You have arrived.", 400, 400),
+                ),
+            ),
+            region, RouteOptions(),
+        )
+        val nav = Navigator(NavRoute(there), turnText = { sign, street -> "$sign $street" })
+        fun ride(m: Int) = nav.update(Fix(at(m.toDouble()), m * 50L, speedMps = 20.0, accuracyM = 5.0))
+        (0..392).forEach { ride(it * 10) }
+        nav.skipNextStop()
+        assertEquals(listOf("UTURN_LEFT Via Roma"), ride(3930).announcements.filterIsInstance<Announcement.Turn>().map { it.maneuver.verbalPre })
+    }
+
     /** 5 km with a stop at the end of a side road of 400 m, left at 4.2 km; the finish is where the side road begins. */
     @Test
     fun theFinishIsReachedWithoutRidingToTheSkippedStop() {
         val points = (0..42).map { at(it * 100.0) } + (1..4).map { at(4200.0, it * 100.0) } + (3 downTo 0).map { at(4200.0, it * 100.0) }
-        val spur = Ride("road", emptyList(), listOf(Stop("Home", points.first()), Stop("Coffee", at(4200.0, 400.0)), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
+        for (way in listOf(emptyList(), listOf(Stop("Pass", at(4200.0, 200.0), Stop.Kind.VIA)))) theFinishAfterTheSideRoad(points, way)
+    }
+
+    private fun theFinishAfterTheSideRoad(points: List<LatLon>, way: List<Stop>) {
+        val spur = Ride("road", emptyList(), listOf(Stop("Home", points.first())) + way + listOf(Stop("Coffee", at(4200.0, 400.0)), Stop("Bar", points.last())), Ride.Source.GOOGLE_LINK).routed(
             ValhallaRoute.Result(
                 points, 5.0, 300.0,
                 listOf(
