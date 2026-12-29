@@ -162,6 +162,7 @@ import kotlinx.coroutines.job
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.Locale
 import java.util.zip.ZipEntry
@@ -599,6 +600,11 @@ class MainActivity : ComponentActivity() {
                 .collect { status ->
                     rides.roadData = status
                     if (status is RoadDataStatus.Ready && rides.route is RouteState.NeedsData) rides.ride?.let(::planRoute)
+                    // The road on screen went a long way round while this data was coming (#1024).
+                    val ride = rides.ride
+                    if (status is RoadDataStatus.Ready && rides.route == RouteState.Idle && ride?.route != null && ride.route?.km == roundKm && routeJob?.isActive != true) {
+                        routeJob = session.viewModelScope.launch { shorterWay(null, ride.stops.map { it.point }, DataPoints.fuelIn(ride.stops)) }
+                    }
                 }
         }
         val backupActions = BackupActions(
@@ -1784,7 +1790,7 @@ class MainActivity : ComponentActivity() {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
                     withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points, fuel) } }
                     compute(ride, local)
-                    shorterWay(ride, local, points, fuel)
+                    shorterWay(local, points, fuel)
                 } else {
                     var outside = emptyList<OutsideStop>()
                     var missing: MissingCoverage? = null
@@ -1803,7 +1809,7 @@ class MainActivity : ComponentActivity() {
                         // Stops with no area's data, or areas that do not meet: say which (#14, #270).
                         download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
-                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel) }
+                        download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false, deferDetails = store.data.settings.routeFirst, fuel = fuel, around = true) }
                             ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
@@ -1824,31 +1830,52 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The length of the road on screen when it goes a long way round for want of data (#1024): calculated again when the data arrives. */
+    private var roundKm: Double? = null
+
     /**
      * The road on screen, calculated with [data] from the phone, goes a long way round because of
      * the areas it has (#1024): the data for the shorter way is fetched meanwhile, within the
-     * rider's network rules, and the ride is calculated again. Whatever fails, the road stays.
+     * rider's network rules, and the ride is calculated again, once. The road on screen stays until
+     * the new one is ready, and whatever fails. Data in use is never replaced for this.
      */
-    private suspend fun shorterWay(ride: Ride, data: RoutingData, points: List<LatLon>, fuel: Set<Int>) {
-        val shown = rides.ride?.route ?: return
+    private suspend fun shorterWay(data: RoutingData?, points: List<LatLon>, fuel: Set<Int>) {
+        val km = rides.ride?.route?.km ?: return
         val defer = store.data.settings.routeFirst
+        fun same() = !rides.navigating && rides.ride?.let { r -> r.route?.km == km && r.stops.map { it.point } == points } == true
+        /** What the phone has now, when it no longer goes a long way round. */
+        suspend fun better(): RoutingData? = withContext(Dispatchers.IO) {
+            router.localData(points, deferDetails = defer, fuel = fuel)?.takeIf { !router.goesRound(it, points, fuel) }
+        }
         try {
-            if (!withContext(Dispatchers.IO) { router.goesRound(data, points, fuel) }) return
+            if (data != null && !withContext(Dispatchers.IO) { router.goesRound(data, points, fuel) }) return
+            roundKm = km
             // The background download of a saved ride may be bringing it already.
-            rides.savedId?.let { id -> RoadDataBoard.status.first { it[id] !is RoadDataStatus.Downloading } }
-            val plan = withContext(Dispatchers.IO) { router.publishedAreas(points, fuel)?.let { router.plan(it, points, defer, fuel) } } as? AreasDownload ?: return
-            if (CrossArea.goesRound(router.areas(), plan.legs, points, fuel)) return
-            if (!plan.ready) {
-                if (session.autoDecision(plan) != AutoData.Decision.AUTO) return
-                withContext(Dispatchers.IO) { router.download(plan, isActive = { isActive }, {}, AutoData.OPEN_RIDE, PackProgress.width(store.data.settings.parallelDownloads)) }
+            rides.savedId?.let { id -> withTimeoutOrNull(BACKGROUND_WAIT_MS) { RoadDataBoard.status.first { it[id] !is RoadDataStatus.Downloading } } }
+            var found = better()
+            if (found == null) {
+                val plan = withContext(Dispatchers.IO) { router.publishedAreas(points, fuel)?.let { router.plan(it, points, defer, fuel) } }
+                // An area with a newer build online would be emptied first: only the ones that just miss packs.
+                val parts = when (plan) {
+                    is AreasDownload -> plan.parts
+                    is CellsDownload -> listOf(plan)
+                    else -> emptyList()
+                }.filter { !it.wipe && it.packs.isNotEmpty() }
+                if (parts.isEmpty() || !same() || session.autoDecision(AreasDownload(parts, emptyList())) != AutoData.Decision.AUTO) return
+                val width = PackProgress.width(store.data.settings.parallelDownloads)
+                withContext(Dispatchers.IO) { for (part in parts) router.download(part, isActive = { isActive && same() }, {}, AutoData.OPEN_RIDE, width) }
+                found = better()
             }
-            // Never under a navigation, nor over another road chosen meanwhile.
             val now = rides.ride
-            if (now?.route?.km == shown.km && now.stops == ride.stops && !rides.navigating && rides.route == RouteState.Idle) reroute(now.unrouted())
+            if (found != null && now != null && same() && rides.route == RouteState.Idle) {
+                compute(now, found)
+                roundKm = null
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             android.util.Log.w("RouteFailed", "shorter way: ${e.javaClass.simpleName}")
+            if (same() && rides.route == RouteState.Computing) rides.route = RouteState.Idle
         }
     }
 
@@ -2160,6 +2187,8 @@ class MainActivity : ComponentActivity() {
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
 /** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
+/** How long a shorter way waits for the background download of the ride (#1024) before it is fetched here. */
+private const val BACKGROUND_WAIT_MS = 5 * 60_000L
 private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"

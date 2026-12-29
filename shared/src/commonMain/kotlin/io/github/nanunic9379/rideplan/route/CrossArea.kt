@@ -852,9 +852,9 @@ object CrossArea {
     /**
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
-     * When an area on the shortest way misses cells the ride goes round it, if the others can (#1024).
+     * [around]: when an area on the shortest way misses cells the ride goes round it, if the others can (#1024).
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): RoutingData.Across? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet(), around: Boolean = false): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val byId = local.associateBy { it.id }
         var usable = withData
@@ -866,7 +866,7 @@ object CrossArea {
             }
             if (missing == null) return RoutingData.Across(legs.map { RoutingData.Across.Part(RoutingData.Cells(byId.getValue(it.area).cells!!, it.area), it) })
             // Only an area with no stop of the ride can be left out.
-            if (!missing.passesThrough) return null
+            if (!around || !missing.passesThrough) return null
             usable = usable.filter { it.id != missing.area }
         }
     }

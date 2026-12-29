@@ -227,7 +227,9 @@ class CrossAreaLongRidesTest {
         // A few packs of Austria on the phone, not the ones of this ride: Switzerland, complete, still does.
         val between = CrossArea.split(areas, northOut)!!.filter { it.passesThrough }.map { it.area }
         val local = listOf("it", "switzerland", "germany-south").map { onPhone(it) } + between.map { onPhone(it, installed = false) }
-        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut)).parts.map { it.leg.area })
+        // Only when asked: otherwise the missing cells are to be fetched.
+        assertNull(CrossArea.local(areas, local, northOut))
+        assertEquals(listOf("it", "switzerland", "germany-south"), assertNotNull(CrossArea.local(areas, local, northOut, around = true)).parts.map { it.leg.area })
     }
 
     @Test
