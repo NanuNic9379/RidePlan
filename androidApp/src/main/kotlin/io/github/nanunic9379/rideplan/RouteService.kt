@@ -45,6 +45,7 @@ import io.github.nanunic9379.rideplan.route.EnginePool
 import io.github.nanunic9379.rideplan.route.LegKey
 import io.github.nanunic9379.rideplan.route.RoadCache
 import io.github.nanunic9379.rideplan.route.WalkKey
+import io.github.nanunic9379.rideplan.route.JunctionRoad
 import io.github.nanunic9379.rideplan.route.LongRoute
 import io.github.nanunic9379.rideplan.route.RoadSoFar
 import io.github.nanunic9379.rideplan.route.StopLegs
@@ -286,7 +287,8 @@ class RouteService(context: Context) {
     @Volatile private var areasCache: Pair<Pair<Long, Long>, List<RoutingArea>>? = null
 
     /** Where rides changed area before, kept for the next time (#989). */
-    private val junctions = JunctionMemory(File(dir, "junctions.json"))
+    /** The places of junctions.json were chosen before they were moved onto the road (#1044). */
+    private val junctions = JunctionMemory(File(dir, "junctions-road.json")).also { File(dir, "junctions.json").delete() }
 
     /** Junctions between areas that were moved to land (#913), by the place first chosen: a reroute starts from them. */
     private val junctionHints = java.util.concurrent.ConcurrentHashMap<LatLon, LatLon>()
@@ -1185,13 +1187,15 @@ class RouteService(context: Context) {
                 val leg = legs[index].copy(before = firstChoice.getOrNull(index - 1), after = firstChoice[index])
                 ahead(inArea(leg), data.parts[index].data, open[index], options, startHeading.takeIf { index == 0 }, priority, cancelled, soFar, index)
             }
-            val across = AcrossRoute.route(legs, areas(), hints, settled = settled) { index, leg ->
+            fun look(index: Int, leg: AreaLeg): ValhallaRoute.Result {
                 logLeg(index, leg, data.parts[index].data)
-                inOneArea(
+                return inOneArea(
                     inArea(leg), data.parts[index].data, open[index], options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled,
                     trial = true, soFar = soFar, area = index, junction = firstChoice.getOrNull(index - 1),
                 )
             }
+            // Then each junction goes where the road would pass anyway (#1044).
+            val across = JunctionRoad.improve(AcrossRoute.route(legs, areas(), hints, settled = settled, routeLeg = ::look), areas(), settled.keys, ::look)
             if (junctionHints.size > 500) junctionHints.clear()
             legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
             junctionHints.putAll(across.moved)
