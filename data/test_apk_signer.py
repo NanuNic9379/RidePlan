@@ -62,6 +62,11 @@ class Problems(unittest.TestCase):
     def test_refuses_another_certificate(self):
         self.assertIn(OTHER, apk_signer.problems(output(signer("V3.0 Signer:", OTHER)), {OLD})[0])
 
+    def test_after_a_rotation_one_of_the_two_keys_is_not_enough(self):
+        for digest in (OLD, NEW):
+            with self.subTest(digest):
+                self.assertEqual(1, len(apk_signer.problems(output(signer("Signer #1", digest)), {OLD, NEW})))
+
     def test_a_rotated_apk_needs_both_certificates_published(self):
         self.assertEqual([], apk_signer.problems(ROTATED, {OLD, NEW}))
         self.assertEqual(1, len(apk_signer.problems(ROTATED, {OLD})))

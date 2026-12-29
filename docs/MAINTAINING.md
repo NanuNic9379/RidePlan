@@ -189,7 +189,7 @@ where the copies are or what the passwords are.
 
 `data/apk_signer.py` runs in `release.yml` before a beta is published and in `promote.yml` before a
 beta becomes Stable. It stops the job when an APK is signed by a certificate `SECURITY.md` does not
-list, when the v2 or v3 signature is missing, and when `SECURITY.md` has no readable
+list or is missing one it lists, when the v2 or v3 signature is missing, and when `SECURITY.md` has no readable
 `SHA-256: ...` line. To run it on a downloaded APK, with `ANDROID_HOME` set (on Windows also set
 `APKSIGNER` to the full path of `apksigner.bat`):
 
@@ -222,17 +222,22 @@ Android 13 and later only, and keeps the old key for older versions.
    ```
    apksigner rotate --out lineage --old-signer --ks old.jks --new-signer --ks new.jks
    ```
-3. In one PR: add a second `SHA-256: ...` line with the new certificate to `SECURITY.md`, keeping
-   the old one, and add a step to `release.yml`, before the signer check, that signs the APKs again
-   with both keys. The Gradle signing configuration has no setting for a lineage.
+3. Sign the APKs of the last Release again with both keys, on your computer:
 
    ```
    apksigner sign --v1-signing-enabled false --ks old.jks --next-signer --ks new.jks --lineage lineage app.apk
    ```
+
+   Install the original Release on a phone or an emulator and update it to the new APK, once on
+   Android 13 or later and once on an older version. Go on only when both work: a phone that has the
+   rotated version refuses the old key alone, so there is no way back after publishing.
 4. Add the new keystore, its passwords and the lineage as Actions secrets. Keep the old ones.
-5. Before publishing, install the last Release on a phone or an emulator and update it to the new
-   APK, once on Android 13 or later and once on an older version.
-6. Register the new certificate wherever the old one is registered (Android developer verification, #390).
+5. Open one PR that adds a second `SHA-256: ...` line with the new certificate to `SECURITY.md`,
+   keeping the old one, and a step to `release.yml`, before the signer check, that signs the APKs
+   again as in step 3. The Gradle signing configuration has no setting for a lineage. Merge it only
+   now: `release.yml` publishes from `main` every day.
+6. Betas from before the rotation can no longer be promoted: the check wants both certificates.
+7. Register the new certificate wherever the old one is registered (Android developer verification, #390).
 
 Tried on 2026-12-29 with throwaway keys and an empty test app, build tools 36, Android 15 emulator:
 
@@ -254,7 +259,8 @@ Not tried: an Android version before 13, and the update from inside RidePlan.
   1. Remove the signing secrets from Actions. The release job then publishes nothing.
   2. Look through the Releases and the Actions runs for anything you did not start. An APK
      signed elsewhere with the leaked key fails `gh attestation verify`.
-  3. Tell riders to install only from this repository's Releases.
+  3. Say it in `SECURITY.md`, next to the old fingerprint: a match no longer proves that an APK is
+     official. Point riders to this repository's Releases and to `gh attestation verify`.
   4. Rotate the key as above. A phone with Android 13 or later that has the rotated version refuses
      an APK signed with the old key alone. Older versions of Android keep trusting the old key, and
      so does every phone that has not updated yet.

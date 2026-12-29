@@ -3,9 +3,10 @@
     python3 -I data/apk_signer.py SECURITY.md out/*.apk
 
 Used by release.yml before a beta is published and by promote.yml before a beta becomes Stable.
-It fails when an APK has any signer that SECURITY.md does not list, when v2 or v3 is missing (#390),
-and when SECURITY.md lists no readable fingerprint: without a pin nothing may be published.
-After a key rotation SECURITY.md lists both certificates, one "SHA-256: ..." line each.
+It fails when the signers of an APK are not exactly the ones SECURITY.md lists, when v2 or v3 is
+missing (#390), and when SECURITY.md lists no readable fingerprint: without a pin nothing may be published.
+After a key rotation SECURITY.md lists both certificates, one "SHA-256: ..." line each, and an APK
+needs both: phones with the rotated version refuse the old key alone, older Android the new key alone.
 """
 import os
 import pathlib
@@ -44,8 +45,7 @@ def problems(output: str, expected: set[str]) -> list[str]:
     """What is wrong with one APK, empty when it may be published."""
     found = signers(output)
     wrong = [f"signed by {digest}, which SECURITY.md does not list" for digest in sorted(found - expected)]
-    if not found:
-        wrong.append("apksigner names no signer certificate")
+    wrong += [f"not signed by {digest}, which SECURITY.md lists" for digest in sorted(expected - found)]
     for scheme in SCHEMES:
         if not re.search(rf"^Verified using {scheme} scheme.*: true\s*$", output, re.MULTILINE):
             wrong.append(f"not signed with {scheme}")
