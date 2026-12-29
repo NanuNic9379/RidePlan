@@ -520,10 +520,21 @@ class NavigationRerouteTest {
         assertEquals(0.0, aboard - s.rangeLeftKm!!, 0.2)
     }
 
+    /** The ferry is cancelled: the coast road is ridden, with no new road to follow. */
+    @Test
+    fun aRoadThatLeavesThePortBurnsFuel() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(byFerry, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        (0..11).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
+        val port = s.rangeLeftKm!!
+        (1..50).forEach { fix(p, at(1100.0, it * 100.0), advanceMs = 5_000) }
+        assertEquals(4.0, port - s.rangeLeftKm!!, 0.3)
+    }
+
     /** A viewpoint at the top of a hairpin of the SP3: the road only goes on. */
     @Test
     fun aHairpinAtASkippedStopIsNoTurn() {
-        for ((after, turns) in listOf("SP3" to false, "SP4" to true)) {
+        for ((after, turns) in listOf("SP3" to false, "SP4" to true, null to false)) {
             val up = (0..100).map { at(it * 10.0) }
             val bend = (1..7).map { i -> kotlin.math.PI * i / 8 }.map { a -> at(1000.0 + 10 * kotlin.math.sin(a), 10 - 10 * kotlin.math.cos(a)) }
             val points = up + bend + (100 downTo 0).map { at(it * 10.0, 20.0) }
@@ -532,8 +543,8 @@ class NavigationRerouteTest {
                 ValhallaRoute.Result(
                     points, 2.0, 120.0,
                     listOf(
-                        Maneuver(1, "Go.", 0, top, km = 1.0, seconds = 60.0, streets = listOf("SP3")), Maneuver(4, "You have arrived.", top, top),
-                        Maneuver(1, "Go on.", top, points.lastIndex, km = 1.0, seconds = 60.0, streets = listOf(after)), Maneuver(4, "You have arrived.", points.lastIndex, points.lastIndex),
+                        Maneuver(1, "Go.", 0, top, km = 1.0, seconds = 60.0, streets = listOfNotNull("SP3".takeIf { after != null })), Maneuver(4, "You have arrived.", top, top),
+                        Maneuver(1, "Go on.", top, points.lastIndex, km = 1.0, seconds = 60.0, streets = listOfNotNull(after)), Maneuver(4, "You have arrived.", points.lastIndex, points.lastIndex),
                     ),
                 ),
                 region, RouteOptions(),
@@ -541,7 +552,9 @@ class NavigationRerouteTest {
             val nav = Navigator(NavRoute(pass))
             nav.update(Fix(at(0.0), 0, speedMps = 20.0, accuracyM = 5.0))
             nav.skipNextStop()
-            assertEquals(turns, !nav.update(Fix(at(100.0), 5_000, speedMps = 20.0, accuracyM = 5.0)).next!!.maneuver.isArrival, after)
+            val next = nav.update(Fix(at(100.0), 5_000, speedMps = 20.0, accuracyM = 5.0)).next!!.maneuver
+            assertEquals(turns, !next.isArrival, after)
+            assertTrue(next.sign != TurnSign.UTURN_LEFT)
         }
     }
 

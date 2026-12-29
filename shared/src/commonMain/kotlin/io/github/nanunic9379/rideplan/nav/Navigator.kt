@@ -318,11 +318,11 @@ class Navigator(
         val go = route.maneuvers.getOrNull(m.index + 1)?.maneuver?.takeIf { it.sign == TurnSign.DEPART }
         if (go == null || kotlin.math.abs(turn) <= TURN_DEG) return null
         // The corner next to the stop: the engine says that one itself. Turning back it says nowhere.
-        val type = Maneuver.turnType(turn)
-        val back = TurnSign.of(type).let { it == TurnSign.UTURN_LEFT || it == TurnSign.UTURN_RIGHT }
+        val back = ridesBack(m.along)
+        val type = Maneuver.turnType(if (back) 180.0 else turn.coerceIn(-SHARPEST_DEG, SHARPEST_DEG))
         // A hairpin of the same road is no turn; a road ridden back over itself is.
         val before = route.maneuvers.lastOrNull { it.index < m.index && !it.maneuver.isArrival }?.maneuver?.streets.orEmpty()
-        if (before.any(go.streets::contains) && !ridesBack(m.along)) return null
+        if (!back && (before.any(go.streets::contains) || (before.isEmpty() && go.streets.isEmpty()))) return null
         if (!back && route.maneuvers.any { it.index != m.index && !it.maneuver.isArrival && it.maneuver.sign != TurnSign.DEPART && kotlin.math.abs(it.along - m.along) <= TURN_LOOK_M }) return null
         val text = turnText(TurnSign.of(type), go.streets.firstOrNull())
         return m.copy(maneuver = if (text == null) go.copy(type = type) else go.copy(type = type, instruction = text, verbalAlert = text, verbalPre = text))
@@ -631,6 +631,8 @@ class Navigator(
         const val TURN_LOOK_M = 20.0
         /** Two points this close are on the same road: the sides of a hairpin are further apart. */
         const val SAME_ROAD_M = 8.0
+        /** More than this and the words would be to turn back. */
+        const val SHARPEST_DEG = 150.0
         const val TURN_DEG = 20.0
 
         /** Two places of the line this far apart along it are two passes, not one. */

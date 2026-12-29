@@ -786,7 +786,7 @@ class NavigationSession(
         val km = when {
             // Aboard with the GPS on: moving, but not on fuel.
             // Also where the ship sails beside its line on the map.
-            open == null -> if (before != null && route.ferryM(before.alongM, maxOf(now.alongM, before.alongM + 1)) > 0) 0.0 else counted
+            open == null -> if (before != null && route.ferryM(before.alongM, maxOf(now.alongM, before.alongM + 1)) > 0 && (now.onRoute || besideFerry(fix, before.alongM))) 0.0 else counted
             // Beside the road for a while: it goes on along another one, and the planned road says nothing.
             !good || (open.route === route && open.onRoad && !now.onRoute && open.km < BESIDE_KM) -> counted
             else -> closeGap(open, fix, now, counted).also { gap = null }
@@ -799,6 +799,10 @@ class NavigationSession(
         } else lastGood?.let { it.km += km }
         return km
     }
+
+    /** Off the line of the crossing from [alongM] on, but not on a road that leaves the port. */
+    private fun besideFerry(fix: Fix, alongM: Double): Boolean =
+        (navigator.route.line.snap(fix.point, alongM)?.offset ?: Double.MAX_VALUE) <= SHIP_M
 
     /** The km ridden since [open], less the ones counted; at least [counted], the ones of the last step. */
     private fun closeGap(open: Gap, fix: Fix, now: NavUpdate, counted: Double): Double {
@@ -1315,6 +1319,8 @@ class NavigationSession(
         const val MAX_STEP_KM = 1.0
         /** Ridden this far beside the road after a gap: it was left. */
         const val BESIDE_KM = 1.0
+        /** A ship sails at most this far from its line on the map. */
+        const val SHIP_M = 1_000.0
         /** A pass with hairpins is this many times the straight line at most; a road still longer was not ridden. */
         const val MAX_GAP_BEND = 3.0
         /** A coarse position, as from the phone network, does not end a gap: the next good one does. */
