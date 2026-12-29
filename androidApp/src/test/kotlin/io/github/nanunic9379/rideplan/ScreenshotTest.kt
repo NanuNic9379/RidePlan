@@ -618,6 +618,24 @@ abstract class ScreenshotCases {
     fun maintenanceDoneConfirm() = variants("maintenance-done-confirm") { MaintenanceListPreview(confirming = true) }
 
     @Test
+    fun maintenanceService() = variants("maintenance-service") { MaintenanceListPreview(service = true) }
+
+    @Test
+    fun maintenanceServiceConfirm() = variants("maintenance-service-confirm") { MaintenanceListPreview(service = true, confirming = true) }
+
+    @Test
+    fun maintenanceLimitSheet() = variants("maintenance-limit-sheet") { io.github.nanunic9379.rideplan.personal.LimitSheetPreview() }
+
+    @Test
+    fun servicePage() = variants("service-page") { io.github.nanunic9379.rideplan.personal.ServicePagePreview() }
+
+    @Test
+    fun bikePage() = variants("bike-page") { io.github.nanunic9379.rideplan.personal.BikePagePreview() }
+
+    @Test
+    fun bikePageData() = variants("bike-page-data") { io.github.nanunic9379.rideplan.personal.BikePagePreview(io.github.nanunic9379.rideplan.ride.BikeTopic.DATA) }
+
+    @Test
     fun maintenanceAdd() = variants("maintenance-add") { MaintenanceAddPreview() }
 
     @Test
