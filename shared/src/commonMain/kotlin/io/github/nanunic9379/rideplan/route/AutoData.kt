@@ -140,10 +140,10 @@ object AutoData {
 
     /**
      * The routes whose packs a ride with stops at [points] keeps (#1023): through all of them, and
-     * without the fuel stops at the positions [fuel], which is how its data was chosen.
+     * without the fuel stops along the road among the ones at [fuel], which is how its data was chosen.
      */
     fun corridors(points: List<LatLon>, fuel: Set<Int>): List<List<LatLon>> =
-        if (fuel.isEmpty()) listOf(points) else listOf(points, points.filterIndexed { i, _ -> i !in fuel })
+        if (fuel.isEmpty()) listOf(points) else listOf(points, DataPoints(points, fuel).road).distinct()
 
     /**
      * The installed packs that [routes] (the ride on screen) need, area by area: the same

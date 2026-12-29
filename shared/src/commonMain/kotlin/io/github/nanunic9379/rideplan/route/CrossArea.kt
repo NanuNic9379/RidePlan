@@ -99,7 +99,7 @@ object CrossArea {
      * [split] of a ride with fuel stops along its road, at the positions [fuel] (#1023): the ride is
      * split by its other stops, as before the fuel stops were added, and each of them joins the leg
      * it is on. So they change neither the areas nor the data. Where one is in both areas of a
-     * change, the ride changes area there: the hidden junction could be on the wrong side of it.
+     * change and close to the junction, the ride changes area there: the hidden junction could be on the wrong side of it.
      * As plain stops when one is in none of the areas the ride goes through.
      */
     fun split(areas: List<RoutingArea>, points: List<LatLon>, fuel: Set<Int>): List<AreaLeg>? {
@@ -109,6 +109,9 @@ object CrossArea {
         val base = split(areas, others.map(points::get)) ?: return split(areas, points)
         return withFuel(areas.associateBy { it.id }, base, points, others, along) ?: split(areas, points)
     }
+
+    /** This close to a hidden junction it is not clear on which side of it a fuel stop is: the ride changes area at the stop. */
+    const val CHANGE_KM = 40.0
 
     /** Puts the fuel stops [along] into the legs [base] of the ride without them; [others]: the position in [points] of each of its stops. */
     private fun withFuel(byId: Map<String, RoutingArea>, base: List<AreaLeg>, points: List<LatLon>, others: List<Int>, along: List<Int>): List<AreaLeg>? {
@@ -131,7 +134,7 @@ object CrossArea {
             val a = byId[base[k].area] ?: return null
             val b = byId[base[k + 1].area] ?: return null
             listOfNotNull(inLeg[k].lastOrNull(), inLeg[k + 1].firstOrNull())
-                .filter { it !in changeAt.values && depth(a, b, points[it]) >= MIN_DEPTH_KM }
+                .filter { distanceKm(points[it], junction) <= CHANGE_KM && it !in changeAt.values && depth(a, b, points[it]) >= MIN_DEPTH_KM }
                 .minByOrNull { distanceKm(points[it], junction) }
                 ?.let { changeAt[k] = it }
         }
@@ -776,13 +779,13 @@ object CrossArea {
      * met twice gets the packs of both legs). Null when the ride stays in one area, cannot be
      * split, or a leg leaves its area's published cells.
      */
-    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): AreasDownload? {
+    fun plan(published: List<PublishedArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): AreasDownload? {
         val legs = split(published.map { it.area }, points, fuel)?.takeIf { it.size > 1 } ?: return null
         val parts = LinkedHashMap<String, CellsDownload>()
         for (leg in legs) {
             val p = published.first { it.area.id == leg.area }
             val mine = local.firstOrNull { it.id == leg.area }
-            val d = CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), leg.dataPoints(points), deferDetails)
+            val d = CellsDownload.plan(p.cells, mine?.cells, mine?.installed.orEmpty(), leg.dataPoints(points), deferDetails, onRoad)
                 ?.copy(area = p.area.id, release = p.area.release) ?: return null
             parts[leg.area] = parts[leg.area]?.let { it.copy(packs = (it.packs + d.packs).distinctBy { pack -> pack.id }) } ?: d
         }
@@ -793,13 +796,13 @@ object CrossArea {
      * The data on the phone that routes a ride across areas with no download: each leg inside an
      * area whose cells are already there. Null if the ride stays in one area or a leg misses cells.
      */
-    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet()): RoutingData.Across? {
+    fun local(areas: List<RoutingArea>, local: List<LocalArea>, points: List<LatLon>, deferDetails: Boolean = false, fuel: Set<Int> = emptySet(), onRoad: Set<LatLon> = emptySet()): RoutingData.Across? {
         val withData = areas.filter { a -> local.any { it.id == a.id && it.cells != null } }
         val legs = split(withData, points, fuel)?.takeIf { it.size > 1 } ?: return null
         return RoutingData.Across(
             legs.map { leg ->
                 val mine = local.first { it.id == leg.area }
-                if (!CellsDownload.coveredLocally(mine.cells, mine.installed, leg.dataPoints(points), deferDetails)) return null
+                if (!CellsDownload.coveredLocally(mine.cells, mine.installed, leg.dataPoints(points), deferDetails, onRoad)) return null
                 RoutingData.Across.Part(RoutingData.Cells(mine.cells!!, leg.area), leg)
             },
         )

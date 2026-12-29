@@ -1767,7 +1767,7 @@ class MainActivity : ComponentActivity() {
      * right away, otherwise it offers to download the grid cells around the ride (#45). Whole
      * regions downloaded earlier still work; they are offered only while the cells are not published.
      */
-    private fun planRoute(ride: Ride) {
+    private fun planRoute(ride: Ride, before: List<LatLon> = emptyList()) {
         routeJob?.cancel()
         routeJob = session.viewModelScope.launch {
             rides.route = RouteState.Checking
@@ -1775,6 +1775,8 @@ class MainActivity : ComponentActivity() {
             routeStep(ride) {
                 val points = ride.stops.map { it.point }
                 val fuel = DataPoints.fuelIn(ride.stops)
+                // Fuel stops added next to the road calculated [before] need no other data (#1023).
+                if (before.isNotEmpty() && fuel.isNotEmpty()) withContext(Dispatchers.Default) { router.nextToRoad(fuel.map(points::get), before) }
                 val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points, deferDetails = store.data.settings.routeFirst, fuel = fuel) }
                 if (local != null) {
                     // Packs fetched by themselves for another ride stay while this one is open (#418).
@@ -1896,10 +1898,14 @@ class MainActivity : ComponentActivity() {
         applyRideSettings(rides.options, bikeId, makeDefault = false)
     }
 
+    /** The road of the ride on screen, when it is calculated: not the line of an imported track. */
+    private fun calculatedRoad(): List<LatLon> = rides.ride?.takeIf { it.route != null }?.track.orEmpty()
+
     /** Ride changed (preferences or stops): route it again, if possible already. */
     private fun reroute(fresh: Ride) {
+        val before = calculatedRoad()
         rides.ride = fresh
-        if (fresh.routable && rides.route !is RouteState.Downloading && rides.route !is RouteState.NeedsData) planRoute(fresh)
+        if (fresh.routable && rides.route !is RouteState.Downloading && rides.route !is RouteState.NeedsData) planRoute(fresh, before)
     }
 
     /**
@@ -1907,9 +1913,10 @@ class MainActivity : ComponentActivity() {
      * planned again, since the new stops may need other cells.
      */
     private fun editStops(fresh: Ride) {
+        val before = calculatedRoad()
         rides.ride = fresh
         when {
-            fresh.routable -> if (rides.route !is RouteState.Downloading) planRoute(fresh)
+            fresh.routable -> if (rides.route !is RouteState.Downloading) planRoute(fresh, before)
             // A ride being planned with less than two points (#33): nothing to route yet.
             rides.route !is RouteState.Downloading -> { routeJob?.cancel(); rides.route = RouteState.Idle }
         }

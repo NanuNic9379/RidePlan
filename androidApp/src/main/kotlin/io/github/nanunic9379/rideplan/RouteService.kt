@@ -13,6 +13,7 @@ import io.github.nanunic9379.rideplan.ride.DayTowns
 import io.github.nanunic9379.rideplan.ride.Town
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.DataPoints
 import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.route.PackProgress
 import io.github.nanunic9379.rideplan.route.ParallelRun
@@ -287,6 +288,15 @@ class RouteService(context: Context) {
 
     private fun readIndex(url: String): String = get(url).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()
 
+    /** Fuel stops next to a road calculated since the app started (#1023): it reaches them without the local roads around. */
+    @Volatile private var onRoad: Set<LatLon> = emptySet()
+
+    /** The ride has the calculated [road]: the ones of [stations] next to it are not a reason to fetch more data. */
+    fun nextToRoad(stations: List<LatLon>, road: List<LatLon>) {
+        val new = stations.filter { p -> p !in onRoad && DataPoints.nextTo(p, road) }
+        if (new.isNotEmpty()) onRoad = (onRoad.toList() + new).takeLast(MAX_ON_ROAD).toSet()
+    }
+
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
      * area whose outline holds every stop (see [RoutingAreas.local]); otherwise any area whose
@@ -298,10 +308,13 @@ class RouteService(context: Context) {
         val areas = areas()
         val local = localAreas(compatibleOnly = true)
         // Without counting the fuel stops along the road first (#1023), then as plain stops: data fetched for them before is good too.
-        for (along in listOf(fuel, emptySet()).distinct()) {
-            RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
-            CrossArea.local(areas, local, points, deferDetails, along)?.let { return it }
-            if (!strict) RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+        val ways = listOf(fuel, emptySet()).distinct()
+        for (along in ways) {
+            RoutingAreas.local(areas, local, points, strict = true, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
+            CrossArea.local(areas, local, points, deferDetails, along, onRoad)?.let { return it }
+        }
+        if (!strict) for (along in ways) {
+            RoutingAreas.local(areas, local, points, strict = false, deferDetails = deferDetails, fuel = along, onRoad = onRoad)?.let { a -> a.cells?.let { return RoutingData.Cells(it, a.id) } }
         }
         return RoutingRegion.bestFor(installed().filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }, points)
             ?.let { RoutingData.Region(it) }
@@ -399,7 +412,7 @@ class RouteService(context: Context) {
                 area.copy(cells = cells.copy(build = "incompatible-${cells.build}"))
             } else area
         }
-        return RoutingAreas.download(published, local, points, deferDetails, fuel)
+        return RoutingAreas.download(published, local, points, deferDetails, fuel, onRoad)
     }
 
     /** Throws NO_SPACE, with the bytes needed and free, when [needed] does not fit (#951). */
@@ -1744,6 +1757,7 @@ class RouteService(context: Context) {
         const val CELLS_PREFIX = "cells-"
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
+        const val MAX_ON_ROAD = 200
         /** Areas routed at the same time (#989): more would only wait for the processor. */
         private const val MAX_TOGETHER = 4
         private const val WORLD_RETRY_MS = 600_000L

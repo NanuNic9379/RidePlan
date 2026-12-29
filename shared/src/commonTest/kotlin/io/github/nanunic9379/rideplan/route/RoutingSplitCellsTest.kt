@@ -208,8 +208,10 @@ class RoutingSplitCellsTest {
         val ride = DataPoints(listOf(milano, piacenza, bologna), setOf(1))
         val more = split().needed(ride, deferDetails = true)!!.map { it.id }.toSet() - alone
         assertTrue(more.all { it.startsWith("l2-") }, "$more")
-        // Already calculated: it goes on with the data on the phone.
-        assertTrue(CellsDownload.coveredLocally(split(), alone, ride, deferDetails = true))
+        // Next to the road already calculated: it goes on with the data on the phone.
+        assertTrue(CellsDownload.coveredLocally(split(), alone, ride, deferDetails = true, onRoad = setOf(piacenza)))
+        // Anywhere else the local roads that lead to it are needed.
+        assertFalse(CellsDownload.coveredLocally(split(), alone, ride, deferDetails = true))
     }
 
     @Test
@@ -219,6 +221,35 @@ class RoutingSplitCellsTest {
         val ride = DataPoints(listOf(near[0], stelvio, near[1]), setOf(1))
         assertEquals(split().needed(ride.points)!!.map { it.id }.toSet(), split().needed(ride)!!.map { it.id }.toSet())
         assertFalse(CellsDownload.coveredLocally(split(), alone, ride))
+    }
+
+    @Test
+    fun aFuelStopThatMovesTheRoadIsNotLostByTheOthers() {
+        // The second one is far to the north: the way through it no longer passes by the first.
+        val onLine = LatLon(43.5, 10.5)
+        val north = LatLon(47.5, 10.5)
+        val ride = DataPoints(listOf(LatLon(43.5, 8.2), onLine, north, LatLon(43.5, 12.8)), setOf(1, 2))
+        val ids = split().needed(ride)!!.map { it.id }
+        assertTrue(cellOf(onLine, 1) in ids && cellOf(north, 1) in ids)
+        // The cleanup keeps what was chosen.
+        val all = split()
+        val kept = AutoData.keep(listOf(LocalArea("it", all, all.packs.map { it.id }.toSet())), AutoData.corridors(ride.points, ride.fuel)).map { it.pack }
+        assertTrue(kept.containsAll(all.needed(ride)!!.filter { it.level == 1 }.map { it.id }))
+    }
+
+    @Test
+    fun aFuelStopAtTheFarEdgeOfACellIsNotAlongTheRoad() {
+        // 60 km from a 100 km leg, whose corridor is 50 km wide and touches the cell.
+        val ride = DataPoints(listOf(LatLon(44.95, 9.0), LatLon(45.55, 9.6), LatLon(44.95, 10.2)), setOf(1))
+        assertEquals(ride.points, ride.road)
+    }
+
+    @Test
+    fun aFuelStopIsNextToTheRoadWithinAKilometre() {
+        val road = listOf(LatLon(45.0, 9.0), LatLon(45.0, 9.5), LatLon(45.0, 10.0))
+        assertTrue(DataPoints.nextTo(LatLon(45.005, 9.7), road))
+        assertFalse(DataPoints.nextTo(LatLon(45.05, 9.7), road))
+        assertFalse(DataPoints.nextTo(LatLon(45.0, 9.7), emptyList()))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -67,6 +68,20 @@ class FuelAlongAreasTest {
         assertEquals(near, all[legs[change].last])
         assertEquals(near, all[legs[change + 1].first])
         assertEquals(near to junction, legs[change].dataPoints(all).links.single())
+    }
+
+    @Test
+    fun aFuelStopFarFromTheChangeLeavesTheJunction() {
+        val change = base.indexOfFirst { it.after != null }
+        val junction = base[change].after!!
+        val a = byId.getValue(base[change].area)
+        val b = byId.getValue(base[change + 1].area)
+        // In both areas, but far enough from the junction to know its side.
+        val far = (-30..30).flatMap { y -> (-30..30).map { x -> LatLon(junction.lat + y * 0.1, junction.lon + x * 0.1) } }
+            .firstOrNull { distanceKm(it, junction) > CrossArea.CHANGE_KM + 5 && CrossArea.depth(a, b, it) > CrossArea.MIN_DEPTH_KM }
+        val (all, legs) = with(mapOf(0 to listOf(assertNotNull(far))))
+        check(all, legs)
+        assertEquals(junction, legs[change].after)
     }
 
     @Test
