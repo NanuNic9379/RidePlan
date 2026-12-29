@@ -2054,10 +2054,10 @@ class MainActivity : ComponentActivity() {
         } catch (e: RouteException) {
             // The engine's raw text stays in the log: the card shows a plain sentence (#843).
             android.util.Log.w("RouteFailed", "${e.error}: ${e.detail}")
-            if (rides.ride === ride) rides.route = RouteState.Failed(e.error, e.detail)
+            if (RouteState.isAbout(rides.ride, ride, rides.route)) rides.route = RouteState.Failed(e.error, e.detail)
         } catch (e: Exception) {
             android.util.Log.w("RouteFailed", "unexpected", e)
-            if (rides.ride === ride) rides.route = RouteState.Failed(RouteError.ENGINE, e.javaClass.simpleName)
+            if (RouteState.isAbout(rides.ride, ride, rides.route)) rides.route = RouteState.Failed(RouteError.ENGINE, e.javaClass.simpleName)
         }
     }
 

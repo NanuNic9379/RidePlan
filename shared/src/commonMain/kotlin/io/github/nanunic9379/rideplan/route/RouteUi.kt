@@ -131,6 +131,16 @@ sealed interface RouteState {
      */
     data class NotCovered(val outside: List<OutsideStop> = emptyList(), val missing: MissingCoverage? = null) : RouteState
     data class Failed(val error: RouteError, val detail: String? = null) : RouteState
+
+    companion object {
+        /**
+         * Whether the end of the calculation of [asked] belongs to the ride [shown] now. The ride on screen may be a
+         * copy by then (a name, a day): the same stops are enough, or it would wait for ever (#1030). During a download
+         * the stops can change with no new calculation, so its end always counts.
+         */
+        fun isAbout(shown: Ride?, asked: Ride, state: RouteState): Boolean =
+            shown != null && (shown.stops == asked.stops || state is Downloading)
+    }
 }
 
 enum class RouteError { NETWORK, CHECKSUM, NO_SPACE, NO_ROUTE, ENGINE, WIFI_ONLY }
