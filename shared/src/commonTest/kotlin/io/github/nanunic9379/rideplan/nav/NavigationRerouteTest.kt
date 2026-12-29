@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -267,6 +268,67 @@ class NavigationRerouteTest {
         stay(p, onRoad, 30)
         assertEquals(0, p.calls.size)
     }
+
+    // --- a skipped stop ---
+
+    /** 6 km north with a stop at 4 km. */
+    private val withStop = Ride("road", emptyList(), listOf(Stop("Home", shape.first()), Stop("Coffee", at(4000.0)), Stop("Bar", shape.last())), Ride.Source.GOOGLE_LINK).routed(
+        ValhallaRoute.Result(
+            shape, 6.0, 360.0,
+            listOf(
+                Maneuver(1, "Go.", 0, 40, km = 4.0, seconds = 240.0), Maneuver(4, "You have arrived.", 40, 40),
+                Maneuver(1, "Go.", 40, 60, km = 2.0, seconds = 120.0), Maneuver(4, "You have arrived.", 60, 60),
+            ),
+        ),
+        region, RouteOptions(),
+    )
+
+    @Test
+    fun aSkippedStopStaysSkippedWithoutANewRoad() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(withStop, p, scope, say = { null }, clock = { now }).also { it.start() }
+        ridingToTheMiddle(p)
+        assertEquals("Coffee", s.navigator.nextStop?.stop?.name)
+        s.skipNextStop()
+        assertTrue(s.rerouteFailed)
+        assertEquals(null, s.navigator.nextStop)
+        assertEquals(listOf("Bar"), s.navigator.remainingStops().map { it.name })
+    }
+
+    @Test
+    fun aSkippedStopDoesNotComeBackWithARoadStillBeingComputed() {
+        val old = CompletableDeferred<Unit>()
+        val p = FakePlatform().also { it.gate = old }
+        val s = NavigationSession(withStop, p, scope, say = { null }, clock = { now }).also { it.start() }
+        ridingToTheMiddle(p)
+        stay(p, away, 6)
+        assertTrue(s.rerouting)
+        p.gate = null
+        s.skipNextStop()
+        assertFalse(s.rerouting)
+        old.complete(Unit)
+        assertEquals(listOf(null, "Bar"), s.ride.stops.map { it.name })
+    }
+
+    // --- the fuel range across a gap ---
+
+    private fun leftAfter(gap: (FakePlatform) -> Unit): Double {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        val full = s.rangeLeftKm!!
+        gap(p)
+        return full - s.rangeLeftKm!!
+    }
+
+    @Test
+    fun theKmOfATunnelBurnFuel() = assertEquals(4.0, leftAfter { fix(it, at(4000.0), advanceMs = 180_000) }, 0.05)
+
+    @Test
+    fun aJumpThatNobodyCanRideBurnsNoFuel() = assertEquals(0.0, leftAfter { fix(it, at(4000.0)) }, 0.05)
+
+    @Test
+    fun aLongJumpBesideTheRoadBurnsNoFuel() = assertEquals(0.0, leftAfter { fix(it, at(4000.0, 900.0), advanceMs = 180_000) }, 0.05)
 
     // --- the navigator alone: the interval to the millisecond ---
 

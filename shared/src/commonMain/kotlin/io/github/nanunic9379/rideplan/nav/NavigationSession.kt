@@ -607,7 +607,10 @@ class NavigationSession(
         val fix = lastFix ?: return
         val current = update ?: return
         if (navigator.route.canReroute) {
-            reroute(fix, current, navigator.remainingStops(excludingStopIndex = mark.index))
+            val stops = navigator.remainingStops(excludingStopIndex = mark.index)
+            // Passed at once: without a new road guidance goes on along this one, and must not lead back to it.
+            navigator.skipNextStop()
+            reroute(fix, current, stops)
         } else {
             navigator.skipNextStop()
         }
@@ -689,17 +692,16 @@ class NavigationSession(
         val previousFix = lastFix
         lastFix = fix
         lastFixAtMs = clock()
-        if (range != null && previousFix != null) {
-            // A jump (a GPS gap) is not ridden road: skip it rather than burn the tank.
-            val step = distanceKm(previousFix.point, fix.point)
-            if (step < MAX_STEP_KM) range.add(step)
-            rangeLeftKm = range.leftKm
-        }
         rideMotion = motionTracker.update(clock(), GroundSpeed.of(fix, previousFix))
         breakReminderDue = breakReminder.update(clock(), rideMotion != RideMotion.STOPPED)
         idle.onFix(fix, clock())
+        val before = update
         val u = navigator.update(fix)
         update = u
+        if (range != null && previousFix != null) {
+            range.add(riddenKm(previousFix, fix, before, u))
+            rangeLeftKm = range.leftKm
+        }
         if (limitsRidden.lastOrNull()?.kmh != u.speedLimitKmh || limitsRidden.isEmpty()) {
             limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
         }
@@ -733,6 +735,20 @@ class NavigationSession(
         if (finished) sharing?.arrived() else sharing?.onFix(fix, rideMotion, ridingToMember(u))
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
+    }
+
+    /**
+     * Km burned between two fixes. A long jump is a glitch, unless both ends are on the road and the road between them
+     * can be ridden in that time: a tunnel, whose km count as any other. [before] and [now] can be on two roads
+     * (a route computed again in between): then what they say does not match the jump, and it is skipped.
+     */
+    private fun riddenKm(previous: Fix, fix: Fix, before: NavUpdate?, now: NavUpdate): Double {
+        val step = distanceKm(previous.point, fix.point)
+        if (step < MAX_STEP_KM) return step
+        if (before?.onRoute != true || !now.onRoute) return 0.0
+        val road = (now.alongM - before.alongM) / 1000
+        val seconds = (fix.timeMs - previous.timeMs) / 1000.0
+        return if (road >= step - ROAD_SLACK_KM && road * 1000 <= seconds * MAX_GAP_MPS) road else 0.0
     }
 
     /**
@@ -1199,6 +1215,8 @@ class NavigationSession(
         // Off the road of a detour: a new one to the same place, with the detour's options.
         val to = stops ?: d?.let { GroupDetour.stops(it, held?.route?.ride?.stops ?: original.stops) } ?: navigator.remainingStops()
         val options = (original.route?.options ?: RouteOptions()).let { if (d != null) GroupDetour.options(it) else it }
+        // One at a time: a road still being computed is to the old stops.
+        rerouteJob?.cancel()
         rerouting = true
         publishNotice()
         rerouteJob = scope.launch {
@@ -1226,6 +1244,10 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
+        /** The road between two fixes is never shorter than the straight line, but for the error of the two positions. */
+        const val ROAD_SLACK_KM = 0.2
+        /** About 180 km/h: a gap crossed faster than this was not ridden. */
+        const val MAX_GAP_MPS = 50.0
         const val OFF_ROAD_STEP_M = 15.0
         /** Moving without a position for longer (a tunnel): the countdown by a stop waits. */
         const val NEAR_STOP_FIX_MS = 10_000L
