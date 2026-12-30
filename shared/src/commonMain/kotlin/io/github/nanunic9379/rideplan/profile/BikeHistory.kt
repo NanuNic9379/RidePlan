@@ -43,6 +43,16 @@ val Bike.history: List<HistoryEntry>
     get() = (maintenanceLog.map { HistoryEntry.Service(it) } + officialChecks.map { HistoryEntry.Official(it) })
         .sortedByDescending { it.at }
 
+/** What the row of a picked bike counts: its logbook jobs, or with none of them its official checks. */
+enum class PickRecord { JOBS, CHECKS, NONE }
+
+val Bike.pickRecord: PickRecord
+    get() = when {
+        maintenanceLog.isNotEmpty() -> PickRecord.JOBS
+        officialChecks.isNotEmpty() -> PickRecord.CHECKS
+        else -> PickRecord.NONE
+    }
+
 /** A plain fact shown under "Worth a look". */
 sealed interface HistoryFact {
     /** [km] at [at] is lower than [earlierKm] written at [earlierAt]; [official] when [earlierKm] is an official reading. */

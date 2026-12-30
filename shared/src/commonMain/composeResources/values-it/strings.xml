@@ -428,7 +428,36 @@
     <string name="bike_default_tag">Predefinita</string>
     <string name="bike_delete">Elimina questa moto</string>
     <string name="bike_delete_title">Eliminare %1$s?</string>
-    <string name="bike_delete_text">I giri e il diario restano come sono.</string>
+    <string name="bike_delete_text">i giri e il diario delle uscite.</string>
+    <string name="garage_select_tip">Tieni premuta una moto per selezionarne una o più.</string>
+    <string name="bike_select_row">Seleziona moto</string>
+    <string name="bike_select_hint">Tocca per aggiungere o togliere moto.</string>
+    <string name="bike_no_jobs">libretto vuoto</string>
+    <string name="bike_names_and">%1$s e %2$s.</string>
+    <string name="bike_delete_goes_lead">Si cancellano anche</string>
+    <string name="bike_delete_kept_lead">Restano</string>
+    <string name="bike_delete_goes_empty">le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</string>
+    <string name="bike_delete_default">La predefinita diventa %1$s.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d selezionata</item>
+        <item quantity="other">%1$d selezionate</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">Eliminare %1$d moto?</item>
+        <item quantity="other">Eliminare %1$d moto?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d lavoro nel libretto</item>
+        <item quantity="other">%1$d lavori nel libretto</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d controllo ufficiale</item>
+        <item quantity="other">%1$d controlli ufficiali</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d lavoro del libretto, le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</item>
+        <item quantity="other">%1$d lavori del libretto, le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</item>
+    </plurals>
     <string name="maintenance_title">Manutenzione</string>
     <string name="maintenance_hint">I promemoria seguono la trasmissione finale e il raffreddamento di questa moto.</string>
     <string name="maintenance_chain">Catena</string>

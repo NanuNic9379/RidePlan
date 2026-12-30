@@ -428,7 +428,36 @@
     <string name="bike_default_tag">Standard</string>
     <string name="bike_delete">Dieses Motorrad löschen</string>
     <string name="bike_delete_title">%1$s löschen?</string>
-    <string name="bike_delete_text">Deine Touren und das Fahrtenbuch bleiben, wie sie sind.</string>
+    <string name="bike_delete_text">deine Touren und das Fahrtenbuch.</string>
+    <string name="garage_select_tip">Halte ein Motorrad gedrückt, um eines oder mehrere auszuwählen.</string>
+    <string name="bike_select_row">Motorrad auswählen</string>
+    <string name="bike_select_hint">Tippe, um Motorräder hinzuzufügen oder zu entfernen.</string>
+    <string name="bike_no_jobs">leeres Wartungsheft</string>
+    <string name="bike_names_and">%1$s und %2$s.</string>
+    <string name="bike_delete_goes_lead">Ebenfalls gelöscht:</string>
+    <string name="bike_delete_kept_lead">Es bleiben</string>
+    <string name="bike_delete_goes_empty">die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</string>
+    <string name="bike_delete_default">%1$s wird das Standard-Motorrad.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">%1$d Motorrad löschen?</item>
+        <item quantity="other">%1$d Motorräder löschen?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d Arbeit im Wartungsheft</item>
+        <item quantity="other">%1$d Arbeiten im Wartungsheft</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d offizielle Prüfung</item>
+        <item quantity="other">%1$d offizielle Prüfungen</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d Arbeit im Wartungsheft, die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">%1$d Arbeiten im Wartungsheft, die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
     <string name="maintenance_title">Wartung</string>
     <string name="maintenance_hint">Die Erinnerungen richten sich nach Endantrieb und Kühlung dieses Motorrads.</string>
     <string name="maintenance_chain">Kette</string>

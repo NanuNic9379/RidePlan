@@ -1,5 +1,21 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import io.github.nanunic9379.rideplan.profile.RideSelection
 import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
@@ -66,6 +81,8 @@ import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.profile.undoRefuel
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
+import io.github.nanunic9379.rideplan.profile.pickRecord
+import io.github.nanunic9379.rideplan.profile.PickRecord
 import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.CylinderChoices
 import io.github.nanunic9379.rideplan.profile.Engine
@@ -112,6 +129,21 @@ import io.github.nanunic9379.rideplan.resources.bike_default_text
 import io.github.nanunic9379.rideplan.resources.bike_delete
 import io.github.nanunic9379.rideplan.resources.bike_delete_text
 import io.github.nanunic9379.rideplan.resources.bike_delete_title
+import io.github.nanunic9379.rideplan.resources.bike_delete_default
+import io.github.nanunic9379.rideplan.resources.bike_delete_goes
+import io.github.nanunic9379.rideplan.resources.bike_delete_goes_empty
+import io.github.nanunic9379.rideplan.resources.bike_names_and
+import io.github.nanunic9379.rideplan.resources.bike_delete_kept_lead
+import io.github.nanunic9379.rideplan.resources.bike_official_checks
+import io.github.nanunic9379.rideplan.resources.bike_delete_goes_lead
+import io.github.nanunic9379.rideplan.resources.bike_jobs
+import io.github.nanunic9379.rideplan.resources.bike_no_jobs
+import io.github.nanunic9379.rideplan.resources.bike_select_hint
+import io.github.nanunic9379.rideplan.resources.bike_select_row
+import io.github.nanunic9379.rideplan.resources.bikes_delete_title
+import io.github.nanunic9379.rideplan.resources.bikes_selected
+import io.github.nanunic9379.rideplan.resources.garage_select_tip
+import io.github.nanunic9379.rideplan.resources.rides_select_exit
 import io.github.nanunic9379.rideplan.resources.bike_electric_range
 import io.github.nanunic9379.rideplan.resources.bike_engine
 import io.github.nanunic9379.rideplan.resources.bike_moped
@@ -358,11 +390,29 @@ internal fun cylindersText(bike: Bike): String? {
     )
 }
 
-/** The garage (#21): the bikes as one group of rows, each with its type or what is due; the details are on its page. */
+/** The garage (#21): one card per bike, with its type and what is due. A long press picks bikes to delete together (#614 style selection). */
 @Composable
 fun GaragePage(store: ProfileStore, rides: RideScreenState) {
     val data = store.data
-    SubPage(stringResource(Res.string.garage_title), onBack = { rides.back() }) {
+    val selection = rides.bikeSelection
+    // A bike that went away meanwhile (a restore, a wipe) cannot stay picked.
+    LaunchedEffect(data.bikes.map { it.id }) { rides.bikeSelection = rides.bikeSelection.keepOnly(data.bikes.mapTo(HashSet()) { it.id }) }
+    DisposableEffect(Unit) { onDispose { rides.bikeSelection = RideSelection() } }
+    val picking = selection.active
+    // Picking can end without the dialog (a widget tap, a bike that goes): the question goes with it.
+    var confirmDelete by remember(picking) { mutableStateOf(false) }
+    val pick: (String) -> Unit = { rides.bikeSelection = rides.bikeSelection.toggle(it) }
+    SubPage(
+        if (picking) pluralStringResource(Res.plurals.bikes_selected, selection.count, selection.count) else stringResource(Res.string.garage_title),
+        onBack = { if (picking) rides.bikeSelection = RideSelection() else rides.back() },
+        backIcon = if (picking) AppIcons.Close else AppIcons.Back,
+        backLabel = if (picking) stringResource(Res.string.rides_select_exit) else null,
+        actions = { if (picking) DeleteBikesAction(onClick = { confirmDelete = true }) },
+    ) {
+        if (picking) {
+            BikePickList(data.bikes, data.defaultBike?.id, selection, onSelect = pick)
+            return@SubPage
+        }
         if (data.bikes.isEmpty()) EmptyState(stringResource(Res.string.garage_empty_title), stringResource(Res.string.garage_empty))
         else data.bikes.forEach { b ->
             BikeCard(
@@ -371,29 +421,152 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
                 now = store.time(),
                 onOpenBike = { rides.open(Dest.BikePage(b.id)) },
                 onOpenMaintenance = { rides.open(Dest.MaintenanceList(b.id)) },
+                onSelect = { pick(b.id) },
             )
         }
         RowGroup {
             SettingRow(stringResource(Res.string.garage_add), icon = AppIcons.Add, onClick = { rides.newBike = NewBike(); rides.open(Dest.AddBike()) })
         }
-        Text(stringResource(Res.string.garage_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            if (data.bikes.isEmpty()) stringResource(Res.string.garage_note)
+            else stringResource(Res.string.garage_note) + " " + stringResource(Res.string.garage_select_tip),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+    if (confirmDelete && picking) DeleteBikesDialog(
+        data,
+        selection.ids,
+        onConfirm = {
+            confirmDelete = false
+            rides.bikeSelection = RideSelection()
+            store.update { it.deleteBikes(selection.ids) }
+        },
+        onDismiss = { confirmDelete = false },
+    )
+}
+
+/** The bikes while some are picked: one short row each, with what would go with it. */
+@Composable
+private fun BikePickList(bikes: List<Bike>, defaultId: String?, selection: RideSelection, onSelect: (String) -> Unit) {
+    val pickLabel = stringResource(Res.string.bike_select_row)
+    RowGroup {
+        bikes.forEachIndexed { i, b ->
+            if (i > 0) GroupDivider()
+            val kind = if (b.id == defaultId) stringResource(Res.string.bike_default_tag) else bikeTypeText(b.type)
+            val record = when (b.pickRecord) {
+                PickRecord.JOBS -> pluralStringResource(Res.plurals.bike_jobs, b.maintenanceLog.size, b.maintenanceLog.size)
+                PickRecord.CHECKS -> pluralStringResource(Res.plurals.bike_official_checks, b.officialChecks.size, b.officialChecks.size)
+                PickRecord.NONE -> stringResource(Res.string.bike_no_jobs)
+            }
+            NavRow(
+                null, b.name,
+                "$kind · $record",
+                onClick = { onSelect(b.id) },
+                onLongClick = { onSelect(b.id) },
+                onLongClickLabel = pickLabel,
+                selected = b.id in selection,
+                end = {},
+                start = {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Checkbox(checked = b.id in selection, onCheckedChange = null) }
+                },
+            )
+        }
+    }
+    Text(stringResource(Res.string.bike_select_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Delete, in the top bar while bikes are picked; only the icon at large font, so the title is not cut. */
+@Composable
+private fun DeleteBikesAction(onClick: () -> Unit) {
+    val label = stringResource(Res.string.zones_delete)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        IconButton(onClick = onClick, modifier = Modifier.size(Touch.Glove)) {
+            Icon(AppIcons.Delete, contentDescription = label, tint = MaterialTheme.colorScheme.error)
+        }
+    } else {
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.heightIn(min = Touch.Min),
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        ) {
+            Icon(AppIcons.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(label, Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+/** The question before deleting the bikes [ids]: what goes with them, what stays, and which bike becomes the default one. */
+@Composable
+internal fun DeleteBikesDialog(data: ProfileData, ids: Set<String>, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val gone = data.bikes.filter { it.id in ids }
+    val jobs = gone.sumOf { it.maintenanceLog.size }
+    val next = data.deleteBikes(ids).defaultBike?.takeIf { it.id != data.defaultBike?.id }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                gone.singleOrNull()?.let { stringResource(Res.string.bike_delete_title, it.name) }
+                    ?: pluralStringResource(Res.plurals.bikes_delete_title, gone.size, gone.size),
+            )
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (gone.size > 1) Text(stringResource(Res.string.bike_names_and, gone.dropLast(1).joinToString(", ") { it.name }, gone.last().name))
+                LeadText(
+                    stringResource(Res.string.bike_delete_goes_lead),
+                    if (jobs == 0) stringResource(Res.string.bike_delete_goes_empty)
+                    else pluralStringResource(Res.plurals.bike_delete_goes, jobs, jobs),
+                )
+                LeadText(stringResource(Res.string.bike_delete_kept_lead), stringResource(Res.string.bike_delete_text))
+                next?.let { Text(stringResource(Res.string.bike_delete_default, it.name)) }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                modifier = Modifier.heightIn(min = Touch.Min),
+                shape = Radius.Control,
+            ) { Text(stringResource(Res.string.zones_delete)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
+        },
+    )
+}
+
+/** A sentence whose first words stand out: what goes, what stays. */
+@Composable
+private fun LeadText(lead: String, rest: String) {
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) { append(lead) }
+            append(" ")
+            append(rest)
+        },
+    )
 }
 
 /**
  * One bike of the garage (#499, #611): its name, at the end "Default" or its type, then what is
  * overdue or coming up in words, and the next services with how far each one is. Reminders off,
- * or nothing to follow: only the header. The header opens the bike, the button its maintenance.
+ * or nothing to follow: only the header. The header opens the bike, the button its maintenance; a long
+ * press anywhere on the card picks it.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -> Unit, onOpenMaintenance: () -> Unit) {
+private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -> Unit, onOpenMaintenance: () -> Unit, onSelect: () -> Unit) {
     val counts = bike.reminderCounts(now)
     val next = bike.nextServices(now)
     val units = LocalUnits.current
     val colors = MaterialTheme.colorScheme
+    val pickLabel = stringResource(Res.string.bike_select_row)
+    val latestSelect by rememberUpdatedState(onSelect)
     Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable(role = Role.Button, onClick = onOpenBike).padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+                .combinedClickable(role = Role.Button, onLongClickLabel = pickLabel, onLongClick = onSelect, onClick = onOpenBike).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -404,7 +577,10 @@ private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -
             Icon(AppIcons.Chevron, contentDescription = null, tint = colors.onSurfaceVariant)
         }
         if (next.isNotEmpty()) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { latestSelect() }) }.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 // Words, not only colour: what is overdue and what is coming up.
                 reminderCountsText(counts)?.let {
                     Text(it, style = MaterialTheme.typography.labelLarge, color = if (counts.due > 0) colors.error else colors.onSurfaceVariant)
@@ -467,6 +643,7 @@ private fun BikeHub(store: ProfileStore, rides: RideScreenState, bike: Bike) {
     val units = LocalUnits.current
     val colors = MaterialTheme.colorScheme
     var askKm by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     SubPage(bike.name, onBack = { rides.back() }) {
         RowGroup {
             val reading: @Composable (Modifier) -> Unit = { modifier ->
@@ -528,7 +705,28 @@ private fun BikeHub(store: ProfileStore, rides: RideScreenState, bike: Bike) {
                 SettingRow(stringResource(Res.string.bh_title), onClick = { rides.open(Dest.BikeHistory(bike.id)) })
             }
         }
+        OutlinedButton(
+            onClick = { confirmDelete = true },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.error),
+            border = BorderStroke(1.dp, colors.error),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = Touch.Glove),
+            shape = Radius.Control,
+        ) {
+            Icon(AppIcons.Delete, contentDescription = null)
+            Text(stringResource(Res.string.bike_delete), Modifier.padding(start = 8.dp))
+        }
     }
+    if (confirmDelete) DeleteBikesDialog(
+        store.data,
+        setOf(bike.id),
+        onConfirm = {
+            confirmDelete = false
+            // Its own pages go with it: the rider lands where they came from.
+            rides.stack = rides.stack.filterNot { it is Dest.BikePage && it.id == bike.id }
+            store.update { it.deleteBikes(setOf(bike.id)) }
+        },
+        onDismiss = { confirmDelete = false },
+    )
     if (askKm) OdometerDialog(bike, units, onDismiss = { askKm = false }) { km ->
         askKm = false
         store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bike.id) it.copy(odometerKm = km) else it }) }
@@ -616,7 +814,6 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String, detection:
     val reserve0 = remember(id) { old.reserveLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
     var reserveText by remember(id) { mutableStateOf(reserve0) }
     var isDefault by remember(id) { mutableStateOf(data.defaultBike?.id == old.id) }
-    var confirmDelete by remember { mutableStateOf(false) }
     val draft = BikeForm(
         name = name,
         type = type,
@@ -846,17 +1043,6 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String, detection:
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             shape = Radius.Control,
         ) { Text(stringResource(Res.string.save)) }
-        if (topic == BikeTopic.DATA) {
-            OutlinedButton(
-                onClick = { confirmDelete = true },
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().padding(top = 24.dp).heightIn(min = Touch.Glove),
-                shape = Radius.Control,
-            ) {
-                Icon(AppIcons.Delete, contentDescription = null)
-                Text(stringResource(Res.string.bike_delete), Modifier.padding(start = 8.dp))
-            }
-        }
     }
     if (askConsent) {
         OdometerConsentDialog(
@@ -866,30 +1052,6 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String, detection:
                 countRides = true
             },
             onDismiss = { askConsent = false },
-        )
-    }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            icon = { Icon(AppIcons.Delete, contentDescription = null) },
-            title = { Text(stringResource(Res.string.bike_delete_title, old.name)) },
-            text = { Text(stringResource(Res.string.bike_delete_text), textAlign = TextAlign.Start) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        confirmDelete = false
-                        // Its own pages go with it: the rider lands where they came from.
-                        rides.stack = rides.stack.filterNot { it is Dest.BikePage && it.id == old.id }
-                        store.update { it.deleteBike(old.id) }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
-                    modifier = Modifier.heightIn(min = Touch.Min),
-                    shape = Radius.Control,
-                ) { Text(stringResource(Res.string.zones_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
-            },
         )
     }
 }
