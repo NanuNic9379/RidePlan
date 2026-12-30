@@ -77,6 +77,41 @@ class VoiceCommandsTest {
         assertEquals(VoiceCommand.END_NAVIGATION, parse("arrête la navigation", "fr"))
     }
 
+    @Test fun aSentenceThatSaysNotToShareNeverStartsSharing() {
+        val cases = mapOf(
+            "en" to listOf(
+                "don't share my location", "do not share my position", "never share my location", "please don’t share location",
+                "I can't share my position", "no share position", "stop share my position", "turn off share location",
+            ),
+            "it" to listOf(
+                "non condividere la mia posizione", "non condividi la posizione", "non avviare condivisione, non avvia la condivisione",
+                "no, condividi la posizione no", "non attiva la condivisione", "don't share my location",
+            ),
+            "de" to listOf(
+                "teile meine position nicht", "teile nicht meinen standort", "meine position nicht teilen", "nie meinen standort teilen",
+                "don't share my location",
+            ),
+            "fr" to listOf("ne partage pas ma position", "partage pas ma position", "ne partage jamais la position", "n'active pas le partage"),
+            "es" to listOf("no compartir mi posición", "no comparte mi ubicación", "nunca compartir ubicación", "no activa compartir"),
+        )
+        for ((lang, phrases) in cases) {
+            for (phrase in phrases) assertEquals(VoiceCommand.SHARE_STOP, parse(phrase, lang), "$lang: $phrase")
+        }
+    }
+
+    @Test fun askingToShareStillStartsSharing() {
+        val cases = mapOf(
+            "en" to listOf("can you share my location", "start sharing", "at the next stop share my position"),
+            "it" to listOf("condividi la posizione", "attiva la condivisione"),
+            "de" to listOf("teilen starten", "bitte meinen Standort teilen"),
+            "fr" to listOf("active le partage", "partager la position"),
+            "es" to listOf("empieza a compartir", "comparte mi ubicación para el grupo"),
+        )
+        for ((lang, phrases) in cases) {
+            for (phrase in phrases) assertEquals(VoiceCommand.SHARE_START, parse(phrase, lang), "$lang: $phrase")
+        }
+    }
+
     @Test fun englishWorksInEveryLanguageAndRegionTagsAreAccepted() {
         assertEquals(VoiceCommand.MUTE, parse("mute", "de"))
         assertEquals(VoiceCommand.REPEAT, parse("ripeti", "it-IT"))
