@@ -106,7 +106,7 @@ class RoadReportExportTest {
     fun theNameHoldsOnlyCharactersEveryFileSystemAndShareTargetAccepts() {
         val safe = Regex("""road-reports-\d{4}-\d{2}-\d{2}\.json""")
         for (t in listOf(0L, 1L, -1L, now, 4_102_444_800_000L, 253_402_300_799_000L)) {
-            val name = RoadConditionExchange.fileName(t)
+            val name = RoadConditionExchange.fileName(t) { 0 }
             assertTrue(safe.matches(name), name)
             assertTrue(name.none { it in "\\/:*?\"<>| " || it.isISOControl() }, name)
         }
