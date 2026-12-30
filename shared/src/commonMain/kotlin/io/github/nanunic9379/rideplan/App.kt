@@ -440,9 +440,17 @@ fun App(
         TakenEffect(rides.incoming.takeIf { rides.navigating }, take = { rides.incoming = null }) {
             snackbar.showSnackbar(getString(Res.string.err_destination_busy))
         }
-        LaunchedEffect(rides.incoming) {
-            if (rides.incoming != null && !rides.navigating && rides.ride == null && rides.page != Page.MAP) rides.page = Page.MAP
-        }
+        // Otherwise it is planned here, above the screens: the search takes time and must survive a change of screen.
+        io.github.nanunic9379.rideplan.ride.OpenedPlaceEffect(
+            rides,
+            // The welcome comes first.
+            ready = routeActions != null && store?.data?.profile?.welcomed != false,
+            search = routeActions?.searchPlaces?.takeIf { settings?.onlinePlaceSearch != false },
+            offline = { platform?.online?.let { withTimeoutOrNull(500) { it.first() } } == false },
+            position = { navigation?.lastKnownPosition() ?: navigation?.currentPosition() },
+            onPlanned = { routeActions?.editStops?.invoke(it) },
+            onBusy = { snackbar.showSnackbar(getString(Res.string.err_destination_busy)) },
+        )
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating) {
@@ -1522,39 +1530,11 @@ private fun MapScreen(
         }
     }
 
-    // A place another app opened in RidePlan (#699): the way to it from here, planned like "Take me
-    // there" (#401). The rider then taps "Done" and "Navigate" as for any other plan: no new screen.
-    TakenEffect(rides.incoming, take = { rides.incoming = null }) { destination ->
-        if (routeActions == null) return@TakenEffect
-        fun fail(error: io.github.nanunic9379.rideplan.ride.ImportError) {
-            rides.error = io.github.nanunic9379.rideplan.ride.ImportException(error)
-        }
-        // A plan with several stops is work in progress: it is never replaced by a link from outside.
-        fun planInProgress() = (rides.plan?.points?.size ?: 0) > 1
-        if (planInProgress()) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_BUSY)
-        val target: Pair<LatLon, String?> = when (destination) {
-            is io.github.nanunic9379.rideplan.ride.ExternalDestination.Place -> destination.point to destination.label
-            is io.github.nanunic9379.rideplan.ride.ExternalDestination.Address -> {
-                // An address needs the phone's online place search, only when the rider allows it and there is signal.
-                val search = routeActions.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }
-                val offline = online?.let { withTimeoutOrNull(500) { it.first() } } == false
-                if (search == null || offline) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NEEDS_NETWORK)
-                val found = search(destination.query).firstOrNull()
-                    ?: return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NOT_FOUND)
-                found.point to found.name
-            }
-            // Short links are opened by the phone before they reach the map.
-            is io.github.nanunic9379.rideplan.ride.ExternalDestination.ShortLink -> return@TakenEffect
-        }
-        val here = me ?: lastKnownPosition() ?: navigation?.currentPosition()
-            ?: return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NO_POSITION)
-        // The search and the position take time: the rider may have started a plan meanwhile.
-        if (planInProgress()) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_BUSY)
-        me = here
-        rides.error = null
-        rides.startPlan(here)
-        replan { it.withPlace(target.second.orEmpty(), target.first) }
-        state.flyTo(target.first)
+    // A place another app opened has its way planned (see OpenedPlaceEffect): show where from and where to.
+    // Taken by the ride map, the screen the plan opens on.
+    TakenEffect(rides.openedAt.takeIf { !tabs }, take = { rides.openedAt = null }) { opened ->
+        me = opened.here
+        state.flyTo(opened.point)
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {

@@ -402,6 +402,8 @@ class RideScreenState {
     var pendingTripName by mutableStateOf<String?>(null)
     /** A place another app opened in RidePlan (#699), waiting for the map to plan the way to it. */
     var incoming by mutableStateOf<ExternalDestination?>(null)
+    /** [incoming] is planned: the map shows the rider's position and moves to the place. */
+    var openedAt by mutableStateOf<OpenedAt?>(null)
     /**
      * "Go to" a saved place (#170): the ride on screen is the quick way from the rider to it. It is
      * not kept in "Your rides" and is dropped when navigation ends.
