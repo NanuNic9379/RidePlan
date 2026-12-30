@@ -400,8 +400,10 @@ class AutomaticRideService : Service() {
             shutDown()
             return
         }
-        // Stats turned off during a ride: what was recorded is saved, the movement starts over.
-        if (previous.followsRides && !next.followsRides && recorder != null) {
+        // Turned off during a ride: what was recorded is saved, the movement starts over.
+        if (next.recordRides && recorder != null) keepRide = true
+        val less = previous.recordRides && !next.recordRides || previous.followsRides && !next.followsRides
+        if (less && recorder != null) {
             scope.launch { endMovement() }
         } else if (moving && !navigationPaused) {
             val wanted = next.needsSensors(settings?.leanStats == true)
@@ -433,6 +435,14 @@ class AutomaticRideService : Service() {
         mainHandler.removeCallbacks(tick)
         scope.launch {
             endMovement()
+            // A ride that ended just before may still be on its way to the profile: stopping would lose it.
+            doneLock.withLock { }
+            // Turned on again while the ride was being saved: the service goes on.
+            if (started) {
+                // Under a navigation that began meanwhile it rests: the GPS of before must not go on.
+                if (navigationPaused) { stopLocation(); stopMotion(); disarmMotionTrigger() }
+                return@launch
+            }
             stopLocation()
             disarmMotionTrigger()
             status = RideDetectionStatus.OFF
@@ -585,6 +595,9 @@ class AutomaticRideService : Service() {
     private var liveRide = 0L
     private var liveKm = 0
 
+    /** Rides were being recorded when the current one began: it is saved also when the rider turns that off meanwhile. */
+    private var keepRide = false
+
     /** The km of a confirmed ride go to the odometer while riding, a few at a time (#1006), and the reserve is looked at. */
     private fun countLive() {
         val km = recorder?.km?.toInt() ?: return
@@ -612,6 +625,7 @@ class AutomaticRideService : Service() {
             recorder = TrackRecorder()
             liveRide = System.currentTimeMillis()
             liveKm = 0
+            keepRide = plan.recordRides
             // Counting km for the odometer needs the GPS only: no lean statistics, no raw recording.
             if (plan.recordRides) {
                 motion = if (s.leanStats) MotionSamples() else null
@@ -644,6 +658,8 @@ class AutomaticRideService : Service() {
             navigationPaused = true
             scope.launch {
                 endMovement()
+                // Navigation ended while the ride was being saved: detection is already back at work.
+                if (!navigationPaused) return@launch
                 stopLocation()
                 stopMotion()
                 disarmMotionTrigger()
@@ -657,8 +673,8 @@ class AutomaticRideService : Service() {
         }
     }
 
-    /** Guards the sealed recording ([RideRecording.DONE]): one analysis at a time, one file. */
-    private val doneLock = kotlinx.coroutines.sync.Mutex()
+    /** Guards the sealed recording ([RideRecording.DONE]): one analysis at a time, one file. Held until the ride is saved. */
+    internal val doneLock = kotlinx.coroutines.sync.Mutex()
 
     /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
     private suspend fun recoverPendingRide() = doneLock.withLock {
@@ -674,7 +690,8 @@ class AutomaticRideService : Service() {
             buildRecordedTrack(rec, "", now, now, lean, noSensors = false, trimStillTail = true)
         }
         RideRecording.settle(files, s.keepRawRide)
-        if (stored != null) persist(stored, generation, RideDetectionRuntime.store(this).data.liveRideNear(stored.startedAt))
+        // Only a ride that was being recorded leaves a file.
+        if (stored != null) persist(stored, generation, RideDetectionRuntime.store(this).data.liveRideNear(stored.startedAt), keep = true)
     }
 
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
@@ -685,38 +702,37 @@ class AutomaticRideService : Service() {
         val currentMotion = motion
         val currentRaw = raw
         val live = liveRide
+        val keep = keepRide || plan.recordRides
         recorder = null
         motion = null
         raw = null
         movement.reset()
-        var stored: OutingTrack? = null
         if (wasRide && currentRecorder != null) doneLock.withLock {
             val sealed = currentRaw?.seal() == true
             val data = if (sealed) RideRecording.load(files) else null
             val leanMotion = if (settings?.leanStats == true) data?.motion?.takeIf { it.size > 0 } ?: currentMotion else null
             if (data?.complete == false) leanMotion?.markTruncated()
             val now = System.currentTimeMillis()
-            stored = withContext(Dispatchers.Default) {
+            val stored = withContext(Dispatchers.Default) {
                 buildRecordedTrack(currentRecorder, "", now, now, leanMotion, noSensors, trimStillTail = true)
             }
             RideRecording.settle(files, settings?.keepRawRide == true)
+            if (stored != null) persist(stored, generation, live, keep)
         } else currentRaw?.discard()
-        val track = stored
-        if (track != null) persist(track, generation, live)
         if (started) setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
     }
 
     /**
      * A save started before [discardRide] must not reach the profile: [generation] says when it started. [live]: the ride
-     * whose km may already be on the odometer.
+     * whose km may already be on the odometer. [keep]: the ride itself is saved, not only its km.
      */
-    private suspend fun persist(track: OutingTrack, generation: Int, live: Long?) {
+    private suspend fun persist(track: OutingTrack, generation: Int, live: Long?, keep: Boolean) {
         if (!saves.valid(generation)) return
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
         // Only the odometer counts (#573, #610): the km go to the default bike, the ride itself is not kept.
-        if (!plan.recordRides) {
+        if (!keep) {
             if (!saves.valid(generation)) return
             RideDetectionRuntime.store(this).update(durable = true) { data -> data.settleOdometerLive(live) { it.countOdometer(track, null) } }
             MaintenanceNotifier.check(this)

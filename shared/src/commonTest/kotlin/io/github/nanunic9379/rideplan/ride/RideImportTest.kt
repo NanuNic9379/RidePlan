@@ -152,4 +152,17 @@ class RideImportTest {
         assertFailsWith<ImportException> { RideImport.parse("hello") }
         assertFailsWith<ImportException> { RideImport.parse("https://example.com/maps/dir/a/b") }
     }
+
+    @Test
+    fun lettersWrittenAsNumbersAreRead() {
+        val ride = RideImport.parse(
+            """<gpx><rte><name>Forl&#236; &amp; Caff&#xE8;</name>
+            <rtept lat="44.2" lon="12.0"><name>&#x1F3CD; Start&#10;here</name></rtept>
+            <rtept lat="44.3" lon="12.1"><name>A &amp;#232; &#0; B</name></rtept></rte></gpx>""",
+        )
+        assertEquals("Forlì & Caffè", ride.name)
+        assertEquals("\uD83C\uDFCD Start here", ride.stops[0].name)
+        // An escaped "&" stays one, and a number that is no character stays as it is.
+        assertEquals("A &#232; &#0; B", ride.stops[1].name)
+    }
 }

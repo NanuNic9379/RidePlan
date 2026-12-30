@@ -5,6 +5,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -229,6 +230,15 @@ class ProfileTest {
         val newer = old.data.markRidden(a, 30)
         fresh.restore(ProfileStore.encode(newer))
         assertEquals(listOf(10L, 20L, 30L), fresh.data.rides.first { it.id == a }.ridden)
+
+        // The picture and the colour come too, but nothing chosen here is replaced.
+        fresh.restore(ProfileStore.encode(newer.copy(profile = newer.profile.copy(color = 3, picture = "a", showPicture = true))))
+        assertEquals(3, fresh.data.profile.color)
+        assertEquals("a", fresh.data.profile.picture)
+        assertFalse(fresh.data.profile.showPicture)
+        fresh.restore(ProfileStore.encode(newer.copy(profile = newer.profile.copy(color = 4, picture = "b"))))
+        assertEquals(3, fresh.data.profile.color)
+        assertEquals("a", fresh.data.profile.picture)
 
         // Any other file touches nothing.
         val before = fresh.data

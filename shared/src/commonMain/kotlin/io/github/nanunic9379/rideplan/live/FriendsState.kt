@@ -43,9 +43,9 @@ data class FriendView(
     val ageMs: Long,
     /** No news for a while: shown faded, with its age. */
     val stale: Boolean,
-    /** Straight distance from you; null when your position is unknown. */
+    /** Straight distance from you; null when your position is unknown, or theirs is only an area. */
     val straightM: Double?,
-    /** Distance along the route, positive when the friend is ahead of you; null when either is off the route. */
+    /** Distance along the route, positive when the friend is ahead of you; null when either is off the route, or theirs is only an area. */
     val gapM: Double?,
     /** Typical speed while riding, from the speeds they shared (#433); null until there is enough riding. */
     val cruiseKmh: Int? = null,
@@ -148,7 +148,9 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         gone.forEach(::forget)
         val friends = latest.values.map { p ->
             val age = (nowMs - p.receivedAtMs).coerceAtLeast(0)
-            val along = route?.let { alongOf(p, it) }
+            // Only the area (#617): the point is the middle of a cell of about 5 km, so no distance is known, nor who is behind.
+            val approximate = RoomSharePolicy.isApproximate(p.lat, p.lon, p.speedKmh)
+            val along = if (approximate) null else route?.let { alongOf(p, it) }
             FriendView(
                 id = p.id,
                 nickname = p.nickname,
@@ -157,11 +159,11 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
                 stopped = p.stopped,
                 ageMs = age,
                 stale = age > config.staleAfterMs,
-                straightM = me?.let { distanceKm(it, p.point) * 1000 },
+                straightM = me?.takeIf { !approximate }?.let { distanceKm(it, p.point) * 1000 },
                 gapM = if (along != null && myAlongM != null) along - myAlongM else null,
                 cruiseKmh = cruise[p.id]?.kmh(nowMs),
                 picture = pictures[p.id],
-                approximate = RoomSharePolicy.isApproximate(p.lat, p.lon, p.speedKmh),
+                approximate = approximate,
                 ridingToMe = p.ridingToMe,
             )
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })

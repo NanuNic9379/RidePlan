@@ -55,6 +55,23 @@ class FriendsStateTest {
         assertNull(s.update(at(10.0), null, route, 3_000).friends.single().gapM)
     }
 
+    @Test fun onlyTheAreaHasNoDistanceAndIsNeverSaidBehind() {
+        val s = FriendsState()
+        // The road runs through the middle of the cell: without the check it would be "on the route".
+        val lon = RoomSharePolicy.snap(0.0)
+        val road = RouteLine((0..50).map { LatLon(it * 0.01, lon) })
+        val lat = RoomSharePolicy.snap(0.05)
+        for (t in 0L..5L) {
+            s.receive(listOf(FriendPosition("anna", "Anna", lat, lon, null, false, t * 30_000)))
+            val snapshot = s.update(LatLon(0.2, lon), 0.2 * metresPerDeg, road, t * 30_000)
+            val f = snapshot.friends.single()
+            assertTrue(f.approximate)
+            assertNull(f.gapM)
+            assertNull(f.straightM)
+            assertTrue(snapshot.warnings.isEmpty())
+        }
+    }
+
     @Test fun staleThenHidden() {
         val s = FriendsState()
         s.receive(listOf(pos("anna", 10.0, 0)))

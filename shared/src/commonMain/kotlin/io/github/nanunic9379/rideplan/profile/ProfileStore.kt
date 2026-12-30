@@ -256,8 +256,9 @@ class ProfileStore(
      */
     fun restore(text: String): Int {
         val backup = decode(text)
-        val (merged, added) = data.merge(backup)
-        update { merged }
+        var added = 0
+        // Merged into what is there at that moment: a ride being recorded may be writing its km (#1006).
+        update { now -> now.merge(backup).also { added = it.second }.first }
         roadConditions?.import(backup.roadConditions)
         return added
     }

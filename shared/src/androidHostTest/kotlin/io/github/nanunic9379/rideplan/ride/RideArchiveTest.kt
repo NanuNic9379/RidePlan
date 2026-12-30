@@ -11,6 +11,22 @@ import kotlin.test.assertTrue
 
 /** #69: a KMZ is unpacked with a running limit, so a zip bomb cannot exhaust the phone's memory. */
 class RideArchiveTest {
+    @Test
+    fun theLettersAreReadAsTheFileSays() {
+        fun gpx(encoding: String) = """<?xml version="1.0" encoding="$encoding"?><gpx><rte><name>Caffè Forlì</name></rte></gpx>"""
+        val latin = gpx("ISO-8859-1")
+        assertEquals(latin, RideArchive.text(latin.toByteArray(Charsets.ISO_8859_1)))
+        assertEquals(latin, RideArchive.text(latin.toByteArray(Charsets.UTF_8)), "a wrong first line")
+        val utf16 = gpx("UTF-16")
+        assertEquals(utf16, RideArchive.text(utf16.toByteArray(Charsets.UTF_16)))
+        assertEquals(utf16, RideArchive.text(utf16.toByteArray(Charsets.UTF_16LE)))
+        assertTrue("<gpx><rte>" in RideArchive.text(utf16.toByteArray(Charsets.ISO_8859_1)), "it says UTF-16 but it is not")
+        val utf8 = gpx("UTF-8")
+        assertEquals(utf8, RideArchive.text(utf8.toByteArray(Charsets.UTF_8)))
+        val unknown = gpx("no-such-charset")
+        assertEquals(unknown, RideArchive.text(unknown.toByteArray(Charsets.UTF_8)))
+    }
+
     private val kml = """<?xml version="1.0"?><kml><Document><name>Lakes</name></Document></kml>"""
 
     /** A zip with the given entries; each value is written [repeat] times. */
