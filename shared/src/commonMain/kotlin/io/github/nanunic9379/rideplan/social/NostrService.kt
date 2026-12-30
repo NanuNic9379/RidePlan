@@ -255,7 +255,8 @@ class NostrService(
     /**
      * Publishes the rider's profile (kind 0). It replaces the one on relays, so the current one is
      * read first and the fields RidePlan does not own (picture, bio) are kept. Only what the
-     * rider filled in, and the links they switched on, go out.
+     * rider filled in, and the links they switched on, go out. When no relay answers the read,
+     * nothing is published: it would erase those fields.
      */
     suspend fun publishProfile(): RelayListOutcome {
         if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
@@ -265,7 +266,9 @@ class NostrService(
         if (!data.profile.hasAnything) return RelayListOutcome.Failed(PublishError.NOTHING_TO_SHARE)
         val relays = data.relays
         if (relays.isEmpty()) return RelayListOutcome.Failed(PublishError.NO_RELAYS)
-        val previous = pool.fetch(NostrFilter(kinds = listOf(ProfileEvent.KIND), authors = listOf(info.pubkey), limit = 3), relays).events
+        val fetched = pool.fetch(NostrFilter(kinds = listOf(ProfileEvent.KIND), authors = listOf(info.pubkey), limit = 3), relays)
+        if (fetched.answered == 0) return RelayListOutcome.Failed(PublishError.NOBODY_ACCEPTED)
+        val previous = fetched.events
             .filter { ProfileEvent.content(it, info.pubkey, verifier) != null }
             .maxByOrNull { it.createdAt }?.content
         val draft = ProfileEvent.draft(data.profile, previous)
