@@ -607,6 +607,22 @@ class NavigationRerouteTest {
     }
 
     @Test
+    fun aRefuellingOnTheWayTellsTheRideItsRecordingWillBe() = kotlinx.coroutines.test.runTest {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }).also { it.start() }
+        assertEquals(null, s.refueled(now = 1L))
+        (0..40).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
+        val (began, km) = s.refueled(now = 10_000_000L)!!
+        assertEquals(4.0, km, 0.05)
+        (41..60).forEach { fix(p, at(it * 100.0), advanceMs = 5_000) }
+        // The same ride at a second tank, and in its recording, also when it is saved much later.
+        assertEquals(began, s.refueled(now = 99_000_000L)!!.first)
+        val track = s.recorded().build(200_000_000L)!!
+        assertEquals(began, track.startedAt)
+        assertEquals(6.0, track.summary.km, 0.05)
+    }
+
+    @Test
     fun theRoadToThePumpIsNotOnTheNewTank() {
         val p = FakePlatform().also { it.fail = true }
         val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
