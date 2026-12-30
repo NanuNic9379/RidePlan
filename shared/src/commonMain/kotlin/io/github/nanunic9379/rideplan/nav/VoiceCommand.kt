@@ -73,146 +73,120 @@ object VoiceCommands {
 
     /**
      * What a sentence asks about sharing the position, in the app language or in English; null when
-     * it says nothing about it. Be sure before sending a position: it starts only when the sentence
-     * is a start phrase and nothing but a few harmless words. It stops on a stop phrase, or on a
-     * start phrase with a "no" or a "stop" right next to it or inside it. Every other sentence with
-     * a start phrase is [Share.UNCLEAR]. [heard] are the normalized words, unknown ones included.
+     * it says nothing about it. Be sure before sending a position, so the WHOLE sentence must match,
+     * once the harmless phrases ("please", "at the next stop") are off its two ends. It starts when
+     * what is left is a start phrase. It stops when what is left is a stop phrase, or a start phrase
+     * with a "no" before it, after it or in it; a stop phrase also stops inside a longer sentence,
+     * unless a "no" comes before it. Anything else with a share phrase is [Share.UNCLEAR]. [heard]
+     * are the normalized words, unknown ones included: with one, sharing never starts.
      */
     private fun sharing(heard: List<String>, languages: List<String>): Share? {
-        fun all(map: Map<String, List<String>>) = languages.flatMap { map[it].orEmpty() }.map { it.split(" ") }
-        // Taken out first: "au prochain stop partage ma position" holds the stop phrase "stop partage".
-        val said = without(heard, all(AT_A_STOP))
-        val known = said.filter { it != UNKNOWN_WORD }.joinToString(" ", " ", " ")
-        if (languages.any { lang -> commands[lang]?.get(VoiceCommand.SHARE_STOP).orEmpty().any { known.contains(" $it ") } }) {
-            return Share.STOP
+        fun all(map: Map<String, List<String>>) = languages.flatMap { map[it].orEmpty() }.map { normalize(it).split(" ") }
+        fun phrases(command: VoiceCommand) = languages.flatMap { commands[it]?.get(command).orEmpty() }.map { it.split(" ") }
+        val known = heard.filter { it != UNKNOWN_WORD }
+        val said = trimmed(known, all(HARMLESS))
+        val starts = phrases(VoiceCommand.SHARE_START)
+        val stops = phrases(VoiceCommand.SHARE_STOP)
+        // "Ne partage pas ma position": the "no" in the middle of a start phrase.
+        val split = starts.flatMap { start -> all(INSIDE).flatMap { no -> (1 until start.size).map { start.take(it) + no + start.drop(it) } } }
+        if (said in stops) return Share.STOP
+        if (known.size == heard.size) {
+            if (said in starts) return Share.START
+            val negations = all(NEGATIONS) + all(STOP_VERBS)
+            val refused = starts.any { start -> negations.any { said == it + start } || all(AFTER).any { said == start + it } } ||
+                said in split || (said.firstOrNull() in FRENCH_NE && said.drop(1) in split)
+            if (refused) return Share.STOP
         }
-        val harmless = all(HARMLESS)
-        val negations = all(NEGATIONS)
-        val stops = all(STOPS)
-        val inside = all(INSIDE).map { it.single() }.toSet()
-        val after = all(AFTER).map { it.single() }.toSet()
-        // What says no before the phrase: a negation right next to it, or a stop verb, also with "to".
-        val before = negations + stops + stops.flatMap { stop -> LINKS.map { stop + it } }
-        val noWords = (negations + stops).flatten().toSet()
-        var result: Share? = null
-        for (phrase in languages.flatMap { commands[it]?.get(VoiceCommand.SHARE_START).orEmpty() }.map { it.split(" ") }) {
-            for (from in said.indices) {
-                // The phrase, possibly with a negation in the middle: "ne partage pas ma position".
-                var at = from
-                var negated = false
-                var found = said[from] == phrase[0]
-                for (word in phrase.drop(1)) {
-                    if (!found) break
-                    at++
-                    while (at < said.size && said[at] != word && said[at] in inside) {
-                        negated = true
-                        at++
-                    }
-                    found = said.getOrNull(at) == word
-                }
-                if (!found) continue
-                val head = without(said.subList(0, from), harmless)
-                val tail = without(said.subList(at + 1, said.size), harmless)
-                val refused = negated ||
-                    (before.any { head.endsWith(it) } && NOT_A_NO.none { head.endsWith(it.split(" ")) }) ||
-                    (tail.isNotEmpty() && (tail[0] in after || tail.all { it in noWords }))
-                when {
-                    refused -> return Share.STOP
-                    head.isEmpty() && tail.isEmpty() -> result = Share.START
-                    result == null -> result = Share.UNCLEAR
-                }
+        // "Après le stop partage ma position" holds "stop partage": a "stop" followed by a whole start
+        // phrase inside a longer sentence is a road sign, not sure enough for either.
+        val stopAt = stops.mapNotNull { said.indexOfPhrase(it) }
+            .filterNot { at -> said[at] == "stop" && starts.any { said.drop(at + 1).take(it.size) == it } }
+            .minOrNull()
+        if (stopAt != null) {
+            // "Don't stop sharing".
+            val before = said.take(stopAt)
+            return if (all(NEGATIONS).any { before.indexOfPhrase(it) != null }) Share.UNCLEAR else Share.STOP
+        }
+        return if ((starts + split).any { said.indexOfPhrase(it) != null }) Share.UNCLEAR else null
+    }
+
+    /** [said] without the [harmless] phrases at its start and at its end. */
+    private fun trimmed(said: List<String>, harmless: List<List<String>>): List<String> {
+        var out = said
+        while (true) {
+            val head = harmless.firstOrNull { out.take(it.size) == it }
+            val tail = harmless.firstOrNull { out.takeLast(it.size) == it }
+            out = when {
+                head != null -> out.drop(head.size)
+                tail != null -> out.dropLast(tail.size)
+                else -> return out
             }
         }
-        return result
     }
 
-    /** [said] without the [phrases], the longest first. */
-    private fun without(said: List<String>, phrases: List<List<String>>): List<String> {
-        val longest = phrases.sortedByDescending { it.size }
-        val out = mutableListOf<String>()
-        var i = 0
-        while (i < said.size) {
-            val skip = longest.firstOrNull { i + it.size <= said.size && said.subList(i, i + it.size) == it }
-            if (skip == null) out += said[i++] else i += skip.size
-        }
-        return out
-    }
+    private fun List<String>.indexOfPhrase(phrase: List<String>): Int? =
+        (0..size - phrase.size).firstOrNull { subList(it, it + phrase.size) == phrase }
 
-    private fun List<String>.endsWith(words: List<String>): Boolean = takeLast(words.size) == words
+    // The words around a share phrase, as written: the offline model hears them too (see [grammar]).
 
-    // The word lists of [sharing], all [normalize]d ("don't" is "don t", "arrête" is "arrete").
-
-    /** Words around a start phrase that change nothing. Keep it short: anything else is not understood. */
+    /** Phrases at the start or end of a sentence that change nothing. Keep it short. */
     private val HARMLESS: Map<String, List<String>> = mapOf(
         "en" to listOf(
             "please", "can you", "could you", "would you", "now", "right now", "hey", "ok", "okay", "yes", "and", "thanks",
-            "thank you", "with the group", "with my group", "to the group",
+            "thank you", "with the group", "with my group", "to the group", "at the stop", "at the next stop",
         ),
         "it" to listOf(
-            "per favore", "per piacere", "puoi", "potresti", "ora", "adesso", "ehi", "ok", "si", "e", "grazie", "con il gruppo",
-            "col gruppo", "al gruppo",
+            "per favore", "per piacere", "puoi", "potresti", "ora", "adesso", "ehi", "ok", "sì", "si", "e", "grazie",
+            "con il gruppo", "col gruppo", "al gruppo", "alla prossima tappa", "alla prossima fermata", "al prossimo stop", "allo stop",
         ),
         "de" to listOf(
-            "bitte", "kannst du", "konntest du", "jetzt", "hey", "ok", "ja", "und", "danke", "mit der gruppe", "an die gruppe",
+            "bitte", "kannst du", "könntest du", "jetzt", "hey", "ok", "ja", "und", "danke", "mit der gruppe", "an die gruppe",
+            "am stopp", "am halt", "am nächsten stopp", "am nächsten halt", "beim nächsten stopp", "beim nächsten halt",
         ),
         "fr" to listOf(
-            "s il te plait", "s il vous plait", "peux tu", "tu peux", "pouvez vous", "maintenant", "ok", "oui", "et", "merci",
-            "en plus", "avec le groupe", "au groupe",
+            "s'il te plaît", "s'il vous plaît", "peux-tu", "tu peux", "pouvez-vous", "maintenant", "ok", "oui", "et", "merci",
+            "en plus", "avec le groupe", "au groupe", "au stop", "au prochain stop", "à l'arrêt", "au prochain arrêt",
         ),
         "es" to listOf(
-            "por favor", "puedes", "podrias", "ahora", "vale", "ok", "si", "y", "gracias", "con el grupo", "al grupo",
-            "para el grupo",
+            "por favor", "puedes", "podrías", "ahora", "vale", "ok", "sí", "si", "y", "gracias", "con el grupo", "al grupo",
+            "para el grupo", "en la parada", "en la próxima parada", "en la siguiente parada",
         ),
     )
 
-    /** Where to start sharing, not a request to stop it. */
-    private val AT_A_STOP: Map<String, List<String>> = mapOf(
-        "en" to listOf("at the stop", "at the next stop"),
-        "it" to listOf("alla prossima tappa", "alla prossima fermata", "al prossimo stop", "allo stop"),
-        "de" to listOf("am stopp", "am halt", "am nachsten stopp", "am nachsten halt", "beim nachsten stopp", "beim nachsten halt"),
-        "fr" to listOf("au stop", "au prochain stop", "a l arret", "au prochain arret"),
-        "es" to listOf("en la parada", "en la proxima parada", "en la siguiente parada"),
-    )
-
-    /** A "no" that counts only right before the start phrase. */
+    /** A "no" before a start phrase, or before a stop phrase that it turns around. */
     private val NEGATIONS: Map<String, List<String>> = mapOf(
         "en" to listOf(
-            "not", "no", "never", "don t", "dont", "can t", "cant", "cannot", "won t", "wont", "shouldn t", "not to",
-            "don t want to", "do not want to",
+            "not", "no", "never", "don't", "dont", "do not", "can't", "cant", "cannot", "i can't", "won't", "wont",
+            "shouldn't", "not to", "i don't want to", "i do not want to",
         ),
         "it" to listOf("non", "no", "mai"),
         "de" to listOf("nicht", "nie", "niemals", "kein", "keine", "keinen", "nein"),
-        "fr" to listOf("ne", "n", "pas", "jamais", "non"),
-        "es" to listOf("no", "nunca", "jamas", "ni"),
+        "fr" to listOf("ne", "n", "pas", "jamais", "non", "ne pas", "surtout pas", "je ne veux pas"),
+        "es" to listOf("no", "nunca", "jamás", "ni"),
     )
 
-    /** A "stop" before the start phrase, directly or with one of the [LINKS]. */
-    private val STOPS: Map<String, List<String>> = mapOf(
-        "en" to listOf("stop", "cancel", "disable", "deactivate", "end", "quit", "turn off", "switch off"),
-        "it" to listOf("stop", "smetti", "smettila", "ferma", "interrompi", "disattiva", "annulla", "basta"),
-        "de" to listOf("stop", "stopp", "beende", "deaktiviere", "hor auf"),
+    /** A "stop" right before a start phrase. */
+    private val STOP_VERBS: Map<String, List<String>> = mapOf(
+        "en" to listOf("stop", "stop to", "cancel", "disable", "deactivate", "turn off", "switch off"),
+        "it" to listOf("stop", "smetti di", "annulla", "basta", "ferma", "interrompi", "disattiva"),
+        "de" to listOf("stop", "stopp", "beende", "deaktiviere"),
         "fr" to listOf(
-            "stop", "arrete", "arretez", "arreter", "desactive", "desactivez", "desactiver", "annule", "annulez", "annuler",
-            "coupe", "coupez", "couper",
+            "stop", "arrête", "arrête de", "arrêtez", "arrêtez de", "arrêter", "désactive", "désactivez", "désactiver",
+            "annule", "annulez", "annuler",
         ),
-        "es" to listOf("stop", "deja de", "dejar de", "para de", "parar de", "desactiva", "desactivar", "cancela", "cancelar", "deten", "detener"),
+        "es" to listOf("stop", "desactiva", "desactivar", "cancela", "cancelar", "detener", "deja de", "dejar de", "para de"),
     )
 
-    private val LINKS = listOf("to", "di", "zu", "de").map { listOf(it) }
-
-    /** "Don't forget" ends like a "no" in German, and is not one. */
-    private val NOT_A_NO = listOf("vergiss nicht", "vergessen sie nicht")
-
-    /** A "no" in the middle of the start phrase. */
+    /** A "no" in the middle of a start phrase. */
     private val INSIDE: Map<String, List<String>> = mapOf(
-        "en" to listOf("not", "no", "never"),
-        "it" to listOf("non", "no", "mai"),
-        "de" to listOf("nicht", "nie", "niemals"),
+        "de" to listOf("nicht", "nie"),
         "fr" to listOf("pas", "plus", "jamais"),
-        "es" to listOf("no", "nunca", "jamas"),
     )
 
-    /** A first word after the start phrase that turns it around: "teile meine Position nicht". */
+    /** What may come before a start phrase that has a "no" in it. */
+    private val FRENCH_NE = listOf("ne", "n")
+
+    /** A "no" after a start phrase: "teile meine Position nicht". */
     private val AFTER: Map<String, List<String>> = mapOf(
         "en" to listOf("not", "off"),
         "de" to listOf("nicht", "aus", "stoppen", "beenden", "abbrechen", "deaktivieren", "deaktiviert"),
@@ -246,16 +220,21 @@ object VoiceCommands {
     /**
      * The phrases of one language as a recognizer with a fixed grammar (the offline Vosk model) wants
      * them: lower case, accents, apostrophes and hyphens kept ("l'arrêt", "tais-toi"), other
-     * punctuation as spaces. Commands first, then yes and no, then "[unk]" so that other words are
+     * punctuation as spaces. Commands first, then yes and no, then the words around sharing
+     * ([fillers], so that "please" or "don't" arrive with the sentence), then "[unk]" so that other words are
      * heard as unknown instead of being forced onto the nearest command. Phrases with a word the
      * model does not know are left out: the model would drop that word and hear another phrase.
      */
     fun grammar(language: String): List<String> {
         val lang = modelLanguage(language)
         val skip = NOT_IN_MODEL[lang].orEmpty()
-        val all = phrases[lang].orEmpty().values.flatten() + yesNoPhrases[lang].orEmpty().values.flatten()
+        val all = phrases[lang].orEmpty().values.flatten() + yesNoPhrases[lang].orEmpty().values.flatten() + fillers(lang)
         return all.map(::grammarForm).filter { it.isNotEmpty() && it !in skip }.distinct() + UNKNOWN
     }
+
+    /** The words around a share phrase in [language]: alone they are neither a command nor an answer of their own. */
+    internal fun fillers(language: String): List<String> =
+        listOf(HARMLESS, NEGATIONS, STOP_VERBS, INSIDE, AFTER).flatMap { it[language].orEmpty() }
 
     /** [grammar] as the JSON array Vosk takes: `["next stop", "mute", "[unk]"]`. */
     fun grammarJson(language: String): String =
@@ -301,7 +280,7 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("mute", "be quiet", "silence", "voice off"),
             VoiceCommand.UNMUTE to listOf("unmute", "voice on", "sound on", "turn the voice on"),
             VoiceCommand.END_NAVIGATION to listOf("end navigation", "stop navigation", "exit navigation", "finish navigation", "end the navigation"),
-            VoiceCommand.SHARE_START to listOf("share my position", "share position", "share my location", "share location", "start sharing", "share my position with the group"),
+            VoiceCommand.SHARE_START to listOf("share my position", "share position", "share my location", "share location", "start sharing", "share my position with the group", "start sharing my location", "start sharing my position"),
             VoiceCommand.SHARE_STOP to listOf("stop sharing", "stop sharing my position", "stop sharing position", "stop sharing my location", "don't share my position"),
         ),
         "it" to grammar(
@@ -313,7 +292,7 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silenzio", "muto", "muta", "zitto", "disattiva voce", "disattiva la voce"),
             VoiceCommand.UNMUTE to listOf("riattiva", "riattiva voce", "riattiva la voce", "attiva voce", "attiva la voce", "voce attiva"),
             VoiceCommand.END_NAVIGATION to listOf("termina navigazione", "termina la navigazione", "ferma navigazione", "ferma la navigazione", "fine navigazione", "chiudi navigazione"),
-            VoiceCommand.SHARE_START to listOf("condividi posizione", "condividi la posizione", "condividi la mia posizione", "inizia condivisione", "avvia condivisione", "avvia la condivisione", "attiva condivisione", "attiva la condivisione"),
+            VoiceCommand.SHARE_START to listOf("condividi posizione", "condividi la posizione", "condividi la mia posizione", "inizia condivisione", "avvia condivisione", "avvia la condivisione", "attiva condivisione", "attiva la condivisione", "avvia la condivisione della posizione", "inizia a condividere la posizione"),
             VoiceCommand.SHARE_STOP to listOf("smetti di condividere", "ferma condivisione", "ferma la condivisione", "interrompi condivisione", "interrompi la condivisione", "disattiva condivisione", "disattiva la condivisione", "stop condivisione", "non condividere"),
         ),
         "de" to grammar(
@@ -325,7 +304,7 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("stumm", "ton aus", "sprachausgabe aus", "sei still", "ruhe"),
             VoiceCommand.UNMUTE to listOf("stumm aus", "ton an", "sprachausgabe an", "stummschaltung aus"),
             VoiceCommand.END_NAVIGATION to listOf("navigation beenden", "navigation stoppen", "beende die navigation", "navigation abbrechen"),
-            VoiceCommand.SHARE_START to listOf("position teilen", "standort teilen", "meine position teilen", "meinen standort teilen", "teile meine position", "teile meinen standort", "teilen starten"),
+            VoiceCommand.SHARE_START to listOf("position teilen", "standort teilen", "meine position teilen", "meinen standort teilen", "teile meine position", "teile meinen standort", "teilen starten", "standort teilen starten", "position teilen starten"),
             VoiceCommand.SHARE_STOP to listOf("teilen beenden", "teilen stoppen", "nicht mehr teilen", "hör auf zu teilen", "freigabe beenden", "standort teilen aus"),
         ),
         "fr" to grammar(
@@ -337,7 +316,7 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silence", "muet", "coupe le son", "coupe la voix", "couper la voix", "tais-toi"),
             VoiceCommand.UNMUTE to listOf("réactive", "réactive la voix", "active la voix", "remets le son", "rétablis le son"),
             VoiceCommand.END_NAVIGATION to listOf("terminer la navigation", "termine la navigation", "arrêter la navigation", "arrête la navigation", "fin de la navigation", "quitter la navigation"),
-            VoiceCommand.SHARE_START to listOf("partage ma position", "partager ma position", "partage la position", "partager la position", "commence le partage", "active le partage"),
+            VoiceCommand.SHARE_START to listOf("partage ma position", "partager ma position", "partage la position", "partager la position", "commence le partage", "active le partage", "active le partage de ma position"),
             VoiceCommand.SHARE_STOP to listOf("arrête le partage", "arrêter le partage", "arrête de partager", "arrêter de partager", "désactive le partage", "stop partage", "ne partage plus"),
         ),
         "es" to grammar(
@@ -349,7 +328,7 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silencio", "silenciar", "silencia", "mute", "cállate", "sin voz"),
             VoiceCommand.UNMUTE to listOf("quitar silencio", "quita el silencio", "activa la voz", "activar voz", "reactivar", "con voz"),
             VoiceCommand.END_NAVIGATION to listOf("terminar navegación", "termina la navegación", "detener navegación", "para la navegación", "finalizar navegación", "finaliza la navegación"),
-            VoiceCommand.SHARE_START to listOf("comparte mi posición", "compartir mi posición", "compartir posición", "comparte mi ubicación", "compartir mi ubicación", "compartir ubicación", "empieza a compartir", "activa compartir"),
+            VoiceCommand.SHARE_START to listOf("comparte mi posición", "compartir mi posición", "compartir posición", "comparte mi ubicación", "compartir mi ubicación", "compartir ubicación", "empieza a compartir", "activa compartir", "empieza a compartir mi ubicación", "empieza a compartir mi posición"),
             VoiceCommand.SHARE_STOP to listOf("deja de compartir", "dejar de compartir", "para de compartir", "no compartas", "desactiva compartir"),
         ),
     )

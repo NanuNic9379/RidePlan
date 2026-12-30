@@ -82,8 +82,10 @@ class OfflineVoiceTest {
 
     @Test fun everyGrammarPhraseIsUnderstood() {
         VoiceCommands.languages.forEach { lang ->
+            // The words around a share phrase are not commands of their own.
+            val fillers = VoiceCommands.fillers(lang).map(VoiceCommands::grammarForm).toSet()
             val grammar = VoiceCommands.grammar(lang).dropLast(1)
-            grammar.forEach { phrase ->
+            grammar.filterNot { it in fillers }.forEach { phrase ->
                 val understood = VoiceCommands.parse(phrase, lang) != null || VoiceCommands.parseAnswer(phrase, lang) != null
                 assertTrue(understood, "$lang: \"$phrase\"")
             }
@@ -93,6 +95,24 @@ class OfflineVoiceTest {
             val answers = grammar.mapNotNull { VoiceCommands.parseAnswer(it, lang) }.toSet()
             assertEquals(VoiceAnswer.entries.toSet(), answers, lang)
         }
+    }
+
+    @Test fun theWordsAroundSharingAreHeardButDoNothingAlone() {
+        VoiceCommands.languages.forEach { lang ->
+            val grammar = VoiceCommands.grammar(lang)
+            val answers = VoiceCommands.grammar(lang).filter { VoiceCommands.parseAnswer(it, lang) != null }.toSet()
+            val fillers = VoiceCommands.fillers(lang).map(VoiceCommands::grammarForm)
+            fillers.forEach { filler ->
+                // "At the next stop" alone still asks for the next stop, as it did before.
+                val command = VoiceCommands.parse(filler, lang)
+                assertTrue(command == null || command == VoiceCommand.NEXT_STOP, "$lang: \"$filler\" -> $command")
+                assertTrue(filler in answers || VoiceCommands.parseAnswer(filler, lang) == null, "$lang: \"$filler\"")
+            }
+            assertTrue(fillers.first() in grammar, lang)
+        }
+        assertTrue("please" in VoiceCommands.grammar("en"))
+        assertTrue("don't" in VoiceCommands.grammar("en"))
+        assertTrue("s'il te plaît" in VoiceCommands.grammar("fr"))
     }
 
     @Test fun grammarPerLanguage() {
