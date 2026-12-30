@@ -42,9 +42,11 @@ data class SplitContext(
 
 /**
  * "Long for one day: split it into 3 days of about 5 h?" (#885). [days]: the days
- * [Stages.split] really makes with [cap]; [daySeconds]: riding time of an average day with the
- * rider's pace. [byTime]: the riding time is above the threshold; [bySunset]: the one-day ride
- * would end after sunset minus the margin.
+ * [Stages.split] really makes with [cap], at most [Stages.MAX_DAYS]; [daySeconds]: riding time of an
+ * average day with the rider's pace, above the threshold when even that many days are not enough.
+ * [byTime]: the riding time is above the threshold; [bySunset]: the one-day ride would end after
+ * sunset minus the margin. [endsInLight]: the sunset is known and every day ends before it minus
+ * the margin; only then may the rider be told so.
  */
 data class SplitProposal(
     val days: Int,
@@ -53,6 +55,7 @@ data class SplitProposal(
     val daySeconds: Double,
     val byTime: Boolean,
     val bySunset: Boolean,
+    val endsInLight: Boolean,
     val thresholdHours: Double,
     val sunsetMinutes: Int?,
     val month: Int?,
@@ -80,9 +83,6 @@ object SplitSuggestion {
 
     /** "Keep one day" is remembered for this many routes, the newest. */
     const val MAX_KEPT = 50
-
-    /** The days picker never goes past this; longer trips are split by hand in Days. */
-    const val MAX_DAYS = 14
 
     /** A cap a hair above the exact share, so a ride of exactly 3 shares is 3 days and not 4. */
     private const val CAP_SLACK = 1.001
@@ -117,14 +117,16 @@ object SplitSuggestion {
         val bySunset = latest != null && ctx.startMinutes + riding / 60 + pauses > latest + 1e-6
         if (!byTime && !bySunset) return null
 
-        // The fewest days where each day keeps under the threshold and ends in the light.
-        val days = (2..MAX_DAYS).firstOrNull { n -> fits(riding, pauses, n, threshold, ctx.startMinutes, latest) } ?: return null
-        val cap = capFor(ride, days)
-        val real = Stages.split(ride, cap, ctx.towns).size.takeIf { it >= 2 } ?: return null
+        // The fewest days where each day keeps under the threshold and ends in the light. With no such
+        // number (short winter days, or more than the splitter's limit) the hours alone decide.
+        val days = (2..Stages.MAX_DAYS).firstOrNull { n -> fits(riding, pauses, n, threshold, ctx.startMinutes, latest) }
+            ?: if (byTime) minDays(riding, threshold) else return null
+        val cap = capFor(ride, days, ctx.towns)
+        val stages = Stages.split(ride, cap, ctx.towns)
+        val real = stages.size.takeIf { it >= 2 } ?: return null
         // The sunset is named in the "why" when it changes the plan: it fires, or it makes the days shorter than the threshold.
         val sunsetMatters = bySunset || days > minDays(riding, threshold)
         val shift = if (ctx.fuel != null || ctx.cold != null) {
-            val stages = Stages.split(ride, cap, ctx.towns)
             SplitShift.adjust(stages, stopCandidates(ride), ctx.fuel, ctx.cold)
         } else null
         return SplitProposal(
@@ -134,6 +136,7 @@ object SplitSuggestion {
             daySeconds = riding / real,
             byTime = byTime,
             bySunset = sunsetMatters,
+            endsInLight = latest != null && endsBy(latest, stages, shift, ride, ctx, pauses),
             thresholdHours = threshold,
             sunsetMinutes = ctx.sunsetMinutes,
             month = ctx.month,
@@ -150,7 +153,20 @@ object SplitSuggestion {
         return ride.stops.indices.filter { it != 0 && it != ride.stops.lastIndex && ride.stops[it].kind == Stop.Kind.STOP }.map { pos[it] * scale }
     }
 
-    private fun minDays(riding: Double, threshold: Double): Int = (2..MAX_DAYS).firstOrNull { riding / it <= threshold * 3600 + 1e-6 } ?: MAX_DAYS
+    /** True when every day of [stages], with the ends and later mornings of [shift], is over by [latest]. */
+    private fun endsBy(latest: Int, stages: List<Stage>, shift: ShiftPlan?, ride: Ride, ctx: SplitContext, pauses: Int): Boolean {
+        val pace = Stages.secondsPerKm(ride) * ridingSeconds(ride, ctx.paceFactor) / ridingSeconds(ride)
+        val ends = shift?.endsKm.orEmpty() + stages.drop(shift?.endsKm?.size ?: 0).map { it.endKm }
+        return ends.indices.all { i ->
+            val km = ends[i] - if (i == 0) 0.0 else ends[i - 1]
+            val delay = shift?.let { it.startMinutes[i] - it.startMinutes[0] } ?: 0
+            // A minute of grace: the cap is a hair above the exact share.
+            ctx.startMinutes + delay + km * pace / 60 + pauses.toDouble() / ends.size <= latest + 1.0
+        }
+    }
+
+    private fun minDays(riding: Double, threshold: Double): Int =
+        (2..Stages.MAX_DAYS).firstOrNull { riding / it <= threshold * 3600 + 1e-6 } ?: Stages.MAX_DAYS
 
     private fun fits(riding: Double, pauses: Int, days: Int, threshold: Double, start: Int, latest: Int?): Boolean {
         if (days < 1) return false
@@ -163,22 +179,29 @@ object SplitSuggestion {
      * The hours [DayCap] that makes [Stages.split] cut the ride into [days] balanced days. Hours of
      * the route's own pace, the unit [Stages.capKm] reads, so the cap is the same with any rider pace.
      */
-    fun capFor(ride: Ride, days: Int): DayCap {
+    fun capFor(ride: Ride, days: Int, towns: List<Town> = emptyList()): DayCap {
         val hours = Stages.secondsPerKm(ride) * ride.lengthKm / 3600.0 / days.coerceAtLeast(1)
         // A day that ends early at a stop leaves more for the others: widen the cap a little until
         // the split really makes [days] days, never more than a third.
         var cap = DayCap(DayCap.Unit.HOURS, hours * CAP_SLACK)
         var step = 0
-        while (step < CAP_STEPS && Stages.split(ride, cap).size > days) {
+        while (step < CAP_STEPS && tooTight(ride, cap, days, towns)) {
             step++
             cap = DayCap(DayCap.Unit.HOURS, hours * (CAP_SLACK + step * CAP_STEP))
         }
         return cap
     }
 
-    /** The days the picker offers around [days]: one fewer and one more, never under 2. */
+    /** More days than [days], or the splitter's limit reached with the rest of the road piled on the last day. */
+    private fun tooTight(ride: Ride, cap: DayCap, days: Int, towns: List<Town>): Boolean {
+        val stages = Stages.split(ride, cap, towns)
+        return stages.size > days ||
+            (stages.size == Stages.MAX_DAYS && stages.last().seconds > cap.value * 3600 * CAP_SLACK)
+    }
+
+    /** Three day counts around [days]: one fewer and one more, within 2..[Stages.MAX_DAYS]. */
     fun dayOptions(days: Int): List<Int> {
-        val first = (days - 1).coerceIn(2, MAX_DAYS - 2)
+        val first = (days - 1).coerceIn(2, Stages.MAX_DAYS - 2)
         return (first..(first + 2)).toList()
     }
 
@@ -259,7 +282,9 @@ object DayEndReasons {
         return stages.dropLast(1).map { stage ->
             val v = verdicts.firstOrNull { it.day == stage.day }
             val next = verdicts.firstOrNull { it.day == stage.day + 1 }
-            val daylight = if (v?.arriveMillis != null && v.sunsetMillis != null && !v.isDark) {
+            val daylight = if (v?.arriveMillis != null && v.sunsetMillis != null && !v.isDark &&
+                v.sunsetMillis - v.arriveMillis >= minMarginMinutes * MINUTE_MILLIS
+            ) {
                 DayEndReason.Daylight(
                     SunsetWatch.clockMinutes(v.arriveMillis, offsetMinutes),
                     SunsetWatch.clockMinutes(v.sunsetMillis, offsetMinutes),

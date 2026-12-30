@@ -82,6 +82,7 @@ import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_some
 import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_unknown
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_body_plain
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_no_fuel
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_days
@@ -208,7 +209,7 @@ fun RidePlanCard(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(Res.string.ride_plan_days_title), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            pluralStringResource(Res.plurals.ride_plan_days_body, proposal.days, durationText(proposal.ridingSeconds), proposal.days, roundedHours(proposal.daySeconds)),
+                            pluralStringResource(if (proposal.endsInLight) Res.plurals.ride_plan_days_body else Res.plurals.ride_plan_days_body_plain, proposal.days, durationText(proposal.ridingSeconds), proposal.days, roundedHours(proposal.daySeconds)),
                             style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
                         )
                     }

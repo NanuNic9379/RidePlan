@@ -267,7 +267,14 @@ internal class Polyline(val points: List<LatLon>) {
     /** The part of the line between [from] and [to] km, with interpolated ends. */
     fun slice(from: Double, to: Double): List<LatLon> = buildList {
         add(pointAt(from))
-        for (i in points.indices) if (cum[i] > from + 1e-9 && cum[i] < to - 1e-9) add(points[i])
+        // Straight to the first point after [from]: a long ride cuts many days out of one long road.
+        var i = 0
+        var end = points.size
+        while (i < end) {
+            val mid = (i + end) / 2
+            if (cum[mid] > from + 1e-9) end = mid else i = mid + 1
+        }
+        while (i < points.size && cum[i] < to - 1e-9) add(points[i++])
         add(pointAt(to))
     }.fold(mutableListOf()) { acc, p -> if (acc.lastOrNull() != p) acc += p; acc }
 
@@ -301,6 +308,29 @@ internal class Polyline(val points: List<LatLon>) {
             }
         }
         return bestSeg to bestPos
+    }
+
+    /**
+     * The point of the line nearest to [p], from index [from] on; the first one among equals. Like [project],
+     * the far ones are passed over: a ride of many days has a stop for each, on a very long road.
+     */
+    fun nearestPoint(p: LatLon, from: Int): Int {
+        var near = Double.MAX_VALUE
+        for (i in from until points.size step SAMPLE) near = minOf(near, distanceKm(p, points[i]))
+        near += 1e-6
+        val lonKm = LON_KM * minOf(minCos, cos(p.lat * kotlin.math.PI / 180))
+        var best = from
+        var bestD = Double.MAX_VALUE
+        for (i in from until points.size) {
+            val q = points[i]
+            if (LAT_KM * abs(q.lat - p.lat) > near) continue
+            // Beyond half a turn the short way is the other one.
+            val lonAway = abs(q.lon - p.lon)
+            if (lonAway < 180 && lonKm * lonAway > near) continue
+            val d = distanceKm(q, p)
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return best
     }
 
     /** The smallest cosine of the latitudes of the line: how short a degree of longitude gets. */

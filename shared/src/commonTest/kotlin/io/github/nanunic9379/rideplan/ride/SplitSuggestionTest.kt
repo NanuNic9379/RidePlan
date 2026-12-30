@@ -127,6 +127,72 @@ class SplitSuggestionTest {
         assertEquals(listOf("a", "b"), SplitSuggestion.keep(listOf("b", "a"), "b"))
     }
 
+    /** The reported ride: Barletta to the far east, 12,051 km in 142 h 52, two stops on the way. */
+    private fun farEast() = ride(12051.0, 142.0 + 52.0 / 60, listOf(0.0, 2000.0, 7000.0, 12051.0))
+
+    private fun days(r: Ride, p: SplitProposal) = Stages.split(r, p.cap)
+
+    @Test
+    fun aRideOfManyDaysIsStillSplit() {
+        val r = farEast()
+        val p = assertNotNull(SplitSuggestion.evaluate(r, on, noSun))
+        assertTrue(p.days >= 21, "${p.days}")
+        val stages = days(r, p)
+        assertEquals(p.days, stages.size)
+        stages.forEach { assertTrue(it.seconds <= 7 * 3600 * 1.02, "day ${it.day}: ${it.seconds / 3600} h") }
+    }
+
+    @Test
+    fun shortWinterDaysMakeMoreDaysThatEndInTheLight() {
+        val r = farEast()
+        val p = assertNotNull(SplitSuggestion.evaluate(r, on, SplitContext(startMinutes = 9 * 60, sunsetMinutes = 15 * 60 + 45)))
+        assertTrue(p.days in 24..Stages.MAX_DAYS, "${p.days}")
+        assertTrue(p.bySunset && p.endsInLight)
+        days(r, p).forEach { assertTrue(9 * 60 + it.seconds / 60 <= 15 * 60 + 1, "day ${it.day}") }
+    }
+
+    @Test
+    fun whenNoNumberOfDaysEndsInTheLightTheHoursDecide() {
+        // Two hours of light and three hours of pauses a day: 60 days are still too few.
+        val ctx = SplitContext(startMinutes = 9 * 60, pauseMinutes = 180 * 60, sunsetMinutes = 11 * 60 + 45)
+        val p = assertNotNull(SplitSuggestion.evaluate(farEast(), on, ctx))
+        assertEquals(21, p.days)
+        assertFalse(p.endsInLight)
+    }
+
+    @Test
+    fun aRideThatFitsOneDayIsNotCutForASunsetNoSplitCanMeet() {
+        val ctx = SplitContext(startMinutes = 9 * 60, pauseMinutes = 200 * 60, sunsetMinutes = 11 * 60 + 45)
+        assertNull(SplitSuggestion.evaluate(ride(300.0, 5.0), on, ctx))
+    }
+
+    @Test
+    fun anUnknownSunsetPromisesNoLight() {
+        assertFalse(assertNotNull(SplitSuggestion.evaluate(ride(1000.0, 14.0), on, noSun)).endsInLight)
+    }
+
+    @Test
+    fun aRideOverTheLimitGetsAllTheDaysThereAre() {
+        // 700 h at 7 h a day would be 100 days.
+        val stops = listOf(0.0) + (1..40).map { it * 430.0 } + 18000.0
+        val r = ride(18000.0, 700.0, stops)
+        val p = assertNotNull(SplitSuggestion.evaluate(r, on, SplitContext(startMinutes = 9 * 60, sunsetMinutes = 20 * 60)))
+        val stages = days(r, p)
+        assertTrue(p.days in 45..Stages.MAX_DAYS, "${p.days}")
+        assertEquals(p.days, stages.size)
+        assertFalse(p.endsInLight)
+        // No day takes what is left over: each is within the cap.
+        stages.forEach { assertTrue(it.seconds <= p.cap.value * 3600 * 1.001, "day ${it.day}: ${it.seconds / 3600} h") }
+        assertTrue(p.cap.value <= 700.0 / 60 * 1.36, "${p.cap.value}")
+    }
+
+    @Test
+    fun dayOptionsStopAtTheSplitterLimit() {
+        assertEquals(listOf(20, 21, 22), SplitSuggestion.dayOptions(21))
+        assertEquals(listOf(58, 59, 60), SplitSuggestion.dayOptions(59))
+        assertEquals(listOf(58, 59, 60), SplitSuggestion.dayOptions(Stages.MAX_DAYS))
+    }
+
     @Test
     fun dayOptionsAroundTheSuggestion() {
         assertEquals(listOf(2, 3, 4), SplitSuggestion.dayOptions(3))
@@ -170,6 +236,31 @@ class SplitSuggestionTest {
         assertEquals(2.0, cold.tempC)
         assertEquals(8 * 60, cold.forecastMinutes)
         assertTrue(abs(cold.kmAfterStart - (500.0 - stages[1].startKm)) < 1e-6)
+    }
+
+    @Test
+    fun aMarginThatWasNotKeptIsNoReason() {
+        val base = ride(800.0, 11.0)
+        val first = base.stops.first().copy(plan = StopPlan(time = 8 * 60))
+        val r = base.copy(stops = listOf(first) + base.stops.drop(1))
+        val cap = SplitSuggestion.capFor(r, 2)
+        val stages = Stages.split(r, cap)
+        val plans = DayPlan.of(r.copy(dayCap = cap), Timetable.of(r.copy(dayCap = cap)))
+        val verdicts = DayVerdicts.of(plans, r.stops, 0L, 0, 0, emptyList(), WarnThresholds.of(5, 0))
+        val margin = assertNotNull(DayEndReasons.of(stages, verdicts, emptyList(), 0, minMarginMinutes = 0).single().daylight).marginMinutes
+        assertNull(DayEndReasons.of(stages, verdicts, emptyList(), 0, minMarginMinutes = margin + 1).single().daylight)
+    }
+
+    /** The quick search of the leg lengths finds the point a full look finds. */
+    @Test
+    fun nearestPointSkipsOnlyFartherPoints() {
+        val line = (0..3000).map { LatLon(45.0 + 2.0 * kotlin.math.sin(it / 90.0), 10.0 + it * 0.03) }
+        val geo = Polyline(line)
+        for ((i, from) in listOf(0 to 0, 700 to 0, 1500 to 1200, 200 to 900, 3000 to 0)) {
+            val p = LatLon(line[i].lat + 0.4, line[i].lon + 0.2)
+            val full = (from..line.lastIndex).minByOrNull { distanceKm(line[it], p) }
+            assertEquals(full, geo.nearestPoint(p, from))
+        }
     }
 
     @Test

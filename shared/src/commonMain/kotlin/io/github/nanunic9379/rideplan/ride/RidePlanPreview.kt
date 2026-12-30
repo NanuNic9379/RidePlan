@@ -39,7 +39,7 @@ internal fun ridePlanExample(): RidePlan = RidePlanAdvisor.plan(exampleStations,
 
 private fun exampleProposal() = SplitProposal(
     days = 3, cap = DayCap(DayCap.Unit.HOURS, 5.3), ridingSeconds = 15 * 3600.0 + 47 * 60, daySeconds = 5 * 3600.0 + 16 * 60,
-    byTime = true, bySunset = false, thresholdHours = 7.0, sunsetMinutes = null, month = null,
+    byTime = true, bySunset = false, endsInLight = true, thresholdHours = 7.0, sunsetMinutes = null, month = null,
 )
 
 /** The Ride plan card of the route preview: the days line and the fuel line together. */
