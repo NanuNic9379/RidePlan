@@ -104,6 +104,7 @@ import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
+import io.github.nanunic9379.rideplan.profile.RefuelWatch
 import io.github.nanunic9379.rideplan.profile.RoadSurface
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Units
@@ -326,8 +327,12 @@ fun NavigationScreen(
     continueWith: Pair<String, () -> Unit>? = null,
     /** The finish was reached (not a stop before it): the road data fetched for the ride can go (#418). */
     onArrived: () -> Unit = {},
-    /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. With when the ride began and its km so far. */
-    onRefuelled: (Pair<Long, Double>?) -> Unit = {},
+    /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. With when the ride began and its km so far, and the time to save. */
+    onRefuelled: (Pair<Long, Double>?, Long) -> Unit = { _, _ -> },
+    /** When the tank of the ride's bike was last filled, read from the saved profile: the widget can change it during the ride. */
+    lastRefuelAt: () -> Long? = { null },
+    /** The tank was marked as filled from the widget: when the ride began and its km so far. */
+    onRefuelledElsewhere: (Pair<Long, Double>) -> Unit = {},
     /** Navigation is over and the tank was filled on the way: when the ride began and all its km. */
     onEndRefuelled: (Pair<Long, Double>) -> Unit = {},
     bikes: List<Bike> = emptyList(),
@@ -503,6 +508,23 @@ fun NavigationScreen(
     var recordingHandedOver by remember(session) { mutableStateOf(false) }
     // The ride is over without being marked done: a ride that is not saved hands over its recording once (#978).
     val latestEndRefuelled by rememberUpdatedState(onEndRefuelled)
+    // "Filled up" and "Undo" on the widget (#878) reach the countdown too, also with the app in the background.
+    val latestRefuelAt by rememberUpdatedState(lastRefuelAt)
+    val latestRefuelledElsewhere by rememberUpdatedState(onRefuelledElsewhere)
+    val refuelWatch = remember(session) { RefuelWatch(lastRefuelAt()) }
+    LaunchedEffect(session) {
+        snapshotFlow { latestRefuelAt() }.collect { at ->
+            when (refuelWatch.now(at)) {
+                RefuelWatch.Change.FILLED -> {
+                    val ridden = session.refueled()
+                    session.voice.clearOnce("fuel:")
+                    ridden?.let(latestRefuelledElsewhere)
+                }
+                RefuelWatch.Change.UNDONE -> session.undoRefueled()
+                RefuelWatch.Change.NONE -> Unit
+            }
+        }
+    }
     val finishRide: () -> Unit = {
         if (shouldHandOverUnsavedRecording(latestMarkDone != null, recordingHandedOver)) {
             recordingHandedOver = true
@@ -900,7 +922,13 @@ fun NavigationScreen(
                                 )
                                 w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                                 FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { val ridden = session.refueled(); session.voice.clearOnce("fuel:"); onRefuelled(ridden) }, Modifier.heightIn(min = ButtonHeight)) {
+                                    TextButton(onClick = {
+                                        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                                        val ridden = session.refueled(now)
+                                        session.voice.clearOnce("fuel:")
+                                        refuelWatch.saved(now)
+                                        onRefuelled(ridden, now)
+                                    }, Modifier.heightIn(min = ButtonHeight)) {
                                         Text(stringResource(Res.string.nav_low_range_refueled))
                                     }
                                     if (!isStop && session.navigator.route.canReroute) {

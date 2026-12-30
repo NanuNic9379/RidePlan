@@ -713,6 +713,15 @@ class NavigationSession(
         return began to recorder.km
     }
 
+    /** The rider took the last fill-up back: the range is again the one of the tank before it. */
+    fun undoRefueled() {
+        range?.undoRefuel()
+        gap = null
+        lastGood = null
+        justRefueled = true
+        rangeLeftKm = range?.leftKm
+    }
+
     /** When this ride began and its km, if the tank was filled on the way; see [refueled]. */
     val refuelledRide: Pair<Long, Double>? get() = countedRide?.let { it to recorder.km }
 

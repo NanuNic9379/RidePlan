@@ -89,6 +89,42 @@ fun ProfileData.markRefuelledOnTheWay(ride: Long, distanceKm: Double, bikeId: St
     return counted.markRefuelled(bikeId, now)
 }
 
+/**
+ * The tank of [bikeId] was marked as filled from the widget during the ride that began at [ride], [distanceKm] so far: the
+ * mark knows nothing of the ride, so its km go to the odometer now and the mark after them, as in [markRefuelledOnTheWay].
+ */
+fun ProfileData.moveRefuelOnTheWay(ride: Long, distanceKm: Double, bikeId: String?): ProfileData {
+    val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike ?: return this
+    // Never set: no reading to move.
+    val at = bike.lastRefuelKm ?: return this
+    if (bike.odometerKm <= 0) return this
+    val counted = countOdometerLive(ride, distanceKm, bike.id)
+    val more = (counted.bikes.firstOrNull { it.id == bike.id } ?: return this).odometerKm - bike.odometerKm
+    return if (more <= 0) this
+    else counted.copy(bikes = counted.bikes.map { if (it.id == bike.id) it.copy(lastRefuelKm = at + more) else it })
+}
+
+/** Follows the last fill-up of a bike ([Bike.lastRefuelAt]) during a ride, to tell what was done outside navigation. */
+class RefuelWatch(private var known: Long?) {
+    enum class Change { NONE, FILLED, UNDONE }
+
+    /** Navigation itself saved a fill-up at [at]: no news. */
+    fun saved(at: Long) {
+        known = at
+    }
+
+    /** The last fill-up is now the one at [at]. An older one, or none, means the one before was taken back. */
+    fun now(at: Long?): Change {
+        val before = known
+        known = at
+        return when {
+            at == before -> Change.NONE
+            at != null && (before == null || at > before) -> Change.FILLED
+            else -> Change.UNDONE
+        }
+    }
+}
+
 /** Navigation is over: a ride with km on the odometer already gets the rest there, also when it is not marked as done. */
 fun ProfileData.endOdometerLive(ride: Long, distanceKm: Double): ProfileData =
     if (odometerLives.any { it.ride == ride }) countOdometerLive(ride, distanceKm) else this
