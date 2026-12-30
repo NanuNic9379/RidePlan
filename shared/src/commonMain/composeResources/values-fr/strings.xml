@@ -430,7 +430,36 @@
     <string name="bike_default_tag">Par défaut</string>
     <string name="bike_delete">Supprimer cette moto</string>
     <string name="bike_delete_title">Supprimer %1$s ?</string>
-    <string name="bike_delete_text">Tes balades et le journal restent tels quels.</string>
+    <string name="bike_delete_text">tes balades et le journal des sorties.</string>
+    <string name="garage_select_tip">Maintiens une moto appuyée pour en sélectionner une ou plusieurs.</string>
+    <string name="bike_select_row">Sélectionner la moto</string>
+    <string name="bike_select_hint">Touche pour ajouter ou retirer des motos.</string>
+    <string name="bike_no_jobs">carnet vide</string>
+    <string name="bike_names_and">%1$s et %2$s.</string>
+    <string name="bike_delete_goes_lead">Aussi supprimés :</string>
+    <string name="bike_delete_kept_lead">Tu gardes</string>
+    <string name="bike_delete_goes_empty">les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</string>
+    <string name="bike_delete_default">%1$s devient la moto par défaut.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">Supprimer %1$d moto ?</item>
+        <item quantity="other">Supprimer %1$d motos ?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d intervention dans le carnet</item>
+        <item quantity="other">%1$d interventions dans le carnet</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d vérification officielle</item>
+        <item quantity="other">%1$d vérifications officielles</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d intervention du carnet d'entretien, les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</item>
+        <item quantity="other">%1$d interventions du carnet d'entretien, les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</item>
+    </plurals>
     <string name="maintenance_title">Entretien</string>
     <string name="maintenance_hint">Les rappels suivent la transmission finale et le refroidissement de cette moto.</string>
     <string name="maintenance_chain">Chaîne</string>
@@ -698,6 +727,7 @@
     <string name="plan_search_next">Rechercher une étape ou toucher la carte</string>
     <string name="plan_search">Rechercher</string>
     <string name="plan_search_empty">Aucun lieu trouvé</string>
+    <string name="plan_search_online_failed">Pas de connexion : hors ligne, seuls les localités, cols et sommets sont trouvés.</string>
     <string name="plan_searching">Recherche en cours…</string>
     <string name="plan_searching_offline">Recherche dans les données hors ligne…</string>
     <string name="plan_locating">Recherche de votre position…</string>
@@ -1927,7 +1957,7 @@
     <string name="whats_new_524_satnav_gpx">Les fichiers GPX pour Garmin Zūmo et TomTom ont maintenant des points de forme le long de la route, pour que le GPS reste sur les mêmes routes que RidePlan. Au partage, choisis itinéraire, trace ou les deux.</string>
     <string name="plan_search_offline_none">La recherche de lieux n’est pas encore prête : elle se télécharge une fois en ligne.</string>
     <string name="place_search_online_switch">Recherche de lieux en ligne</string>
-    <string name="place_search_online_help">Quand une autre application ouvre une adresse dans RidePlan, l’adresse est envoyée à la recherche de lieux du téléphone. Désactivé : rien n’est envoyé et l’adresse ne peut pas être ouverte.</string>
+    <string name="place_search_online_help">Pendant la planification, le texte saisi est envoyé à la recherche de lieux du téléphone si rien n’est trouvé sur le téléphone, s’il contient un numéro (une adresse) ou si vous touchez Rechercher. De même pour les lieux enregistrés, les zones privées et les adresses ouvertes depuis une autre application. Désactivé : rien n’est envoyé.</string>
     <string name="place_kind_city">Ville</string>
     <string name="place_kind_town">Petite ville</string>
     <string name="place_kind_village">Village</string>

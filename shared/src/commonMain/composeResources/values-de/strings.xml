@@ -428,7 +428,36 @@
     <string name="bike_default_tag">Standard</string>
     <string name="bike_delete">Dieses Motorrad löschen</string>
     <string name="bike_delete_title">%1$s löschen?</string>
-    <string name="bike_delete_text">Deine Touren und das Fahrtenbuch bleiben, wie sie sind.</string>
+    <string name="bike_delete_text">deine Touren und das Fahrtenbuch.</string>
+    <string name="garage_select_tip">Halte ein Motorrad gedrückt, um eines oder mehrere auszuwählen.</string>
+    <string name="bike_select_row">Motorrad auswählen</string>
+    <string name="bike_select_hint">Tippe, um Motorräder hinzuzufügen oder zu entfernen.</string>
+    <string name="bike_no_jobs">leeres Wartungsheft</string>
+    <string name="bike_names_and">%1$s und %2$s.</string>
+    <string name="bike_delete_goes_lead">Ebenfalls gelöscht:</string>
+    <string name="bike_delete_kept_lead">Es bleiben</string>
+    <string name="bike_delete_goes_empty">die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</string>
+    <string name="bike_delete_default">%1$s wird das Standard-Motorrad.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">%1$d Motorrad löschen?</item>
+        <item quantity="other">%1$d Motorräder löschen?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d Arbeit im Wartungsheft</item>
+        <item quantity="other">%1$d Arbeiten im Wartungsheft</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d offizielle Prüfung</item>
+        <item quantity="other">%1$d offizielle Prüfungen</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d Arbeit im Wartungsheft, die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">%1$d Arbeiten im Wartungsheft, die Erinnerungen, die Tankfüllungen, die offiziellen Prüfungen, das Kennzeichen und die Fahrgestellnummer. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
     <string name="maintenance_title">Wartung</string>
     <string name="maintenance_hint">Die Erinnerungen richten sich nach Endantrieb und Kühlung dieses Motorrads.</string>
     <string name="maintenance_chain">Kette</string>
@@ -696,6 +725,7 @@
     <string name="plan_search_next">Stopp suchen oder Karte antippen</string>
     <string name="plan_search">Suchen</string>
     <string name="plan_search_empty">Keine Orte gefunden</string>
+    <string name="plan_search_online_failed">Keine Verbindung: Offline werden nur Orte, Pässe und Gipfel gefunden.</string>
     <string name="plan_searching">Suche läuft …</string>
     <string name="plan_searching_offline">Suche in Offline-Daten …</string>
     <string name="plan_locating">Standort wird gesucht…</string>
@@ -1925,7 +1955,7 @@
     <string name="whats_new_524_satnav_gpx">GPX-Dateien für Garmin Zūmo und TomTom haben jetzt Formpunkte entlang der Strecke, damit das Navi auf denselben Straßen bleibt wie RidePlan. Beim Teilen wählst du Route, Track oder beides.</string>
     <string name="plan_search_offline_none">Die Ortssuche ist noch nicht bereit: Sie wird einmal geladen, wenn du online bist.</string>
     <string name="place_search_online_switch">Online-Ortssuche</string>
-    <string name="place_search_online_help">Wenn eine andere App eine Adresse in RidePlan öffnet, wird die Adresse an die Ortssuche deines Handys gesendet. Aus: Nichts wird gesendet, und die Adresse kann nicht geöffnet werden.</string>
+    <string name="place_search_online_help">Beim Planen wird deine Eingabe an die Ortssuche deines Handys gesendet, wenn auf dem Handy nichts gefunden wird, wenn sie eine Zahl enthält (eine Adresse) oder wenn du auf Suchen tippst. Ebenso Suchen für gespeicherte Orte und private Zonen und Adressen aus anderen Apps. Aus: Nichts wird gesendet.</string>
     <string name="place_kind_city">Stadt</string>
     <string name="place_kind_town">Kleinstadt</string>
     <string name="place_kind_village">Dorf</string>

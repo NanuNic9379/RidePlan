@@ -169,6 +169,7 @@ import io.github.nanunic9379.rideplan.nav.NavigationScreen
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -1547,7 +1548,14 @@ private fun MapScreen(
                 val search = routeActions.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }
                 val offline = online?.let { withTimeoutOrNull(500) { it.first() } } == false
                 if (search == null || offline) return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NEEDS_NETWORK)
-                val found = search(destination.query).firstOrNull()
+                val results = try {
+                    search(destination.query)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NEEDS_NETWORK)
+                }
+                val found = results.firstOrNull()
                     ?: return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NOT_FOUND)
                 found.point to found.name
             }
@@ -1746,7 +1754,7 @@ private fun MapScreen(
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
                             onUndo = { selected = null; replan { it.undone() } },
                             onSearching = { placeSearching = it },
-                            // Online only on tap, and only while the rider leaves it on (#90).
+                            // Online only for what the phone cannot find, and only while the rider leaves it on (#90).
                             searchPlaces = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
                             onPlaceSelected = { place ->
                                 if (rides.loop != null) replan { it.withStart(place.point, place.name) }

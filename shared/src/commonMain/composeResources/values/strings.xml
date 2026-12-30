@@ -429,7 +429,36 @@
     <string name="bike_default_tag">Default</string>
     <string name="bike_delete">Delete this bike</string>
     <string name="bike_delete_title">Delete %1$s?</string>
-    <string name="bike_delete_text">Your rides and the ride log stay as they are.</string>
+    <string name="bike_delete_text">your rides and the ride log.</string>
+    <string name="garage_select_tip">Hold a bike to select one or more.</string>
+    <string name="bike_select_row">Select bike</string>
+    <string name="bike_select_hint">Tap to add or remove bikes.</string>
+    <string name="bike_no_jobs">empty logbook</string>
+    <string name="bike_names_and">%1$s and %2$s.</string>
+    <string name="bike_delete_goes_lead">Also deleted:</string>
+    <string name="bike_delete_kept_lead">You keep</string>
+    <string name="bike_delete_goes_empty">the reminders, the fill-ups, the official checks, the plate and the frame number. This cannot be undone.</string>
+    <string name="bike_delete_default">%1$s becomes the default bike.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">Delete %1$d bike?</item>
+        <item quantity="other">Delete %1$d bikes?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d job in the logbook</item>
+        <item quantity="other">%1$d jobs in the logbook</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d official check</item>
+        <item quantity="other">%1$d official checks</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d job in the logbook, the reminders, the fill-ups, the official checks, the plate and the frame number. This cannot be undone.</item>
+        <item quantity="other">%1$d jobs in the logbook, the reminders, the fill-ups, the official checks, the plate and the frame number. This cannot be undone.</item>
+    </plurals>
     <string name="maintenance_title">Maintenance</string>
     <string name="maintenance_hint">Reminders follow the final drive and cooling of this bike.</string>
     <string name="maintenance_chain">Chain</string>
@@ -697,6 +726,7 @@
     <string name="plan_search_next">Search next stop or tap map</string>
     <string name="plan_search">Search</string>
     <string name="plan_search_empty">No places found</string>
+    <string name="plan_search_online_failed">No connection: only towns, passes and peaks can be found offline.</string>
     <string name="plan_searching">Searching…</string>
     <string name="plan_searching_offline">Searching offline data…</string>
     <string name="plan_locating">Finding your position…</string>
@@ -1926,7 +1956,7 @@
     <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
     <string name="plan_search_offline_none">Place search is not ready yet: it downloads once when you are online.</string>
     <string name="place_search_online_switch">Online place search</string>
-    <string name="place_search_online_help">When another app opens an address in RidePlan, the address is sent to your phone’s place search. Off: nothing is sent, and the address cannot be opened.</string>
+    <string name="place_search_online_help">While planning, what you type is sent to your phone’s place search when the phone finds nothing, when it has a number (an address) or when you tap Search. So are searches for saved places and private zones, and addresses opened from another app. Off: nothing is sent.</string>
     <string name="place_kind_city">City</string>
     <string name="place_kind_town">Town</string>
     <string name="place_kind_village">Village</string>

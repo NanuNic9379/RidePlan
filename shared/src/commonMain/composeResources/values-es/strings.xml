@@ -430,7 +430,36 @@
     <string name="bike_default_tag">Predeterminada</string>
     <string name="bike_delete">Eliminar esta moto</string>
     <string name="bike_delete_title">¿Eliminar %1$s?</string>
-    <string name="bike_delete_text">Tus rutas y el diario se quedan como están.</string>
+    <string name="bike_delete_text">tus rutas y el diario de salidas.</string>
+    <string name="garage_select_tip">Mantén pulsada una moto para seleccionar una o varias.</string>
+    <string name="bike_select_row">Seleccionar moto</string>
+    <string name="bike_select_hint">Toca para añadir o quitar motos.</string>
+    <string name="bike_no_jobs">libro vacío</string>
+    <string name="bike_names_and">%1$s y %2$s.</string>
+    <string name="bike_delete_goes_lead">También se eliminan</string>
+    <string name="bike_delete_kept_lead">Se quedan</string>
+    <string name="bike_delete_goes_empty">los recordatorios, los repostajes, las comprobaciones oficiales, la matrícula y el número de bastidor. No se puede deshacer.</string>
+    <string name="bike_delete_default">%1$s pasa a ser la predeterminada.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="other">%1$d seleccionadas</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">¿Eliminar %1$d moto?</item>
+        <item quantity="other">¿Eliminar %1$d motos?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d trabajo en el libro</item>
+        <item quantity="other">%1$d trabajos en el libro</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d comprobación oficial</item>
+        <item quantity="other">%1$d comprobaciones oficiales</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d trabajo del libro de mantenimiento, los recordatorios, los repostajes, las comprobaciones oficiales, la matrícula y el número de bastidor. No se puede deshacer.</item>
+        <item quantity="other">%1$d trabajos del libro de mantenimiento, los recordatorios, los repostajes, las comprobaciones oficiales, la matrícula y el número de bastidor. No se puede deshacer.</item>
+    </plurals>
     <string name="maintenance_title">Mantenimiento</string>
     <string name="maintenance_hint">Los recordatorios siguen la transmisión final y la refrigeración de esta moto.</string>
     <string name="maintenance_chain">Cadena</string>
@@ -698,6 +727,7 @@
     <string name="plan_search_next">Buscar parada o tocar el mapa</string>
     <string name="plan_search">Buscar</string>
     <string name="plan_search_empty">No se encontraron lugares</string>
+    <string name="plan_search_online_failed">Sin conexión: solo se encuentran localidades, puertos y cimas.</string>
     <string name="plan_searching">Buscando…</string>
     <string name="plan_searching_offline">Buscando en datos sin conexión…</string>
     <string name="plan_locating">Buscando tu posición…</string>
@@ -1927,7 +1957,7 @@
     <string name="whats_new_524_satnav_gpx">Los archivos GPX para Garmin Zūmo y TomTom ahora llevan puntos de forma a lo largo de la carretera, para que el navegador siga las mismas carreteras que RidePlan. Al compartir eliges ruta, track o ambos.</string>
     <string name="plan_search_offline_none">La búsqueda de lugares aún no está lista: se descarga una vez con conexión.</string>
     <string name="place_search_online_switch">Búsqueda de lugares en línea</string>
-    <string name="place_search_online_help">Cuando otra aplicación abre una dirección en RidePlan, la dirección se envía a la búsqueda de lugares del teléfono. Desactivado: no se envía nada y la dirección no se puede abrir.</string>
+    <string name="place_search_online_help">Al planificar, lo que escribes se envía a la búsqueda de lugares del teléfono si en el teléfono no se encuentra nada, si contiene un número (una dirección) o si tocas Buscar. También las búsquedas de lugares guardados y zonas privadas y las direcciones abiertas desde otra aplicación. Desactivado: no se envía nada.</string>
     <string name="place_kind_city">Ciudad</string>
     <string name="place_kind_town">Localidad</string>
     <string name="place_kind_village">Pueblo</string>

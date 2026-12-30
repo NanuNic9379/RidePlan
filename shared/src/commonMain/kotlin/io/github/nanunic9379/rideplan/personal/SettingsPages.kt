@@ -959,7 +959,7 @@ private fun PlanningSettings(store: ProfileStore) {
         )
     }
     SettingAdvanced(advancedKeys(SettingsSection.PLANNING)) {
-        // The phone's online place search, used for an address opened from another app (#90).
+        // The phone's online place search: addresses and businesses (#90).
         SettingRow(
             SettingEntries.PlaceSearch,
             checked = s.onlinePlaceSearch,

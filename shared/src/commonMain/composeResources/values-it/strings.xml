@@ -428,7 +428,36 @@
     <string name="bike_default_tag">Predefinita</string>
     <string name="bike_delete">Elimina questa moto</string>
     <string name="bike_delete_title">Eliminare %1$s?</string>
-    <string name="bike_delete_text">I giri e il diario restano come sono.</string>
+    <string name="bike_delete_text">i giri e il diario delle uscite.</string>
+    <string name="garage_select_tip">Tieni premuta una moto per selezionarne una o più.</string>
+    <string name="bike_select_row">Seleziona moto</string>
+    <string name="bike_select_hint">Tocca per aggiungere o togliere moto.</string>
+    <string name="bike_no_jobs">libretto vuoto</string>
+    <string name="bike_names_and">%1$s e %2$s.</string>
+    <string name="bike_delete_goes_lead">Si cancellano anche</string>
+    <string name="bike_delete_kept_lead">Restano</string>
+    <string name="bike_delete_goes_empty">le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</string>
+    <string name="bike_delete_default">La predefinita diventa %1$s.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d selezionata</item>
+        <item quantity="other">%1$d selezionate</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">Eliminare %1$d moto?</item>
+        <item quantity="other">Eliminare %1$d moto?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d lavoro nel libretto</item>
+        <item quantity="other">%1$d lavori nel libretto</item>
+    </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d controllo ufficiale</item>
+        <item quantity="other">%1$d controlli ufficiali</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d lavoro del libretto, le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</item>
+        <item quantity="other">%1$d lavori del libretto, le scadenze, i rifornimenti, i controlli ufficiali, la targa e il telaio. Non si può annullare.</item>
+    </plurals>
     <string name="maintenance_title">Manutenzione</string>
     <string name="maintenance_hint">I promemoria seguono la trasmissione finale e il raffreddamento di questa moto.</string>
     <string name="maintenance_chain">Catena</string>
@@ -696,6 +725,7 @@
     <string name="plan_search_next">Cerca una tappa o tocca la mappa</string>
     <string name="plan_search">Cerca</string>
     <string name="plan_search_empty">Nessun luogo trovato</string>
+    <string name="plan_search_online_failed">Senza connessione: offline si trovano solo località, passi e cime.</string>
     <string name="plan_searching">Ricerca in corso…</string>
     <string name="plan_searching_offline">Ricerca nei dati offline…</string>
     <string name="plan_locating">Cerco la tua posizione…</string>
@@ -1925,7 +1955,7 @@
     <string name="whats_new_524_satnav_gpx">I file GPX per Garmin Zūmo e TomTom ora hanno punti di forma lungo la strada, così il navigatore resta sulle stesse strade di RidePlan. Quando condividi scegli percorso, traccia o entrambi.</string>
     <string name="plan_search_offline_none">La ricerca luoghi non è ancora pronta: si scarica una volta quando sei online.</string>
     <string name="place_search_online_switch">Ricerca luoghi online</string>
-    <string name="place_search_online_help">Quando un’altra app apre un indirizzo in RidePlan, l’indirizzo viene inviato alla ricerca luoghi del telefono. Spento: non viene inviato nulla e l’indirizzo non si può aprire.</string>
+    <string name="place_search_online_help">Mentre pianifichi, il testo scritto viene inviato alla ricerca luoghi del telefono se sul telefono non si trova nulla, se contiene un numero (un indirizzo) o se tocchi Cerca. Anche le ricerche per luoghi salvati e zone private e gli indirizzi aperti da un’altra app. Spento: non viene inviato nulla.</string>
     <string name="place_kind_city">Città</string>
     <string name="place_kind_town">Cittadina</string>
     <string name="place_kind_village">Paese</string>

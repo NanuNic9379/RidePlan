@@ -824,7 +824,7 @@ class MainActivity : ComponentActivity() {
             val theme = store.data.settings.theme
             LaunchedEffect(theme) { saveNightMode(theme) }
             // A ride opened during navigation (#399) is shown once the navigation is over.
-            LaunchedEffect(rides.navigating, rides.held) { rides.takeHeld()?.let(::open) }
+            LaunchedEffect(rides.navigating, rides.held) { rides.openHeld(::open) }
             DisposableEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -1760,11 +1760,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun open(result: Result<Ride>) {
-        routeJob?.cancel()
         // A ride received by link is calculated the way the sender set it up (#50);
         // your saved preferences do not change and come back with the next ride.
         result.getOrNull()?.let { rides.options = it.sharedOptions ?: loadOptions() }
-        rides.show(result)
+        rides.openIncoming(result) { routeJob?.cancel() }
         // The ride group invite (#197) stays with the screen state, not with the routed ride.
         result.getOrNull()?.copy(invite = null)?.takeIf { it.needsRoute }?.let(::planRoute)
     }
@@ -2036,19 +2035,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Address lookup uses Android's configured geocoder and keeps only names and coordinates. */
-    private suspend fun searchPlaces(query: String): List<PlaceResult> = withContext(Dispatchers.IO) {
-        if (query.isBlank() || !Geocoder.isPresent()) return@withContext emptyList()
-        runCatching {
-            @Suppress("DEPRECATION")
-            Geocoder(this@MainActivity, java.util.Locale.getDefault()).getFromLocationName(query, 5)
-                .orEmpty()
-                .mapNotNull { address ->
-                    val label = address.getAddressLine(0) ?: address.featureName ?: return@mapNotNull null
-                    PlaceResult(label, LatLon(address.latitude, address.longitude))
-                }
-                .distinctBy { it.point }
-        }.getOrDefault(emptyList())
+    /**
+     * Address lookup uses Android's configured geocoder and keeps only names and coordinates.
+     * Throws when it fails or takes too long, so the caller does not say "no places".
+     */
+    private suspend fun searchPlaces(query: String): List<PlaceResult> {
+        if (query.isBlank() || !Geocoder.isPresent()) return emptyList()
+        val app = applicationContext
+        return PlaceLookup.run { geocode(app, query) }
     }
 
     /**

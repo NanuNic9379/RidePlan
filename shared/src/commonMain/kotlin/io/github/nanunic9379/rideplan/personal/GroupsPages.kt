@@ -134,13 +134,14 @@ fun GroupsPage(
     val groups = platform?.nostr?.groups
     val hub = platform?.roomShare?.hub
     var link by remember { mutableStateOf(false) }
-    var confirmLeave by remember { mutableStateOf(false) }
     val all = groups?.all().orEmpty()
     val selection = rides.groupSelection
     // A group that went away (left on another page, or by Undo of something else) cannot stay picked.
     LaunchedEffect(all.map { it.groupId }) { rides.groupSelection = rides.groupSelection.keepOnly(all.mapTo(HashSet()) { it.groupId }) }
     DisposableEffect(Unit) { onDispose { rides.groupSelection = RideSelection() } }
     val picking = selection.active && groups != null
+    // Picking can end without the dialog (a widget tap, a group that goes): the question goes with it.
+    var confirmLeave by remember(picking) { mutableStateOf(false) }
     SubPage(
         if (picking) pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count) else stringResource(Res.string.groups_title),
         onBack = { if (picking) rides.groupSelection = RideSelection() else rides.back() },
