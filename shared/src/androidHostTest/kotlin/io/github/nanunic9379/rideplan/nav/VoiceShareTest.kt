@@ -101,6 +101,19 @@ class VoiceShareTest {
     }
 
     @Test
+    fun anUnclearSentenceIsNotUnderstoodAndSharingStaysAsItIs() {
+        val phone = Phone(Mic())
+        val s = session(phone, hub, "ride-1")
+        say(s, phone, "non dimenticare, condividi la mia posizione")
+        assertNull(hub.status)
+        assertEquals(VoiceReply.NotUnderstood.toString(), phone.said.last())
+        say(s, phone, "condividi la mia posizione")
+        say(s, phone, "don't forget to share my location")
+        assertNotNull(hub.status)
+        assertEquals(VoiceReply.NotUnderstood.toString(), phone.said.last())
+    }
+
+    @Test
     fun aRideWithoutAGroupSharesNothing() {
         val phone = Phone(Mic())
         session(phone, null, "ride-1").let { say(it, phone, "share my position") }
