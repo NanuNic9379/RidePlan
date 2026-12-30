@@ -261,7 +261,7 @@ fun SharedRidePage(nostr: NostrService, store: ProfileStore, rides: RideScreenSt
                     onClick = {
                         deleting = null
                         scope.launch {
-                            nostr.deleteComment(comment.id)
+                            nostr.deleteComment(comment.id, address)
                             snackbar.showSnackbar(deletedText)
                         }
                     },
