@@ -12,11 +12,11 @@ or read someone's location), **do not open a public issue**: use
 
 ## Supported versions
 
-Only the latest version published in the Releases. Fixes are not backported.
+Only the latest version published in the Releases (today the newest beta). Fixes are not backported.
 
 ## Scope
 
-In scope: the Android and iOS app, updates from the Releases, GPX, KML and link import,
+In scope: the Android app (and the iOS code), the web pages of ride, group and follow links, updates from the Releases, GPX, KML and link import,
 the road data (`routing-data`) and the pipelines of this repository.
 Out of scope: external services (OpenFreeMap, Google, GitHub, Nostr relays), rooted or
 modified phones, attacks that require the unlocked phone in hand.
@@ -40,7 +40,7 @@ this repository's code by GitHub Actions, not on someone's laptop. With the
 [GitHub CLI](https://cli.github.com/) and the downloaded APK:
 
 ```
-gh attestation verify RidePlan-0.1.N-arm64-v8a.apk --repo NanuNic9379/RidePlan
+gh attestation verify RidePlan-0.5.N-arm64-v8a.apk --repo NanuNic9379/RidePlan
 ```
 
 A successful check prints the workflow and the commit the APK was built from. If it fails, do not
