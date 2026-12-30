@@ -152,9 +152,6 @@ import io.github.nanunic9379.rideplan.update.UpdateOverlay
 import io.github.nanunic9379.rideplan.update.updateActions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.async
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -2041,21 +2038,8 @@ class MainActivity : ComponentActivity() {
      */
     private suspend fun searchPlaces(query: String): List<PlaceResult> {
         if (query.isBlank() || !Geocoder.isPresent()) return emptyList()
-        // The call blocks and ignores cancellation: it runs apart, and only the wait has a limit.
-        val lookup = CoroutineScope(Dispatchers.IO).async {
-            runCatching {
-                @Suppress("DEPRECATION")
-                Geocoder(this@MainActivity, java.util.Locale.getDefault()).getFromLocationName(query, 5)
-                    .orEmpty()
-                    .mapNotNull { address ->
-                        val label = address.getAddressLine(0) ?: address.featureName ?: return@mapNotNull null
-                        PlaceResult(label, LatLon(address.latitude, address.longitude))
-                    }
-                    .distinctBy { it.point }
-            }
-        }
-        val result = withTimeoutOrNull(10_000) { lookup.await() } ?: throw java.io.IOException("Place search timed out")
-        return result.getOrThrow()
+        val app = applicationContext
+        return PlaceLookup.run { geocode(app, query) }
     }
 
     /**

@@ -33,20 +33,27 @@ class PlaceSearchTest {
 
     @Test
     fun theSamePlaceIsListedOnce() {
-        assertEquals(listOf(lecco, street), shownPlaces("Lecco", listOf(lecco), listOf(online, street)))
+        assertEquals(listOf(lecco, street), addRows(listOf(lecco), listOf(lecco), listOf(online, street), false, false))
         // The same name far away is another place.
         val far = PlaceResult("Lecco", LatLon(44.0, 9.0))
-        assertEquals(listOf(lecco, far), shownPlaces("Lecco", listOf(lecco), listOf(far)))
+        assertEquals(listOf(lecco, far), addRows(listOf(lecco), listOf(lecco), listOf(far), false, false))
+        // Offline places of the same name and position are both kept.
+        val town = lecco.copy(kind = PlaceKind.TOWN)
+        assertEquals(listOf(lecco, town), addRows(emptyList(), listOf(lecco, town), emptyList(), false, false))
     }
 
     @Test
     fun anAddressPutsOnlineResultsFirst() {
-        assertEquals(listOf(street) + towns(5), shownPlaces("Via Roma 10", towns(8), listOf(street)))
+        assertEquals(listOf(street) + towns(5), addRows(emptyList(), towns(8), listOf(street), false, false))
+        assertEquals(emptyList(), addRows(emptyList(), towns(8), emptyList(), onlinePending = true, holdOffline = true))
     }
 
     @Test
-    fun aFullOfflineListLeavesRoomForOnlineResults() {
-        assertEquals(towns(5) + street, shownPlaces("Town", towns(8), listOf(street)))
-        assertEquals(towns(6), shownPlaces("Town", towns(8), emptyList()))
+    fun laterResultsOnlyGoBelowTheRowsOnScreen() {
+        val first = addRows(emptyList(), towns(8), emptyList(), onlinePending = true, holdOffline = false)
+        assertEquals(towns(3), first)
+        val all = addRows(first, towns(8), listOf(street), onlinePending = false, holdOffline = false)
+        assertEquals(towns(3) + street + towns(5).drop(3), all)
+        assertEquals(towns(3), rowsKeptForSearch(towns(6)))
     }
 }
