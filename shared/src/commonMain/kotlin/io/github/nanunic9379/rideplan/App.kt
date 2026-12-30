@@ -80,7 +80,9 @@ import io.github.nanunic9379.rideplan.resources.pin_take_me_there
 import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.unitsFor
+import io.github.nanunic9379.rideplan.profile.endOdometerLive
 import io.github.nanunic9379.rideplan.profile.markRefuelled
+import io.github.nanunic9379.rideplan.profile.markRefuelledOnTheWay
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.recogniseOutings
@@ -685,7 +687,14 @@ fun App(
                         },
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
-                        onRefuelled = { store?.update { it.markRefuelled(ride.bikeId, Clock.System.now().toEpochMilliseconds()) } },
+                        onRefuelled = { ridden ->
+                            val now = Clock.System.now().toEpochMilliseconds()
+                            store?.update {
+                                if (ridden == null) it.markRefuelled(ride.bikeId, now)
+                                else it.markRefuelledOnTheWay(ridden.first, ridden.second, ride.bikeId, now)
+                            }
+                        },
+                        onEndRefuelled = { (began, km) -> store?.update { it.endOdometerLive(began, km) } },
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.bikeFor(ride),
                         recordLean = settings?.leanStats == true,

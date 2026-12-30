@@ -326,8 +326,10 @@ fun NavigationScreen(
     continueWith: Pair<String, () -> Unit>? = null,
     /** The finish was reached (not a stop before it): the road data fetched for the ride can go (#418). */
     onArrived: () -> Unit = {},
-    /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. */
-    onRefuelled: () -> Unit = {},
+    /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. With when the ride began and its km so far. */
+    onRefuelled: (Pair<Long, Double>?) -> Unit = {},
+    /** Navigation is over and the tank was filled on the way: when the ride began and all its km. */
+    onEndRefuelled: (Pair<Long, Double>) -> Unit = {},
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -500,6 +502,7 @@ fun NavigationScreen(
     val latestUnsaved by rememberUpdatedState(onRecordedUnsaved)
     var recordingHandedOver by remember(session) { mutableStateOf(false) }
     // The ride is over without being marked done: a ride that is not saved hands over its recording once (#978).
+    val latestEndRefuelled by rememberUpdatedState(onEndRefuelled)
     val finishRide: () -> Unit = {
         if (shouldHandOverUnsavedRecording(latestMarkDone != null, recordingHandedOver)) {
             recordingHandedOver = true
@@ -633,7 +636,10 @@ fun NavigationScreen(
     DisposableEffect(session) {
         onAskExit(false)
         session.start()
-        onDispose { session.close() }
+        onDispose {
+            session.close()
+            session.refuelledRide?.let(latestEndRefuelled)
+        }
     }
     val line = session.ride.line
     // Positions measured without scaling, like [RouteLine]: they compare with the metres along the line.
@@ -894,7 +900,7 @@ fun NavigationScreen(
                                 )
                                 w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                                 FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { session.refueled(); session.voice.clearOnce("fuel:"); onRefuelled() }, Modifier.heightIn(min = ButtonHeight)) {
+                                    TextButton(onClick = { val ridden = session.refueled(); session.voice.clearOnce("fuel:"); onRefuelled(ridden) }, Modifier.heightIn(min = ButtonHeight)) {
                                         Text(stringResource(Res.string.nav_low_range_refueled))
                                     }
                                     if (!isStop && session.navigator.route.canReroute) {

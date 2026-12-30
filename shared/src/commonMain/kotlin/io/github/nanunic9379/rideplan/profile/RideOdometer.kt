@@ -42,6 +42,12 @@ object RideOdometer {
 fun ProfileData.countOdometer(track: OutingTrack, bikeId: String?): ProfileData {
     val key = RideOdometer.key(track)
     if (key in odometerCounted) return this
+    // Refuelled on the way: a part of this ride is on the odometer already.
+    odometerLives.firstOrNull { it.ride == track.startedAt }?.let { live ->
+        // Another bike was chosen when the ride was saved: all of it is hers.
+        if (bikeId != null && bikeId != live.bikeId && bikes.any { it.id == bikeId }) return moveLive(live, bikeId).countOdometer(track, bikeId)
+        return settleOdometerLive(track.startedAt) { it.countOdometer(track, bikeId) }
+    }
     val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike ?: return this
     if (!bike.odometerFromRides) return this
     val km = RideOdometer.wholeKm(track.summary.km)
@@ -58,11 +64,11 @@ data class OdometerLive(val ride: Long, val bikeId: String, val km: Int)
 /**
  * The ride that began at [ride] is [distanceKm] long so far: its new whole km go to the odometer now, not when the
  * ride is over (#1006), so the fuel estimate and its notice come in time. One ride is one bike, the default one when
- * it was first counted.
+ * it was first counted, or [bikeId] when it is in the garage.
  */
-fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double): ProfileData {
+fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double, bikeId: String? = null): ProfileData {
     val before = odometerLives.firstOrNull { it.ride == ride }
-    val bike = (if (before != null) bikes.firstOrNull { it.id == before.bikeId } else defaultBike)?.takeIf { it.odometerFromRides } ?: return this
+    val bike = (if (before != null) bikes.firstOrNull { it.id == before.bikeId } else bikes.firstOrNull { it.id == bikeId } ?: defaultBike)?.takeIf { it.odometerFromRides } ?: return this
     val km = if (distanceKm.isFinite()) distanceKm.toInt() else 0
     val more = km - (before?.km ?: 0)
     if (more <= 0) return this
@@ -70,6 +76,51 @@ fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double): ProfileData {
         bikes = bikes.map { if (it.id == bike.id) it.copy(odometerKm = it.odometerKm + more) else it },
         // Rides cut short with no recording are never settled: only the last few are kept.
         odometerLives = (odometerLives.filter { it.ride != ride } + OdometerLive(ride, bike.id, km)).takeLast(RideOdometer.MAX_LIVE),
+    )
+}
+
+/**
+ * The rider filled the tank of [bikeId] during the ride that began at [ride], [distanceKm] so far: those km go to the
+ * odometer first, as they were not ridden on the new tank. Not with an odometer never set: the ride's km are no reading.
+ */
+fun ProfileData.markRefuelledOnTheWay(ride: Long, distanceKm: Double, bikeId: String?, now: Long): ProfileData {
+    val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike
+    val counted = if (bike == null || bike.odometerKm <= 0) this else countOdometerLive(ride, distanceKm, bikeId)
+    return counted.markRefuelled(bikeId, now)
+}
+
+/** Navigation is over: a ride with km on the odometer already gets the rest there, also when it is not marked as done. */
+fun ProfileData.endOdometerLive(ride: Long, distanceKm: Double): ProfileData =
+    if (odometerLives.any { it.ride == ride }) countOdometerLive(ride, distanceKm) else this
+
+/** Takes the km of [live], and a tank filled during that ride, off the bike they were put on; the tank goes to bike [to]. */
+private fun ProfileData.moveLive(live: OdometerLive, to: String): ProfileData {
+    val from = bikes.firstOrNull { it.id == live.bikeId } ?: return copy(odometerLives = odometerLives - live)
+    val at = from.lastRefuelAt
+    val filled = at != null && at >= live.ride && from.previousRefuel != null
+    val start = from.odometerKm - live.km
+    // How far into the ride the tank was filled.
+    val into = from.lastRefuelKm?.let { it - start }
+    return copy(
+        odometerLives = odometerLives - live,
+        bikes = bikes.map { b ->
+            when {
+                b.id == from.id && filled -> {
+                    val was = from.previousRefuel!!
+                    b.copy(
+                        odometerKm = start, lastRefuelKm = was.km, lastRefuelAt = was.at, litresAfterRefuel = was.litres, previousRefuel = null,
+                        lastFillUp = b.previousFillUp, previousFillUp = null,
+                    )
+                }
+                b.id == from.id -> b.copy(odometerKm = start)
+                b.id == to && filled -> b.copy(
+                    lastRefuelKm = if (b.odometerKm > 0 && into != null) b.odometerKm + (if (b.odometerFromRides) into else 0) else null,
+                    lastRefuelAt = at, litresAfterRefuel = b.tankLitres?.takeIf { it > 0 },
+                    previousRefuel = null, lastFillUp = null, previousFillUp = null,
+                )
+                else -> b
+            }
+        },
     )
 }
 

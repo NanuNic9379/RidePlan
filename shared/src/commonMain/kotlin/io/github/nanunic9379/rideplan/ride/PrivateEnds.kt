@@ -5,7 +5,7 @@ package io.github.nanunic9379.rideplan.ride
  *
  * The first and last [KM] along the ride are removed (at most a quarter on each side, so a
  * short ride does not vanish). Stops inside the removed stretches disappear, those at the ends
- * lose their name. The private zones of the profile (#6) are applied first, see [SharePreview].
+ * lose their name. A variant with a stop there goes too. The private zones of the profile (#6) are applied first, see [SharePreview].
  */
 object PrivateEnds {
     const val KM = 1.0
@@ -30,13 +30,18 @@ object PrivateEnds {
             }
             add(end)
         }
-        val middle = ride.stops.drop(1).dropLast(1).filter {
-            distanceKm(it.point, first) > cut && distanceKm(it.point, last) > cut
-        }
+        fun away(s: Stop) = distanceKm(s.point, first) > cut && distanceKm(s.point, last) > cut
+        val middle = (1 until ride.stops.lastIndex).filter { away(ride.stops[it]) }
+        // The new place of each stop that stays, for the variants (#88); the ends stay, moved.
+        val newIndex = HashMap<Int, Int>()
+        middle.forEachIndexed { k, old -> newIndex[old] = k + 1 }
+        if (ride.stops.isNotEmpty()) { newIndex[0] = 0; newIndex[ride.stops.lastIndex] = middle.size + 1 }
         return ride.copy(
             track = track,
-            stops = listOf(Stop(null, start)) + middle + Stop(null, end),
+            stops = listOf(Stop(null, start)) + middle.map { ride.stops[it] } + Stop(null, end),
             route = null,
+            // A variant with a stop near an end would give away the place the cut hides.
+            variants = Variant.remap(ride.variants.filter { v -> v.stops.all(::away) }) { newIndex[it] },
         )
     }
 
