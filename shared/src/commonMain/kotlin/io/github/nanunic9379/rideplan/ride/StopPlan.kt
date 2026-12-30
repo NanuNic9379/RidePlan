@@ -241,19 +241,12 @@ data class Timetable(
         private fun legKm(stops: List<LatLon>, track: List<LatLon>): List<Double> {
             if (stops.size < 2) return emptyList()
             if (track.size < 2) return stops.zipWithNext { a, b -> distanceKm(a, b) }
-            val along = DoubleArray(track.size)
-            for (i in 1 until track.size) along[i] = along[i - 1] + distanceKm(track[i - 1], track[i])
+            val line = Polyline(track)
             // Each stop on the nearest track point, never going back.
             var from = 0
             val at = stops.map { p ->
-                var best = from
-                var bestD = Double.MAX_VALUE
-                for (i in from until track.size) {
-                    val d = distanceKm(track[i], p)
-                    if (d < bestD) { bestD = d; best = i }
-                }
-                from = best
-                along[best]
+                from = line.nearestPoint(p, from)
+                line.cum[from]
             }
             return at.zipWithNext { a, b -> (b - a).coerceAtLeast(0.0) }
         }

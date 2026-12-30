@@ -3613,6 +3613,10 @@
         <item quantity="one">%1$s Fahrzeit. Vorschlag: %2$d Tag von etwa %3$s, Ende vor der Dunkelheit.</item>
         <item quantity="other">%1$s Fahrzeit. Vorschlag: %2$d Tage von je etwa %3$s, jeder endet vor der Dunkelheit.</item>
     </plurals>
+    <plurals name="ride_plan_days_body_plain">
+        <item quantity="one">%1$s Fahrzeit. Vorschlag: %2$d Tag von etwa %3$s.</item>
+        <item quantity="other">%1$s Fahrzeit. Vorschlag: %2$d Tage von je etwa %3$s.</item>
+    </plurals>
     <plurals name="ride_plan_summary">
         <item quantity="one">%1$d Tankstopp</item>
         <item quantity="other">%1$d Tankstopps</item>

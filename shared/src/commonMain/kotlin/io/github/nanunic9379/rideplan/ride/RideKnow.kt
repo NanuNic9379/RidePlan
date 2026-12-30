@@ -145,7 +145,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
         // The ride's own day when it has one (#231), else today.
         val day = ride.date?.takeIf { it >= RideWeather.localDay(now, offset) }
         val midnight = if (day != null) RideWeather.midnightOf(day, offset) else SunsetWatch.localMidnight(now, offset)
-        val found = SunsetWatch.forSheet(table, ride.stops, midnight, inputs.darkLeadMinutes) ?: return@remember null
+        val found = SunsetWatch.forSheet(table, ride.stops, midnight, inputs.darkLeadMinutes, offset) ?: return@remember null
         Triple(SunsetWatch.clockMinutes(found.sunsetMillis, offset), table.rows.getOrNull(found.stopIndex)?.arrival, found)
     }
     if (sunset != null) {

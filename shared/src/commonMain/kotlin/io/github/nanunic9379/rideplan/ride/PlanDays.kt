@@ -52,7 +52,10 @@ internal fun planContext(ride: Ride, inputs: PlanInputs, day: RideDayClock = rid
     val table = Timetable.of(ride, paceFactor = inputs.paceFactor)
     val start = table.rows.firstOrNull()?.let { it.departure ?: it.arrival }?.mod(StopPlan.MINUTES_PER_DAY) ?: Timetable.DAY_START_MIN
     val middle = ride.line.getOrNull(ride.line.size / 2)
-    val sunset = middle?.let { SolarTimes.sunset(day.midnight + DAY_MILLIS / 2, it) }?.let { SunsetWatch.clockMinutes(it, day.offset) }
+    val sunset = middle?.let {
+        val shift = SolarTimes.clockShiftMinutes(it, ride.stops.firstOrNull()?.point ?: ride.line.first(), day.offset)
+        SolarTimes.sunsetOnClock(day.midnight + DAY_MILLIS / 2, it, shift)
+    }?.let { SunsetWatch.clockMinutes(it, day.offset) }
     val margin = maxOf(SplitSuggestion.SUNSET_MARGIN_MINUTES, inputs.darkLeadMinutes)
     val weather = inputs.forecast?.model()
     // The ride's own time along its road: riding time of the whole ride with the rider's pace, one leg (the cold layer
@@ -109,7 +112,15 @@ class PlanDay(
  * The days of a ride as the plan shows them: the shifts of [SplitShift] applied, the reasons and the end moves.
  * [ride]: the ride with the day ends as overnight stops (what "Add to the ride" adds); [stages]: its days.
  */
-class PlannedDays(val ride: Ride, val stages: List<Stage>, val days: List<PlanDay>, val shift: ShiftPlan?, val stopKm: List<Double>) {
+class PlannedDays(
+    val ride: Ride,
+    val stages: List<Stage>,
+    val days: List<PlanDay>,
+    val shift: ShiftPlan?,
+    val stopKm: List<Double>,
+    /** Every day, with its own stops and pauses, is over before the sunset where it ends, on its date, with the margin. */
+    val endsInLight: Boolean = false,
+) {
     /** The days as the spans the fuel plan reads. */
     fun spans(): List<io.github.nanunic9379.rideplan.route.DaySpan> = days.map { io.github.nanunic9379.rideplan.route.DaySpan(it.day, it.startKm, it.endKm, it.seconds) }
 }
@@ -185,7 +196,12 @@ object PlanDays {
                 moves = if (last) emptyList() else DayMoves.candidates(ride, stages, stage.day, stopKm, inputs.towns),
             )
         }
-        return PlannedDays(ride, stages, rows, shift, stopKm)
+        val endsInLight = verdicts.size == stages.size && verdicts.all { v ->
+            val arrive = v.arriveMillis
+            val sunset = v.sunsetMillis
+            !v.isDark && arrive != null && sunset != null && sunset - arrive >= ctx.marginMinutes * MINUTE_MILLIS
+        }
+        return PlannedDays(ride, stages, rows, shift, stopKm, endsInLight)
     }
 
     internal fun place(stage: Stage, start: Boolean, tags: List<StopTag>): PlanPlace {

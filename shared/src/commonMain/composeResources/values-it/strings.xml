@@ -3613,6 +3613,10 @@
         <item quantity="one">%1$s di guida. Proposta: %2$d giorno da circa %3$s, finisce prima del buio.</item>
         <item quantity="other">%1$s di guida. Proposta: %2$d giorni da circa %3$s, ognuno finisce prima del buio.</item>
     </plurals>
+    <plurals name="ride_plan_days_body_plain">
+        <item quantity="one">%1$s di guida. Proposta: %2$d giorno da circa %3$s.</item>
+        <item quantity="other">%1$s di guida. Proposta: %2$d giorni da circa %3$s.</item>
+    </plurals>
     <plurals name="ride_plan_summary">
         <item quantity="one">%1$d sosta carburante</item>
         <item quantity="other">%1$d soste carburante</item>

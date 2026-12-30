@@ -32,7 +32,7 @@ class RidePlanAdvisorTest {
         val plan = RidePlanAdvisor.plan(all, one(400.0), 280.0)
         assertEquals(1, plan.stops.size)
         val s = plan.stops.single()
-        assertEquals('A', s.letter)
+        assertEquals("A", s.letter)
         assertTrue(s.km in 230.0..280.0, "km ${s.km}")
         assertEquals(s.choices.minOf { it.price.perLitre }, s.station.price.perLitre)
         assertTrue(s.choices.all { it.km in 230.0..280.0 })
@@ -57,7 +57,7 @@ class RidePlanAdvisorTest {
         val days = listOf(DaySpan(1, 0.0, 400.0), DaySpan(2, 400.0, 800.0), DaySpan(3, 800.0, 1200.0))
         val plan = RidePlanAdvisor.plan(all, days, 280.0)
         assertEquals(listOf(1, 2, 3), plan.stops.map { it.day })
-        assertEquals(listOf('A', 'B', 'C'), plan.stops.map { it.letter })
+        assertEquals(listOf("A", "B", "C"), plan.stops.map { it.letter })
         plan.stops.forEachIndexed { i, s ->
             assertEquals(days[i].startKm + 280.0, s.reserveKm)
             assertTrue(s.km > days[i].startKm && s.km <= s.reserveKm)

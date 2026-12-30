@@ -13,16 +13,17 @@ import org.jetbrains.compose.resources.stringResource
  * What a stop is called on the map and in the lists (#987): a [number] for a place the rider chose, a [letter] for a
  * fuel stop. Fuel stops are not counted in the numbers. Exactly one of the two is set.
  */
-data class StopTag(val number: Int?, val letter: Char?) {
-    val text: String get() = letter?.toString() ?: number.toString()
+data class StopTag(val number: Int?, val letter: String?) {
+    val text: String get() = letter ?: number.toString()
 }
 
 /** A stop only to fill up. The start and the finish of a ride keep their number whatever is done there: see [stopTags]. */
 val Stop.isFuel: Boolean get() = plan?.purpose == StopPlan.Purpose.FUEL
 
 object StopTags {
-    /** The letter of the fuel stop at [position] (0 = first): A to Z, then again from A. */
-    fun letter(position: Int): Char = 'A' + position % 26
+    /** The letter of the fuel stop at [position] (0 = first): A to Z, then AA, AB and so on. */
+    fun letter(position: Int): String =
+        if (position < 26) ('A' + position).toString() else letter(position / 26 - 1) + ('A' + position % 26)
 
     /**
      * What the sign of each stop says when the stops are at [points]: numbered stops at the same place share one sign
@@ -62,7 +63,7 @@ fun stopTags(stops: List<Stop>): List<StopTag> = StopTags.of(stops.map { it.isFu
 /** "Stop 3" or "Fuel stop A". */
 @Composable
 internal fun stopTagText(tag: StopTag): String =
-    if (tag.letter != null) stringResource(Res.string.fuel_stop_n, tag.letter.toString())
+    if (tag.letter != null) stringResource(Res.string.fuel_stop_n, tag.letter)
     else stringResource(Res.string.detail_stop_n, tag.number ?: 0)
 
 /** "9 stops · 9 fuel stops": how many of each a ride has, the fuel stops only when there are some. */

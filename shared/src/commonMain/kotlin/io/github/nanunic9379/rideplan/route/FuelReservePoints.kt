@@ -13,8 +13,11 @@ object FuelReservePoints {
     /** Stations this far (km of road) before a reserve point count as its candidates. */
     const val WINDOW_KM = 30.0
 
-    /** Safety stop for absurd inputs (a tiny range on a huge ride). */
-    private const val MAX_POINTS = 60
+    /**
+     * Safety stop for absurd inputs (a tiny range on a huge ride). Far above any ride of 60 days:
+     * the road after the last point would look as if it needed no fuel.
+     */
+    private const val MAX_POINTS = 1000
 
     /** One reserve point, the stations shown around it and the one highlighted (the cheapest of them). */
     data class Window(val reserveKm: Double, val stations: List<PricedStation>, val best: PricedStation)

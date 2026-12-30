@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
 
 /** "Stop 3" or "Fuel stop A", for a stop without a name. */
 private suspend fun stopText(tag: StopTag): String =
-    if (tag.letter != null) getString(Res.string.fuel_stop_n, tag.letter.toString()) else getString(Res.string.nav_stop_number, tag.number ?: 0)
+    if (tag.letter != null) getString(Res.string.fuel_stop_n, tag.letter) else getString(Res.string.nav_stop_number, tag.number ?: 0)
 
 /** What the voice says in answer to a command (#227), in the app language and [units]. */
 internal suspend fun voiceText(reply: VoiceReply, units: Units): String = when (reply) {

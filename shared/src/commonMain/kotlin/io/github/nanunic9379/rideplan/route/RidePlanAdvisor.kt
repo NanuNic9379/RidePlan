@@ -35,7 +35,7 @@ enum class FuelStopWhy {
  */
 data class FuelStopPlan(
     val slot: Int,
-    val letter: Char,
+    val letter: String,
     val day: Int,
     val dayStartKm: Double,
     val station: PricedStation,
@@ -110,7 +110,8 @@ object RidePlanAdvisor {
     const val PLAN_WINDOW_KM = FuelReservePoints.WINDOW_KM + MARGIN_KM
 
     private const val EPS = 1e-6
-    private const val MAX_STOPS = 120
+    /** Safety stop, far above any ride: stops left out by it would look like none needed. */
+    private const val MAX_STOPS = 1000
 
 
     /** A stop this close to a station (km) is that station. */
@@ -156,7 +157,7 @@ object RidePlanAdvisor {
                 val ahead = rider.filter { it.km > cursor + EPS && it.km < day.endKm - EPS }
                 val own = ahead.lastOrNull { it.km <= reserve + EPS } ?: ahead.firstOrNull { it.km <= cursor + leg + zone + EPS }
                 if (own != null) {
-                    raw += FuelStopPlan(raw.size, 'A', day.day, day.startKm, own, reserve, reserve - PLAN_WINDOW_KM, listOf(own), FuelStopWhy.RIDER_STOP)
+                    raw += FuelStopPlan(raw.size, "", day.day, day.startKm, own, reserve, reserve - PLAN_WINDOW_KM, listOf(own), FuelStopWhy.RIDER_STOP)
                     cursor = own.km
                     afterOwn = true
                     reserve = cursor + leg
@@ -169,7 +170,7 @@ object RidePlanAdvisor {
                 val pick = chosen[slot]?.let { id -> window.firstOrNull { it.price.id == id } }
                     ?: window.minWithOrNull(compareBy<PricedStation>({ it.price.perLitre }, { -it.km }))
                 if (pick != null) {
-                    raw += FuelStopPlan(slot, 'A', day.day, day.startKm, pick, reserve, from, window, FuelStopWhy.CHEAPEST_IN_WINDOW)
+                    raw += FuelStopPlan(slot, "", day.day, day.startKm, pick, reserve, from, window, FuelStopWhy.CHEAPEST_IN_WINDOW)
                     cursor = pick.km
                 } else {
                     val earlier = usable.lastOrNull { it.km > cursor + EPS && it.km < from }
@@ -177,7 +178,7 @@ object RidePlanAdvisor {
                         gaps += FuelGap(day.day, maxOf(from, cursor), reserve)
                         break
                     }
-                    raw += FuelStopPlan(slot, 'A', day.day, day.startKm, earlier, reserve, from, listOf(earlier), FuelStopWhy.MOVED_EARLIER)
+                    raw += FuelStopPlan(slot, "", day.day, day.startKm, earlier, reserve, from, listOf(earlier), FuelStopWhy.MOVED_EARLIER)
                     cursor = earlier.km
                 }
                 reserve = cursor + leg

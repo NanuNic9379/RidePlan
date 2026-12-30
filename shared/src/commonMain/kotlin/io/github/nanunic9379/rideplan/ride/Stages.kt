@@ -102,14 +102,62 @@ object Stages {
     fun overnightIndices(ride: Ride): List<Int> =
         ride.stops.indices.filter { it != 0 && it != ride.stops.lastIndex && ride.stops[it].overnight }
 
-    fun split(ride: Ride, cap: DayCap? = ride.dayCap, towns: List<Town> = emptyList()): List<Stage> {
-        val line = ride.line
-        if (line.size < 2) return emptyList()
-        val geo = Polyline(line)
-        val total = geo.length
-        // Road km per line km: the computed route can be a little longer than the drawn line.
-        val scale = if (total > EPS) ride.lengthKm / total else 1.0
+    /** The road of a ride measured once, to split it again and again: its line and where each stop sits on it. */
+    internal class Road(ride: Ride) {
+        val geo = Polyline(ride.line)
         val positions = stopPositions(ride, geo)
+    }
+
+    fun split(ride: Ride, cap: DayCap? = ride.dayCap, towns: List<Town> = emptyList()): List<Stage> =
+        if (ride.line.size < 2) emptyList() else split(ride, cap, towns, Road(ride))
+
+    internal fun split(ride: Ride, cap: DayCap?, towns: List<Town>, road: Road): List<Stage> {
+        if (ride.line.size < 2) return emptyList()
+        val geo = road.geo
+        val positions = road.positions
+        // Road km per line km: the computed route can be a little longer than the drawn line.
+        val scale = if (geo.length > EPS) ride.lengthKm / geo.length else 1.0
+        val ends = ends(ride, cap, towns, road, scale)
+
+        val pace = secondsPerKm(ride)
+        var from = 0.0
+        var fromStop: Int? = if (ride.stops.isNotEmpty()) 0 else null
+        var fromTown: String? = townAt(towns, 0.0, scale)
+        return ends.mapIndexed { d, end ->
+            val stops = buildList {
+                add(fromStop?.let { ride.stops[it] } ?: Stop(null, geo.pointAt(from)))
+                ride.stops.forEachIndexed { i, s ->
+                    if (i != fromStop && i != end.stop && positions[i] > from + EPS && positions[i] < end.pos - EPS) add(s)
+                }
+                add(end.stop?.let { ride.stops[it] } ?: Stop(end.town, geo.pointAt(end.pos)))
+            }
+            val km = (end.pos - from) * scale
+            Stage(
+                day = d + 1,
+                startKm = from * scale,
+                endKm = end.pos * scale,
+                seconds = km * pace,
+                track = if (ride.straightLines) emptyList() else geo.slice(from, end.pos),
+                stops = stops,
+                startStop = fromStop,
+                endStop = end.stop,
+                overnight = end.overnight,
+                startTown = fromTown,
+                endTown = end.town,
+            ).also { from = end.pos; fromStop = end.stop; fromTown = end.town }
+        }
+    }
+
+    /** Where each day of [split] ends, in km from the start, without building the days. */
+    internal fun dayEndsKm(ride: Ride, cap: DayCap?, towns: List<Town>, road: Road): List<Double> {
+        if (ride.line.size < 2) return emptyList()
+        val scale = if (road.geo.length > EPS) ride.lengthKm / road.geo.length else 1.0
+        return ends(ride, cap, towns, road, scale).map { it.pos * scale }
+    }
+
+    private fun ends(ride: Ride, cap: DayCap?, towns: List<Town>, road: Road, scale: Double): List<End> {
+        val positions = road.positions
+        val total = road.geo.length
         val capLine = cap?.takeIf { it.valid }?.let { capKm(ride, it) / scale }?.takeIf { it.isFinite() && it > EPS }
 
         // Fixed ends: overnight stops, then the finish.
@@ -145,34 +193,7 @@ object Stages {
             ends += f.copy(town = townAt(towns, f.pos, scale))
             start = f.pos
         }
-
-        val pace = secondsPerKm(ride)
-        var from = 0.0
-        var fromStop: Int? = if (ride.stops.isNotEmpty()) 0 else null
-        var fromTown: String? = townAt(towns, 0.0, scale)
-        return ends.mapIndexed { d, end ->
-            val stops = buildList {
-                add(fromStop?.let { ride.stops[it] } ?: Stop(null, geo.pointAt(from)))
-                ride.stops.forEachIndexed { i, s ->
-                    if (i != fromStop && i != end.stop && positions[i] > from + EPS && positions[i] < end.pos - EPS) add(s)
-                }
-                add(end.stop?.let { ride.stops[it] } ?: Stop(end.town, geo.pointAt(end.pos)))
-            }
-            val km = (end.pos - from) * scale
-            Stage(
-                day = d + 1,
-                startKm = from * scale,
-                endKm = end.pos * scale,
-                seconds = km * pace,
-                track = if (ride.straightLines) emptyList() else geo.slice(from, end.pos),
-                stops = stops,
-                startStop = fromStop,
-                endStop = end.stop,
-                overnight = end.overnight,
-                startTown = fromTown,
-                endTown = end.town,
-            ).also { from = end.pos; fromStop = end.stop; fromTown = end.town }
-        }
+        return ends
     }
 
     /** The town a point [pos] line km along the line is in (#820), null when there is no town data near it. */
@@ -267,7 +288,14 @@ internal class Polyline(val points: List<LatLon>) {
     /** The part of the line between [from] and [to] km, with interpolated ends. */
     fun slice(from: Double, to: Double): List<LatLon> = buildList {
         add(pointAt(from))
-        for (i in points.indices) if (cum[i] > from + 1e-9 && cum[i] < to - 1e-9) add(points[i])
+        // Straight to the first point after [from]: a long ride cuts many days out of one long road.
+        var i = 0
+        var end = points.size
+        while (i < end) {
+            val mid = (i + end) / 2
+            if (cum[mid] > from + 1e-9) end = mid else i = mid + 1
+        }
+        while (i < points.size && cum[i] < to - 1e-9) add(points[i++])
         add(pointAt(to))
     }.fold(mutableListOf()) { acc, p -> if (acc.lastOrNull() != p) acc += p; acc }
 
@@ -301,6 +329,29 @@ internal class Polyline(val points: List<LatLon>) {
             }
         }
         return bestSeg to bestPos
+    }
+
+    /**
+     * The point of the line nearest to [p], from index [from] on; the first one among equals. Like [project],
+     * the far ones are passed over: a ride of many days has a stop for each, on a very long road.
+     */
+    fun nearestPoint(p: LatLon, from: Int): Int {
+        var near = Double.MAX_VALUE
+        for (i in from until points.size step SAMPLE) near = minOf(near, distanceKm(p, points[i]))
+        near += 1e-6
+        val lonKm = LON_KM * minOf(minCos, cos(p.lat * kotlin.math.PI / 180))
+        var best = from
+        var bestD = Double.MAX_VALUE
+        for (i in from until points.size) {
+            val q = points[i]
+            if (LAT_KM * abs(q.lat - p.lat) > near) continue
+            // Beyond half a turn the short way is the other one.
+            val lonAway = abs(q.lon - p.lon)
+            if (lonAway < 180 && lonKm * lonAway > near) continue
+            val d = distanceKm(q, p)
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return best
     }
 
     /** The smallest cosine of the latitudes of the line: how short a degree of longitude gets. */

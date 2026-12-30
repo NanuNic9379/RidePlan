@@ -3635,6 +3635,10 @@
         <item quantity="one">%1$s de conducción. Sugerencia: %2$d día de unas %3$s, termina antes de que oscurezca.</item>
         <item quantity="other">%1$s de conducción. Sugerencia: %2$d días de unas %3$s, cada uno termina antes de que oscurezca.</item>
     </plurals>
+    <plurals name="ride_plan_days_body_plain">
+        <item quantity="one">%1$s de conducción. Sugerencia: %2$d día de unas %3$s.</item>
+        <item quantity="other">%1$s de conducción. Sugerencia: %2$d días de unas %3$s.</item>
+    </plurals>
     <plurals name="ride_plan_summary">
         <item quantity="one">%1$d parada de combustible</item>
         <item quantity="other">%1$d paradas de combustible</item>

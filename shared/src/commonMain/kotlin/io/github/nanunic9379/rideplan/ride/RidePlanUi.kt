@@ -82,6 +82,7 @@ import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_some
 import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_unknown
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_body_plain
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_no_fuel
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_days
@@ -158,9 +159,9 @@ private fun priceLine(p: PricedStation): String = stringResource(Res.string.ride
 
 /** The rounded amber letter of a fuel stop: A, B, C. */
 @Composable
-internal fun LetterBadge(letter: Char, size: Dp = 24.dp) {
+internal fun LetterBadge(letter: String, size: Dp = 24.dp) {
     Box(Modifier.size(size).background(FuelLetterColor, Radius.Tag), contentAlignment = Alignment.Center) {
-        Text(letter.toString(), color = FuelLetterInk, fontWeight = FontWeight.Bold, fontSize = (size.value / 2).sp)
+        Text(letter, color = FuelLetterInk, fontWeight = FontWeight.Bold, fontSize = (size.value / 2).sp)
     }
 }
 
@@ -208,7 +209,7 @@ fun RidePlanCard(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(Res.string.ride_plan_days_title), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            pluralStringResource(Res.plurals.ride_plan_days_body, proposal.days, durationText(proposal.ridingSeconds), proposal.days, roundedHours(proposal.daySeconds)),
+                            pluralStringResource(if (proposal.endsInLight) Res.plurals.ride_plan_days_body else Res.plurals.ride_plan_days_body_plain, proposal.days, durationText(proposal.ridingSeconds), proposal.days, roundedHours(proposal.daySeconds)),
                             style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
                         )
                     }
@@ -365,7 +366,7 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            stringResource(Res.string.ride_plan_stop_title, stop.letter.toString(), stationName(s)),
+            stringResource(Res.string.ride_plan_stop_title, stop.letter, stationName(s)),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() },
         )
         Text(

@@ -3614,6 +3614,10 @@
         <item quantity="one">%1$s of riding. Suggested: %2$d day of about %3$s, ending before dark.</item>
         <item quantity="other">%1$s of riding. Suggested: %2$d days of about %3$s, each ending before dark.</item>
     </plurals>
+    <plurals name="ride_plan_days_body_plain">
+        <item quantity="one">%1$s of riding. Suggested: %2$d day of about %3$s.</item>
+        <item quantity="other">%1$s of riding. Suggested: %2$d days of about %3$s.</item>
+    </plurals>
     <plurals name="ride_plan_summary">
         <item quantity="one">%1$d fuel stop</item>
         <item quantity="other">%1$d fuel stops</item>
