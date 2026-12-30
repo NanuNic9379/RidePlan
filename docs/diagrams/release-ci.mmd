@@ -1,19 +1,21 @@
 %% CI, release, data and Pages workflows
 flowchart TB
   pr[Pull request]
-  ci[ci.yml<br/>data tests, Valhalla version check,<br/>Gradle build and tests, APK size budget,<br/>emulator launch smoke]
-  perm[android-permissions.yml<br/>permission allowlists]
+  ci[ci.yml<br/>data tests, Valhalla version check,<br/>Gradle build and tests, APK size budget,<br/>emulator smoke, permission allowlists]
   docs[docs.yml<br/>handbook link and diagram check]
   main[Merge to main]
-  rel[release.yml<br/>version 0.M.N = commits + 100<br/>signed with repository secrets]
-  apk[(Release v0.M.N<br/>APKs per ABI + rideplan-update.json)]
-  data[routing-data.yml, routing-areas.yml<br/>manual, monthly, relevant pushes]
+  rel[release.yml<br/>signed with repository secrets<br/>every merge: internal build<br/>once a day: beta if rider-visible]
+  apk[(Pre-release v0.M.N, N = commits + 100<br/>APKs per ABI + rideplan-update.json)]
+  promote[promote.yml, by hand<br/>copy a tested beta]
+  stable[(Stable Release vX.Y.Z)]
+  data[routing-data.yml, routing-areas.yml<br/>manual, monthly]
   droad[(Releases routing-area-run-attempt,<br/>branch routing-index-data)]
-  pages[GitHub Pages<br/>docs/ folder of main]
+  pages[pages.yml<br/>GitHub Pages from docs/]
   pr --> ci
-  pr --> perm
   pr --> docs
   pr --> main
   main --> rel --> apk
+  apk --> promote --> stable
+  rel -.-> pages
   main --> data --> droad
   main --> pages

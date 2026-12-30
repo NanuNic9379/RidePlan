@@ -10,9 +10,9 @@ account, nessun server nostro, percorso calcolato sul telefono. Queste pagine sp
 oggi l'app per chi la usa. Descrivono il repository com'è su `main`; ciò che è solo in programma è
 sempre segnato come tale.
 
-> Stato: beta, Android. I dati stradali offline vengono ricostruiti ogni mese per le aree elencate in
-> [`data/routing-areas.json`](https://github.com/NanuNic9379/RidePlan/blob/main/data/routing-areas.json)
-> (oggi Italia e Alpi). Il codice per iPhone si compila solo per il simulatore.
+> Stato: beta, Android. I dati stradali offline sono pubblicati per le 110 aree elencate in
+> [`data/routing-areas.json`](https://github.com/NanuNic9379/RidePlan/blob/main/data/routing-areas.json),
+> in tutti i continenti tranne l'Antartide. Il codice per iPhone si compila solo per il simulatore.
 
 ## Da dove iniziare
 
@@ -41,7 +41,7 @@ nell'[indice in inglese](../handbook/index.md#existing-design-notes).
 ## Segnalare un problema
 
 Bug e suggerimenti: [rideplan.app.assistance@gmail.com](mailto:rideplan.app.assistance@gmail.com)
-o una [issue su GitHub](https://github.com/NanuNic9379/RidePlan/issues). Nell'app, in Tu, Info e
+o una [issue su GitHub](https://github.com/NanuNic9379/RidePlan/issues). Nell'app, in Impostazioni, Info e
 aggiornamenti, "Segnala un problema" apre una bozza nella tua app di posta: non parte nulla finché non
 premi invia. Le falle di sicurezza non vanno mai per email: usa il report privato descritto in
 [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).

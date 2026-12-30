@@ -35,7 +35,7 @@ The diagram lists the main fields only; the code is the authority
 | Area index | `areas.json` from the `routing-index-data` branch (the frozen `routing-index` Release for older versions): id, name, Release of the latest build, bbox, outline. |
 | Offline ride maps | MapLibre offline packs in `maplibre.db` with `RideMapInfo` metadata. |
 | Road conditions | Separate local JSON (`RoadConditionStore`, `route/RoadCondition*.kt`, #731): manual reports of potholes, loose material, damaged asphalt, oil/wet, roadworks. Schema `version` with migration steps; a corrupt file is moved aside. Not part of the profile backup yet. See [Road conditions](#road-conditions). |
-| Backup | The user saves and restores the profile file; a corrupt file is moved aside and a fresh profile starts. "Delete all data" overwrites it with a new profile. |
+| Backup | The user saves and restores the profile file (encrypted with a password if wanted); a corrupt file is moved aside and a fresh profile starts. "Delete all data" overwrites it with a new profile. |
 
 ## Road conditions
 

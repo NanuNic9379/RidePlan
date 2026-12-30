@@ -46,8 +46,9 @@ Source: [`seq-update.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 - Only the `github` flavor. The F-Droid flavor checks nothing and shows an "Open F-Droid" button.
 - Two channels (#183), chosen in About and updates. **Stable** reads the static asset
   `rideplan-update.json` of GitHub's latest Release (never a pre-release), so the anonymous REST API
-  rate limit is not involved; a 404 means "No Stable version yet". **Beta** reads the newest 10
-  Releases from the GitHub API and takes the highest `version_code` among the pre-releases.
+  rate limit is not involved; a 404 means "No Stable version yet". **Beta** reads the app's tags (`v...`)
+  from the GitHub API, then the Release of the newest one that is a published pre-release; it also looks at
+  Stable, so a promoted version is still offered.
 - `UpdateRules.isNewer` compares the manifest's `version_code` (never the text of a Stable tag) with the
   installed version code, so a switch to Stable never downgrades; `pickApk` chooses the APK for the
   phone's ABI. An asset with no SHA-256 digest is never installed.
@@ -74,7 +75,7 @@ Source: [`seq-share-import.mmd`](https://github.com/NanuNic9379/RidePlan/blob/ma
 - **Import:** `RideImport` reads GPX and KML; `RideLink` reads RidePlan links; pasted Google Maps links are
   resolved (short links follow redirects only). Files are size-limited (`RideArchive.MAX_BYTES`) and
   invalid input produces an `ImportError`, never a crash. An imported ride waits in "Received".
-- **Nostr publishing** is optional, off by default and in progress; see [social.md](../social.md) and
+- **Nostr publishing** is optional and off by default; see [social.md](../social.md) and
   [Security and privacy](security-privacy.md).
 
 ## Navigation states
@@ -126,11 +127,15 @@ Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 
 | Workflow | Purpose |
 |---|---|
-| `ci.yml` | Data script tests, Valhalla version check, Gradle build of debug and GitHub release APKs, host tests, APK size budget, Android emulator launch smoke. Text-only changes are skipped. The iPhone job runs only by hand. |
+| `ci.yml` | Data script tests, Valhalla version check, Gradle build of debug and GitHub release APKs, host tests, screenshot check, APK size budget, R8 reflection check, Android emulator launch and routing smoke tests. Text-only changes are skipped. The iPhone job runs only by hand. |
 | `ci.yml` (job "Merged manifest allowlist") | Compares the merged manifest permissions with the allowlists. |
-| `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub pre-release `v0.M.N` (beta). Needs the signing secrets. |
+| `release.yml` | On every app-affecting push to `main`: signed APKs per ABI kept as an Actions artifact. Once a day, if something rider-visible landed: the pre-release `v0.M.N` (beta) with `rideplan-update.json`. Needs the signing secrets. |
 | `promote.yml` | By hand: copies a tested beta to the Stable Release `vX.Y.Z` (latest), without a rebuild (#183). |
 | `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
+| `pages.yml` | Builds and deploys the site (landing page and handbook) from `docs/`, with the latest Release data on the landing page. |
+| `prices.yml`, `places-world.yml` | Daily fuel prices and monthly world place index, on their own branches. |
+| `data-tests.yml` | Tests of the data scripts and `actionlint` on the workflows. |
+| `release-fix-note.yml`, `reproducible-build.yml`, `ui-audit.yml` | "For the rider" line on `release:fix` pull requests; weekly build comparison; manual screen audit. |
 | `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on clean Linux and macOS runners, keeping entries other hosts added. |
 | `docs.yml` | Checks the handbook: links, diagram sources and rendered images. |
 

@@ -41,7 +41,7 @@ const T = {
     stopNote: 'Le posizioni compaiono solo mentre i motociclisti le condividono, e si fermano quando smettono di condividerle (al più tardi all\'arrivo).',
     readOnly: 'Questa pagina ascolta soltanto e non invia mai niente. La chiave è nel link dopo il simbolo "#", che il browser non manda a nessun server. I relay trasportano le posizioni cifrate: vedono il tuo indirizzo IP, non dove sono i motociclisti.',
     broken: 'Questo link è incompleto o rovinato. Fattelo mandare di nuovo.',
-    madeWith: 'Fatto con RidePlan, l\'app a codice aperto per i giri in moto, gratis per uso personale e non commerciale.',
+    madeWith: 'Fatto con RidePlan, l\'app con il codice pubblico per i giri in moto, gratis per uso personale e non commerciale.',
     mapError: 'In questo browser la mappa non si può mostrare, ma l\'elenco dei motociclisti continua ad aggiornarsi.',
   },
   de: {

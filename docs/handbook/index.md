@@ -9,7 +9,7 @@ server of ours, route computed on the device. This handbook explains how it work
 who want details, for contributors and for the maintainer. It describes the repository as it is on
 `main`; planned work is always marked as planned.
 
-> Status: beta, Android. Offline road data is built monthly for the areas listed in
+> Status: beta, Android. Offline road data is published for the 110 areas listed in
 > [`data/routing-areas.json`](https://github.com/NanuNic9379/RidePlan/blob/main/data/routing-areas.json).
 > The iPhone code builds for the simulator only.
 
@@ -49,7 +49,7 @@ These pages go deeper on one topic each and are the authority for it.
 
 Bugs and suggestions: [rideplan.app.assistance@gmail.com](mailto:rideplan.app.assistance@gmail.com)
 or a [GitHub issue](https://github.com/NanuNic9379/RidePlan/issues). The app also has
-Info, "Report a problem", which opens a draft in your mail app; nothing is sent until you press send.
+Settings, About and updates, "Report a problem", which opens a draft in your mail app; nothing is sent until you press send.
 Security flaws never go by email: use the private report described in
 [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).
 
