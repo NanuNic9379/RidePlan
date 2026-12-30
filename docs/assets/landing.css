@@ -99,7 +99,10 @@ section h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.01em; }
 .journey h3 { font-size: 19px; margin-bottom: 6px; }
 .journey p { color: var(--muted); font-size: 16px; }
 
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; margin-top: 24px; }
+.muted { color: var(--muted); }
+.install ol { margin: 0 0 16px; padding-left: 22px; max-width: 46em; }
+.install li { margin-bottom: 8px; }
 .shots figure { margin: 0; }
 .shots img {
   display: block; width: 100%; height: auto; border-radius: 22px;
@@ -132,9 +135,10 @@ footer p { margin: 0; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 0; padding-top: 96px; }
   .hero-text { padding-bottom: 40px; }
+  .road { opacity: .5; }
   .phone { width: min(260px, 80%); }
   .promises, .journey ol, .split { grid-template-columns: 1fr; }
-  .shots { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; align-items: center; }
   .shots figure { scroll-snap-align: start; }
   section:not(.hero) { padding-top: 64px; }
   .bar nav { gap: 14px; }
