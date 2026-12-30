@@ -583,11 +583,12 @@ class RideScreenState {
     }
 
     /**
-     * Once navigation is over, hands what [hold] kept to [open], once. Nothing while navigating, or
-     * while the navigation that goes on from it waits for its road ([navigateWhenRouted]).
+     * Once navigation is over, hands what [hold] kept to [open], once. Nothing while navigating,
+     * while the navigation that goes on from it waits for its road ([navigateWhenRouted]), or over
+     * a plan the rider has begun.
      */
     fun openHeld(open: (Result<Ride>) -> Unit) {
-        if (navigating || navigateWhenRouted) return
+        if (navigating || navigateWhenRouted || hasPlanInProgress) return
         val result = held ?: return
         val failure = heldFailure
         held = null
@@ -617,6 +618,12 @@ class RideScreenState {
         change()
         held = result
         heldFailure = failure
+    }
+
+    /** "Delete all data" (#21): nothing that was waiting comes back. */
+    fun dropHeld() {
+        held = null
+        heldFailure = null
     }
 
     /**
@@ -723,11 +730,8 @@ class RideScreenState {
         riderActions++
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
-        // Left before the next navigation started: what waits for its end opens now.
-        if (!navigateWhenRouted) {
-            held = null
-            heldFailure = null
-        }
+        // Leaving a plan, or before the next navigation started: what waits opens now.
+        if (!navigateWhenRouted && !fromPlan) dropHeld()
         groupInvite = null
         plan = null
         planLeaving = false

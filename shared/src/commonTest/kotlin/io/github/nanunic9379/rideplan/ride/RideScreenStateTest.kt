@@ -160,6 +160,35 @@ class RideScreenStateTest {
         assertEquals(received, s.ride)
     }
 
+    /** The way to the next ride is left for a new plan: the held ride waits for that too. */
+    @Test
+    fun aHeldRideNeverReplacesAPlanTheRiderBegan() {
+        val received = ride(Ride.Source.RIDEPLAN_LINK)
+        listOf<RideScreenState.() -> Unit>({ finishPlan() }, { goHome() }).forEach { end ->
+            val s = riding()
+            s.hold(Result.success(received))
+            s.continueFromApproach { s.show(Result.success(ride(Ride.Source.GPX))) }
+            s.startPlan(LatLon(40.0, 15.0))
+            s.plan = s.plan!!.withTap(LatLon(40.5, 16.0))
+            assertNull(takeHeld(s), "the plan stays")
+            s.ride = s.plan!!.ride()
+            s.end()
+            assertEquals(received, takeHeld(s)?.getOrNull())
+        }
+    }
+
+    @Test
+    fun deletingAllDataForgetsTheHeldRide() {
+        val s = riding()
+        s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+        s.hold(broken)
+        s.continueFromApproach { s.show(Result.success(ride(Ride.Source.GPX))) }
+        s.goHome()
+        s.dropHeld()
+        assertNull(takeHeld(s))
+        assertNull(s.error)
+    }
+
     /** #48: a ride received by link is not saved by itself; the others are. */
     @Test
     fun previewOnlyForReceivedRides() {
