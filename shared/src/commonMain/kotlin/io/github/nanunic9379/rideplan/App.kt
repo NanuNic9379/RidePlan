@@ -232,6 +232,7 @@ import io.github.nanunic9379.rideplan.ride.fitLoops
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.ride.positionWithMap
 import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
 import org.maplibre.compose.camera.CameraMoveReason
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -447,7 +448,7 @@ fun App(
             ready = routeActions != null && store?.data?.profile?.welcomed != false,
             search = routeActions?.searchPlaces?.takeIf { settings?.onlinePlaceSearch != false },
             offline = { platform?.online?.let { withTimeoutOrNull(500) { it.first() } } == false },
-            position = { navigation?.lastKnownPosition() ?: navigation?.currentPosition() },
+            position = { rides.positionWithMap({ navigation?.lastKnownPosition() }, { navigation?.currentPosition() }) },
             onPlanned = { routeActions?.editStops?.invoke(it) },
             onBusy = { snackbar.showSnackbar(getString(Res.string.err_destination_busy)) },
         )
@@ -1235,11 +1236,18 @@ private fun MapScreen(
         if (ride != null && (plan == null || plan.points.size > 1)) return@LaunchedEffect
         suspend fun centre(here: LatLon) {
             me = here
+            rides.mapPosition = here
             if (!userMovedMap && !exploreLocating) state.flyTo(here)
         }
         lastKnownPosition()?.let { centre(it) }
-        val fresh = navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating }) ?: return@LaunchedEffect
-        centre(fresh)
+        // Said to whoever else wants the position meanwhile (see positionWithMap).
+        rides.mapLocating = navigation?.locationGranted() == true
+        val fresh = try {
+            navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating })
+        } finally {
+            rides.mapLocating = false
+        }
+        centre(fresh ?: return@LaunchedEffect)
     }
     // Editing the stops on the map (#2): only rides made of stops, and not while data is downloading.
     // A ride being planned (#33) is always editable: the data offer comes after the taps.
@@ -1354,7 +1362,7 @@ private fun MapScreen(
             }
             val here = nav.currentPosition()
             exploreLocating = false
-            if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
+            if (here == null) exploreFailed = true else { me = here; rides.mapPosition = here; state.flyTo(here) }
         }
     }
     // Back from the settings with everything on: centre on the position without another tap.

@@ -12,6 +12,8 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ride.positionWithMap
+import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -44,6 +46,10 @@ class OpenedPlaceEffectTest {
     private val searches = mutableMapOf<String, CompletableDeferred<List<PlaceResult>>>()
     private var position: LatLon? = here
     private var busy = 0
+    private var lastKnown: LatLon? = null
+    /** What the phone answers to the app's own request; not completed = the map took its listener. */
+    private var request: CompletableDeferred<LatLon?>? = null
+    private var requests = 0
 
     private fun show() = composeRule.setContent {
         // As in the app: the handler above the screens, which come and go below it.
@@ -52,7 +58,7 @@ class OpenedPlaceEffectTest {
             ready = true,
             search = { query -> searches.getOrPut(query) { CompletableDeferred() }.await() },
             offline = { false },
-            position = { position },
+            position = { rides.positionWithMap({ lastKnown }, { requests++; request?.await() ?: position }) },
             onPlanned = {},
             onBusy = { busy++ },
         )
@@ -74,6 +80,73 @@ class OpenedPlaceEffectTest {
     private fun destination() = rides.plan?.points?.lastOrNull()?.lat
 
     @Test
+    fun aRideBeingCalculatedDoesNotCountAsTheRider() {
+        val ride = Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)
+        rides.show(Result.success(ride))
+        rides.route = RouteState.Computing
+        show()
+        opens("bar")
+        act { rides.ride = ride.copy(name = "Sunday road"); rides.route = RouteState.Idle }
+        found("bar", 46.0)
+        assertEquals(46.0, destination()!!, 0.0)
+        assertEquals(0, busy)
+    }
+
+    @Test
+    fun theAutomaticSaveDoesNotCountAsTheRider() {
+        rides.show(Result.success(Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)))
+        show()
+        opens("bar")
+        act { rides.savedId = "saved" }
+        found("bar", 46.0)
+        assertEquals(46.0, destination()!!, 0.0)
+    }
+
+    @Test
+    fun aPhotoSpotBeingAddedIsKept() {
+        show()
+        opens("bar")
+        act { rides.choosingPhotoSpot = true }
+        act { rides.photoSpotCoordinate = here; rides.choosingPhotoSpot = false }
+        found("bar", 46.0)
+        assertEquals(here, rides.photoSpotCoordinate)
+        assertNull(rides.plan)
+        assertEquals(1, busy)
+    }
+
+    @Test
+    fun aPlaceIsPlannedOnAColdStart() {
+        rides.page = Page.HOME
+        lastKnown = here
+        show()
+        act { rides.incoming = ExternalDestination.Place(LatLon(46.0, 9.0), "bar") }
+        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
+        assertEquals(0, busy)
+    }
+
+    @Test
+    fun theMapsPositionIsUsedWhenItTookTheOnlyListener() {
+        request = CompletableDeferred()
+        show()
+        opens("bar")
+        found("bar", 46.0)
+        act { rides.mapPosition = here }
+        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
+    }
+
+    @Test
+    fun noSecondRequestWhileTheMapIsAsking() {
+        rides.mapLocating = true
+        show()
+        opens("bar")
+        found("bar", 46.0)
+        assertEquals(0, requests)
+        act { rides.mapPosition = here; rides.mapLocating = false }
+        assertEquals(46.0, destination()!!, 0.0)
+        assertEquals(0, requests)
+    }
+
+    @Test
     fun theAddressIsPlannedFromHere() {
         show()
         opens("bar")
@@ -86,10 +159,22 @@ class OpenedPlaceEffectTest {
     fun theSearchSurvivesAChangeOfScreen() {
         show()
         opens("bar")
+        // The app's own writes change the screen below the handler; the rider did nothing.
+        act { rides.page = Page.HOME }
+        act { rides.page = Page.MAP }
+        found("bar", 46.0)
+        assertEquals(46.0, destination()!!, 0.0)
+    }
+
+    @Test
+    fun goingToAnotherTabAndBackCountsAsTheRider() {
+        show()
+        opens("bar")
         act { rides.tab(Page.HOME) }
         act { rides.tab(Page.MAP) }
         found("bar", 46.0)
-        assertEquals(46.0, destination()!!, 0.0)
+        assertNull(rides.plan)
+        assertEquals(1, busy)
     }
 
     @Test

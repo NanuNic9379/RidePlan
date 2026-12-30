@@ -4,40 +4,51 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** A place that took a while to find is planned only when [RideScreenState.riderActions] did not move. */
 class OpenedPlaceTest {
-    private val rides = RideScreenState().apply { page = Page.MAP }
+    private val here = LatLon(45.0, 9.0)
+    private val ride = Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)
+    private val rides = RideScreenState()
 
-    private fun mayApplyAfter(change: RideScreenState.() -> Unit): Boolean {
-        val before = rides.snapshot()
-        rides.change()
-        return mayStillApply(before, rides.snapshot())
+    private fun counts(action: RideScreenState.() -> Unit): Boolean {
+        val before = rides.riderActions
+        rides.action()
+        return rides.riderActions != before
     }
 
     @Test
-    fun appliesWhenNothingChanged() = assertTrue(mayApplyAfter {})
-
-    @Test
-    fun appliesOverThePlanWithOnlyItsStartThatWasAlreadyThere() {
-        rides.startPlan(LatLon(45.0, 9.0))
-        assertTrue(mayApplyAfter {})
+    fun whatTheAppWritesDoesNotCount() {
+        rides.show(Result.success(ride))
+        assertFalse(
+            counts {
+                this.ride = this@OpenedPlaceTest.ride.copy(name = "Road")
+                route = io.github.nanunic9379.rideplan.route.RouteState.Computing
+                savedId = "saved"
+                page = Page.MAP
+            },
+        )
     }
 
     @Test
-    fun notAfterARideWasOpened() =
-        assertFalse(mayApplyAfter { show(Result.success(Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK))) })
-
-    @Test
-    fun notAfterAPlanWasStartedWithOnePoint() = assertFalse(mayApplyAfter { startPlan(LatLon(45.0, 9.0)) })
-
-    @Test
-    fun notAfterALoopWasBegun() {
-        rides.startPlan(LatLon(45.0, 9.0))
-        assertFalse(mayApplyAfter { loop = LoopSetup() })
+    fun whatTheRiderDoesCounts() {
+        assertTrue(counts { show(Result.success(this@OpenedPlaceTest.ride)) })
+        assertTrue(counts { startPlan(here) })
+        assertTrue(counts { plan = plan?.withPlace("Bar", LatLon(46.0, 9.0)) })
+        assertTrue(counts { loop = LoopSetup() })
+        assertTrue(counts { goHome() })
+        assertTrue(counts { tab(Page.YOU) })
+        assertTrue(counts { open(Dest.Garage) })
+        assertTrue(counts { navigating = true })
+        assertTrue(counts { choosingPhotoSpot = true })
+        assertTrue(counts { photoSpotCoordinate = here })
+        assertTrue(counts { stopsEdited = true })
     }
 
     @Test
-    fun notAfterNavigationStarted() = assertFalse(mayApplyAfter { navigating = true })
-
-    @Test
-    fun notAfterTheRiderWentToAnotherTab() = assertFalse(mayApplyAfter { tab(Page.HOME) })
+    fun theProgressOfALoopSearchDoesNotCountButStartingItDoes() {
+        rides.loop = LoopSetup()
+        assertTrue(counts { loop = loop?.copy(phase = LoopSetup.Phase.Searching()) })
+        assertFalse(counts { loop = loop?.copy(phase = LoopSetup.Phase.Searching(2)) })
+        assertFalse(counts { loop = loop?.copy(phase = LoopSetup.Phase.NoRoute) })
+    }
 }

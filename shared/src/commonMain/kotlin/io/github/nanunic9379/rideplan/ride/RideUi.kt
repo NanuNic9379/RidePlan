@@ -336,7 +336,14 @@ class RideScreenState {
     /** The page open over the ride sheet (#498): options, things to know, days, fuel and tolls...; null = none. */
     var sheetPage by mutableStateOf<RidePage?>(null)
     /** The stops were edited on the map (#2): the camera stops re-framing the ride at every change. */
-    var stopsEdited by mutableStateOf(false)
+    private var stopsEditedState by mutableStateOf(false)
+    var stopsEdited: Boolean
+        get() = stopsEditedState
+        set(value) {
+            // Every edit of the stops writes true again.
+            if (value) riderActions++
+            stopsEditedState = value
+        }
     /**
      * The imported track as it was before "Recompute on roads" (#76): the ride on screen is routed
      * from it and [undoTrackRecompute] puts it back. Kept only while this ride is on screen.
@@ -376,6 +383,7 @@ class RideScreenState {
         get() = navigatingState
         set(value) {
             if (value && circuitSession?.active == true) circuitSession?.finish()
+            if (value && !navigatingState) riderActions++
             navigatingState = value
         }
     /** The track session running or just ended (#476); null when there is none. */
@@ -404,6 +412,15 @@ class RideScreenState {
     var incoming by mutableStateOf<ExternalDestination?>(null)
     /** [incoming] is planned: the map shows the rider's position and moves to the place. */
     var openedAt by mutableStateOf<OpenedAt?>(null)
+    /** The position the map found, and whether it is asking for one now (see [positionWithMap]). */
+    var mapPosition by mutableStateOf<LatLon?>(null)
+    var mapLocating by mutableStateOf(false)
+    /**
+     * Counts what the rider did: a ride or a plan on screen, a tab, a page, navigation, a photo spot.
+     * What the app writes by itself (the road arriving, the automatic save) does not count.
+     */
+    var riderActions = 0
+        private set
     /**
      * "Go to" a saved place (#170): the ride on screen is the quick way from the rider to it. It is
      * not kept in "Your rides" and is dropped when navigation ends.
@@ -443,15 +460,41 @@ class RideScreenState {
      * A new ride being planned on the map (#33). [ride] is then the draft's ride, routed after
      * every change, and is not saved until "Done".
      */
-    var plan by mutableStateOf<PlanDraft?>(null)
+    private var planState by mutableStateOf<PlanDraft?>(null)
+    var plan: PlanDraft?
+        get() = planState
+        set(value) {
+            if (value != planState) riderActions++
+            planState = value
+        }
     /** Leaving the plan was asked (back) while it has points: the map asks whether to discard them. */
     var planLeaving by mutableStateOf(false)
     /** The loop generator (#168) is open over the plan: its sheet replaces the plan's one. */
-    var loop by mutableStateOf<LoopSetup?>(null)
+    private var loopState by mutableStateOf<LoopSetup?>(null)
+    var loop: LoopSetup?
+        get() = loopState
+        set(value) {
+            // The progress and the outcome of a running search are the app's writes.
+            val fromSearch = loopState?.searching == true && value != null && value.phase != LoopSetup.Phase.Setup
+            if (value != loopState && !fromSearch) riderActions++
+            loopState = value
+        }
     /** The map is waiting for one tap to choose a photographer spot. */
-    var choosingPhotoSpot by mutableStateOf(false)
+    private var choosingPhotoSpotState by mutableStateOf(false)
+    var choosingPhotoSpot: Boolean
+        get() = choosingPhotoSpotState
+        set(value) {
+            if (value && !choosingPhotoSpotState) riderActions++
+            choosingPhotoSpotState = value
+        }
     /** A point selected on the map, ready for its details to be edited. */
-    var photoSpotCoordinate by mutableStateOf<LatLon?>(null)
+    private var photoSpotState by mutableStateOf<LatLon?>(null)
+    var photoSpotCoordinate: LatLon?
+        get() = photoSpotState
+        set(value) {
+            if (value != null && value != photoSpotState) riderActions++
+            photoSpotState = value
+        }
 
     /** Search, chip, order and filters of the ride list (#21): they stay while you look at a ride. */
     var query by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideQuery())
@@ -468,7 +511,7 @@ class RideScreenState {
     /** Pages opened on top of the current tab, last = on screen (#21). */
     var stack by mutableStateOf<List<Dest>>(emptyList())
 
-    fun open(dest: Dest) { stack = stack + dest }
+    fun open(dest: Dest) { riderActions++; stack = stack + dest }
 
     /** What is typed in the settings search (#559): only in memory, cleared when Settings closes. */
     var settingsQuery by mutableStateOf("")
@@ -496,6 +539,7 @@ class RideScreenState {
 
     /** A tab of the bottom bar: it opens on its first page. */
     fun tab(to: Page) {
+        riderActions++
         stack = emptyList()
         selection = io.github.nanunic9379.rideplan.profile.RideSelection()
         groupSelection = io.github.nanunic9379.rideplan.profile.RideSelection()
@@ -532,6 +576,7 @@ class RideScreenState {
 
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
+        riderActions++
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
@@ -543,6 +588,7 @@ class RideScreenState {
      * opened from (Rides or the map).
      */
     fun startPlan(start: LatLon? = null) {
+        riderActions++
         // When the rider starts from their current position, the next selected point is the
         // destination. With no available fix, keep the original first-tap-sets-start flow.
         val draft = start?.let { PlanDraft().withStartHere(it) } ?: PlanDraft()
@@ -614,6 +660,7 @@ class RideScreenState {
      * from Explore back to the rides.
      */
     fun goHome() {
+        riderActions++
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
         held = null
