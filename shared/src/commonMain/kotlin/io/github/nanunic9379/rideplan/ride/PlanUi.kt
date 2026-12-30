@@ -96,8 +96,9 @@ import kotlin.coroutines.resume
 /**
  * Where the rider is, for "Use my position" (#33): asks for the permission if needed, then waits
  * for the first fix, at most [timeoutMs]. Null when refused or not found in time.
+ * [keepRunning] is checked at the end so a navigation started meanwhile keeps its own updates.
  */
-suspend fun NavigationPlatform.currentPosition(timeoutMs: Long = 20_000): LatLon? {
+suspend fun NavigationPlatform.currentPosition(timeoutMs: Long = 20_000, keepRunning: () -> Boolean = { false }): LatLon? {
     if (!requestLocation()) return null
     return try {
         withTimeoutOrNull(timeoutMs) {
@@ -106,7 +107,7 @@ suspend fun NavigationPlatform.currentPosition(timeoutMs: Long = 20_000): LatLon
             }
         }
     } finally {
-        stopLocation()
+        if (!keepRunning()) stopLocation()
     }
 }
 

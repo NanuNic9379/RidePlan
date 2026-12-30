@@ -1529,7 +1529,7 @@ private fun MapScreen(
         enabled = routeActions != null,
         search = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
         offline = { online?.let { withTimeoutOrNull(500) { it.first() } } == false },
-        position = { me ?: lastKnownPosition() ?: navigation?.currentPosition() },
+        position = { me ?: lastKnownPosition() ?: navigation?.currentPosition(keepRunning = { rides.navigating }) },
         onPlanned = { routeActions?.editStops?.invoke(it) },
         onShown = { here, point -> me = here; state.flyTo(point) },
     )
