@@ -44,6 +44,7 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.ZtlMemory
 import kotlinx.coroutines.CompletableDeferred
 
 /**
@@ -56,7 +57,7 @@ import kotlinx.coroutines.CompletableDeferred
  */
 class AndroidNavigation(
     private val activity: ComponentActivity,
-    private val reroute: suspend (ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions) -> Ride?,
+    private val reroute: suspend (ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions, ztl: ZtlMemory) -> Ride?,
     /** The Stop action of the notification, or the app swiped away (#65). */
     private val onStopRequested: () -> Unit = {},
     /** The rider chose the offline voice model also where the phone has a recognizer (#227). */
@@ -524,7 +525,13 @@ class AndroidNavigation(
     }
 
     override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? =
-        reroute.invoke(ride, from, heading, stops, options)
+        reroute.invoke(ride, from, heading, stops, options, ztl)
+
+    private var ztl = ZtlMemory()
+
+    override fun ztlMemory(memory: ZtlMemory) {
+        ztl = memory
+    }
 
     override fun turnText(sign: io.github.nanunic9379.rideplan.route.TurnSign, street: String?): String? = turnWords(sign, street)
 

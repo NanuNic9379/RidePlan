@@ -112,6 +112,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.ZtlAvoid
+import io.github.nanunic9379.rideplan.route.ZtlMemory
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.ZtlTime
 import io.github.nanunic9379.rideplan.profile.ztlVehicle
@@ -2100,7 +2101,7 @@ class MainActivity : ComponentActivity() {
      * riding), around the restricted zones when asked (#287). Null if there is no data here or
      * Valhalla finds no road.
      */
-    private suspend fun rerouteFromHere(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? =
+    private suspend fun rerouteFromHere(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions, memory: ZtlMemory): Ride? =
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
@@ -2116,8 +2117,11 @@ class MainActivity : ComponentActivity() {
             val zones = if (options.avoidZtl) router.roadNotes(fetch = false)?.ztl.orEmpty() else emptyList()
             val now = ZtlTime.of(io.github.nanunic9379.rideplan.profile.localDay(System.currentTimeMillis()), localMinutesOfDay())
             val vehicle = store.data.bikeFor(ride).ztlVehicle
-            ZtlAvoid.reroute(fresh, zones, vehicle, now, java.util.Locale.getDefault().language, fits = { (it.route?.km ?: 0.0) <= most }) { asked ->
-                asked.routed(router.route(asked, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }, like = ride.track), data, options)
+            ZtlAvoid.reroute(
+                fresh, zones, vehicle, now, java.util.Locale.getDefault().language, memory,
+                now = android.os.SystemClock::elapsedRealtime, cancelled = { !job.isActive }, fits = { (it.route?.km ?: 0.0) <= most },
+            ) { asked, stop ->
+                asked.routed(router.route(asked, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive || stop() }, like = ride.track), data, options)
             }
         }
 
