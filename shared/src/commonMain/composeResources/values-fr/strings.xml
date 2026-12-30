@@ -438,7 +438,7 @@
     <string name="bike_names_and">%1$s et %2$s.</string>
     <string name="bike_delete_goes_lead">Aussi supprimés :</string>
     <string name="bike_delete_kept_lead">Tu gardes</string>
-    <string name="bike_delete_goes_empty">les rappels et les pleins. Cette action est définitive.</string>
+    <string name="bike_delete_goes_empty">les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</string>
     <string name="bike_delete_default">%1$s devient la moto par défaut.</string>
     <plurals name="bikes_selected">
         <item quantity="one">%1$d sélectionnée</item>
@@ -452,9 +452,13 @@
         <item quantity="one">%1$d intervention dans le carnet</item>
         <item quantity="other">%1$d interventions dans le carnet</item>
     </plurals>
+    <plurals name="bike_official_checks">
+        <item quantity="one">%1$d vérification officielle</item>
+        <item quantity="other">%1$d vérifications officielles</item>
+    </plurals>
     <plurals name="bike_delete_goes">
-        <item quantity="one">%1$d intervention du carnet d'entretien, les rappels et les pleins. Cette action est définitive.</item>
-        <item quantity="other">%1$d interventions du carnet d'entretien, les rappels et les pleins. Cette action est définitive.</item>
+        <item quantity="one">%1$d intervention du carnet d'entretien, les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</item>
+        <item quantity="other">%1$d interventions du carnet d'entretien, les rappels, les pleins, les vérifications officielles, la plaque et le numéro de châssis. Cette action est définitive.</item>
     </plurals>
     <string name="maintenance_title">Entretien</string>
     <string name="maintenance_hint">Les rappels suivent la transmission finale et le refroidissement de cette moto.</string>

@@ -81,6 +81,8 @@ import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.profile.undoRefuel
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
+import io.github.nanunic9379.rideplan.profile.pickRecord
+import io.github.nanunic9379.rideplan.profile.PickRecord
 import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.CylinderChoices
 import io.github.nanunic9379.rideplan.profile.Engine
@@ -132,6 +134,7 @@ import io.github.nanunic9379.rideplan.resources.bike_delete_goes
 import io.github.nanunic9379.rideplan.resources.bike_delete_goes_empty
 import io.github.nanunic9379.rideplan.resources.bike_names_and
 import io.github.nanunic9379.rideplan.resources.bike_delete_kept_lead
+import io.github.nanunic9379.rideplan.resources.bike_official_checks
 import io.github.nanunic9379.rideplan.resources.bike_delete_goes_lead
 import io.github.nanunic9379.rideplan.resources.bike_jobs
 import io.github.nanunic9379.rideplan.resources.bike_no_jobs
@@ -395,8 +398,9 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
     // A bike that went away meanwhile (a restore, a wipe) cannot stay picked.
     LaunchedEffect(data.bikes.map { it.id }) { rides.bikeSelection = rides.bikeSelection.keepOnly(data.bikes.mapTo(HashSet()) { it.id }) }
     DisposableEffect(Unit) { onDispose { rides.bikeSelection = RideSelection() } }
-    var confirmDelete by remember { mutableStateOf(false) }
     val picking = selection.active
+    // Picking can end without the dialog (a widget tap, a bike that goes): the question goes with it.
+    var confirmDelete by remember(picking) { mutableStateOf(false) }
     val pick: (String) -> Unit = { rides.bikeSelection = rides.bikeSelection.toggle(it) }
     SubPage(
         if (picking) pluralStringResource(Res.plurals.bikes_selected, selection.count, selection.count) else stringResource(Res.string.garage_title),
@@ -450,10 +454,14 @@ private fun BikePickList(bikes: List<Bike>, defaultId: String?, selection: RideS
         bikes.forEachIndexed { i, b ->
             if (i > 0) GroupDivider()
             val kind = if (b.id == defaultId) stringResource(Res.string.bike_default_tag) else bikeTypeText(b.type)
-            val jobs = b.maintenanceLog.size
+            val record = when (b.pickRecord) {
+                PickRecord.JOBS -> pluralStringResource(Res.plurals.bike_jobs, b.maintenanceLog.size, b.maintenanceLog.size)
+                PickRecord.CHECKS -> pluralStringResource(Res.plurals.bike_official_checks, b.officialChecks.size, b.officialChecks.size)
+                PickRecord.NONE -> stringResource(Res.string.bike_no_jobs)
+            }
             NavRow(
                 null, b.name,
-                "$kind · " + if (jobs == 0) stringResource(Res.string.bike_no_jobs) else pluralStringResource(Res.plurals.bike_jobs, jobs, jobs),
+                "$kind · $record",
                 onClick = { onSelect(b.id) },
                 onLongClick = { onSelect(b.id) },
                 onLongClickLabel = pickLabel,
