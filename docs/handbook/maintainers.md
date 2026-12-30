@@ -132,8 +132,8 @@ tokens are handled outside the repository ([social-media.md](../community/social
 
 The handbook and the landing page are in `docs/`, published by GitHub Pages at
 <https://nanunic9379.github.io/RidePlan/>. The `pages.yml` workflow builds and deploys them on every
-push that changes `docs/` and after a release, and adds the latest release and What's New texts to the
-landing page. Its header asks for Settings, Pages, Source = "GitHub Actions".
+push that changes `docs/` and after a release, and adds the newest published app release (betas
+included) and the What's New texts to the landing page. Its header asks for Settings, Pages, Source = "GitHub Actions".
 Jekyll uses the layout in `docs/_layouts/` and the style in `docs/assets/handbook.css`.
 
 - **Edit a page:** change the Markdown, open a pull request. Link other pages with relative `.md` links
@@ -142,9 +142,12 @@ Jekyll uses the layout in `docs/_layouts/` and the style in `docs/assets/handboo
 - **Add a page:** create it under `docs/` with a single `# Title` first line, add it to `docs/_data/nav.yml`
   if it is a main topic and to [the index](index.md).
 - **Change the landing page:** the site root (`/` and `/it/`) is the landing page, not the handbook.
-  Its texts are in `docs/_data/landing.yml` (both languages, every claim must be true on `main`), the
-  page in `docs/_layouts/landing.html` and the style in `docs/assets/landing.css`. Quote any text
-  that contains `: ` in that file, or Jekyll fails to build.
+  Each of the eight feature areas has its own page (`docs/features/`, `docs/it/funzioni/`), which holds
+  only front matter. The texts and pictures of those pages are in `docs/_data/features.yml`, the other
+  texts in `docs/_data/landing.yml` (both languages, every claim must be true on `main`), the pages in
+  `docs/_layouts/landing.html` and `feature.html`, and the style in `docs/assets/landing.css`. Pictures
+  in `docs/screenshots/pages/` are cropped, scaled copies of the app's golden screenshots. Quote any
+  text that contains `: ` in those files, or Jekyll fails to build.
 - **Change a diagram:** edit the `.mmd` file in `docs/diagrams/`, then render:
 
   ```

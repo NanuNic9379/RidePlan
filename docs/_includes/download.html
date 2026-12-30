@@ -1,0 +1,1 @@
+<p class="note">{% if rel %}{% if rel.beta %}{{ t.cta_note_beta }}{% else %}{{ t.cta_note_stable }}{% endif %} <a href="{{ rel.url }}">{{ t.version_label }} {{ rel.version }}{% if rel.beta %} ({{ t.beta_tag }}){% endif %}</a>, {{ rel.date }}.{% else %}{{ t.cta_note }}{% endif %}</p>

@@ -132,7 +132,7 @@ Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 | `release.yml` | On every app-affecting push to `main`: signed APKs per ABI kept as an Actions artifact. Once a day, if something rider-visible landed: the pre-release `v0.M.N` (beta) with `rideplan-update.json`. Needs the signing secrets. |
 | `promote.yml` | By hand: copies a tested beta to the Stable Release `vX.Y.Z` (latest), without a rebuild (#183). |
 | `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
-| `pages.yml` | Builds and deploys the site (landing page and handbook) from `docs/`, with the latest Release data on the landing page. |
+| `pages.yml` | Builds and deploys the site (landing page and handbook) from `docs/`, with the newest published app release (betas included) on the landing page. |
 | `prices.yml`, `places-world.yml` | Daily fuel prices and monthly world place index, on their own branches. |
 | `data-tests.yml` | Tests of the data scripts and `actionlint` on the workflows. |
 | `release-fix-note.yml`, `reproducible-build.yml`, `ui-audit.yml` | "For the rider" line on `release:fix` pull requests; weekly build comparison; manual screen audit. |

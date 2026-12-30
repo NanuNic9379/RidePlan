@@ -1,6 +1,6 @@
-# Texts of the landing page (docs/index.html and docs/it/index.html), per language.
-# Keep every claim true for main: features in the handbook's Product page, limits stated plainly.
-# Pictures are copies of the app's golden screenshots (docs/screenshots/), with their real size.
+# Texts of the site around the feature pages (home, header, footer, labels), per language.
+# The features themselves are in features.yml. Keep every claim true for main: features in the
+# handbook's Product page, limits stated plainly.
 en:
   title: RidePlan - motorcycle rides, from rider to rider
   description: Free Android app to plan a motorcycle ride, ride it with turn-by-turn guidance, also without signal, and share it with friends. No account, no ads, no tracking.
@@ -11,106 +11,78 @@ en:
   headline: Motorcycle rides, from rider to rider.
   lede: Plan the ride on your phone, ride it even without signal, hand it to your friends with a QR code. For every rider, first of all new ones. No account, no ads.
   cta: Download for Android
-  cta_note: Free beta, Android 8 or later. You get the arm64-v8a file, for almost all phones; RidePlan then offers you newer versions.
+  cta_note: Free beta, Android 8 or later. You get the arm64-v8a file, for almost all phones.
   cta_secondary: What it does
   version_label: This download is version
   whatsnew_title: What's new
   whatsnew_all: All releases and other downloads
   promises:
-    - title: No account
-      text: No email, no phone number, no sign-up. Your rides stay on your phone.
-    - title: Works without signal
-      text: The route is calculated on the phone. While you ride, the roads and the map ahead arrive by themselves.
-    - title: Share with your friends
-      text: A QR code, a link or a GPX file. Private zones hide where you live.
-  journey_title: From the first idea to the way home
-  journey:
-    - step: Plan
-      text: Search a town, a pass or an address, or tap the map to add stops. Import a GPX, a KML or a Google Maps link. No destination? Ask for a round ride.
-    - step: Choose
-      text: Curvy, Fast, Balanced or Touring in one tap. Avoid motorways, tolls, ferries or unpaved roads. Your bike's rules apply.
-    - step: Check
-      text: Before you leave you see closed roads and passes, restricted zones (ZTL), country rules, fuel stops, weather and whether you arrive after dark.
-    - step: Ride
-      text: Turn-by-turn voice guidance with speed limit, re-routing, hairpin warnings, break reminders and a screen with large figures.
-    - step: Ride together
-      text: Groups of friends on the map and your position shared for a time you choose, encrypted. Someone at home can follow with a link.
-    - step: Look back
-      text: Your outings and statistics. A garage that reminds you of services, with limits from the makers' manuals where available.
-  shots_title: A look inside
-  shots_note: Screens of the app in English, with example data.
-  shots:
-    - src: /screenshots/app-route-options.png
-      width: 720
-      height: 1451
-      alt: Route options with Curvy, Fast, Balanced and Touring, and switches to avoid motorways, tolls and unpaved roads
-      caption: Choose how to ride
-    - src: /screenshots/app-things-to-know.png
-      width: 720
-      height: 694
-      alt: Things to know about a ride, such as arrival after sunset, a long stretch without fuel and a closed pass
-      caption: Know before you go
-    - src: /screenshots/app-ride-plan.png
-      width: 720
-      height: 666
-      alt: Ride plan card suggesting three days and three fuel stops
-      caption: Days and fuel stops
-    - src: /screenshots/app-sunset-cold.png
-      width: 720
-      height: 746
-      alt: Warning before leaving about arrival after sunset and ice risk, with a Fix it button
-      caption: Sunset and cold
-    - src: /screenshots/app-garage.png
-      width: 720
-      height: 1561
-      alt: Garage with two bikes and their next services
-      caption: Your garage
-    - src: /screenshots/app-add-bike.png
-      width: 720
-      height: 1561
-      alt: Adding a bike, with make, model and year and the data filled in
-      caption: Add your bike
-    - src: /screenshots/app-road-report.png
-      width: 720
-      height: 452
-      alt: Road report picker with pothole, gravel, damaged asphalt, oil, roadworks and other
-      caption: Report the road
+  - title: No account
+    text: No email, no phone number, no sign-up. Your rides stay on your phone.
+  - title: Works without signal
+    text: The route is calculated on the phone. While you ride, the roads and the map ahead arrive by themselves.
+  - title: Share with your friends
+    text: A QR code, a link or a GPX file. Private zones hide where you live.
   install_title: How to install
   install:
-    - Tap Download for Android. The file comes from the project's releases on GitHub.
-    - Open it. Android asks you to allow "install unknown apps". That is normal for apps from outside Google Play.
-    - A Play Protect "harmful app" warning is not normal. Stop and tell us.
-    - Open RidePlan. It tells you when there is a new version and asks before installing it.
+  - Tap Download for Android. The file comes from the project's releases on GitHub.
+  - Open it. Android asks you to allow "install unknown apps". That is normal for apps from outside Google Play.
+  - A Play Protect "harmful app" warning is not normal. Stop and tell us.
+  - Open RidePlan. It tells you when there is a new version and asks before installing it.
   install_verify: How to check that the file is the real one
   never_title: What it will never do
   never:
-    - Ask for an email, a phone number or a registration.
-    - Sell or collect where you ride.
-    - Show ads.
+  - Ask for an email, a phone number or a registration.
+  - Sell or collect where you ride.
+  - Show ads.
   never_note: The code is public (source available, not open source), free for personal and non-commercial use. Anyone can check these promises.
   honest_title: Where it is today
   honest:
-    - Beta. It changes often and can have bugs. The first official version, 1.0, is planned for March 2027.
-    - Android only. There is no iPhone app.
-    - Offline road data for every continent except Antarctica. It comes from OpenStreetMap and can be wrong. The signs on the road win.
-    - The app uses the internet for maps, road data, updates, weather and a few other things. The privacy page lists them.
-    - English, Italian, German, French and Spanish. Kilometres or miles.
+  - Beta. It changes often and can have bugs. The first official version, 1.0, is planned for March 2027.
+  - Android only. There is no iPhone app.
+  - Road data for every continent except Antarctica. It comes from OpenStreetMap and can be wrong. The signs on the road win.
+  - The app uses the internet for maps, road data, updates, weather and a few other things. The privacy page lists them.
+  - English, Italian, German, French and Spanish. Kilometres or miles.
   help_title: Ride it, then tell us
   help_text: Found a bug or a bad route? Write to us or open an issue. In the app, Report a problem opens an email draft; nothing is sent until you press send.
   footer_links:
-    - label: Handbook
-      url: /handbook/
-    - label: Privacy
-      url: https://github.com/NanuNic9379/RidePlan/blob/main/docs/PRIVACY.md
-    - label: Licence
-      url: https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE
-    - label: Source code
-      url: https://github.com/NanuNic9379/RidePlan
-    - label: Instagram
-      url: https://www.instagram.com/rideplan.app/
-    - label: Facebook
-      url: https://www.facebook.com/profile.php?id=61597039382819
+  - label: Handbook
+    url: /handbook/
+  - label: Privacy
+    url: https://github.com/NanuNic9379/RidePlan/blob/main/docs/PRIVACY.md
+  - label: Licence
+    url: https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE
+  - label: Source code
+    url: https://github.com/NanuNic9379/RidePlan
+  - label: Instagram
+    url: https://www.instagram.com/rideplan.app/
+  - label: Facebook
+    url: https://www.facebook.com/profile.php?id=61597039382819
   footer: This site sets no cookies and loads nothing from other servers.
+  cta_note_beta: Free, Android 8 or later. This is the newest version, a beta. You get the arm64-v8a file, for almost all phones. To keep receiving betas, choose Stable + Beta in Settings, About and updates; otherwise the app offers you the next Stable version.
+  cta_note_stable: Free, Android 8 or later. You get the arm64-v8a file, for almost all phones. RidePlan then offers you newer versions.
+  beta_tag: beta
+  nav_features: Features
+  nav_home: Home
+  skip: Skip to content
+  features_title: What it does, from the first idea to the way home
+  features_intro: Eight parts, one page each.
+  hero_note: Screen of the app in English, with example data.
+  shot_note: Screens with example data.
+  english_note: Screen in English
+  how_title: How to use it
+  limits_title: Good to know
+  also_title: Also in this part
+  what_title: What you can do
+  prev: Previous
+  next: Next
+  all_title: All the features
+  more: Read more
+  hero:
+    src: /screenshots/app-route-options.png
+    width: 720
+    height: 1451
+    alt: Route options with Curvy, Fast, Balanced and Touring, and switches to avoid motorways, tolls and unpaved roads
 it:
   title: RidePlan - giri in moto, da motociclista a motociclista
   description: App Android gratuita per pianificare un giro in moto, guidarlo con le indicazioni svolta per svolta, anche senza campo, e passarlo agli amici. Senza account, senza pubblicità, senza tracciamento.
@@ -121,103 +93,75 @@ it:
   headline: Giri in moto, da motociclista a motociclista.
   lede: Prepari il giro sul telefono, lo guidi anche senza campo, lo passi agli amici con un codice QR. Per ogni motociclista, prima di tutto per chi inizia. Niente account, niente pubblicità.
   cta: Scarica per Android
-  cta_note: Beta gratuita, Android 8 o successivo. Scarichi il file arm64-v8a, per quasi tutti i telefoni; poi RidePlan ti propone le versioni più nuove.
+  cta_note: Beta gratuita, Android 8 o successivo. Scarichi il file arm64-v8a, per quasi tutti i telefoni.
   cta_secondary: Cosa fa
   version_label: Questo download è la versione
   whatsnew_title: Novità
   whatsnew_all: Tutte le versioni e gli altri download
   promises:
-    - title: Niente account
-      text: Né email, né numero di telefono, né registrazione. I tuoi giri restano sul tuo telefono.
-    - title: Funziona senza campo
-      text: Il percorso si calcola sul telefono. Mentre guidi, le strade e la mappa davanti a te arrivano da sole.
-    - title: Si passa agli amici
-      text: Un QR, un link o un file GPX. Le zone private nascondono dove abiti.
-  journey_title: Dalla prima idea al ritorno a casa
-  journey:
-    - step: Prepara
-      text: Cerca un paese, un passo o un indirizzo, o tocca la mappa per aggiungere le tappe. Importa un GPX, un KML o un link di Google Maps. Non hai una meta? Chiedi un giro ad anello.
-    - step: Scegli
-      text: Curve, Veloce, Equilibrato o Turismo con un tocco. Evita autostrade, pedaggi, traghetti o sterrato. Valgono le regole della tua moto.
-    - step: Controlla
-      text: Prima di partire vedi strade e passi chiusi, ZTL, regole dei paesi, soste per il carburante, meteo e se arrivi col buio.
-    - step: Guida
-      text: Indicazioni vocali svolta per svolta con limite di velocità, ricalcolo, avvisi di tornanti, promemoria per le pause e una schermata con numeri grandi.
-    - step: In gruppo
-      text: Gruppi di amici sulla mappa e la tua posizione condivisa per il tempo che scegli, cifrata. Chi è a casa può seguirti con un link.
-    - step: Ripensaci
-      text: Le tue uscite e le statistiche. Un garage che ti ricorda i tagliandi, con i limiti dei manuali delle case quando ci sono.
-  shots_title: Uno sguardo dentro
-  shots_note: Schermate dell'app in inglese, con dati di esempio.
-  shots:
-    - src: /screenshots/app-route-options.png
-      width: 720
-      height: 1451
-      alt: Opzioni del percorso con Curve, Veloce, Equilibrato e Turismo e gli interruttori per evitare autostrade, pedaggi e sterrato
-      caption: Scegli come guidare
-    - src: /screenshots/app-things-to-know.png
-      width: 720
-      height: 694
-      alt: Cose da sapere su un giro, come l'arrivo dopo il tramonto, un lungo tratto senza carburante e un passo chiuso
-      caption: Sapere prima di partire
-    - src: /screenshots/app-ride-plan.png
-      width: 720
-      height: 666
-      alt: Scheda del piano che suggerisce tre giorni e tre soste per il carburante
-      caption: Giorni e carburante
-    - src: /screenshots/app-sunset-cold.png
-      width: 720
-      height: 746
-      alt: Avviso prima di partire su arrivo dopo il tramonto e rischio ghiaccio, con il pulsante per sistemare
-      caption: Tramonto e freddo
-    - src: /screenshots/app-garage.png
-      width: 720
-      height: 1561
-      alt: Garage con due moto e i prossimi tagliandi
-      caption: Il tuo garage
-    - src: /screenshots/app-add-bike.png
-      width: 720
-      height: 1561
-      alt: Aggiunta di una moto, con marca, modello e anno e i dati già compilati
-      caption: Aggiungi la moto
-    - src: /screenshots/app-road-report.png
-      width: 720
-      height: 452
-      alt: Scelta della segnalazione stradale tra buca, ghiaia, asfalto rovinato, olio, lavori e altro
-      caption: Segnala la strada
+  - title: Niente account
+    text: Né email, né numero di telefono, né registrazione. I tuoi giri restano sul tuo telefono.
+  - title: Funziona senza campo
+    text: Il percorso si calcola sul telefono. Mentre guidi, le strade e la mappa davanti a te arrivano da sole.
+  - title: Si passa agli amici
+    text: Un QR, un link o un file GPX. Le zone private nascondono dove abiti.
   install_title: Come si installa
   install:
-    - Tocca Scarica per Android. Il file arriva dalle release del progetto su GitHub.
-    - Aprilo. Android ti chiede di consentire di "installare app sconosciute". È normale per le app che non vengono da Google Play.
-    - Un avviso di Play Protect su un'app "dannosa" non è normale. Fermati e scrivici.
-    - Apri RidePlan. Ti dice quando c'è una versione nuova e chiede prima di installarla.
+  - Tocca Scarica per Android. Il file arriva dalle release del progetto su GitHub.
+  - Aprilo. Android ti chiede di consentire di "installare app sconosciute". È normale per le app che non vengono da Google Play.
+  - Un avviso di Play Protect su un'app "dannosa" non è normale. Fermati e scrivici.
+  - Apri RidePlan. Ti dice quando c'è una versione nuova e chiede prima di installarla.
   install_verify: Come controllare che il file sia quello vero (in inglese)
   never_title: Cosa non farà mai
   never:
-    - Chiederti email, numero di telefono o registrazione.
-    - Vendere o raccogliere dove vai in moto.
-    - Mostrare pubblicità.
+  - Chiederti email, numero di telefono o registrazione.
+  - Vendere o raccogliere dove vai in moto.
+  - Mostrare pubblicità.
   never_note: Il codice è pubblico (source available, non open source) e l'app è gratis per uso personale e non commerciale. Chiunque può controllare queste promesse.
   honest_title: A che punto è
   honest:
-    - Beta. Cambia spesso e può avere errori. La prima versione ufficiale, la 1.0, è prevista per marzo 2027.
-    - Solo Android. Non esiste un'app per iPhone.
-    - Dati stradali offline per tutti i continenti tranne l'Antartide. Vengono da OpenStreetMap e possono essere sbagliati. Contano i cartelli.
-    - L'app usa internet per mappe, dati stradali, aggiornamenti, meteo e poco altro. La pagina sulla privacy li elenca.
-    - Italiano, inglese, tedesco, francese e spagnolo. Chilometri o miglia.
+  - Beta. Cambia spesso e può avere errori. La prima versione ufficiale, la 1.0, è prevista per marzo 2027.
+  - Solo Android. Non esiste un'app per iPhone.
+  - Dati stradali per tutti i continenti tranne l'Antartide. Vengono da OpenStreetMap e possono essere sbagliati. Contano i cartelli.
+  - L'app usa internet per mappe, dati stradali, aggiornamenti, meteo e poco altro. La pagina sulla privacy li elenca.
+  - Italiano, inglese, tedesco, francese e spagnolo. Chilometri o miglia.
   help_title: Provalo in sella, poi raccontacelo
   help_text: Hai trovato un errore o un percorso sbagliato? Scrivici o apri una segnalazione. Nell'app, Segnala un problema prepara una email; non parte nulla finché non premi invia.
   footer_links:
-    - label: Manuale
-      url: /it/manuale.html
-    - label: Privacy
-      url: /it/sicurezza-privacy.html
-    - label: Licenza
-      url: https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE
-    - label: Codice sorgente
-      url: https://github.com/NanuNic9379/RidePlan
-    - label: Instagram
-      url: https://www.instagram.com/rideplan.app/
-    - label: Facebook
-      url: https://www.facebook.com/profile.php?id=61597039382819
+  - label: Manuale
+    url: /it/manuale.html
+  - label: Privacy
+    url: /it/sicurezza-privacy.html
+  - label: Licenza
+    url: https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE
+  - label: Codice sorgente
+    url: https://github.com/NanuNic9379/RidePlan
+  - label: Instagram
+    url: https://www.instagram.com/rideplan.app/
+  - label: Facebook
+    url: https://www.facebook.com/profile.php?id=61597039382819
   footer: Questo sito non usa cookie e non carica nulla da altri server.
+  cta_note_beta: Gratis, Android 8 o successivo. È la versione più recente, una beta. Scarichi il file arm64-v8a, per quasi tutti i telefoni. Per continuare a ricevere le beta scegli Stable + Beta in Impostazioni, Info e aggiornamenti; altrimenti l'app ti propone la prossima versione Stable.
+  cta_note_stable: Gratis, Android 8 o successivo. Scarichi il file arm64-v8a, per quasi tutti i telefoni. Poi RidePlan ti propone le versioni più nuove.
+  beta_tag: beta
+  nav_features: Funzioni
+  nav_home: Inizio
+  skip: Vai al contenuto
+  features_title: Cosa fa, dalla prima idea al ritorno a casa
+  features_intro: Otto parti, una pagina per ciascuna.
+  hero_note: Schermata dell'app in inglese, con dati di esempio.
+  shot_note: Schermate con dati di esempio.
+  english_note: Schermata in inglese
+  how_title: Come si usa
+  limits_title: Da sapere
+  also_title: E anche
+  what_title: Cosa puoi fare
+  prev: Precedente
+  next: Successiva
+  all_title: Tutte le funzioni
+  more: Scopri
+  hero:
+    src: /screenshots/app-route-options.png
+    width: 720
+    height: 1451
+    alt: Opzioni del percorso con Curve, Veloce, Equilibrato e Turismo e gli interruttori per evitare autostrade, pedaggi e sterrato
