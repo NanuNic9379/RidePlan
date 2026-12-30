@@ -674,7 +674,7 @@ class AutomaticRideService : Service() {
     }
 
     /** Guards the sealed recording ([RideRecording.DONE]): one analysis at a time, one file. Held until the ride is saved. */
-    private val doneLock = kotlinx.coroutines.sync.Mutex()
+    internal val doneLock = kotlinx.coroutines.sync.Mutex()
 
     /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
     private suspend fun recoverPendingRide() = doneLock.withLock {

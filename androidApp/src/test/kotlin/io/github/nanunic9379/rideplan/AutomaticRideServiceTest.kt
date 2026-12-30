@@ -12,6 +12,7 @@ import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.withOdometerCounting
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -104,12 +105,16 @@ class AutomaticRideServiceTest {
     @Test
     fun turnedOnAgainWhileSavingItGoesOn() {
         ride(minutes = 6)
+        // The save cannot end before the recording is on again: with a fast one the service has already stopped, rightly.
+        assertTrue(service.get().doneLock.tryLock())
         AutomaticRideService.stop(context)
+        assertFalse(AutomaticRideService.running)
         RideDetectionRuntime.setEnabled(context, true)
         service.startCommand(0, 2)
+        service.get().doneLock.unlock()
         waitFor { store.data.rides.isNotEmpty() }
         repeat(20) { ShadowLooper.idleMainLooper(); Thread.sleep(20) }
         assertTrue(AutomaticRideService.running)
-        assertTrue(!shadowOf(service.get()).isStoppedBySelf)
+        assertFalse(shadowOf(service.get()).isStoppedBySelf)
     }
 }
