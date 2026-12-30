@@ -25,7 +25,7 @@ inglese): da motociclista a motociclista senza server nostri, prima di tutto off
 1. **Pianificare.** Cerca un paese, un passo o un indirizzo, oppure tocca la mappa per aggiungere tappe, trascinale, oppure importa un
    file GPX o KML, un link di Google Maps o un link di RidePlan. Il percorso viene calcolato sul telefono
    con Valhalla e il profilo per moto.
-2. **Regolare.** Una modalità di guida (Veloce, Equilibrato, Curve, Touring) imposta tutte le opzioni in un tocco;
+2. **Regolare.** Una modalità di guida (Veloce, Equilibrato, Curve, Turismo) imposta tutte le opzioni in un tocco;
    poi si possono cambiare a mano: livello di curve, autostrade, pedaggi, traghetti e strade sterrate
    (evita, consenti o preferisci). La moto scelta nel garage aggiunge le sue regole: sotto i 150 cc le
    autostrade sono vietate dove lo vieta il paese.

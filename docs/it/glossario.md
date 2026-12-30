@@ -19,7 +19,7 @@ Decisioni di architettura e lacune note sono nei [riferimenti in inglese](../han
 | OpenFreeMap | Servizio gratuito di tile vettoriali usato per la mappa. |
 | Mappa del giro (*ride map*) | La mappa offline temporanea di un tratto della strada, scaricata durante la navigazione. |
 | Tratto (*stretch*) | Circa 40 km del percorso calcolato: l'unità scaricata in background durante la navigazione. |
-| Modalità di guida (*riding mode*) | Veloce, Equilibrato, Curve o Touring: un tocco imposta tutte le opzioni del percorso. |
+| Modalità di guida (*riding mode*) | Veloce, Equilibrato, Curve o Turismo: un tocco imposta tutte le opzioni del percorso. |
 | Zona privata (*private zone*) | Un cerchio intorno a un luogo (casa, garage) tolto da tutto ciò che condividi. |
 | Tipo di tappa (*stop kind*) | Quanto conta il punto esatto di una tappa: fermarsi lì, passare esattamente da un punto trascinato sulla mappa, o solo attraversare un paese. |
 | Versione del giro (*ride version*) | Un aggiornamento numerato di un giro ("v3: frana sulla SP12"). |
