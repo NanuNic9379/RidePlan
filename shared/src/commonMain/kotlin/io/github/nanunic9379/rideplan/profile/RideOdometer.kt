@@ -42,6 +42,8 @@ object RideOdometer {
 fun ProfileData.countOdometer(track: OutingTrack, bikeId: String?): ProfileData {
     val key = RideOdometer.key(track)
     if (key in odometerCounted) return this
+    // Refuelled on the way: a part of this ride is on the odometer already.
+    if (odometerLives.any { it.ride == track.startedAt }) return settleOdometerLive(track.startedAt) { it.countOdometer(track, bikeId) }
     val bike = bikes.firstOrNull { it.id == bikeId } ?: defaultBike ?: return this
     if (!bike.odometerFromRides) return this
     val km = RideOdometer.wholeKm(track.summary.km)
@@ -58,11 +60,11 @@ data class OdometerLive(val ride: Long, val bikeId: String, val km: Int)
 /**
  * The ride that began at [ride] is [distanceKm] long so far: its new whole km go to the odometer now, not when the
  * ride is over (#1006), so the fuel estimate and its notice come in time. One ride is one bike, the default one when
- * it was first counted.
+ * it was first counted, or [bikeId] when it is in the garage.
  */
-fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double): ProfileData {
+fun ProfileData.countOdometerLive(ride: Long, distanceKm: Double, bikeId: String? = null): ProfileData {
     val before = odometerLives.firstOrNull { it.ride == ride }
-    val bike = (if (before != null) bikes.firstOrNull { it.id == before.bikeId } else defaultBike)?.takeIf { it.odometerFromRides } ?: return this
+    val bike = (if (before != null) bikes.firstOrNull { it.id == before.bikeId } else bikes.firstOrNull { it.id == bikeId } ?: defaultBike)?.takeIf { it.odometerFromRides } ?: return this
     val km = if (distanceKm.isFinite()) distanceKm.toInt() else 0
     val more = km - (before?.km ?: 0)
     if (more <= 0) return this

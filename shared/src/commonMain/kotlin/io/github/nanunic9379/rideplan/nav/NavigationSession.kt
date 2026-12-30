@@ -694,13 +694,23 @@ class NavigationSession(
         breakReminderDue = false
     }
 
-    /** The rider filled the tank (#109): the range counts from a full tank again. */
-    fun refueled() {
+    /** When the ride began, as it was said at the first refuelling: its recording must say the same, or its km count twice. */
+    private var countedRide: Long? = null
+
+    /**
+     * The rider filled the tank (#109): the range counts from a full tank again. Returns when this ride began (wall
+     * clock, [now]) and its km so far, for the odometer: they were ridden on the fuel before. Null with none yet.
+     */
+    fun refueled(now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()): Pair<Long, Double>? {
         range?.refuel()
         gap = null
         lastGood = null
         justRefueled = true
         rangeLeftKm = range?.leftKm
+        val fixes = recorder.all
+        if (fixes.isEmpty()) return null
+        val began = countedRide ?: (now - (fixes.last().timeMs - fixes.first().timeMs)).also { countedRide = it }
+        return began to recorder.km
     }
 
     /** Re-routes through [at] (#109), on the road data on the phone; no change if the ride cannot be re-routed. */
@@ -960,6 +970,7 @@ class NavigationSession(
         val memory = motion
         val missing = noSensors
         val keep = keepRawRide
+        val counted = countedRide
         return RecordedRide { now ->
             withContext(Dispatchers.Default) {
                 // The samples of the whole ride, read back from the file (#344); the memory ones
@@ -973,6 +984,7 @@ class NavigationSession(
                     leanOf(samples, missing, fixes), limits, fixes.firstOrNull()?.timeMs ?: 0L,
                 )
                 TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean, counters = counters)
+                    ?.let { if (counted != null) it.copy(startedAt = counted) else it }
             }
         }
     }

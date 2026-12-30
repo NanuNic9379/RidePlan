@@ -41,6 +41,22 @@ class RideOdometerTest {
     }
 
     @Test
+    fun theKmBeforeARefuellingOnTheWayAreNotOnTheNewTank() {
+        val b = bikeB.copy(tankLitres = 15.0, kmPerLitre = 20.0)
+        // 250 km, the tank is filled, 50 km more; the ride is saved as a whole.
+        val filled = garage(bikeA, b).countOdometerLive(1_000L, 250.0, "b").markRefuelled("b", 5_000L)
+        assertEquals(0, filled.bikes.first { it.id == "b" }.kmSinceRefuel)
+        val saved = filled.countOdometer(track(300.0), "b")
+        val bike = saved.bikes.first { it.id == "b" }
+        assertEquals(800, bike.odometerKm)
+        assertEquals(50, bike.kmSinceRefuel)
+        assertEquals(1000, saved.bikes.first { it.id == "a" }.odometerKm)
+        assertTrue(saved.odometerLives.isEmpty())
+        // Once only, as any ride.
+        assertEquals(saved, saved.countOdometer(track(300.0), "b"))
+    }
+
+    @Test
     fun theBikeOfTheOutingWinsOverTheDefault() {
         val data = garage(bikeA, bikeB).countOdometer(track(20.0), "b")
         assertEquals(1000, data.bikes.first { it.id == "a" }.odometerKm)
