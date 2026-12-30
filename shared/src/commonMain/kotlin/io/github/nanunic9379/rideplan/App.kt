@@ -612,7 +612,7 @@ fun App(
                         rides.navDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.slice(ride, d, rides.planTowns) } ?: ride,
                         navigation,
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
-                        onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = rides.quickOrigin } else rides.navigating = false },
+                        onExit = { if (rides.quickTrip) rides.endQuickTrip() else rides.navigating = false },
                         // Arrived at the finish of a saved ride: its road data can go now (#418). An approach to a ride's start is not that.
                         onArrived = {
                             if (rides.approachTo == null && dayDone == null) rides.savedId?.let { rides.arrivedRideId = it }
@@ -638,11 +638,9 @@ fun App(
                             store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
                                 (target.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.ride_default_name)) to {
                                     // The saved ride takes the place of the approach and starts at once.
-                                    rides.navigating = false
-                                    importActions?.openRide?.invoke(target.toRide())
+                                    rides.continueFromApproach { importActions?.openRide?.invoke(target.toRide()) }
                                     rides.savedId = id
                                     rides.approachTo = null
-                                    rides.navigateWhenRouted = true
                                     rides.sharingFor = id
                                 }
                             }

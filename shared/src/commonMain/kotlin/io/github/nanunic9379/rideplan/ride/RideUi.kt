@@ -541,9 +541,12 @@ class RideScreenState {
         }
     }
 
-    /** Once navigation is over, hands what [hold] kept to [open], once. Nothing while navigating. */
+    /**
+     * Once navigation is over, hands what [hold] kept to [open], once. Nothing while navigating, or
+     * while the navigation that goes on from it waits for its road ([navigateWhenRouted]).
+     */
     fun openHeld(open: (Result<Ride>) -> Unit) {
-        if (navigating) return
+        if (navigating || navigateWhenRouted) return
         val result = held ?: return
         val failure = heldFailure
         held = null
@@ -551,6 +554,28 @@ class RideScreenState {
         open(result)
         // After the ride: showing it clears [error].
         failure?.let { error = it }
+    }
+
+    /** The end of a quick trip (#170): it leaves nothing behind. */
+    fun endQuickTrip() {
+        keepingHeld(::goHome)
+        page = quickOrigin
+    }
+
+    /** The end of an approach (#402) that goes on with the saved ride [open] shows: it starts once its road is ready. */
+    fun continueFromApproach(open: () -> Unit) {
+        navigating = false
+        keepingHeld(open)
+        navigateWhenRouted = true
+    }
+
+    /** Runs [change], which goes through [show] or [goHome], without losing what [hold] kept. */
+    private fun keepingHeld(change: () -> Unit) {
+        val result = held
+        val failure = heldFailure
+        change()
+        held = result
+        heldFailure = failure
     }
 
     /**
@@ -565,8 +590,11 @@ class RideScreenState {
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
         busy = false
-        held = null
-        heldFailure = null
+        // A broken link or file replaces nothing, a waiting ride neither.
+        if (result.isSuccess) {
+            held = null
+            heldFailure = null
+        }
         result.onSuccess { groupInvite = it.invite; ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
@@ -648,8 +676,11 @@ class RideScreenState {
     fun goHome() {
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
-        held = null
-        heldFailure = null
+        // Left before the next navigation started: what waits for its end opens now.
+        if (!navigateWhenRouted) {
+            held = null
+            heldFailure = null
+        }
         groupInvite = null
         plan = null
         planLeaving = false

@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.profile.SavedPlace
 import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.RoutingRegion
@@ -92,6 +93,71 @@ class RideScreenStateTest {
             endNavigation(s)
             assertNull(s.error)
         }
+    }
+
+    private fun quickTrip() = RideScreenState().apply {
+        quickOrigin = Page.MAP
+        startQuickTrip(LatLon(40.0, 15.0), SavedPlace("p", "Home", 40.5, 16.0))
+        finishPlan("Home")
+        navigating = true
+    }
+
+    /** #170: the quick trip leaves nothing behind, but a ride received on the way still opens. */
+    @Test
+    fun aRideReceivedDuringAQuickTripOpensWhenItEnds() {
+        val s = quickTrip()
+        val received = ride(Ride.Source.RIDEPLAN_LINK)
+        s.hold(Result.success(received))
+        s.hold(broken)
+        s.endQuickTrip()
+        assertNull(s.ride, "nothing of the quick trip is left")
+        assertFalse(s.quickTrip)
+        assertEquals(Page.MAP, s.page)
+        s.openHeld { s.openIncoming(it) {} }
+        assertEquals(received, s.ride)
+        assertEquals(broken.exceptionOrNull(), s.error)
+    }
+
+    @Test
+    fun aBrokenLinkReceivedDuringAQuickTripIsToldWhenItEnds() {
+        val s = quickTrip()
+        s.hold(broken)
+        s.endQuickTrip()
+        s.openHeld { s.openIncoming(it) {} }
+        assertNull(s.ride)
+        assertEquals(broken.exceptionOrNull(), s.error)
+    }
+
+    /** #402: the approach and the ride it leads to are one trip: the received ride waits for both. */
+    @Test
+    fun aRideReceivedDuringAnApproachWaitsForTheRideItLeadsTo() {
+        val s = riding()
+        val received = ride(Ride.Source.RIDEPLAN_LINK)
+        val next = ride(Ride.Source.GPX)
+        s.hold(Result.success(received))
+        s.hold(broken)
+        s.continueFromApproach { s.show(Result.success(next)) }
+        assertNull(takeHeld(s), "the next navigation is about to start")
+        s.navigateWhenRouted = false
+        s.navigating = true
+        assertNull(takeHeld(s))
+        endNavigation(s)
+        assertEquals(received, s.ride)
+        assertEquals(broken.exceptionOrNull(), s.error)
+    }
+
+    /** The road to the next ride never came and the rider left it: nothing else is going to start. */
+    @Test
+    fun aHeldRideOpensWhenTheContinuationIsLeftBeforeItStarts() {
+        val s = riding()
+        val received = ride(Ride.Source.RIDEPLAN_LINK)
+        s.hold(Result.success(received))
+        s.continueFromApproach { s.show(Result.success(ride(Ride.Source.GPX))) }
+        // A broken link meanwhile shows its error and drops nothing.
+        s.openIncoming(broken) {}
+        s.goHome()
+        endNavigation(s)
+        assertEquals(received, s.ride)
     }
 
     /** #48: a ride received by link is not saved by itself; the others are. */
