@@ -47,7 +47,7 @@
         <p class="note">{{ t.cta_note }}{% if rel %} <a href="{{ rel.url }}">{{ t.version_label }} {{ rel.version }}</a>, {{ rel.date }}.{% endif %}</p>
       </div>
       <figure class="phone">
-        <img src="{{ t.shots[0].src | relative_url }}" alt="{{ t.shots[0].alt }}" width="1080" height="2400">
+        <img src="{{ t.shots[0].src | relative_url }}" alt="{{ t.shots[0].alt }}" width="{{ t.shots[0].width }}" height="{{ t.shots[0].height }}">
       </figure>
     </section>
 
@@ -72,13 +72,23 @@
       </ol>
     </section>
 
-    <section class="shots">
-      {% for s in t.shots %}
-      <figure>
-        <img src="{{ s.src | relative_url }}" alt="{{ s.alt }}" width="1080" height="2400" loading="lazy">
-        <figcaption>{{ s.caption }}</figcaption>
-      </figure>
-      {% endfor %}
+    <section class="gallery">
+      <h2>{{ t.shots_title }}</h2>
+      <p class="muted">{{ t.shots_note }}</p>
+      <div class="shots">
+        {% for s in t.shots offset:1 %}
+        <figure>
+          <img src="{{ s.src | relative_url }}" alt="{{ s.alt }}" width="{{ s.width }}" height="{{ s.height }}" loading="lazy">
+          <figcaption>{{ s.caption }}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="install" id="install">
+      <h2>{{ t.install_title }}</h2>
+      <ol>{% for i in t.install %}<li>{{ i }}</li>{% endfor %}</ol>
+      <p><a href="https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk">{{ t.install_verify }}</a></p>
     </section>
 
     {%- if rel %}
