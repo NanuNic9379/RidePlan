@@ -21,7 +21,7 @@ object RideArchive {
 
     fun text(bytes: ByteArray, maxBytes: Int = MAX_BYTES, maxEntries: Int = MAX_ENTRIES): String {
         val isZip = bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
-        if (!isZip) return bytes.decodeToString()
+        if (!isZip) return decode(bytes)
         var budget = maxBytes.toLong()
         var entries = 0
         try {
@@ -34,13 +34,35 @@ object RideArchive {
                     // anyway): they count against the same limit.
                     val out = if (ride) ByteArrayOutputStream() else null
                     budget -= drain(zip, out, budget)
-                    if (out != null) return out.toByteArray().decodeToString()
+                    if (out != null) return decode(out.toByteArray())
                 }
             }
         } catch (e: java.io.IOException) {
             throw ImportException(ImportError.FILE_UNREADABLE, e.javaClass.simpleName)
         }
         throw ImportException(ImportError.ZIP_WITHOUT_RIDE)
+    }
+
+    private val declared = Regex("""^\s*<\?xml[^>]*?\bencoding\s*=\s*["']([A-Za-z0-9._:-]+)["']""")
+
+    /**
+     * XML says how its letters are written: older programs use ISO-8859-1 or UTF-16. What reads as UTF-8 is UTF-8,
+     * whatever the first line says, as some programs leave a wrong one there.
+     */
+    internal fun decode(bytes: ByteArray): String {
+        fun at(i: Int) = bytes.getOrNull(i)?.toInt()?.and(0xFF) ?: -1
+        when {
+            at(0) == 0xFF && at(1) == 0xFE || at(0) == '<'.code && at(1) == 0 -> return String(bytes, Charsets.UTF_16LE).removePrefix("\uFEFF")
+            at(0) == 0xFE && at(1) == 0xFF || at(0) == 0 && at(1) == '<'.code -> return String(bytes, Charsets.UTF_16BE).removePrefix("\uFEFF")
+        }
+        val head = String(bytes, 0, minOf(bytes.size, 256), Charsets.ISO_8859_1)
+        val charset = declared.find(head)?.groupValues?.get(1)?.let { runCatching { charset(it) }.getOrNull() }
+        if (charset == null || charset == Charsets.UTF_8) return bytes.decodeToString()
+        return try {
+            bytes.decodeToString(throwOnInvalidSequence = true)
+        } catch (_: java.nio.charset.CharacterCodingException) {
+            String(bytes, charset)
+        }
     }
 
     /** Reads the current entry into [out] (or discards it); more than [budget] bytes is too big. */

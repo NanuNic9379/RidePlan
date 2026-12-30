@@ -76,10 +76,29 @@ internal object Xml {
     fun text(xml: String, tag: String): String? =
         elements(xml, tag).firstOrNull()?.body?.let(::decode)?.trim()?.ifEmpty { null }
 
+    private val entity = Regex("""&(?:(lt|gt|quot|apos|amp)|#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6}));""")
+
     fun decode(s: String): String =
-        cdata.replace(s) { it.groupValues[1] }
-            .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
-            .replace("&amp;", "&")
+        entity.replace(cdata.replace(s) { it.groupValues[1] }) { m ->
+            val (named, decimal, hex) = m.destructured
+            when (named) {
+                "lt" -> "<"
+                "gt" -> ">"
+                "quot" -> "\""
+                "apos" -> "'"
+                "amp" -> "&"
+                // Many programs write accented letters as numbers: "Caff&#232;".
+                else -> character(if (decimal.isNotEmpty()) decimal.toInt() else hex.toInt(16)) ?: m.value
+            }
+        }
+
+    /** The character of a Unicode [code]; a line break or another control is a space, null when there is no such character. */
+    private fun character(code: Int): String? = when (code) {
+        in 1..0x1F -> " "
+        in 0x20..0xD7FF, in 0xE000..0xFFFF -> code.toChar().toString()
+        in 0x10000..0x10FFFF -> (code - 0x10000).let { charArrayOf((0xD800 + (it shr 10)).toChar(), (0xDC00 + (it and 0x3FF)).toChar()).concatToString() }
+        else -> null
+    }
 
     data class Element(val attributes: String, val body: String) {
         fun attr(name: String): String? =

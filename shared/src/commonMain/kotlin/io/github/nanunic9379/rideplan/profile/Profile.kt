@@ -866,7 +866,8 @@ data class ProfileData(
      * Restore from a backup (#43): it merges, it does not replace, so nothing you already
      * have on this phone is lost. The same ride (same id) is not duplicated: the version
      * saved last wins and the outings add up without duplicates.
-     * The backup's name is used only if it is still empty here.
+     * The backup's name, colour and picture are used only if they are not set here; whether the picture is
+     * shown to the group stays as it is on this phone.
      * Private zones (#6) add up too: a zone is never lost by restoring.
      * Bikes add up as well; a bike with the same id or name is not doubled but merged into the local
      * one (#905), and the rides of the backup are pointed at the local bike. A same-name bike that
@@ -900,6 +901,8 @@ data class ProfileData(
         }
         val p = profile.copy(
             name = profile.name.ifBlank { other.profile.name },
+            color = if (profile.color == 0) other.profile.color else profile.color,
+            picture = profile.picture ?: other.profile.picture,
             welcomed = true,
             createdAt = minOf(profile.createdAt, other.profile.createdAt),
         )
