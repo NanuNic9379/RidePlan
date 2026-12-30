@@ -112,7 +112,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.ZtlAvoid
-import io.github.nanunic9379.rideplan.route.ZtlMemory
+import io.github.nanunic9379.rideplan.route.ZtlPause
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.ZtlTime
 import io.github.nanunic9379.rideplan.profile.ztlVehicle
@@ -178,6 +178,8 @@ class MainActivity : ComponentActivity() {
         set(value) { session.routeJob = value }
     private lateinit var store: ProfileStore
     /** Turn-by-turn navigation (#5): registered here because it asks for the location permission. */
+    /** A reroute around restricted zones that took too long holds the next tries back (#287). */
+    private val ztlPause = ZtlPause()
     private val navigation = AndroidNavigation(this, ::rerouteFromHere, onStopRequested = {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
@@ -2101,7 +2103,7 @@ class MainActivity : ComponentActivity() {
      * riding), around the restricted zones when asked (#287). Null if there is no data here or
      * Valhalla finds no road.
      */
-    private suspend fun rerouteFromHere(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions, memory: ZtlMemory): Ride? =
+    private suspend fun rerouteFromHere(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? =
         withContext(Dispatchers.IO) {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
@@ -2118,7 +2120,7 @@ class MainActivity : ComponentActivity() {
             val now = ZtlTime.of(io.github.nanunic9379.rideplan.profile.localDay(System.currentTimeMillis()), localMinutesOfDay())
             val vehicle = store.data.bikeFor(ride).ztlVehicle
             ZtlAvoid.reroute(
-                fresh, zones, vehicle, now, java.util.Locale.getDefault().language, memory,
+                fresh, zones, vehicle, now, java.util.Locale.getDefault().language, ztlPause,
                 now = android.os.SystemClock::elapsedRealtime, cancelled = { !job.isActive }, fits = { (it.route?.km ?: 0.0) <= most },
             ) { asked, stop ->
                 asked.routed(router.route(asked, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive || stop() }, like = ride.track), data, options)

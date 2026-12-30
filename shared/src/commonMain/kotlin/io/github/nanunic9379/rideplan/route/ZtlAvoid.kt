@@ -81,16 +81,14 @@ object ZtlAvoid {
         return if (clean) Outcome(result, avoid, crossing = false, tries = tries) else Outcome(first, existing, crossing = true, tries = tries)
     }
 
-    /** On a reroute, all the time the try around the zones may take before the direct road is given. */
+    /** On a reroute, no new try around the zones starts, and none is used, after this long from the direct road. */
     const val REROUTE_TIME_MS = 5_000L
+
+    /** After a reroute ran out of that time, the next ones give the direct road for this long. */
+    const val REROUTE_PAUSE_MS = 60_000L
 
     /** A way around is taken when it is at most twice the direct road, or this much longer: the larger. */
     private const val MAX_LONGER_KM = 10.0
-
-    /** A way around taken before is taken again when no longer than it was, within this. */
-    private const val SAME_ROAD_KM = 2.0
-
-    private const val MAX_ENTRANCES = 6
 
     /**
      * A new road from off the route (#287). [ride]: from where the rider is (its first stop), with
@@ -98,10 +96,11 @@ object ZtlAvoid {
      * gives up when the given check says so; [fits]: false for a road not to be used; [now]: a clock
      * in milliseconds; [cancelled]: the whole reroute is given up.
      *
-     * The rider is waiting, so there is one try around the zones, of [REROUTE_TIME_MS]: when it finds
-     * no road, takes longer or gives a much longer one, the direct road is used and the zone warning
-     * still tells the rider. [memory] spares the next reroute the same work. Null only when the
-     * direct road is not found or does not fit.
+     * The rider is waiting, so there are at most [MAX_TRIES] tries around the zones, in
+     * [REROUTE_TIME_MS]. Each keeps out all the zones and ways into them met so far; when that finds
+     * no road or a much longer one, one try keeps out the nearest zone only. Otherwise the direct road
+     * is used and the zone warning still tells the rider. Null only when the direct road is not found
+     * or does not fit.
      */
     fun reroute(
         ride: Ride,
@@ -109,15 +108,14 @@ object ZtlAvoid {
         vehicle: ZtlVehicle,
         at: ZtlTime,
         language: String?,
-        memory: ZtlMemory,
+        pause: ZtlPause,
         now: () -> Long,
         cancelled: () -> Boolean,
         fits: (Ride) -> Boolean,
         route: (Ride, () -> Boolean) -> Ride,
     ): Ride? {
         val here = ride.stops.first().point
-        val end = ride.stops.last().point
-        fun attempt(avoid: List<AvoidedRoad>, stop: () -> Boolean = { false }): Ride? = try {
+        fun attempt(avoid: List<AvoidedRoad>, stop: () -> Boolean): Ride? = try {
             route(ride.copy(avoid = avoid), stop).takeIf(fits)
         } catch (e: CancellationException) {
             // Stopped by the time limit is not given up: there is just no such road in time.
@@ -125,57 +123,44 @@ object ZtlAvoid {
         } catch (e: Exception) {
             null
         }
-        fun inside(road: AvoidedRoad) = zones.any { it.id == road.id && it.isArea && ZtlAlong.contains(it.ring, here) }
-        fun matters(road: AvoidedRoad) = !inside(road) && zones.any { it.id == road.id && restricts(it.check(vehicle, at)) }
         // The start is the moving bike: a zone ahead is avoidable however near, only being inside is not.
-        fun crossed(road: Ride) = toAvoid(ZtlAlong.onRide(road.track, zones, startKm = 0.0), vehicle, at, language).filterNot(::inside)
+        fun crossed(road: Ride) = toAvoid(ZtlAlong.onRide(road.track, zones, startKm = 0.0), vehicle, at, language)
+            .filterNot { a -> zones.any { it.id == a.id && it.isArea && ZtlAlong.contains(it.ring, here) } }
         fun km(road: Ride) = road.route?.km ?: road.track.zipWithNext(::distanceKm).sum()
 
-        // The way around of the last time, in one go.
-        memory.way?.takeIf { it.end == end }?.let { way ->
-            val areas = way.areas.filter { matters(it) && !covered(it, ride.avoid) }
-            if (areas.isNotEmpty()) {
-                attempt(ride.avoid + areas)
-                    ?.takeIf { km(it) <= way.km + SAME_ROAD_KM && crossed(it).all { z -> covered(z, memory.noWay.flatten()) } }
-                    ?.let { return it }
-            }
-        }
+        val direct = attempt(ride.avoid) { false } ?: return null
+        val ahead = crossed(direct)
+        if (ahead.isEmpty() || now() < pause.untilMs) return direct
 
-        val direct = attempt(ride.avoid) ?: return null
-        val fresh = crossed(direct).filterNot { covered(it, ride.avoid) }
-        // Zones with no way around stay so together; one of them alone may have one.
-        if (fresh.isEmpty() || memory.noWay.any { failed -> failed.all { covered(it, fresh) } }) return direct
-        val entrances = memory.entrances.filter { matters(it) && !covered(it, ride.avoid + fresh) }
-        val areas = entrances + fresh
         val began = now()
         val late = { now() - began >= REROUTE_TIME_MS }
-        val around = attempt(ride.avoid + areas, late)?.takeUnless { late() }
-            ?.takeIf { km(it) <= maxOf(2 * km(direct), km(direct) + MAX_LONGER_KM) }
-        val still = around?.let(::crossed)
-        if (around != null && still.isNullOrEmpty()) {
-            memory.way = ZtlMemory.Way(end, areas, km(around))
-            return around
+        var tries = 0
+        fun around(areas: List<AvoidedRoad>): Ride? {
+            tries++
+            return attempt(ride.avoid + areas, late)?.takeUnless { late() }
+                ?.takeIf { km(it) <= maxOf(2 * km(direct), km(direct) + MAX_LONGER_KM) }
         }
-        if (!still.isNullOrEmpty() && still.none { covered(it, ride.avoid + areas) }) {
-            // Another way in, not a road the engine had to take: the next new road closes it too.
-            memory.entrances = (memory.entrances + fresh + still).distinct().takeLast(MAX_ENTRANCES)
-        } else {
-            memory.noWay = memory.noWay + listOf(fresh)
+        var areas = emptyList<AvoidedRoad>()
+        var road = direct
+        while (tries < MAX_TRIES && !late()) {
+            val fresh = crossed(road).filterNot { covered(it, ride.avoid + areas) }
+            // Nothing new to keep out: the engine had to go in.
+            if (fresh.isEmpty()) break
+            areas = areas + fresh
+            road = around(areas) ?: break
+            if (crossed(road).isEmpty()) return road
         }
+        // One zone with no way around must not take the rider into the others.
+        val nearest = ahead.first().id
+        if (tries < MAX_TRIES && !late() && areas.any { it.id != nearest }) {
+            around(areas.filter { it.id == nearest })?.takeIf { r -> crossed(r).none { it.id == nearest } }?.let { return it }
+        }
+        if (late()) pause.untilMs = now() + REROUTE_PAUSE_MS
         return direct
     }
 }
 
-/** What one navigation has learned about the restricted zones on its new roads (#287). */
-class ZtlMemory {
-    /** The last way around that was taken: where it led, what it kept out and how long it was. */
-    internal class Way(val end: LatLon, val areas: List<AvoidedRoad>, val km: Double)
-
-    internal var way: Way? = null
-
-    /** The zones of each try that found no way around: not tried again while all of them are ahead. */
-    internal var noWay: List<List<AvoidedRoad>> = emptyList()
-
-    /** Ways into large zones seen so far, excluded with the next try. */
-    internal var entrances: List<AvoidedRoad> = emptyList()
+/** The one thing kept between reroutes (#287): until when no way around zones is looked for. */
+class ZtlPause {
+    internal var untilMs = Long.MIN_VALUE
 }

@@ -242,4 +242,11 @@ class RideDateAvoidTest {
         val zone = PrivateZone("z", "Home", 46.5286, 10.4531, 500)
         assertTrue("Stelvio" !in RideSheet.text(ride, "Alps", labels, zones = listOf(zone)))
     }
+
+    @Test
+    fun twoWaysIntoOneZoneAreBothKept() {
+        val west = AvoidedRoad("ztl/1", "Centro", listOf(LatLon(45.0, 9.0), LatLon(45.0, 9.001), LatLon(45.001, 9.001), LatLon(45.0, 9.0)))
+        val north = AvoidedRoad("ztl/1", "Centro", listOf(LatLon(45.01, 9.0), LatLon(45.01, 9.001), LatLon(45.011, 9.001), LatLon(45.01, 9.0)))
+        assertEquals(listOf(west, north), RideLink.parseAvoid(RideLink.avoidCode(listOf(west, north, west))))
+    }
 }

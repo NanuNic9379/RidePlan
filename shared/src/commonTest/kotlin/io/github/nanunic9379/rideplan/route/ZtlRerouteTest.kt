@@ -33,7 +33,7 @@ class ZtlRerouteTest {
     private val fresh = Ride(null, emptyList(), listOf(Stop(null, from), Stop(null, to)), Ride.Source.PLANNED)
 
     private val asked = mutableListOf<List<String>>()
-    private val memory = ZtlMemory()
+    private val pause = ZtlPause()
 
     /** The engine's clock. */
     private var clock = 0L
@@ -51,7 +51,7 @@ class ZtlRerouteTest {
         cancelled: () -> Boolean = { false },
         fits: (Ride) -> Boolean = { true },
         route: (Ride, () -> Boolean) -> Ride = { r, _ -> engine(r) },
-    ) = ZtlAvoid.reroute(ride, zones, ZtlVehicle.MOTORCYCLE, at, "en", memory, { clock }, cancelled, fits, route)
+    ) = ZtlAvoid.reroute(ride, zones, ZtlVehicle.MOTORCYCLE, at, "en", pause, { clock }, cancelled, fits, route)
 
     @Test
     fun aNewRoadThroughAZoneGoesAroundIt() {
@@ -178,45 +178,80 @@ class ZtlRerouteTest {
         assertEquals(false, out.crossing)
     }
 
+    /** Two zones one after the other on the straight road. */
+    private val two = listOf(zone(id = "a", west = 9.005, east = 9.01), zone(id = "b", west = 9.02, east = 9.025))
+
     @Test
-    fun theZoneGoneAroundIsNotPaidForAgain() {
-        reroute()
-        asked.clear()
-        val road = reroute()
+    fun aZoneThatCannotBeAvoidedDoesNotStopTheOneNearest() {
+        // With both kept out there is no road; with the nearest only there is.
+        val road = reroute(zones = two) { r, _ -> if (r.avoid.size > 1) { asked += r.avoid.map { it.id }; error("no road") } else engine(r) }
         assertEquals(around, road?.track)
         assertEquals(listOf("a"), road?.avoid?.map { it.id })
-        assertEquals(listOf(listOf("a")), asked)
+        assertEquals(listOf(emptyList(), listOf("a", "b"), listOf("a")), asked)
     }
 
     @Test
-    fun aZoneWithNoWayAroundIsNotTriedAgain() {
-        val noWay: (Ride, () -> Boolean) -> Ride = { r, _ -> if (r.avoid.isEmpty()) engine(r) else { asked += r.avoid.map { it.id }; error("no road") } }
-        reroute(route = noWay)
+    fun theNearestOnlyRoadMustNotBeMuchLonger() {
+        val road = reroute(zones = two) { r, _ ->
+            if (r.avoid.size > 1) error("no road")
+            engine(r).let { if (r.avoid.isEmpty()) it else it.copy(track = farAround) }
+        }
+        assertEquals(through, road?.track)
+    }
+
+    @Test
+    fun aSecondWayIntoALargeZoneIsClosedInTheSameReroute() {
+        val beyond = LatLon(45.0, 9.07)
+        val byTheWest = listOf(from, beyond)
+        val byTheNorth = listOf(from, LatLon(45.02, 9.0), LatLon(45.02, 9.03), LatLon(45.0, 9.03), beyond)
+        val wayRound = listOf(from, LatLon(45.02, 9.0), LatLon(45.02, 9.07), beyond)
+        val road = reroute(zones = listOf(large), ride = fresh.copy(stops = listOf(Stop(null, from), Stop(null, beyond)))) { r, _ ->
+            r.copy(track = listOf(byTheWest, byTheNorth, wayRound)[r.avoid.size])
+        }
+        assertEquals(wayRound, road?.track)
+        assertEquals(2, road?.avoid?.size)
+    }
+
+    @Test
+    fun thereAreAtMostThreeTries() {
+        // Every road found goes into yet another zone.
+        val many = (0..5).map { zone(id = "z$it", west = 9.002 + it * 0.004, east = 9.004 + it * 0.004, south = 44.999 + it * 0.01, north = 45.001 + it * 0.01) }
+        var calls = 0
+        val road = reroute(zones = many) { r, _ ->
+            val lat = 45.0 + calls++ * 0.01
+            r.copy(track = listOf(from, LatLon(lat, 9.0), LatLon(lat, 9.03), to))
+        }
+        // The direct road is kept, and nothing was excluded from it.
+        assertEquals(emptyList(), road?.avoid)
+        // The direct road and three tries.
+        assertEquals(4, calls)
+    }
+
+    @Test
+    fun noNewTryStartsAfterFiveSeconds() {
+        var calls = 0
+        val road = reroute(zones = two) { r, _ ->
+            calls++
+            if (r.avoid.isNotEmpty()) clock += 6000
+            engine(r.copy(avoid = emptyList()))
+        }
+        assertEquals(through, road?.track)
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun afterTheTimeRanOutNoTryIsMadeForAMinute() {
+        reroute { r, _ -> engine(r).also { if (r.avoid.isNotEmpty()) clock += 6000 } }
         asked.clear()
-        assertEquals(through, reroute(route = noWay)?.track)
+        clock += 59_000
+        assertEquals(through, reroute()?.track)
         assertEquals(listOf(emptyList()), asked)
+        clock += 2_000
+        assertEquals(around, reroute()?.track)
     }
 
     @Test
-    fun oneOfTwoZonesWithNoWayAroundIsStillTriedAlone() {
-        val two = listOf(zone(id = "a", west = 9.01, east = 9.015), zone(id = "b", west = 9.02, east = 9.025))
-        reroute(zones = two) { r, _ -> if (r.avoid.isEmpty()) engine(r) else error("no road") }
-        assertEquals(around, reroute(zones = listOf(two[1]))?.track)
-    }
-
-    @Test
-    fun aRememberedZoneNoLongerActiveIsNotExcluded() {
-        val hours = listOf(zone(tags = mapOf("access:conditional" to "no @ (Mo-Fr 08:00-10:00)")))
-        reroute(zones = hours)
-        asked.clear()
-        assertEquals(through, reroute(zones = hours, at = ZtlTime(5, 2, 11 * 60))?.track)
-        assertEquals(listOf(emptyList()), asked)
-    }
-
-    @Test
-    fun aRiderWhoWentIntoARememberedZoneGetsTheDirectRoad() {
-        reroute()
-        asked.clear()
+    fun aRiderWhoWentIntoAZoneGetsTheDirectRoad() {
         val inside = LatLon(45.0, 9.015)
         reroute(ride = fresh.copy(stops = listOf(Stop(null, inside), Stop(null, to))))
         assertEquals(listOf(emptyList()), asked)

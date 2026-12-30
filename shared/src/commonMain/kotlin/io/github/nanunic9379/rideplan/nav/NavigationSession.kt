@@ -12,7 +12,6 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.profile.Bike
-import io.github.nanunic9379.rideplan.route.ZtlMemory
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.TurnSign
@@ -162,9 +161,6 @@ interface NavigationPlatform {
      * the phone; null if it cannot be computed (no data there, no road).
      */
     suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride?
-
-    /** What the navigation now running has learned about restricted zones (#287): [reroute] uses it. */
-    fun ztlMemory(memory: ZtlMemory) {}
 
     /** The words for a turn onto a street that no engine described (#1041); null: the engine's words for leaving there. */
     fun turnText(sign: TurnSign, street: String?): String? = null
@@ -434,7 +430,6 @@ class NavigationSession(
     private var joining = false
     /** Areas the rider asked to go around while riding (#287): every later reroute keeps them out. */
     private var avoidedWhileRiding: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList()
-    private val ztlMemory = ZtlMemory()
     private val rerouteBase: Ride get() = if (avoidedWhileRiding.isEmpty()) original else original.copy(avoid = original.avoid + avoidedWhileRiding)
     private var idleJob: Job? = null
     private var lastFix: Fix? = null
@@ -531,7 +526,6 @@ class NavigationSession(
 
     /** Starts navigation, also again after the permission was refused or after the idle pause. */
     fun start() {
-        platform.ztlMemory(ztlMemory)
         scope.launch {
             val granted = platform.requestLocation()
             permission = granted
