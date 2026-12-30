@@ -54,8 +54,8 @@ import io.github.nanunic9379.rideplan.ride.PlaceShortcut
 /**
  * The one RidePlan launcher widget (#643). It draws the summary the app saved ([WidgetStore]) and
  * its own set-up: no GPS, no location, no network, never the app's profile. It draws again only
- * when the app saves a new summary, when the rider changes its set-up, or on the slow system
- * interval (a day).
+ * when the app saves a new summary, when the rider changes its set-up, after midnight
+ * ([HomeWidgets.newDay]) or on the slow system interval (a day).
  */
 class RidePlanWidget : GlanceAppWidget() {
     /** The widget follows its real size, so the number of slots follows the launcher grid. */

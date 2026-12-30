@@ -39,6 +39,22 @@ class WidgetTest {
     private fun data(vararg rides: SavedRide, bikes: List<Bike> = emptyList(), settings: AppSettings = AppSettings()) =
         ProfileData.fresh(1L).copy(rides = rides.toList(), bikes = bikes, settings = settings)
 
+    @Test
+    fun theNextDayBeginsAtThePhonesMidnight() {
+        val day = 20_000L * 86_400_000L
+        assertEquals(86_400_000L, WidgetSummaries.untilNextDay(day) { 0 })
+        // 23:00 in Rome at 22:00 UTC, 14:00 in Los Angeles at 21:00 UTC.
+        assertEquals(3_600_000L, WidgetSummaries.untilNextDay(day + 22 * 3_600_000L) { 60 })
+        assertEquals(10 * 3_600_000L, WidgetSummaries.untilNextDay(day + 21 * 3_600_000L) { -7 * 60 })
+    }
+
+    @Test
+    fun aRideOnAPickedDayStaysOnThatDayInAmerica() {
+        val picked = 20_000L * 86_400_000L
+        val data = data(ride("r", 100.0, ridden = listOf(picked)))
+        assertEquals(20_000, WidgetSummaries.from(data, picked + 86_400_000L, { -7 * 60 }, miles = false).lastRide?.day)
+    }
+
     private fun summary(data: ProfileData) = WidgetSummaries.from(data, now, { 0 }, miles = false)
 
     private fun at(day: Int) = day * dayMs + 9 * 3_600_000L

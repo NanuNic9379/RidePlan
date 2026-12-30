@@ -11,6 +11,7 @@ import io.github.nanunic9379.rideplan.profile.FuelUnknownReason
 import io.github.nanunic9379.rideplan.profile.REFUEL_UNDO_MS
 import io.github.nanunic9379.rideplan.profile.fuelUnknownReason
 import io.github.nanunic9379.rideplan.profile.kmSinceRefuel
+import io.github.nanunic9379.rideplan.profile.localDay
 import io.github.nanunic9379.rideplan.profile.reserveShown
 import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.ride.FuelEstimate
@@ -112,6 +113,10 @@ data class WidgetSummary(
 object WidgetSummaries {
     private const val DAY_MS = 86_400_000L
 
+    /** Milliseconds from [now] to the next midnight on the phone's clock, at least one: the days the widgets tell are then others. */
+    fun untilNextDay(now: Long, offsetMinutes: (Long) -> Int): Long =
+        DAY_MS - (now + offsetMinutes(now) * 60_000L).mod(DAY_MS)
+
     /** How many days of rides the summary keeps: enough for "this year" in any month. */
     private const val KEEP_DAYS = 366
 
@@ -126,7 +131,8 @@ object WidgetSummaries {
         miles: Boolean,
         prices: PriceBook = PriceBooks.BUILT_IN,
     ): WidgetSummary {
-        fun dayOf(ms: Long): Int = ((ms + offsetMinutes(ms) * 60_000L).floorDiv(DAY_MS)).toInt()
+        // A ride marked as done on a day picked in the calendar is a UTC midnight: that day everywhere.
+        fun dayOf(ms: Long): Int = (localDay(ms, offsetMinutes) / DAY_MS).toInt()
         val today = dayOf(now)
         val outings = data.rides.flatMap { ride ->
             ride.ridden.map { at ->

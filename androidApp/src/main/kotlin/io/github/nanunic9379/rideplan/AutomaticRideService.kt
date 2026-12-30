@@ -65,6 +65,7 @@ import io.github.nanunic9379.rideplan.profile.emergencyPlace
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.widget.HomeWidgets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -605,6 +606,7 @@ class AutomaticRideService : Service() {
         liveKm = km
         RideDetectionRuntime.store(this).update { it.countOdometerLive(liveRide, km.toDouble()) }
         FuelReserveNotifier.check(this)
+        HomeWidgets.update(this)
     }
 
     /** Acts on what [RideMovement] decided: show the ride, drop what never became one, or save it. */
@@ -737,6 +739,7 @@ class AutomaticRideService : Service() {
             RideDetectionRuntime.store(this).update(durable = true) { data -> data.settleOdometerLive(live) { it.countOdometer(track, null) } }
             MaintenanceNotifier.check(this)
             FuelReserveNotifier.check(this)
+            HomeWidgets.update(this)
             return
         }
         // Only the figures by default: the road between planned rides is not kept unless the rider asks (#505).
@@ -758,6 +761,7 @@ class AutomaticRideService : Service() {
         // The km of this ride may have brought a maintenance item close (#611).
         MaintenanceNotifier.check(this)
         FuelReserveNotifier.check(this)
+        HomeWidgets.update(this)
     }
 
     private fun startMotion(): Boolean {
