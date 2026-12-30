@@ -114,6 +114,9 @@ interface NavigationPlatform {
      */
     fun lastKnownPosition(): LatLon? = null
 
+    /** Milliseconds that go on while the phone sleeps, as with the screen off between two fixes; null: the plain monotonic clock. */
+    fun elapsedMs(): Long? = null
+
     /** GPS fixes, about one per second, until [stopLocation]. */
     fun startLocation(onFix: (Fix) -> Unit)
 
@@ -311,7 +314,7 @@ class NavigationSession(
     /** Metres as shown in the notification, in the unit of the settings. */
     private val distance: (Double) -> String = { "${it.toInt()} m" },
     /** Monotonic milliseconds, for the idle pause. */
-    private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { start.elapsedNow().inWholeMilliseconds } },
+    private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { platform.elapsedMs() ?: start.elapsedNow().inWholeMilliseconds } },
     breakReminderMinutes: Int = 0,
     /** Record the sensors for the lean statistics (#296): the rider's opt-in. */
     recordLean: Boolean = false,

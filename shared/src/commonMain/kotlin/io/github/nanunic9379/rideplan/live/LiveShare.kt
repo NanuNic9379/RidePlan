@@ -83,6 +83,7 @@ data class ShareStatus(
 class LiveShareHub(
     private val transport: RelayTransport,
     private val scope: CoroutineScope,
+    /** Monotonic ms. On a phone it must go on while the phone sleeps, or a sharing would outlast the end the rider was told. */
     private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { start.elapsedNow().inWholeMilliseconds } },
     /** This phone's throwaway keys (#864): one per group while the app runs, and the filter for its own echoes. */
     private val ownKeys: OwnKeys = OwnKeys(),
@@ -437,9 +438,7 @@ class LiveShareHub(
         val current = status ?: return
         val positions = sending ?: return
         val now = clock()
-        val over = if (current.room) RoomSharePolicy.stopReason(current.endsAtMs, now)
-        else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
-        over?.let { stopSharing(it); return }
+        if (endIfOver(current, now)) return
         val connected = positions.connected.value.isNotEmpty()
         // Fail closed: if the zones cannot be read nothing is known about where the rider is
         // allowed to be seen, so nothing is sent (shown as being in a private zone).
@@ -459,6 +458,14 @@ class LiveShareHub(
         lastFix = fix
         tellRidingTo(positions, ridingTo, now)
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
+    }
+
+    /** The time of [current] is over: the timer may be late, as it stands still while the phone sleeps. */
+    private fun endIfOver(current: ShareStatus, now: Long): Boolean {
+        val over = if (current.room) RoomSharePolicy.stopReason(current.endsAtMs, now)
+        else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
+        if (over != null) stopSharing(over)
+        return over != null
     }
 
     private fun inZoneShare(): PrivateZoneShare = runCatching { source?.inZone?.invoke() }.getOrNull() ?: PrivateZoneShare.AREA
@@ -518,6 +525,7 @@ class LiveShareHub(
         val positions = sending ?: return
         val fix = lastFix ?: return
         val now = clock()
+        if (status?.let { endIfOver(it, now) } != false) return
         lastAnswerMs?.let { if (now - it < PRESENCE_ANSWER_GAP_MS) return }
         // Fail closed like onFix: unreadable zones send nothing.
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }

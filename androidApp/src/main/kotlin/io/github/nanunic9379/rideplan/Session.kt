@@ -88,6 +88,8 @@ class Session(app: Application) : AndroidViewModel(app) {
         // Same proxy rule as the followed-rides check, read when each connection opens: live sharing never goes direct past the Nostr proxy setting.
         OkHttpRelayTransport(proxy = { FollowedRidesWorker.proxyOf(FollowedRidesWorker.socialStore(app).data) }),
         viewModelScope,
+        // Not the default: System.nanoTime stands still while the phone sleeps, and "for one hour" lasted longer.
+        clock = { android.os.SystemClock.elapsedRealtime() },
         pictureStore = groupPictures,
     ) }
     /** Pictures received from group members, one file per group, in the app's private files (#892): never in the backup. */

@@ -157,6 +157,8 @@ class AndroidNavigation(
 
     override fun locationGranted(): Boolean = granted()
 
+    override fun elapsedMs(): Long = SystemClock.elapsedRealtime()
+
     override fun locationServicesOn(): Boolean = locations?.let { LocationManagerCompat.isLocationEnabled(it) } ?: true
 
     // Only what the last request itself answered counts (#846): a dialog dismissed, an expired "Only this time" or a revoke in Settings leave it unset.
