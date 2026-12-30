@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,11 +31,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
@@ -60,6 +62,8 @@ import io.github.nanunic9379.rideplan.resources.plan_search_empty
 import io.github.nanunic9379.rideplan.resources.plan_search_start
 import io.github.nanunic9379.rideplan.resources.plan_search_next
 import io.github.nanunic9379.rideplan.resources.plan_search_offline_none
+import io.github.nanunic9379.rideplan.resources.plan_search_online_failed
+import io.github.nanunic9379.rideplan.resources.places_search_failed
 import io.github.nanunic9379.rideplan.resources.plan_searching
 import io.github.nanunic9379.rideplan.resources.plan_searching_offline
 import io.github.nanunic9379.rideplan.resources.place_kind_castle
@@ -87,10 +91,13 @@ import io.github.nanunic9379.rideplan.ui.Reveal
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.nanunic9379.rideplan.profile.SEARCH_MIN_CHARS
 import kotlin.coroutines.resume
 
 /**
@@ -132,9 +139,9 @@ suspend fun NavigationPlatform.freshPositionIfAllowed(timeoutMs: Long = 15_000, 
  * also explains that a map tap can set the start or add another stop.
  *
  * Place search (#90): typing searches the place indexes on the phone ([searchOffline]: the
- * downloaded areas, then the world file) after one second idle, without network. It never offers
- * another search. [searchPlaces], the phone's online geocoder, is only the search of a platform
- * with no offline index (null: none).
+ * downloaded areas, then the world file). [searchPlaces], the phone's online geocoder (null: not
+ * allowed or none), runs too, with no button of its own, when [searchesOnline] says so: after a
+ * longer pause, or at once on the search button or the keyboard's Search key.
  */
 @Composable
 fun PlanTopBar(
@@ -149,60 +156,121 @@ fun PlanTopBar(
     onSearching: (Boolean) -> Unit = {},
 ) {
     var placeQuery by remember { mutableStateOf("") }
-    var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
-    var searching by remember { mutableStateOf(false) }
-    /** Counts the searches: one that was cancelled ends after the next has begun, and must not say that it is over. */
-    var latest by remember { mutableStateOf(0) }
-    /** What was searched last for the results on screen; null = nothing yet. */
-    var searchedWith by remember { mutableStateOf<PlaceSource?>(null) }
-    /** The offline search could look at a place index (false: no index on the phone for any area). */
-    var indexed by remember { mutableStateOf(true) }
-    var lastSearchedQuery by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
+    /** The text the rider asked to search, and how many times: a new tap searches again. */
+    var asked by remember { mutableStateOf<String?>(null) }
+    var taps by remember { mutableStateOf(0) }
     // The callers build these lambdas anew at each recomposition: the running search uses the latest.
     val offlineNow by rememberUpdatedState(searchOffline)
     val onlineNow by rememberUpdatedState(searchPlaces)
+    val query = placeQuery.trim()
+    val canSearchOffline = searchOffline != null
+    // Results and rows for this text only: a late answer about an older one lands nowhere. Null = not searched.
+    var offlineFound by remember(query) { mutableStateOf<OfflinePlaces?>(null) }
+    var offlineThrew by remember(query) { mutableStateOf(false) }
+    var onlineFound by remember(query) { mutableStateOf<List<PlaceResult>?>(null) }
+    var onlineFailed by remember(query) { mutableStateOf(false) }
+    var places by remember(query) { mutableStateOf<List<PlaceResult>>(emptyList()) }
+    // State of this run of the search: one that was cancelled writes to its own, not to the next one's.
+    var offlineRunning by remember(query, canSearchOffline, taps) { mutableStateOf(false) }
+    var onlineRunning by remember(query, canSearchOffline, taps) { mutableStateOf(false) }
+    var onlineDone by remember(query, canSearchOffline, taps) { mutableStateOf(false) }
+    var holdOver by remember(query, canSearchOffline, taps) { mutableStateOf(false) }
 
-    suspend fun lookUp(query: String, source: PlaceSource) {
-        lastSearchedQuery = query
-        val mine = ++latest
-        searching = true
-        try {
-            val found = when (source) {
-                PlaceSource.OFFLINE -> offlineNow?.invoke(query)?.also { if (mine == latest) indexed = it.indexed }?.places.orEmpty()
-                PlaceSource.ONLINE -> onlineNow?.invoke(query).orEmpty()
+    fun onlinePending(): Boolean {
+        if (searchPlaces == null || query.isEmpty() || onlineDone) return false
+        val explicit = asked == query
+        val offline = offlineFound ?: return explicit || (query.length >= SEARCH_MIN_CHARS && looksLikeAddress(query))
+        return searchesOnline(query, offline.places, explicit)
+    }
+    fun holdsOffline() = looksLikeAddress(query) && !holdOver && onlinePending()
+    fun showResults() {
+        places = addRows(places, offlineFound?.places.orEmpty(), onlineFound.orEmpty(), onlinePending(), holdsOffline())
+    }
+
+    // Typing on restarts this, which cancels the search of the old text.
+    LaunchedEffect(query, canSearchOffline, taps) {
+        if (query.isEmpty()) return@LaunchedEffect
+        val explicit = asked == query
+        coroutineScope {
+            val idle = launch { if (!explicit) delay(ONLINE_SEARCH_IDLE_MS) }
+            val again = explicit && (offlineThrew || offlineFound?.indexed == false)
+            val offlineJob = if (!canSearchOffline || (offlineFound != null && !again)) null else launch {
+                if (!explicit) delay(OFFLINE_SEARCH_IDLE_MS)
+                offlineRunning = true
+                var threw = false
+                val found = try {
+                    offlineNow?.invoke(query)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    threw = true
+                    OfflinePlaces(emptyList(), indexed = true)
+                }
+                offlineThrew = threw
+                offlineFound = found
+                offlineRunning = false
+                showResults()
             }
-            if (mine != latest) return
-            places = found
-            searchedWith = source
-        } catch (cancelled: CancellationException) {
-            // Typing on cancels the search: nothing to say about it.
-            throw cancelled
-        } catch (_: Exception) {
-            places = emptyList()
-            searchedWith = source
-        } finally {
-            if (mine == latest) searching = false
+            // Also when the offline rows were already there, held by the run this one replaced.
+            launch {
+                offlineJob?.join()
+                if (holdsOffline()) {
+                    delay(ADDRESS_HOLD_MS)
+                    holdOver = true
+                    showResults()
+                }
+            }
+            val online = onlineNow
+            if (online == null || (onlineFound != null && !explicit)) {
+                onlineDone = true
+                idle.cancel()
+                showResults()
+                return@coroutineScope
+            }
+            // An address or an explicit search does not wait for the phone, which may be downloading its index.
+            if (!explicit && !looksLikeAddress(query)) offlineJob?.join()
+            if (!searchesOnline(query, offlineFound?.places.orEmpty(), explicit)) {
+                idle.cancel()
+                return@coroutineScope
+            }
+            idle.join()
+            onlineRunning = true
+            onlineFailed = false
+            try {
+                onlineFound = online(query)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The answer of an earlier search of this text stays.
+                onlineFailed = true
+                onlineFound = onlineFound.orEmpty()
+            }
+            onlineRunning = false
+            onlineDone = true
+            showResults()
         }
     }
 
+    val searching = offlineRunning || onlineRunning || (offlineFound != null && onlinePending())
+    // A map tap adds no stop while the first results are about to appear (#944). Once the phone has
+    // answered with nothing to show, the online search alone does not block the map.
+    val holding = holdsOffline() && offlineFound?.places?.isNotEmpty() == true
+    val blocksMap = places.isEmpty() && (offlineRunning || holding)
     val searchingNow by rememberUpdatedState(onSearching)
-    LaunchedEffect(searching) { searchingNow(searching) }
+    LaunchedEffect(blocksMap) { searchingNow(blocksMap) }
     DisposableEffect(Unit) { onDispose { searchingNow(false) } }
-    val canSearchOffline = searchOffline != null
-    LaunchedEffect(placeQuery, canSearchOffline) {
-        val query = placeQuery.trim()
-        // Only the offline index runs by itself: the online search waits for a tap.
-        if (!canSearchOffline || query.isBlank() || query == lastSearchedQuery) return@LaunchedEffect
-        delay(400)
-        if (query != placeQuery.trim() || query == lastSearchedQuery) return@LaunchedEffect
-        lookUp(query, PlaceSource.OFFLINE)
+
+    val search = {
+        if (query.isNotEmpty() && !(searching && asked == query)) {
+            // Over a full offline list the online results would have no room.
+            if (searchPlaces != null && onlineFound.isNullOrEmpty()) places = rowsKeptForSearch(places)
+            asked = query
+            taps++
+        }
     }
     val clear = {
-        places = emptyList()
         placeQuery = ""
-        searchedWith = null
-        lastSearchedQuery = null
+        asked = null
     }
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -227,11 +295,11 @@ fun PlanTopBar(
                 OutlinedTextField(
                     value = placeQuery,
                     onValueChange = {
+                        if (it.trim() != query) asked = null
                         placeQuery = it
-                        places = emptyList()
-                        searchedWith = null
-                        lastSearchedQuery = null
                     },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { search() }),
                     placeholder = {
                         Text(
                             stringResource(if (draft.points.isEmpty()) Res.string.plan_search_start else Res.string.plan_search_next),
@@ -245,15 +313,7 @@ fun PlanTopBar(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ),
                     trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                val query = placeQuery.trim()
-                                // A tap is explicit: online too when there is no offline search at all.
-                                val source = if (searchOffline != null) PlaceSource.OFFLINE else PlaceSource.ONLINE
-                                if (query.isNotEmpty() && !searching) scope.launch { lookUp(query, source) }
-                            },
-                            enabled = placeQuery.isNotBlank() && !searching,
-                        ) {
+                        IconButton(onClick = { search() }, enabled = placeQuery.isNotBlank()) {
                             if (searching) CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), strokeWidth = 2.dp)
                             else Icon(AppIcons.Search, contentDescription = stringResource(Res.string.plan_search))
                         }
@@ -287,8 +347,9 @@ fun PlanTopBar(
                 }
             }
         }
-        val source = searchedWith
-        Reveal(places.isNotEmpty() || searching || source != null) {
+        val searched = offlineFound != null || onlineFound != null
+        val failedText = if (canSearchOffline) Res.string.plan_search_online_failed else Res.string.places_search_failed
+        Reveal(places.isNotEmpty() || searching || searched) {
             Surface(
                 shape = Radius.Card,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -296,7 +357,7 @@ fun PlanTopBar(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column {
-                    places.take(6).forEach { place ->
+                    places.forEach { place ->
                         TextButton(
                             onClick = {
                                 onPlaceSelected(place)
@@ -319,31 +380,33 @@ fun PlanTopBar(
                     }
                     if (searching) {
                         // The first results take seconds, longer offline: say so, and the row catches a tap meant for the list (#944).
-                        Text(
-                            stringResource(if (searchOffline != null) Res.string.plan_searching_offline else Res.string.plan_searching),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                        )
-                    } else if (places.isEmpty() && source != null) {
-                        Text(
-                            stringResource(
+                        SearchNote(if (offlineRunning) Res.string.plan_searching_offline else Res.string.plan_searching)
+                    } else if (places.isEmpty() && searched) {
+                        SearchNote(
+                            when {
                                 // Offline search finds any place of the world file: not ready means no file yet.
-                                if (source == PlaceSource.OFFLINE && !indexed) Res.string.plan_search_offline_none else Res.string.plan_search_empty,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                                offlineFound?.indexed == false && (onlineFound == null || onlineFailed) -> Res.string.plan_search_offline_none
+                                onlineFailed -> failedText
+                                else -> Res.string.plan_search_empty
+                            },
                         )
                     }
+                    if (onlineFailed && places.isNotEmpty()) SearchNote(failedText)
                 }
             }
         }
     }
 }
 
-/** Where the results on screen come from. */
-private enum class PlaceSource { OFFLINE, ONLINE }
+@Composable
+private fun SearchNote(text: StringResource) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+    )
+}
 
 /** "Pass · 2621 m" for a place of the offline index; null for a geocoder result. */
 @Composable
