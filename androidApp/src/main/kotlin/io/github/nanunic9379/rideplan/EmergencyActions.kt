@@ -29,11 +29,15 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import io.github.nanunic9379.rideplan.nav.EmergencyOutcome
 import io.github.nanunic9379.rideplan.nav.EmergencyRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -77,10 +81,15 @@ class EmergencyActions(private val context: Context) {
         notify(title, text, cancelAction)
     }
 
-    private fun stopAlarm() {
+    /** The sound and the vibration stop, the notification with its cancel button stays: it stops the calls too. */
+    fun silence() {
         player?.runCatching { stop(); release() }
         player = null
         vibrator()?.cancel()
+    }
+
+    private fun stopAlarm() {
+        silence()
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         if (Build.VERSION.SDK_INT >= 27) {
             (context as? Activity)?.setShowWhenLocked(false)
@@ -111,18 +120,24 @@ class EmergencyActions(private val context: Context) {
         runCatching { manager.notify(NOTIFICATION_ID, n) }
     }
 
-    /** Texts everyone, then calls them in order on speaker until one answers. */
+    /**
+     * Texts everyone at once, then calls them in order on speaker until one answers. One after the other, each message
+     * with no signal would hold back the first call by half a minute. The calls go on by themselves: see [awaitCalls].
+     */
     suspend fun send(request: EmergencyRequest): EmergencyOutcome {
-        var sent = 0
-        var failed = 0
         val text = request.sms
-        if (text != null) for (c in request.contacts) if (sms(c.phone, text)) sent++ else failed++
+        val results = if (text == null) emptyList() else coroutineScope { request.contacts.map { c -> async { texted(c.phone, text) } }.awaitAll() }
         val calling = request.call && telephony && has(Manifest.permission.CALL_PHONE) && request.contacts.isNotEmpty()
         if (calling) {
             calls?.cancel()
             calls = scope.launch { callInTurn(request.contacts.map { it.phone }) }
         }
-        return EmergencyOutcome(sent, failed, calling)
+        return EmergencyOutcome(results.count { it }, results.count { !it }, calling)
+    }
+
+    /** Until the calls of the last [send] are over: whoever closes this before stops them. */
+    suspend fun awaitCalls() {
+        calls?.join()
     }
 
     fun stopCalls() {
@@ -134,13 +149,25 @@ class EmergencyActions(private val context: Context) {
         runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    /** How a message is sent; another way in the tests. */
+    internal var texting: suspend (phone: String, text: String) -> Boolean = ::sms
+
+    /** A message the phone cannot send at all is one that failed: the others and the calls go on. */
+    private suspend fun texted(phone: String, text: String): Boolean = try {
+        texting(phone, text)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
     private suspend fun sms(phone: String, text: String): Boolean {
         if (!telephony || !has(Manifest.permission.SEND_SMS)) return false
         val manager = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java)
         else @Suppress("DEPRECATION") SmsManager.getDefault()
         manager ?: return false
         val parts = manager.divideMessage(text)
-        val action = "${context.packageName}.EMERGENCY_SMS_SENT.${SystemClock.elapsedRealtimeNanos()}"
+        val action = "${context.packageName}.EMERGENCY_SMS_SENT.${java.util.UUID.randomUUID()}"
         val results = CompletableDeferred<Boolean>()
         var left = parts.size
         var ok = true

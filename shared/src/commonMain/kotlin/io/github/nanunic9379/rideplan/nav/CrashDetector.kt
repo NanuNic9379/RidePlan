@@ -13,7 +13,8 @@ import kotlin.math.sqrt
  * along the bike's vertical, so the riding reference is stable there too.
  *
  * A phone falling off the mount onto the road looks the same: the countdown is there for that.
- * Samples and fixes share the monotonic clock.
+ * Samples and fixes share the monotonic clock. Fixes come every second while navigating and every few seconds
+ * outside it, to spare the battery: how long the last one holds follows their pace.
  */
 class CrashDetector {
     // The bike's "up" in the phone's axes: a slow mean of the specific force while riding.
@@ -24,6 +25,8 @@ class CrashDetector {
     private var lastFixMs = Long.MIN_VALUE / 2
     private var lastFix: Fix? = null
     private var fastFixes = 0
+    /** How much longer than a second passes between two fixes. */
+    private var slackMs = 0L
 
     private var impactMs: Long? = null
     private val ref = DoubleArray(3)
@@ -35,6 +38,7 @@ class CrashDetector {
         val prev = lastFix
         // A receiver stuck at 0 while riding must not switch crash detection off (#300).
         val speed = GroundSpeed.of(fix, prev) ?: 0.0
+        if (prev != null) slackMs = (fix.timeMs - prev.timeMs - 1000).coerceIn(0, MAX_SLACK_MS)
         lastFix = fix
         lastSpeed = speed
         lastFixMs = fix.timeMs
@@ -50,20 +54,23 @@ class CrashDetector {
         if (impact != null && fix.timeMs > impact + 5000 && fastFixes >= RIDE_FIXES) reset()
     }
 
+    /** How long after the last fast fix the bike still counts as riding, beyond the usual: until the next fix, no more. */
+    private val waitMs: Long get() = if (lastFixMs == movingAtMs) slackMs else 0
+
     /** Gyroscope (rad/s) and accelerometer (m/s²) in the phone's axes. True when a crash is confirmed. */
     fun onSample(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float): Boolean {
         val a = sqrt((ax * ax + ay * ay + az * az).toDouble())
         val w = sqrt((gx * gx + gy * gy + gz * gz).toDouble())
         val impact = impactMs
         if (impact == null) {
-            val riding = timeMs - movingAtMs <= 2000
+            val riding = timeMs - movingAtMs <= 2000 + waitMs
             if (riding) {
                 val k = 1.0 / minOf(upSamples + 1, UP_SAMPLES)
                 up[0] += (ax - up[0]) * k; up[1] += (ay - up[1]) * k; up[2] += (az - up[2]) * k
                 upSamples++
             }
             val hit = a >= IMPACT_MS2 || w >= SPIN_RADS
-            if (hit && upSamples >= UP_SAMPLES && timeMs - movingAtMs <= 3000) {
+            if (hit && upSamples >= UP_SAMPLES && timeMs - movingAtMs <= 3000 + waitMs) {
                 impactMs = timeMs
                 up.copyInto(ref)
                 stillSinceMs = null
@@ -120,6 +127,8 @@ class CrashDetector {
         const val RIDE_FIXES = 4
         /** Fixes less accurate than this say nothing about riding. */
         const val MAX_ACCURACY_M = 50.0
+        /** Fixes further apart than this and a second say nothing of what happens in between. */
+        const val MAX_SLACK_MS = 5000L
         const val STOPPED_MPS = 2.0
         const val STILL_RADS = 0.5
         const val STILL_MS2 = 2.0
