@@ -430,7 +430,32 @@
     <string name="bike_default_tag">Predeterminada</string>
     <string name="bike_delete">Eliminar esta moto</string>
     <string name="bike_delete_title">¿Eliminar %1$s?</string>
-    <string name="bike_delete_text">Tus rutas y el diario se quedan como están.</string>
+    <string name="bike_delete_text">tus rutas y el diario de salidas.</string>
+    <string name="garage_select_tip">Mantén pulsada una moto para seleccionar una o varias.</string>
+    <string name="bike_select_row">Seleccionar moto</string>
+    <string name="bike_select_hint">Toca para añadir o quitar motos.</string>
+    <string name="bike_no_jobs">libro vacío</string>
+    <string name="bike_names_and">%1$s y %2$s.</string>
+    <string name="bike_delete_goes_lead">También se eliminan</string>
+    <string name="bike_delete_kept_lead">Se quedan</string>
+    <string name="bike_delete_goes_empty">los recordatorios y los repostajes. No se puede deshacer.</string>
+    <string name="bike_delete_default">%1$s pasa a ser la predeterminada.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="other">%1$d seleccionadas</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">¿Eliminar %1$d moto?</item>
+        <item quantity="other">¿Eliminar %1$d motos?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d trabajo en el libro</item>
+        <item quantity="other">%1$d trabajos en el libro</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d trabajo del libro de mantenimiento, los recordatorios y los repostajes. No se puede deshacer.</item>
+        <item quantity="other">%1$d trabajos del libro de mantenimiento, los recordatorios y los repostajes. No se puede deshacer.</item>
+    </plurals>
     <string name="maintenance_title">Mantenimiento</string>
     <string name="maintenance_hint">Los recordatorios siguen la transmisión final y la refrigeración de esta moto.</string>
     <string name="maintenance_chain">Cadena</string>

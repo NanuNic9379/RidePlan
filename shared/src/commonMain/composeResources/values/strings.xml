@@ -429,7 +429,32 @@
     <string name="bike_default_tag">Default</string>
     <string name="bike_delete">Delete this bike</string>
     <string name="bike_delete_title">Delete %1$s?</string>
-    <string name="bike_delete_text">Your rides and the ride log stay as they are.</string>
+    <string name="bike_delete_text">your rides and the ride log.</string>
+    <string name="garage_select_tip">Hold a bike to select one or more.</string>
+    <string name="bike_select_row">Select bike</string>
+    <string name="bike_select_hint">Tap to add or remove bikes.</string>
+    <string name="bike_no_jobs">empty logbook</string>
+    <string name="bike_names_and">%1$s and %2$s.</string>
+    <string name="bike_delete_goes_lead">Also deleted:</string>
+    <string name="bike_delete_kept_lead">You keep</string>
+    <string name="bike_delete_goes_empty">the reminders and the fill-ups. This cannot be undone.</string>
+    <string name="bike_delete_default">%1$s becomes the default bike.</string>
+    <plurals name="bikes_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="bikes_delete_title">
+        <item quantity="one">Delete %1$d bike?</item>
+        <item quantity="other">Delete %1$d bikes?</item>
+    </plurals>
+    <plurals name="bike_jobs">
+        <item quantity="one">%1$d job in the logbook</item>
+        <item quantity="other">%1$d jobs in the logbook</item>
+    </plurals>
+    <plurals name="bike_delete_goes">
+        <item quantity="one">%1$d job in the logbook, the reminders and the fill-ups. This cannot be undone.</item>
+        <item quantity="other">%1$d jobs in the logbook, the reminders and the fill-ups. This cannot be undone.</item>
+    </plurals>
     <string name="maintenance_title">Maintenance</string>
     <string name="maintenance_hint">Reminders follow the final drive and cooling of this bike.</string>
     <string name="maintenance_chain">Chain</string>

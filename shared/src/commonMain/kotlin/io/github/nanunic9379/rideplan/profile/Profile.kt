@@ -854,6 +854,9 @@ data class ProfileData(
         return copy(bikes = list, defaultBikeId = defaultId).withBikeInProfile()
     }
 
+    /** Deletes several bikes at once; the default one, when it goes, is followed by the first that stays. */
+    fun deleteBikes(ids: Set<String>): ProfileData = ids.fold(this) { data, id -> data.deleteBike(id) }
+
     fun deleteBike(id: String): ProfileData {
         val list = bikes.filter { it.id != id }
         val defaultId = if (defaultBikeId == id || defaultBikeId == null) list.firstOrNull()?.id else defaultBikeId

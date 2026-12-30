@@ -235,6 +235,19 @@ class PersonalAreaTest {
     }
 
     @Test
+    fun deletingSeveralBikesLeavesTheFirstThatStaysAsDefault() {
+        val d = data().copy(bikes = listOf(Bike("a", "Tracer"), Bike("b", "SH"), Bike("c", "V7")), defaultBikeId = "a")
+        for (ids in listOf(setOf("a", "b"), setOf("b", "a"))) {
+            val left = d.deleteBikes(ids)
+            assertEquals(listOf("c"), left.bikes.map { it.id })
+            assertEquals("c", left.defaultBikeId)
+            assertEquals("V7", left.profile.bike)
+        }
+        assertEquals("a", d.deleteBikes(setOf("b")).defaultBikeId)
+        assertNull(d.deleteBikes(setOf("a", "b", "c")).defaultBike)
+    }
+
+    @Test
     fun restoringAnOldBackupDoesNotDoubleTheBike() {
         val here = ProfileStore.decode(oldJson)
         val (merged, added) = here.merge(ProfileStore.decode(oldJson))
