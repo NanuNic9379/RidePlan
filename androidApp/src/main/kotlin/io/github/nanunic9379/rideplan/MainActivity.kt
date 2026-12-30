@@ -177,9 +177,9 @@ class MainActivity : ComponentActivity() {
         get() = session.routeJob
         set(value) { session.routeJob = value }
     private lateinit var store: ProfileStore
-    /** Turn-by-turn navigation (#5): registered here because it asks for the location permission. */
     /** A reroute around restricted zones that took too long holds the next tries back (#287). */
     private val ztlPause = ZtlPause()
+    /** Turn-by-turn navigation (#5): registered here because it asks for the location permission. */
     private val navigation = AndroidNavigation(this, ::rerouteFromHere, onStopRequested = {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
