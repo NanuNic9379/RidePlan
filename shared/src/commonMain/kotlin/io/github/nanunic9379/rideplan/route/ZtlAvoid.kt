@@ -1,6 +1,8 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.Ride
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * "Restricted zones (ZTL)" in the route options (#287). The routing engine (Valhalla 3.9) does not
@@ -65,5 +67,31 @@ object ZtlAvoid {
         // Out of tries: the last route may still cross; keep it only if it is clean.
         val clean = toAvoid(ZtlAlong.onRide(shapeOf(result), zones), vehicle, at, language).isEmpty()
         return if (clean) Outcome(result, avoid, crossing = false, tries = tries) else Outcome(first, existing, crossing = true, tries = tries)
+    }
+
+    /**
+     * A new road from off the route (#287), around the zones as at planning ([around]). [ride]:
+     * from where the rider is, with the areas already excluded in [Ride.avoid]; [route]: asks the
+     * engine for its road; [fits]: false for a road not to be used. When no way around is found or
+     * fits, the direct road is kept: null only when that one is not found or does not fit.
+     */
+    fun reroute(
+        ride: Ride,
+        zones: List<Ztl>,
+        vehicle: ZtlVehicle,
+        at: ZtlTime,
+        language: String?,
+        fits: (Ride) -> Boolean,
+        route: (Ride) -> Ride,
+    ): Ride? {
+        fun attempt(avoid: List<AvoidedRoad>): Ride? = try {
+            route(ride.copy(avoid = avoid)).takeIf(fits)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        val first = attempt(ride.avoid) ?: return null
+        return around(first, { it.track }, zones, ride.avoid, vehicle, at, language, ::attempt).result
     }
 }

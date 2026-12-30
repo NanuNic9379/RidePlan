@@ -2097,7 +2097,8 @@ class MainActivity : ComponentActivity() {
     /**
      * Off-route during navigation (#5): a new route from where the rider is to the stops still
      * ahead, with the same options, only on the road data already on the phone (no download while
-     * riding). Null if there is no data here or Valhalla finds no road.
+     * riding), around the restricted zones when asked (#287). Null if there is no data here or
+     * Valhalla finds no road.
      */
     private suspend fun rerouteFromHere(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? =
         withContext(Dispatchers.IO) {
@@ -2111,8 +2112,13 @@ class MainActivity : ComponentActivity() {
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             // Better to follow the planned road than a way round other areas, longer than the whole ride (#1024).
             val most = if (direct != null) Double.MAX_VALUE else (ride.route?.km ?: Double.MAX_VALUE) + MAX_LONGER_KM
-            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }, like = ride.track), data, options) }.getOrNull()
-                ?.takeIf { (it.route?.km ?: 0.0) <= most }
+            // As at planning, with the zones on the phone and the time of now: the wrong turn may lead into one.
+            val zones = if (options.avoidZtl) router.roadNotes(fetch = false)?.ztl.orEmpty() else emptyList()
+            val now = ZtlTime.of(io.github.nanunic9379.rideplan.profile.localDay(System.currentTimeMillis()), localMinutesOfDay())
+            val vehicle = store.data.bikeFor(ride).ztlVehicle
+            ZtlAvoid.reroute(fresh, zones, vehicle, now, java.util.Locale.getDefault().language, fits = { (it.route?.km ?: 0.0) <= most }) { asked ->
+                asked.routed(router.route(asked, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }, like = ride.track), data, options)
+            }
         }
 
     /**
