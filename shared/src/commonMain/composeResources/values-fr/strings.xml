@@ -1957,7 +1957,7 @@
     <string name="whats_new_524_satnav_gpx">Les fichiers GPX pour Garmin Zūmo et TomTom ont maintenant des points de forme le long de la route, pour que le GPS reste sur les mêmes routes que RidePlan. Au partage, choisis itinéraire, trace ou les deux.</string>
     <string name="plan_search_offline_none">La recherche de lieux n’est pas encore prête : elle se télécharge une fois en ligne.</string>
     <string name="place_search_online_switch">Recherche de lieux en ligne</string>
-    <string name="place_search_online_help">Pendant la planification, le texte saisi est envoyé à la recherche de lieux du téléphone si rien n’est trouvé sur le téléphone, s’il contient un numéro (une adresse) ou si vous touchez Rechercher. De même pour les lieux enregistrés, les zones privées et les adresses ouvertes depuis une autre application. Désactivé : rien n’est envoyé.</string>
+    <string name="place_search_online_help">Le texte saisi est envoyé à la recherche de lieux du téléphone si rien n’est trouvé sur le téléphone, s’il contient un numéro (une adresse) ou si vous touchez Rechercher : pendant la planification et pour un lieu enregistré. Pour une zone privée, seulement si vous touchez Rechercher. Les adresses ouvertes depuis une autre application sont aussi envoyées. Désactivé : rien n’est envoyé.</string>
     <string name="place_kind_city">Ville</string>
     <string name="place_kind_town">Petite ville</string>
     <string name="place_kind_village">Village</string>

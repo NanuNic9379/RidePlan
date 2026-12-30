@@ -28,6 +28,7 @@ import io.github.nanunic9379.rideplan.resources.place_edit
 import io.github.nanunic9379.rideplan.resources.place_edit_title
 import io.github.nanunic9379.rideplan.resources.place_icon_choose
 import io.github.nanunic9379.rideplan.ride.PlaceResult
+import io.github.nanunic9379.rideplan.route.OfflinePlaces
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -67,6 +68,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = null,
     searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+    searchOffline: (suspend (String) -> OfflinePlaces)? = null,
     shortcuts: io.github.nanunic9379.rideplan.personal.PlaceShortcutActions? = null,
 ) {
     val places = store.data.places
@@ -117,7 +119,7 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
         }
     }
     if (adding) {
-        AddPlaceDialog(locate, searchPlaces, onDismiss = { adding = false }) { place, name, icon ->
+        AddPlaceDialog(locate, searchPlaces, searchOffline, onDismiss = { adding = false }) { place, name, icon ->
             adding = false
             store.update { it.savePlace(SavedPlace.of(ProfileData.newId(), name, place, name, icon)) }
         }
@@ -189,6 +191,7 @@ private fun EditPlaceDialog(place: SavedPlace, onDismiss: () -> Unit, onSave: (n
 private fun AddPlaceDialog(
     locate: (suspend () -> LatLon?)?,
     searchPlaces: (suspend (String) -> List<PlaceResult>)?,
+    searchOffline: (suspend (String) -> OfflinePlaces)?,
     onDismiss: () -> Unit,
     onSave: (place: LatLon, name: String, icon: PlaceIcon) -> Unit,
 ) {
@@ -202,7 +205,7 @@ private fun AddPlaceDialog(
         title = { Text(stringResource(Res.string.places_add)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlaceInput(input, locate, searchPlaces, savedPlaces = emptyList()) { name = it.take(SavedPlace.MAX_NAME) }
+                PlaceInput(input, locate, searchPlaces, savedPlaces = emptyList(), searchOffline = searchOffline) { name = it.take(SavedPlace.MAX_NAME) }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(SavedPlace.MAX_NAME) },

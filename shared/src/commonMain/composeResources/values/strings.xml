@@ -1956,7 +1956,7 @@
     <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
     <string name="plan_search_offline_none">Place search is not ready yet: it downloads once when you are online.</string>
     <string name="place_search_online_switch">Online place search</string>
-    <string name="place_search_online_help">While planning, what you type is sent to your phone’s place search when the phone finds nothing, when it has a number (an address) or when you tap Search. So are searches for saved places and private zones, and addresses opened from another app. Off: nothing is sent.</string>
+    <string name="place_search_online_help">What you type is sent to your phone’s place search when the phone finds nothing, when it has a number (an address) or when you tap Search: while planning and for a saved place. For a private zone, only when you tap Search. Addresses opened from another app are sent too. Off: nothing is sent.</string>
     <string name="place_kind_city">City</string>
     <string name="place_kind_town">Town</string>
     <string name="place_kind_village">Village</string>

@@ -327,10 +327,11 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
 @Composable
 fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?,
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    searchOffline: (suspend (String) -> io.github.nanunic9379.rideplan.route.OfflinePlaces)? = null,
     shortcuts: PlaceShortcutActions? = null,
 ) {
     SubPage(stringResource(Res.string.places_title), onBack = { rides.back() }) {
-        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces, shortcuts = shortcuts)
+        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces, searchOffline = searchOffline, shortcuts = shortcuts)
     }
 }
 
@@ -338,9 +339,10 @@ fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.githu
 @Composable
 fun ZonesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?,
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    searchOffline: (suspend (String) -> io.github.nanunic9379.rideplan.route.OfflinePlaces)? = null,
 ) {
     SubPage(stringResource(Res.string.zones_title), onBack = { rides.back() }) {
-        PrivateZonesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces)
+        PrivateZonesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces, searchOffline = searchOffline)
     }
 }
 

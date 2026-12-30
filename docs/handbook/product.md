@@ -251,8 +251,10 @@ more, the use per hour.
 
 ## Adding a saved place or a private zone (#897)
 
-Both dialogs use one place input (`PlaceInput`, state in `PlaceInputState`): a search field (one second
-after the last key, three letters or more, the top five results; a picked result fills Name), "Where I am
+Both dialogs use one place input (`PlaceInput`, state in `PlaceInputState`): the planner's search field
+(`PlaceSearchState`: the phone's place lists first, then online for what they lack; a picked result fills
+Name). In the private zone dialog the text goes online only when the rider taps the search button or the
+keyboard's Search key. With "Online place search" off only the phone is searched. Then "Where I am
 now", and coordinates (lat, lon) folded under "Enter coordinates". The private zone dialog also has "One of
 my saved places" (one tap turns, for example, Home into a zone, and fills Name), then Name (30 characters)
 and the 500 / 750 / 1000 m radius. Save is enabled only when the last choice gives a point. The dialogs

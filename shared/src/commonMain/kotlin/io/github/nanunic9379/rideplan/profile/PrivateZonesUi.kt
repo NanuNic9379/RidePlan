@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.PlaceResult
+import io.github.nanunic9379.rideplan.route.OfflinePlaces
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import org.jetbrains.compose.resources.stringResource
@@ -62,6 +63,7 @@ fun PrivateZonesSection(
     store: ProfileStore,
     locate: (suspend () -> LatLon?)? = null,
     searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+    searchOffline: (suspend (String) -> OfflinePlaces)? = null,
 ) {
     val zones = store.data.privateZones
     var adding by remember { mutableStateOf(false) }
@@ -97,7 +99,7 @@ fun PrivateZonesSection(
         }
     }
     if (adding) {
-        AddZoneDialog(store.data.places, locate, searchPlaces, onDismiss = { adding = false }) { place, name, radius ->
+        AddZoneDialog(store.data.places, locate, searchPlaces, searchOffline, onDismiss = { adding = false }) { place, name, radius ->
             adding = false
             store.update { it.addZone(PrivateZone.around(place, name, radius, ProfileData.newId())) }
         }
@@ -109,6 +111,7 @@ private fun AddZoneDialog(
     savedPlaces: List<SavedPlace>,
     locate: (suspend () -> LatLon?)?,
     searchPlaces: (suspend (String) -> List<PlaceResult>)?,
+    searchOffline: (suspend (String) -> OfflinePlaces)?,
     onDismiss: () -> Unit,
     onSave: (place: LatLon, name: String, radiusM: Int) -> Unit,
 ) {
@@ -121,7 +124,7 @@ private fun AddZoneDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.zones_add)) },
         text = {
-            AddZoneBody(input, savedPlaces, locate, searchPlaces, name, { name = it }, radius, { radius = it })
+            AddZoneBody(input, savedPlaces, locate, searchPlaces, name, { name = it }, radius, { radius = it }, searchOffline)
         },
         confirmButton = {
             Button(onClick = { place?.let { onSave(it, name.ifBlank { defaultName }, radius) } }, enabled = place != null, shape = Radius.Control) {
@@ -143,10 +146,12 @@ fun AddZoneBody(
     onName: (String) -> Unit,
     radius: Int,
     onRadius: (Int) -> Unit,
+    searchOffline: (suspend (String) -> OfflinePlaces)? = null,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.zones_add_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PlaceInput(input, locate, searchPlaces, savedPlaces) { onName(it.take(SavedPlace.MAX_NAME)) }
+        // A private place: what is typed goes online only when the rider asks.
+        PlaceInput(input, locate, searchPlaces, savedPlaces, searchOffline, onlineOnAsk = true) { onName(it.take(SavedPlace.MAX_NAME)) }
         OutlinedTextField(
             value = name,
             onValueChange = { onName(it.take(SavedPlace.MAX_NAME)) },

@@ -1955,7 +1955,7 @@
     <string name="whats_new_524_satnav_gpx">GPX-Dateien für Garmin Zūmo und TomTom haben jetzt Formpunkte entlang der Strecke, damit das Navi auf denselben Straßen bleibt wie RidePlan. Beim Teilen wählst du Route, Track oder beides.</string>
     <string name="plan_search_offline_none">Die Ortssuche ist noch nicht bereit: Sie wird einmal geladen, wenn du online bist.</string>
     <string name="place_search_online_switch">Online-Ortssuche</string>
-    <string name="place_search_online_help">Beim Planen wird deine Eingabe an die Ortssuche deines Handys gesendet, wenn auf dem Handy nichts gefunden wird, wenn sie eine Zahl enthält (eine Adresse) oder wenn du auf Suchen tippst. Ebenso Suchen für gespeicherte Orte und private Zonen und Adressen aus anderen Apps. Aus: Nichts wird gesendet.</string>
+    <string name="place_search_online_help">Deine Eingabe wird an die Ortssuche deines Handys gesendet, wenn auf dem Handy nichts gefunden wird, wenn sie eine Zahl enthält (eine Adresse) oder wenn du auf Suchen tippst: beim Planen und bei einem gespeicherten Ort. Bei einer privaten Zone nur, wenn du auf Suchen tippst. Auch Adressen aus anderen Apps werden gesendet. Aus: Nichts wird gesendet.</string>
     <string name="place_kind_city">Stadt</string>
     <string name="place_kind_town">Kleinstadt</string>
     <string name="place_kind_village">Dorf</string>

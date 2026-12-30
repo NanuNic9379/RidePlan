@@ -88,7 +88,7 @@ and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver;
 | Google short links (`maps.app.goo.gl`) | Only the redirects are read when importing a pasted link | `RideIntake.kt`, `ShortLink.kt` |
 | Open-Meteo (`api.open-meteo.com`) | Weather along the ride, on the rider's tap: rounded stop points only, data CC BY 4.0 | `RideWeather.kt`, `WeatherFetch.kt` |
 | Nostr relays | Optional publishing/following of rides and photo spots; encrypted live group position receive/send | `social/`, `live/`, `AndroidNostrSigner.kt` |
-| Phone text-to-speech, geocoder, location | Voice, online place search (when the phone finds nothing, for addresses or on tap, #90), position | Android platform |
+| Phone text-to-speech, geocoder, location | Voice, online place search (when the phone finds nothing, for addresses or on tap, #90; private zones only on tap), position | Android platform |
 
 ## iOS status
 
