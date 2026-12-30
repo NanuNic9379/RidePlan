@@ -152,6 +152,9 @@ import io.github.nanunic9379.rideplan.update.UpdateOverlay
 import io.github.nanunic9379.rideplan.update.updateActions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -2032,19 +2035,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Address lookup uses Android's configured geocoder and keeps only names and coordinates. */
-    private suspend fun searchPlaces(query: String): List<PlaceResult> = withContext(Dispatchers.IO) {
-        if (query.isBlank() || !Geocoder.isPresent()) return@withContext emptyList()
-        runCatching {
-            @Suppress("DEPRECATION")
-            Geocoder(this@MainActivity, java.util.Locale.getDefault()).getFromLocationName(query, 5)
-                .orEmpty()
-                .mapNotNull { address ->
-                    val label = address.getAddressLine(0) ?: address.featureName ?: return@mapNotNull null
-                    PlaceResult(label, LatLon(address.latitude, address.longitude))
-                }
-                .distinctBy { it.point }
-        }.getOrDefault(emptyList())
+    /**
+     * Address lookup uses Android's configured geocoder and keeps only names and coordinates.
+     * Throws when it fails or takes too long, so the caller does not say "no places".
+     */
+    private suspend fun searchPlaces(query: String): List<PlaceResult> {
+        if (query.isBlank() || !Geocoder.isPresent()) return emptyList()
+        // The call blocks and ignores cancellation: it runs apart, and only the wait has a limit.
+        val lookup = CoroutineScope(Dispatchers.IO).async {
+            runCatching {
+                @Suppress("DEPRECATION")
+                Geocoder(this@MainActivity, java.util.Locale.getDefault()).getFromLocationName(query, 5)
+                    .orEmpty()
+                    .mapNotNull { address ->
+                        val label = address.getAddressLine(0) ?: address.featureName ?: return@mapNotNull null
+                        PlaceResult(label, LatLon(address.latitude, address.longitude))
+                    }
+                    .distinctBy { it.point }
+            }
+        }
+        val result = withTimeoutOrNull(10_000) { lookup.await() } ?: throw java.io.IOException("Place search timed out")
+        return result.getOrThrow()
     }
 
     /**

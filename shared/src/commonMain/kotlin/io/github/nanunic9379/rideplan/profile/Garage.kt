@@ -480,8 +480,9 @@ data class AppSettings(
      */
     val launcherShortcuts: Boolean = false,
     /**
-     * "Search online" under the place search while planning (#90): the typed text goes to the
-     * phone's geocoder, only when the rider taps it. Off: the search stays on the phone.
+     * The phone's online place search (#90): while planning, for a text not found on the phone, an
+     * address or a tap on search; also saved places, private zones and addresses opened from
+     * another app. Off: nothing is sent.
      */
     val onlinePlaceSearch: Boolean = true,
     /**
