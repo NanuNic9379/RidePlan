@@ -7,7 +7,7 @@ lang: it
 
 ## Cos'è RidePlan
 
-Un'app Android a codice aperto, gratis per uso personale e non commerciale (in beta), per pianificare un giro in moto, percorrerlo con la guida
+Un'app Android con il codice pubblico (source available, non open source), gratis per uso personale e non commerciale (in beta), per pianificare un giro in moto, percorrerlo con la guida
 svolta per svolta e condividerlo con altri motociclisti. I principi (da [PROJECT.md](../PROJECT.md), in
 inglese): da motociclista a motociclista senza server nostri, prima di tutto offline, formati aperti
 (GPX), nessun dato raccolto, licenza PolyForm Noncommercial 1.0.0 con licenza commerciale su richiesta, pensata per tutto il mondo.
