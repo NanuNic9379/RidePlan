@@ -821,7 +821,7 @@ class MainActivity : ComponentActivity() {
             val theme = store.data.settings.theme
             LaunchedEffect(theme) { saveNightMode(theme) }
             // A ride opened during navigation (#399) is shown once the navigation is over.
-            LaunchedEffect(rides.navigating, rides.held) { rides.takeHeld()?.let(::open) }
+            LaunchedEffect(rides.navigating, rides.held) { rides.openHeld(::open) }
             DisposableEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)

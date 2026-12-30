@@ -13,6 +13,87 @@ class RideScreenStateTest {
     private fun ride(source: Ride.Source) =
         Ride("Ride", emptyList(), listOf(Stop("A", LatLon(40.0, 15.0)), Stop("B", LatLon(40.5, 16.0))), source)
 
+    private fun takeHeld(s: RideScreenState): Result<Ride>? {
+        var taken: Result<Ride>? = null
+        s.openHeld { taken = it }
+        return taken
+    }
+
+    private val broken = Result.failure<Ride>(ImportException(ImportError.UNKNOWN_FORMAT))
+    private val unreadable = Result.failure<Ride>(ImportException(ImportError.FILE_UNREADABLE))
+
+    /** The end of a navigation, as the phone does it. */
+    private fun endNavigation(s: RideScreenState) {
+        s.navigating = false
+        s.openHeld { s.openIncoming(it) {} }
+    }
+
+    private fun riding() = RideScreenState().apply {
+        show(Result.success(ride(Ride.Source.GPX)))
+        navigating = true
+    }
+
+    /** #399: the rider sees the good ride and, once, that the other link was broken. */
+    @Test
+    fun aBrokenLinkAfterAGoodRideIsToldWhenTheRideOpens() {
+        val s = riding()
+        val good = ride(Ride.Source.RIDEPLAN_LINK)
+        s.hold(Result.success(good))
+        s.hold(broken)
+        assertNull(s.error, "nothing on the ride being navigated")
+        endNavigation(s)
+        assertEquals(good, s.ride)
+        assertEquals(broken.exceptionOrNull(), s.error)
+        s.error = null
+        s.navigating = true
+        endNavigation(s)
+        assertNull(s.error, "only once")
+    }
+
+    @Test
+    fun ofTwoBrokenLinksTheLastOneIsTold() {
+        val s = riding()
+        val current = s.ride
+        s.hold(broken)
+        s.hold(unreadable)
+        endNavigation(s)
+        assertEquals(current, s.ride)
+        assertEquals(unreadable.exceptionOrNull(), s.error)
+    }
+
+    /** A ride that arrives after a broken link is what the rider was after: the failure is forgotten. */
+    @Test
+    fun aGoodRideAfterABrokenLinkForgetsTheFailure() {
+        val s = riding()
+        s.hold(broken)
+        s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+        endNavigation(s)
+        assertNull(s.error)
+        s.navigating = true
+        s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+        s.hold(broken)
+        s.hold(Result.success(ride(Ride.Source.GPX)))
+        endNavigation(s)
+        assertNull(s.error)
+    }
+
+    @Test
+    fun aHeldFailureDoesNotOutliveTheHeldRide() {
+        listOf<RideScreenState.() -> Unit>({ goHome() }, { show(Result.success(ride(Ride.Source.GPX))) }).forEach { leave ->
+            val s = riding()
+            s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+            s.hold(broken)
+            s.leave()
+            s.navigating = true
+            endNavigation(s)
+            assertNull(s.error)
+            s.navigating = true
+            s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+            endNavigation(s)
+            assertNull(s.error)
+        }
+    }
+
     /** #48: a ride received by link is not saved by itself; the others are. */
     @Test
     fun previewOnlyForReceivedRides() {
@@ -45,12 +126,12 @@ class RideScreenStateTest {
         assertTrue(s.navigating, "still navigating")
         assertEquals(current, s.ride)
         assertEquals("mine", s.savedId)
-        assertNull(s.takeHeld(), "not while navigating")
+        assertNull(takeHeld(s), "not while navigating")
         assertEquals(shared, s.held)
         s.navigating = false
-        assertEquals(shared, s.takeHeld())
+        assertEquals(shared, takeHeld(s))
         assertNull(s.held)
-        assertNull(s.takeHeld(), "only once")
+        assertNull(takeHeld(s), "only once")
     }
 
     @Test
@@ -125,7 +206,7 @@ class RideScreenStateTest {
         hold(second)
         assertEquals(second, s.held, "the newer ride wins")
         s.navigating = false
-        assertEquals(second, s.takeHeld())
+        assertEquals(second, takeHeld(s))
     }
 
     @Test
