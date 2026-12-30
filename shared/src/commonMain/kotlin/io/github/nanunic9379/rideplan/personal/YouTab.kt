@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import io.github.nanunic9379.rideplan.resources.profile_color_option
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,7 +45,6 @@ import io.github.nanunic9379.rideplan.live.RiderPicture
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideStats
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.garage_add
 import io.github.nanunic9379.rideplan.resources.garage_count
@@ -122,7 +122,7 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val (_, m, y) = civilDate(p.createdAt)
+                val (_, m, y) = localDate(p.createdAt)
                 val since = stringResource(Res.string.you_since, monthLong(m), y)
                 Text(
                     listOfNotNull(data.defaultBike?.name, since).joinToString(" · "),

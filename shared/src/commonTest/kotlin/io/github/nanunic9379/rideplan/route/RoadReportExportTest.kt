@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 /** The road report export file (#739): its shape, its name, the empty file and what never goes in. */
 class RoadReportExportTest {
     private val day = 86_400_000L
-    private val now = 20_000L * day + 3_600_000L // 2024-10-04 01:00 UTC
+    private val now = 20_000L * day + 12 * 3_600_000L // 2024-10-04 12:00 UTC: the same day in most of the world
 
     private fun cond(
         id: String,
@@ -92,12 +92,14 @@ class RoadReportExportTest {
 
     @Test
     fun theNameIsTheDayOnThePhonesClockWithTwoDigitsEverywhere() {
-        assertEquals("road-reports-1970-01-01.json", RoadConditionExchange.fileName(0))
-        assertEquals("road-reports-2024-10-04.json", RoadConditionExchange.fileName(now))
-        assertEquals("road-reports-2026-03-05.json", RoadConditionExchange.fileName(20_517L * day + 23 * 3_600_000L + 59 * 60_000L))
+        assertEquals("road-reports-1970-01-01.json", RoadConditionExchange.fileName(0) { 0 })
+        assertEquals("road-reports-2024-10-04.json", RoadConditionExchange.fileName(now) { 0 })
+        assertEquals("road-reports-2026-03-05.json", RoadConditionExchange.fileName(20_517L * day + 23 * 3_600_000L + 59 * 60_000L) { 0 })
         // The last millisecond of a day and the first of the next.
-        assertEquals("road-reports-2024-02-29.json", RoadConditionExchange.fileName(19_782L * day + day - 1))
-        assertEquals("road-reports-2024-03-01.json", RoadConditionExchange.fileName(19_783L * day))
+        assertEquals("road-reports-2024-02-29.json", RoadConditionExchange.fileName(19_782L * day + day - 1) { 0 })
+        assertEquals("road-reports-2024-03-01.json", RoadConditionExchange.fileName(19_783L * day) { 0 })
+        // One hour past midnight UTC: still the evening before in Los Angeles.
+        assertEquals("road-reports-2024-10-03.json", RoadConditionExchange.fileName(20_000L * day + 3_600_000L) { -7 * 60 })
     }
 
     @Test

@@ -453,7 +453,7 @@ fun OutingDetailPage(
 private fun fileSafe(name: String) = name.replace(Regex("""[\\/:*?"<>|]"""), " ")
 
 private fun isoDate(millis: Long): String {
-    val (d, m, y) = io.github.nanunic9379.rideplan.profile.civilDate(millis)
+    val (d, m, y) = io.github.nanunic9379.rideplan.profile.localDate(millis)
     return "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
 }
 

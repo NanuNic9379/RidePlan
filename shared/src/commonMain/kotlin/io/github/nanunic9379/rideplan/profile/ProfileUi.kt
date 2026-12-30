@@ -139,7 +139,7 @@ internal fun title(saved: SavedRide): String {
 @Composable
 internal fun doneText(saved: SavedRide): String {
     val last = saved.ridden.maxOrNull() ?: return stringResource(Res.string.ride_todo)
-    val (d, m, y) = civilDate(last)
+    val (d, m, y) = localDate(last)
     val date = stringResource(Res.string.date_format, d, m, y)
     return if (saved.ridden.size == 1) stringResource(Res.string.ride_done_once, date)
     else stringResource(Res.string.ride_done_many, date, saved.ridden.size)
@@ -268,7 +268,7 @@ internal fun RenameDialog(initial: String, onDismiss: () -> Unit, onSave: (Strin
 @Composable
 internal fun DayPicker(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
     // Usually you rode it today: it starts preselected. Future days cannot be chosen.
-    val today = remember { Clock.System.now().toEpochMilliseconds().floorDiv(86_400_000L) * 86_400_000L }
+    val today = remember { localDay(Clock.System.now().toEpochMilliseconds()) }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = today,
         selectableDates = object : SelectableDates {

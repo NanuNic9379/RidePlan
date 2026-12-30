@@ -144,11 +144,12 @@ object RidingTrends {
 
     /** The first day (00:00 UTC) of the week (from Monday) or month that [day] falls in. */
     fun periodStart(day: Long, span: TrendSpan): Long {
-        val days = day.floorDiv(DAY_MS)
+        val local = localDay(day)
+        val days = local.floorDiv(DAY_MS)
         return when (span) {
             // Day 0 (1 January 1970) was a Thursday: three days after a Monday.
             TrendSpan.WEEK -> (days - (days + 3).mod(7L)) * DAY_MS
-            TrendSpan.MONTH -> (days - (civilDate(day).first - 1)) * DAY_MS
+            TrendSpan.MONTH -> (days - (civilDate(local).first - 1)) * DAY_MS
         }
     }
 }

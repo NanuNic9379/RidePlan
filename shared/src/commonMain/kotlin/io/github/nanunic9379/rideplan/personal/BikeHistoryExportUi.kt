@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,6 @@ import io.github.nanunic9379.rideplan.profile.PdfTable
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.SavedWhen
 import io.github.nanunic9379.rideplan.profile.bikeFacts
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.entryItems
 import io.github.nanunic9379.rideplan.profile.entryPreset
 import io.github.nanunic9379.rideplan.profile.history
@@ -185,13 +185,13 @@ internal fun bikeHistoryPdfDoc(bike: Bike, options: BikeHistoryExportOptions, no
 /** "Mar 2023". */
 @Composable
 private fun monthYear(millis: Long): String {
-    val (_, m, y) = civilDate(millis)
+    val (_, m, y) = localDate(millis)
     return "${monthShort(m)} $y"
 }
 
 /** The file name: the bike and the day, nothing else, safe in every file system. */
 internal fun bikeHistoryFileName(bike: Bike, now: Long): String {
-    val (d, m, y) = civilDate(now)
+    val (d, m, y) = localDate(now)
     val bikeName = bike.name.map { if (it.isLetterOrDigit()) it else '-' }.joinToString("").replace(Regex("-+"), "-").trim('-').take(40)
     val day = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
     return "bike-history-${bikeName.ifEmpty { "bike" }}-$day.pdf"

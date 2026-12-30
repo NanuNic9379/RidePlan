@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
+import io.github.nanunic9379.rideplan.profile.localDate
 import io.github.nanunic9379.rideplan.ride.ShareScrub
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -13,7 +15,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import io.github.nanunic9379.rideplan.profile.civilDate
 
 /** What goes into an export file (#739). The defaults are the safe ones. */
 data class ExportOptions(
@@ -102,8 +103,8 @@ object RoadConditionExchange {
     }
 
     /** road-reports-YYYY-MM-DD.json, the day on the phone's clock. */
-    fun fileName(nowMs: Long): String {
-        val (d, m, y) = civilDate(nowMs)
+    fun fileName(nowMs: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): String {
+        val (d, m, y) = localDate(nowMs, offsetMinutes)
         return "road-reports-$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}.json"
     }
 

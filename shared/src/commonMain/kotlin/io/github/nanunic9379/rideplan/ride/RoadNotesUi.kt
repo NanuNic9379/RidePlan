@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.profile.localDay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -359,7 +360,7 @@ internal fun periodsText(ranges: List<DayRange>): String = ranges.map { r ->
 private fun dayText(d: MonthDay): String = stringResource(Res.string.closure_day, d.day, monthLong(d.month))
 
 /** Today at midnight UTC, as the date picker counts days. */
-internal fun today(): Long = Clock.System.now().toEpochMilliseconds().floorDiv(DAY_MILLIS) * DAY_MILLIS
+internal fun today(): Long = localDay(Clock.System.now().toEpochMilliseconds())
 
 private const val DAY_MILLIS = 86_400_000L
 
