@@ -328,6 +328,8 @@ fun NavigationScreen(
     onArrived: () -> Unit = {},
     /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. With when the ride began and its km so far. */
     onRefuelled: (Pair<Long, Double>?) -> Unit = {},
+    /** Navigation is over and the tank was filled on the way: when the ride began and all its km. */
+    onEndRefuelled: (Pair<Long, Double>) -> Unit = {},
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -500,6 +502,7 @@ fun NavigationScreen(
     val latestUnsaved by rememberUpdatedState(onRecordedUnsaved)
     var recordingHandedOver by remember(session) { mutableStateOf(false) }
     // The ride is over without being marked done: a ride that is not saved hands over its recording once (#978).
+    val latestEndRefuelled by rememberUpdatedState(onEndRefuelled)
     val finishRide: () -> Unit = {
         if (shouldHandOverUnsavedRecording(latestMarkDone != null, recordingHandedOver)) {
             recordingHandedOver = true
@@ -633,7 +636,10 @@ fun NavigationScreen(
     DisposableEffect(session) {
         onAskExit(false)
         session.start()
-        onDispose { session.close() }
+        onDispose {
+            session.close()
+            session.refuelledRide?.let(latestEndRefuelled)
+        }
     }
     val line = session.ride.line
     // Positions measured without scaling, like [RouteLine]: they compare with the metres along the line.

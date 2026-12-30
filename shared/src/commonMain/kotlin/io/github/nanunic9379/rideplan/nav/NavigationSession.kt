@@ -713,6 +713,9 @@ class NavigationSession(
         return began to recorder.km
     }
 
+    /** When this ride began and its km, if the tank was filled on the way; see [refueled]. */
+    val refuelledRide: Pair<Long, Double>? get() = countedRide?.let { it to recorder.km }
+
     /** Re-routes through [at] (#109), on the road data on the phone; no change if the ride cannot be re-routed. */
     fun addFuelStop(at: StationOnRide) {
         val fix = lastFix ?: return
