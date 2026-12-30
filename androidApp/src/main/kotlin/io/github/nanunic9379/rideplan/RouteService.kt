@@ -1638,6 +1638,8 @@ class RouteService(context: Context) {
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
                 allowHardExclusions = true,
+                // The zones kept out of a road (#287) have a long boundary together: 10 km by default, one large centre.
+                maxExcludePolygonsLength = MAX_EXCLUDE_POLYGONS_M,
                 // 500 km by default for a motorcycle, 5000 for a car: a longer leg had to be cut at an
                 // arbitrary place, which could be at sea (#998). [LongRoute] stays for what is even longer.
                 motorcycle = base.serviceLimits?.motorcycle?.copy(maxDistance = MAX_ROUTE_M),
@@ -1938,6 +1940,8 @@ class RouteService(context: Context) {
     }
 
     private companion object {
+        const val MAX_EXCLUDE_POLYGONS_M = 50_000
+
         /**
          * The longest route asked of the engine in one piece, as the crow flies: as for a car. Western Canada alone is
          * 2,300 km from the Alaska Highway to Montana, and halfway on the straight line there is no road (#1049).

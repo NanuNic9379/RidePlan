@@ -319,7 +319,8 @@ object RideLink {
             val area = runCatching { Polyline.decode(p.getOrNull(2).orEmpty(), 5) }.getOrNull()
                 ?.takeIf { it.size in 3..MAX_AVOID_POINTS } ?: return@mapNotNull null
             AvoidedRoad(id, p.getOrNull(1)?.take(MAX_AVOID_NAME)?.ifBlank { null }, area)
-        }.distinctBy { it.id }
+        // By area too: a large zone is kept out one way in at a time, all under its id (#287).
+        }.distinctBy { it.id to it.area }
     }
 
     private const val MAX_AVOID_NAME = 120

@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
 import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.route.AvoidedRoad
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.StopPlan
@@ -205,6 +206,26 @@ class NavigationRerouteTest {
         stay(p, away, 7)
         assertEquals(1, p.calls.size)
         assertFalse(s.rerouteFailed)
+    }
+
+    @Test
+    fun rerouteAroundKeepsBothWaysIntoTheSameZone() {
+        val p = FakePlatform()
+        val seen = mutableListOf<Ride>()
+        val watching = object : NavigationPlatform by p {
+            override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
+                seen += ride
+                return null
+            }
+        }
+        val s = NavigationSession(ride, watching, scope, say = { null }, clock = { now }).also { it.start() }
+        ridingToTheMiddle(p)
+        val west = AvoidedRoad("z1", "Centre", listOf(at(4000.0), at(4000.0, 50.0), at(4050.0, 50.0), at(4000.0)))
+        val north = AvoidedRoad("z1", "Centre", listOf(at(5000.0), at(5000.0, 50.0), at(5050.0, 50.0), at(5000.0)))
+        s.rerouteAround(west)
+        s.rerouteAround(north)
+        s.rerouteAround(north)
+        assertEquals(listOf(west, north), seen.last().avoid)
     }
 
     // --- GPS gaps ---
