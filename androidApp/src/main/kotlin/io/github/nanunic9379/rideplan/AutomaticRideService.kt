@@ -401,6 +401,7 @@ class AutomaticRideService : Service() {
             return
         }
         // Turned off during a ride: what was recorded is saved, the movement starts over.
+        if (next.recordRides && recorder != null) keepRide = true
         val less = previous.recordRides && !next.recordRides || previous.followsRides && !next.followsRides
         if (less && recorder != null) {
             scope.launch { endMovement() }
@@ -437,7 +438,11 @@ class AutomaticRideService : Service() {
             // A ride that ended just before may still be on its way to the profile: stopping would lose it.
             doneLock.withLock { }
             // Turned on again while the ride was being saved: the service goes on.
-            if (started) return@launch
+            if (started) {
+                // Under a navigation that began meanwhile it rests: the GPS of before must not go on.
+                if (navigationPaused) { stopLocation(); stopMotion(); disarmMotionTrigger() }
+                return@launch
+            }
             stopLocation()
             disarmMotionTrigger()
             status = RideDetectionStatus.OFF

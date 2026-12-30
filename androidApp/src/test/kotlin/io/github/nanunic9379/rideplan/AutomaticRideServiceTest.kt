@@ -7,7 +7,9 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
+import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.withOdometerCounting
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,8 +49,9 @@ class AutomaticRideServiceTest {
     }
 
     /** Straight north at 72 km/h, a position every five seconds. */
-    private fun ride(minutes: Int) {
-        repeat(minutes * 12) { i ->
+    private fun ride(minutes: Int, from: Int = 0) {
+        repeat(minutes * 12) { n ->
+            val i = from + n
             ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS)
             shadowOf(location).simulateLocation(
                 Location(LocationManager.GPS_PROVIDER).apply {
@@ -83,6 +86,19 @@ class AutomaticRideServiceTest {
         waitFor { store.data.rides.isNotEmpty() }
         assertEquals(1, store.data.rides.single().ridden.size)
         waitFor { shadowOf(service.get()).isStoppedBySelf }
+    }
+
+    @Test
+    fun recordingTurnedOnDuringARideAndOffAgainKeepsIt() {
+        store.update { it.saveBike(Bike(id = "b", name = "Tracer"), default = true).withOdometerCounting(true) }
+        AutomaticRideService.stop(context)
+        ride(minutes = 3)
+        RideDetectionRuntime.setEnabled(context, true)
+        AutomaticRideService.settingsChanged(context)
+        ride(minutes = 3, from = 36)
+        AutomaticRideService.stop(context)
+        waitFor { store.data.rides.isNotEmpty() }
+        assertTrue(AutomaticRideService.running)
     }
 
     @Test

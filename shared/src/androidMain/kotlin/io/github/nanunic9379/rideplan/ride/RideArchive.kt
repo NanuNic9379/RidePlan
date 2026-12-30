@@ -57,7 +57,8 @@ object RideArchive {
         }
         val head = String(bytes, 0, minOf(bytes.size, 256), Charsets.ISO_8859_1)
         val charset = declared.find(head)?.groupValues?.get(1)?.let { runCatching { charset(it) }.getOrNull() }
-        if (charset == null || charset == Charsets.UTF_8) return bytes.decodeToString()
+        // The first line was just read a byte at a time: it cannot be UTF-16 or UTF-32, whatever it says.
+        if (charset == null || charset == Charsets.UTF_8 || charset.name().startsWith("UTF-")) return bytes.decodeToString()
         return try {
             bytes.decodeToString(throwOnInvalidSequence = true)
         } catch (_: java.nio.charset.CharacterCodingException) {

@@ -20,6 +20,7 @@ class RideArchiveTest {
         val utf16 = gpx("UTF-16")
         assertEquals(utf16, RideArchive.text(utf16.toByteArray(Charsets.UTF_16)))
         assertEquals(utf16, RideArchive.text(utf16.toByteArray(Charsets.UTF_16LE)))
+        assertTrue("<gpx><rte>" in RideArchive.text(utf16.toByteArray(Charsets.ISO_8859_1)), "it says UTF-16 but it is not")
         val utf8 = gpx("UTF-8")
         assertEquals(utf8, RideArchive.text(utf8.toByteArray(Charsets.UTF_8)))
         val unknown = gpx("no-such-charset")
