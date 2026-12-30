@@ -62,6 +62,34 @@ class RideOdometerTest {
     }
 
     @Test
+    fun aTankFilledFromTheWidgetOnTheWayCountsAsOneFilledInNavigation() {
+        val data = garage(bikeA, bikeB.copy(tankLitres = 15.0, kmPerLitre = 20.0))
+        val moved = data.markRefuelled("b", 5_000L).moveRefuelOnTheWay(1_000L, 250.0, "b")
+        assertEquals(data.markRefuelledOnTheWay(1_000L, 250.0, "b", 5_000L), moved)
+        assertEquals(50, moved.countOdometer(track(300.0), "b").bikes.first { it.id == "b" }.kmSinceRefuel)
+        // An odometer never set, or not counted from the rides, stays as it is.
+        val new = garage(bikeA.copy(odometerKm = 0)).markRefuelled(null, 5_000L)
+        assertEquals(new, new.moveRefuelOnTheWay(1_000L, 250.0, null))
+        val byHand = garage(bikeA.copy(odometerFromRides = false)).markRefuelled(null, 5_000L)
+        assertEquals(byHand, byHand.moveRefuelOnTheWay(1_000L, 250.0, null))
+    }
+
+    @Test
+    fun aFillUpOrAnUndoOutsideNavigationIsSeenOnce() {
+        val watch = RefuelWatch(10L)
+        assertEquals(RefuelWatch.Change.NONE, watch.now(10L))
+        assertEquals(RefuelWatch.Change.FILLED, watch.now(20L))
+        assertEquals(RefuelWatch.Change.NONE, watch.now(20L))
+        assertEquals(RefuelWatch.Change.UNDONE, watch.now(10L))
+        assertEquals(RefuelWatch.Change.UNDONE, watch.now(null))
+        // Saved by navigation itself: no news, but the widget can take it back.
+        watch.saved(30L)
+        assertEquals(RefuelWatch.Change.NONE, watch.now(30L))
+        assertEquals(RefuelWatch.Change.UNDONE, watch.now(null))
+        assertEquals(RefuelWatch.Change.FILLED, watch.now(40L))
+    }
+
+    @Test
     fun aRideRefuelledOnTheWayGoesToTheBikeChosenAtTheEnd() {
         val a = bikeA.copy(tankLitres = 12.0, kmPerLitre = 20.0, lastRefuelKm = 900, lastRefuelAt = 10L, litresAfterRefuel = 12.0)
         val b = bikeB.copy(tankLitres = 15.0, kmPerLitre = 20.0)

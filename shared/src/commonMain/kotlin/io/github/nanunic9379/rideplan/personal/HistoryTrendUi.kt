@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,6 @@ import io.github.nanunic9379.rideplan.profile.TechniqueTrend
 import io.github.nanunic9379.rideplan.profile.TechniqueTrendResult
 import io.github.nanunic9379.rideplan.profile.TrendStats
 import io.github.nanunic9379.rideplan.profile.TrendVerdict
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.filter_show
 import io.github.nanunic9379.rideplan.resources.filter_any
@@ -405,7 +405,7 @@ private fun MetricBlock(m: MetricTrend, openOuting: (String, Long) -> Unit) {
 
 /** "9/11": the day of an outing, to put under its point. */
 internal fun dayLabel(day: Long): String {
-    val (d, m, _) = civilDate(day)
+    val (d, m, _) = localDate(day)
     return "$d/$m"
 }
 

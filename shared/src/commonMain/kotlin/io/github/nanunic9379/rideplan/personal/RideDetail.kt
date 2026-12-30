@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.PhoneDayOrder
 import io.github.nanunic9379.rideplan.ride.stopTagText
 import io.github.nanunic9379.rideplan.ride.stopTags
 import io.github.nanunic9379.rideplan.ride.StopTag
@@ -602,7 +603,7 @@ fun RideDetailPage(
                         )
                         DetailSheet.HISTORY -> {
                             val n = saved.ridden.size
-                            val last = saved.ridden.maxOrNull()
+                            val last = saved.lastRidden
                             NavRow(
                                 AppIcons.History,
                                 if (n == 0) stringResource(Res.string.detail_not_done) else pluralStringResource(Res.plurals.detail_done_times, n, n),
@@ -751,7 +752,7 @@ private fun History(
 ) {
     val n = saved.ridden.size
     SectionLabel(if (n == 0) stringResource(Res.string.detail_not_done) else pluralStringResource(Res.plurals.detail_done_times, n, n))
-    for (day in saved.ridden.sortedDescending()) {
+    for (day in saved.ridden.sortedWith(PhoneDayOrder.reversed())) {
         val open = day in recorded
         Row(
             verticalAlignment = Alignment.CenterVertically,

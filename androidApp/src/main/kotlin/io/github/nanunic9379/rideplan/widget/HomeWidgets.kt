@@ -4,17 +4,27 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import androidx.compose.runtime.snapshotFlow
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import io.github.nanunic9379.rideplan.RideDetectionRuntime
 import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.unitsFor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 /**
  * Keeps the summary the launcher widgets read up to date (#643). It works only while the rider
@@ -38,6 +48,29 @@ object HomeWidgets {
         CoroutineScopeHolder.scope.launch(Dispatchers.Default) { sync(app, profile, force = true) }
     }
 
+    /** The profile changed with no activity to [watch] it (a ride recorded in the background): the widgets follow. */
+    fun update(context: Context) {
+        val app = context.applicationContext
+        CoroutineScopeHolder.scope.launch(Dispatchers.Default) { sync(app, RideDetectionRuntime.store(app)) }
+    }
+
+    /** A new day began: the days to a service, the next ride, "Today" and "Tomorrow" are others, also with the app never opened. */
+    internal suspend fun newDay(context: Context) {
+        val app = context.applicationContext
+        if (placed(app) == 0) return
+        sync(app, RideDetectionRuntime.store(app))
+        RidePlanWidget.refresh(app)
+    }
+
+    /** Queues [newDay] for shortly after the next midnight, one at a time and only while a widget is placed; it wakes nothing up. */
+    internal fun scheduleNewDay(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
+        if (placed(context) == 0) return
+        val wait = WidgetSummaries.untilNextDay(System.currentTimeMillis(), ::localUtcOffsetMinutes) + NEW_DAY_MARGIN_MS
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            NEW_DAY, policy, OneTimeWorkRequestBuilder<WidgetNewDayWorker>().setInitialDelay(wait, TimeUnit.MILLISECONDS).build(),
+        )
+    }
+
     /**
      * Writes the summary now and returns when it is saved and the widgets are asked to draw again. For a widget button
      * (#916): its callback may be the only thing running in the process, so the work must finish before the callback
@@ -45,7 +78,10 @@ object HomeWidgets {
      */
     suspend fun writeAndWait(context: Context, profile: ProfileStore) = sync(context.applicationContext, profile, force = true)
 
-    private suspend fun sync(context: Context, profile: ProfileStore, force: Boolean = false) {
+    /** One at a time, and the profile is read inside: a slower write never puts older figures back. */
+    private val syncing = Mutex()
+
+    private suspend fun sync(context: Context, profile: ProfileStore, force: Boolean = false) = syncing.withLock {
         val data = profile.data
         val store = WidgetStore(context)
         val allowed = data.settings.widgetSummary
@@ -70,6 +106,7 @@ object HomeWidgets {
         }
         if (syncPlaces(context, store, data, force)) changed = true
         if (changed) RidePlanWidget.refresh(context)
+        scheduleNewDay(context)
     }
 
     /**
@@ -88,8 +125,27 @@ object HomeWidgets {
         AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, RidePlanWidgetReceiver::class.java)).size
 
     private const val DEBOUNCE_MS = 3_000L
+    private const val NEW_DAY = "widget-new-day"
+    private const val NEW_DAY_MARGIN_MS = 60_000L
 
     private object CoroutineScopeHolder {
         val scope = CoroutineScope(Dispatchers.Default + kotlinx.coroutines.SupervisorJob())
+    }
+}
+
+/** Counts the days of the widgets again after midnight, then queues itself for the next one. */
+class WidgetNewDayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        try {
+            HomeWidgets.newDay(applicationContext)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Not a failure of the work: the next night, queued behind this one, would fail with it.
+            android.util.Log.w("HomeWidgets", "The widgets were not updated for the new day", e)
+        }
+        // After this one: replacing it would stop it.
+        HomeWidgets.scheduleNewDay(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
+        return Result.success()
     }
 }

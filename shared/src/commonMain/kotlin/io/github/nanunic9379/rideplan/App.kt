@@ -83,6 +83,7 @@ import io.github.nanunic9379.rideplan.profile.unitsFor
 import io.github.nanunic9379.rideplan.profile.endOdometerLive
 import io.github.nanunic9379.rideplan.profile.markRefuelled
 import io.github.nanunic9379.rideplan.profile.markRefuelledOnTheWay
+import io.github.nanunic9379.rideplan.profile.moveRefuelOnTheWay
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.recogniseOutings
@@ -687,13 +688,14 @@ fun App(
                         },
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
-                        onRefuelled = { ridden ->
-                            val now = Clock.System.now().toEpochMilliseconds()
+                        onRefuelled = { ridden, now ->
                             store?.update {
                                 if (ridden == null) it.markRefuelled(ride.bikeId, now)
                                 else it.markRefuelledOnTheWay(ridden.first, ridden.second, ride.bikeId, now)
                             }
                         },
+                        savedBike = { store?.data?.bikeFor(ride) },
+                        onRefuelledElsewhere = { (began, km) -> store?.update { it.moveRefuelOnTheWay(began, km, ride.bikeId) } },
                         onEndRefuelled = { (began, km) -> store?.update { it.endOdometerLive(began, km) } },
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.bikeFor(ride),

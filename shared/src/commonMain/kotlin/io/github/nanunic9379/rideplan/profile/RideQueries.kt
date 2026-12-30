@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.ride.ShareScrub
 import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.stampedFor
@@ -172,7 +173,7 @@ object RideFilter {
         }
         return when (q.sort) {
             RideSort.LAST_OPENED -> shown.sortedByDescending { it.lastOpened }
-            RideSort.LAST_DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
+            RideSort.LAST_DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.lastRidden?.let(::localDay) ?: Long.MIN_VALUE }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             // Ridden at least once first (latest outing first), then the never ridden by last opened; and the other way round.
             RideSort.DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             RideSort.NOT_DONE -> shown.sortedWith(compareBy<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
@@ -275,7 +276,7 @@ data class PeriodStats(
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
         data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.bikeName(it, data.bikes), r.riddenNotes[it], data.track(r.id, it), r.surface(it)) } }
-            .sortedByDescending { it.day }
+            .sortedWith(compareByDescending(PhoneDayOrder) { it.day })
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)
@@ -353,26 +354,24 @@ object RideStats {
         if (wholeYear.isEmpty()) return null
         val counted = if (period == Period.THIS_YEAR) {
             val cutoff = sameDateYearBefore(now)
-            wholeYear.filter { it.day <= cutoff }
+            wholeYear.filter { localDay(it.day) <= cutoff }
         } else wholeYear
         return Comparison(earlier, counted.sumOf { it.km }, counted.size, toDate = period == Period.THIS_YEAR)
     }
 
-    /** The same moment one year earlier (UTC), 29 February falling back to the 28th. */
-    fun sameDateYearBefore(now: Long): Long {
-        val (d, m, y) = civilDate(now)
-        val dayMs = 86_400_000L
-        val timeOfDay = now.mod(dayMs)
+    /** The day of [now] on the phone's calendar (see [localDay]) one year earlier, 29 February falling back to the 28th. */
+    fun sameDateYearBefore(now: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Long {
+        val (d, m, y) = localDate(now, offsetMinutes)
         val day = if (m == 2 && d == 29) 28 else d
-        return epochDay(y - 1, m, day) * dayMs + timeOfDay
+        return epochDay(y - 1, m, day) * DAY_MILLIS
     }
 
     /** The ride log (#21): outings grouped by month, newest first. Key: year * 100 + month. */
     fun log(data: ProfileData): List<Pair<Int, List<Outing>>> =
         outings(data).groupBy { yearOf(it.day) * 100 + monthOf(it.day) }.toList()
 
-    fun yearOf(millis: Long): Int = civilDate(millis).third
-    fun monthOf(millis: Long): Int = civilDate(millis).second
+    fun yearOf(millis: Long): Int = localDate(millis).third
+    fun monthOf(millis: Long): Int = localDate(millis).second
 }
 
 /** What "delete everything" removes (#21), counted to show it before confirming. */
@@ -422,7 +421,27 @@ fun epochDay(year: Int, month: Int, day: Int): Long {
     return era * 146_097 + doe - 719_468
 }
 
-/** Day, month and year (UTC) of an instant: no libraries for three numbers. */
+/**
+ * The day of [millis] on the phone's calendar, as its midnight in UTC. A moment is moved to the phone's time zone: in
+ * America an evening is already the next day in UTC, in Europe the first hour of a day is still the day before. A day
+ * picked in a calendar is a UTC midnight already and stays as it is.
+ */
+fun localDay(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Long =
+    if (millis.mod(DAY_MILLIS) == 0L) millis else (millis + offsetMinutes(millis) * 60_000L).floorDiv(DAY_MILLIS) * DAY_MILLIS
+
+/** Day, month and year of [millis] on the phone's calendar, see [localDay]. */
+fun localDate(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Triple<Int, Int, Int> =
+    civilDate(localDay(millis, offsetMinutes))
+
+/**
+ * Oldest first by the day on the phone's calendar, then by the moment. A day picked in a calendar is a UTC midnight: by
+ * the moment alone it would come before the evening of the day before in America.
+ */
+val PhoneDayOrder: Comparator<Long> = Comparator { a, b -> compareValues(localDay(a), localDay(b)).takeIf { it != 0 } ?: a.compareTo(b) }
+
+private const val DAY_MILLIS = 86_400_000L
+
+/** Day, month and year (UTC) of an instant: no libraries for three numbers. For what the rider did, see [localDate]. */
 fun civilDate(millis: Long): Triple<Int, Int, Int> {
     val days = millis.floorDiv(86_400_000L)
     val z = days + 719_468

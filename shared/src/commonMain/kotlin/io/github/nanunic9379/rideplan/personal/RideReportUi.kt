@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,6 @@ import io.github.nanunic9379.rideplan.log.RideReportDoc
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideReportMode
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.compare_average
@@ -270,7 +270,7 @@ private fun rememberReport(store: ProfileStore, rideId: String, day: Long, track
 @Composable
 private fun reportName(store: ProfileStore, rideId: String, day: Long): String {
     val saved = store.data.rides.firstOrNull { it.id == rideId }
-    val (d, m, y) = civilDate(day)
+    val (d, m, y) = localDate(day)
     val iso = "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
     return RideReport.fileName(saved?.let { title(it) }.orEmpty(), iso)
 }

@@ -28,10 +28,23 @@ class RangeLeft(private val fullKm: Double, startLeftKm: Double? = null) {
         if (km > 0) riddenKm += km
     }
 
+    /** What was left when the tank was last filled, for [undoRefuel]. */
+    private var leftBefore: Double? = null
+
     /** The tank is full again. */
     fun refuel() {
+        leftBefore = leftKm
         riddenKm = 0.0
         startLeft = fullLeftKm
+    }
+
+    /**
+     * The last fill-up was a mistake: the tank holds what it held before, less the km ridden since. [atStartKm] is what it
+     * held when the trip started, for a fill-up made before that; null = not known, nothing changes.
+     */
+    fun undoRefuel(atStartKm: Double? = null) {
+        startLeft = (leftBefore ?: atStartKm ?: return).coerceIn(0.0, fullLeftKm)
+        leftBefore = null
     }
 }
 

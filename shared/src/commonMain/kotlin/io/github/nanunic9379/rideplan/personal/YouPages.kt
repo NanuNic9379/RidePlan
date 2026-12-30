@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +83,6 @@ import io.github.nanunic9379.rideplan.profile.TYRES_MAX_LENGTH
 import io.github.nanunic9379.rideplan.profile.TyreFitting
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.appliesTo
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.OdometerConsent
 import io.github.nanunic9379.rideplan.profile.ReminderCounts
 import io.github.nanunic9379.rideplan.profile.ReminderLevel
@@ -256,7 +256,7 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
             RowGroup {
                 outings.forEachIndexed { i, o ->
                     if (i > 0) GroupDivider()
-                    val (d, m, _) = civilDate(o.day)
+                    val (d, m, _) = localDate(o.day)
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { rides.open(Dest.Outing(o.ride.id, o.day)) }
                             .padding(horizontal = 16.dp, vertical = 8.dp),

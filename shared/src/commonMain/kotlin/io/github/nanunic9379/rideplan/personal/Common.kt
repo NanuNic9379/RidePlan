@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -62,7 +63,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Sketch
 import io.github.nanunic9379.rideplan.profile.Units
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.FuelUnits
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.resources.Res
@@ -128,7 +128,7 @@ fun monthLong(month: Int): String = stringResource(Res.string.months_long).split
 /** "12 Mar 2026", in the order of the language. */
 @Composable
 fun dateText(millis: Long): String {
-    val (d, m, y) = civilDate(millis)
+    val (d, m, y) = localDate(millis)
     return stringResource(Res.string.date_medium, d, monthShort(m), y)
 }
 

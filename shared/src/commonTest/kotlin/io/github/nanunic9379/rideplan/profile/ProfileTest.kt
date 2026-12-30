@@ -246,6 +246,22 @@ class ProfileTest {
         assertEquals(before, fresh.data)
     }
     @Test
+    fun theDayIsTheOneOfThePhone() {
+        val hour = 3_600_000L
+        val newYear = epochDay(2027, 1, 1) * 24 * hour
+        val losAngeles = { _: Long -> -8 * 60 }
+        val rome = { _: Long -> 60 }
+        // Five in the afternoon of 31 December in Los Angeles is already 2027 in UTC.
+        assertEquals(Triple(31, 12, 2026), localDate(newYear + hour, losAngeles))
+        // Half past midnight of 1 January in Rome is still 2026 in UTC.
+        assertEquals(Triple(1, 1, 2027), localDate(newYear - hour / 2, rome))
+        // A day picked in the calendar is that day everywhere.
+        assertEquals(Triple(1, 1, 2027), localDate(newYear, losAngeles))
+        assertEquals(newYear, localDay(newYear, losAngeles))
+        assertEquals(newYear, localDay(newYear - hour / 2, rome))
+    }
+
+    @Test
     fun date() {
         assertEquals(Triple(1, 1, 1970), civilDate(0))
         assertEquals(Triple(29, 2, 2024), civilDate(1_709_164_800_000))

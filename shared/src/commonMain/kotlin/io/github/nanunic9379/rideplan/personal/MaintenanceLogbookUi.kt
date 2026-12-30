@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDay
+import io.github.nanunic9379.rideplan.profile.localDate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -70,7 +72,6 @@ import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.JobGroup
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.entryItems
 import io.github.nanunic9379.rideplan.profile.entryPreset
 import io.github.nanunic9379.rideplan.profile.presetItems
@@ -176,7 +177,7 @@ internal fun entryTitle(record: MaintenanceRecord): String {
 /** "3 Dec": the day and the short month, for the lines of the list. */
 @Composable
 private fun shortDate(millis: Long): String {
-    val (d, m, _) = civilDate(millis)
+    val (d, m, _) = localDate(millis)
     return "$d ${monthShort(m)}"
 }
 
@@ -273,7 +274,7 @@ fun LogbookPage(store: ProfileStore, rides: RideScreenState, bikeId: String) {
                 Text(stringResource(Res.string.logbook_empty_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
                 Text(stringResource(Res.string.logbook_empty), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
-            entries.groupBy { civilDate(it.completedAt).third }.forEach { (year, list) ->
+            entries.groupBy { localDate(it.completedAt).third }.forEach { (year, list) ->
                 Text(year.toString(), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                 RowGroup {
                     list.forEachIndexed { index, entry ->
@@ -487,7 +488,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
         ) {
             Text(stringResource(Res.string.logbook_step2_sub), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val today = civilDate(at) == civilDate(now)
+                val today = localDate(at) == localDate(now)
                 val dateShown = if (today) stringResource(Res.string.logbook_today, shortDate(at)) else dateText(at)
                 InfoTile(stringResource(Res.string.logbook_when), dateShown, Modifier.weight(1f)) { pickDate = true }
                 InfoTile(stringResource(Res.string.logbook_km), if (km.isEmpty()) "–" else "${groupedText(km.toLongOrNull() ?: 0L)}\u00A0${units.symbol}", Modifier.weight(1f), error = kmValue == null) { editKm = true }
@@ -558,9 +559,9 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
     }
 
     if (pickDate) {
-        val today = remember { now.floorDiv(86_400_000L) * 86_400_000L }
+        val today = remember { localDay(now) }
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = at.floorDiv(86_400_000L) * 86_400_000L,
+            initialSelectedDateMillis = localDay(at),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today
             },
@@ -573,7 +574,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
                     onClick = {
                         state.selectedDateMillis?.let { picked ->
                             // The same day as the entry already had keeps its time, so two entries of a day stay in order.
-                            at = if (picked == today) now else if (picked == at.floorDiv(86_400_000L) * 86_400_000L) at else picked
+                            at = if (picked == today) now else if (picked == localDay(at)) at else picked
                         }
                         pickDate = false
                     },

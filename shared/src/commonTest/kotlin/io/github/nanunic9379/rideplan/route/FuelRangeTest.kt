@@ -26,6 +26,24 @@ class FuelRangeTest {
     }
 
     @Test
+    fun aFillUpTakenBackLeavesTheTankOfBeforeLessTheKmSince() {
+        val r = RangeLeft(200.0)
+        r.add(100.0)
+        r.refuel()
+        r.add(10.0)
+        r.undoRefuel()
+        assertEquals(60.0, r.leftKm, 1e-9)
+        // Once only.
+        r.undoRefuel()
+        assertEquals(60.0, r.leftKm, 1e-9)
+        // Filled by mistake just before the trip: the tank had 25 km, 10 of them ridden since.
+        val before = RangeLeft(200.0)
+        before.add(10.0)
+        before.undoRefuel(25.0)
+        assertEquals(15.0, before.leftKm, 1e-9)
+    }
+
+    @Test
     fun theTripStartsFromTheEstimateOfTheBikeNotAFullTank() {
         // The widget says 90 km left: the Ride Display agrees, and a fill-up during the ride gives the full 85% back.
         val r = RangeLeft(200.0, startLeftKm = 90.0)

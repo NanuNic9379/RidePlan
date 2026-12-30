@@ -703,6 +703,7 @@ class NavigationSession(
      */
     fun refueled(now: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()): Pair<Long, Double>? {
         range?.refuel()
+        openBefore = gap to lastGood
         gap = null
         lastGood = null
         justRefueled = true
@@ -711,6 +712,17 @@ class NavigationSession(
         if (fixes.isEmpty()) return null
         val began = countedRide ?: (now - (fixes.last().timeMs - fixes.first().timeMs)).also { countedRide = it }
         return began to recorder.km
+    }
+
+    /**
+     * The rider took the last fill-up back: the range is again the one of the tank before it. [bike] as saved now, for a
+     * fill-up made just before this ride. With no position since, a gap is open again: its km are ridden on that tank too.
+     */
+    fun undoRefueled(bike: Bike?) {
+        if (justRefueled) openBefore?.let { (open, good) -> gap = open; lastGood = good; justRefueled = false }
+        openBefore = null
+        range?.undoRefuel(FuelRange.startLeft(bike))
+        rangeLeftKm = range?.leftKm
     }
 
     /** When this ride began and its km, if the tank was filled on the way; see [refueled]. */
@@ -794,6 +806,8 @@ class NavigationSession(
     private var updateRoute: NavRoute? = null
     /** Refueled since the last fix: a long step to the next one is road ridden before the fill-up. */
     private var justRefueled = false
+    /** [gap] and [lastGood] as they were at the last fill-up, for [undoRefueled]. */
+    private var openBefore: Pair<Gap?, Gap?>? = null
 
     /**
      * Km burned between two fixes (#1040). A step over [MAX_STEP_KM] is a glitch or a tunnel: once the position is on

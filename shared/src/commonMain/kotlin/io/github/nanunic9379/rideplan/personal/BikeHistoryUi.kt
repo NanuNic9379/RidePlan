@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.localDay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -382,10 +383,9 @@ fun OfficialCheckPage(
         )
     }
     if (pickDate) {
-        val day = 86_400_000L
-        val today = remember { now.floorDiv(day) * day }
+        val today = remember { localDay(now) }
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = date.floorDiv(day) * day,
+            initialSelectedDateMillis = localDay(date),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today
             },

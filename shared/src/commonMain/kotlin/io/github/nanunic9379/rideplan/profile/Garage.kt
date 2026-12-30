@@ -325,7 +325,7 @@ data class TyreFitting(val at: Long, val odometerKm: Int, val kmSince: Int?)
  */
 fun Bike.tyreFitting(at: Long = Long.MAX_VALUE): TyreFitting? {
     val record = maintenanceLog.filter { it.covers(MaintenanceTask.TIRES) && it.completedAt <= at }
-        .maxWithOrNull(compareBy<MaintenanceRecord>({ it.completedAt }, { it.odometerKm })) ?: return null
+        .maxWithOrNull(compareBy<MaintenanceRecord>({ localDay(it.completedAt) }, { it.odometerKm })) ?: return null
     val since = (odometerKm - record.odometerKm).takeIf { record.odometerKm > 0 && it >= 0 }
     return TyreFitting(record.completedAt, record.odometerKm, since)
 }
