@@ -6,6 +6,7 @@ import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.SideEffect
 import io.github.nanunic9379.rideplan.ui.AppScreen
+import io.github.nanunic9379.rideplan.ui.TakenEffect
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.reducedMotion
 import androidx.compose.foundation.layout.Arrangement
@@ -383,14 +384,10 @@ fun App(
                     if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER)
                 }
             }
-            val stop = liveShare.lastStop
-            LaunchedEffect(stop) {
-                if (stop != null && liveShare.lastStopWasRoom) {
-                    liveShare.lastStop = null
-                    liveShare.lastStopWasRoom = false
-                    snackbar.showSnackbar(roomEnded)
-                }
-            }
+            TakenEffect(
+                liveShare.lastStop?.takeIf { liveShare.lastStopWasRoom },
+                take = { liveShare.lastStop = null; liveShare.lastStopWasRoom = false },
+            ) { snackbar.showSnackbar(roomEnded) }
         }
         // Every opened ride ends up in "Your rides" and stays up to date (route, preferences, name).
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
@@ -440,14 +437,11 @@ fun App(
         }
         // A place another app opened in RidePlan (#699) goes to the map; during navigation it is
         // dropped with a message, never replacing the guidance (#399).
+        TakenEffect(rides.incoming.takeIf { rides.navigating }, take = { rides.incoming = null }) {
+            snackbar.showSnackbar(getString(Res.string.err_destination_busy))
+        }
         LaunchedEffect(rides.incoming) {
-            if (rides.incoming == null) return@LaunchedEffect
-            if (rides.navigating) {
-                rides.incoming = null
-                snackbar.showSnackbar(getString(Res.string.err_destination_busy))
-            } else if (rides.ride == null && rides.page != Page.MAP) {
-                rides.page = Page.MAP
-            }
+            if (rides.incoming != null && !rides.navigating && rides.ride == null && rides.page != Page.MAP) rides.page = Page.MAP
         }
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
@@ -1530,32 +1524,32 @@ private fun MapScreen(
 
     // A place another app opened in RidePlan (#699): the way to it from here, planned like "Take me
     // there" (#401). The rider then taps "Done" and "Navigate" as for any other plan: no new screen.
-    val incoming = rides.incoming
-    LaunchedEffect(incoming) {
-        val destination = incoming ?: return@LaunchedEffect
-        rides.incoming = null
-        if (routeActions == null) return@LaunchedEffect
+    TakenEffect(rides.incoming, take = { rides.incoming = null }) { destination ->
+        if (routeActions == null) return@TakenEffect
         fun fail(error: io.github.nanunic9379.rideplan.ride.ImportError) {
             rides.error = io.github.nanunic9379.rideplan.ride.ImportException(error)
         }
         // A plan with several stops is work in progress: it is never replaced by a link from outside.
-        if ((rides.plan?.points?.size ?: 0) > 1) return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_BUSY)
+        fun planInProgress() = (rides.plan?.points?.size ?: 0) > 1
+        if (planInProgress()) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_BUSY)
         val target: Pair<LatLon, String?> = when (destination) {
             is io.github.nanunic9379.rideplan.ride.ExternalDestination.Place -> destination.point to destination.label
             is io.github.nanunic9379.rideplan.ride.ExternalDestination.Address -> {
                 // An address needs the phone's online place search, only when the rider allows it and there is signal.
                 val search = routeActions.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }
                 val offline = online?.let { withTimeoutOrNull(500) { it.first() } } == false
-                if (search == null || offline) return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NEEDS_NETWORK)
+                if (search == null || offline) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NEEDS_NETWORK)
                 val found = search(destination.query).firstOrNull()
-                    ?: return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NOT_FOUND)
+                    ?: return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NOT_FOUND)
                 found.point to found.name
             }
             // Short links are opened by the phone before they reach the map.
-            is io.github.nanunic9379.rideplan.ride.ExternalDestination.ShortLink -> return@LaunchedEffect
+            is io.github.nanunic9379.rideplan.ride.ExternalDestination.ShortLink -> return@TakenEffect
         }
         val here = me ?: lastKnownPosition() ?: navigation?.currentPosition()
-            ?: return@LaunchedEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NO_POSITION)
+            ?: return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_NO_POSITION)
+        // The search and the position take time: the rider may have started a plan meanwhile.
+        if (planInProgress()) return@TakenEffect fail(io.github.nanunic9379.rideplan.ride.ImportError.DESTINATION_BUSY)
         me = here
         rides.error = null
         rides.startPlan(here)
