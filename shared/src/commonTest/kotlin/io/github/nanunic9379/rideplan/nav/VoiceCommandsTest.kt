@@ -77,39 +77,121 @@ class VoiceCommandsTest {
         assertEquals(VoiceCommand.END_NAVIGATION, parse("arrête la navigation", "fr"))
     }
 
-    @Test fun aSentenceThatSaysNotToShareNeverStartsSharing() {
-        val cases = mapOf(
+    @Test fun aClearNoToSharingStopsIt() {
+        expect(
+            VoiceCommand.SHARE_STOP,
             "en" to listOf(
                 "don't share my location", "do not share my position", "never share my location", "please don’t share location",
                 "I can't share my position", "no share position", "stop share my position", "turn off share location",
+                "cancel share my location", "share my location not now", "share position off", "don't please share my position",
+                "I don't want to share my location", "disable share location", "share my position, don't",
+                "don't start sharing", "do not start sharing", "can you not share my location", "share my location never",
+                "thank you, don't share my location", "start sharing? no",
             ),
             "it" to listOf(
                 "non condividere la mia posizione", "non condividi la posizione", "non avviare condivisione, non avvia la condivisione",
                 "no, condividi la posizione no", "non attiva la condivisione", "don't share my location",
+                "mai condividere, mai condividi la posizione", "annulla condividi posizione", "smetti di condivisione, basta condividi posizione",
+                "per favore non condividi la mia posizione", "condividi la posizione mai",
             ),
             "de" to listOf(
                 "teile meine position nicht", "teile nicht meinen standort", "meine position nicht teilen", "nie meinen standort teilen",
-                "don't share my location",
+                "don't share my location", "Position teilen aus", "Position teilen deaktivieren", "bitte nicht meinen Standort teilen",
+                "Standort teilen beenden", "nicht teilen starten", "Standort teilen? Nein", "hör auf meine Position zu teilen, hör auf Position teilen", "kein Standort teilen",
             ),
-            "fr" to listOf("ne partage pas ma position", "partage pas ma position", "ne partage jamais la position", "n'active pas le partage"),
-            "es" to listOf("no compartir mi posición", "no comparte mi ubicación", "nunca compartir ubicación", "no activa compartir"),
+            "fr" to listOf(
+                "partage pas ma position", "ne partage pas ma position", "ne partage jamais la position", "n'active pas le partage",
+                "arrêtez de partager ma position", "arrête de partager la position", "désactivez le partage, désactiver partager ma position",
+                "je ne veux pas partager ma position", "surtout pas partager la position", "partage plus ma position", "ne commence pas le partage", "partage ma position pas",
+            ),
+            "es" to listOf(
+                "no compartir mi posición", "no comparte mi ubicación", "nunca compartir ubicación", "no activa compartir",
+                "desactivar compartir ubicación", "no comparte mi ubicación por favor", "cancela compartir ubicación",
+                "para de compartir mi ubicación", "deja de compartir posición", "comparte mi ubicación no",
+            ),
         )
-        for ((lang, phrases) in cases) {
-            for (phrase in phrases) assertEquals(VoiceCommand.SHARE_STOP, parse(phrase, lang), "$lang: $phrase")
-        }
     }
 
     @Test fun askingToShareStillStartsSharing() {
-        val cases = mapOf(
-            "en" to listOf("can you share my location", "start sharing", "at the next stop share my position"),
-            "it" to listOf("condividi la posizione", "attiva la condivisione"),
-            "de" to listOf("teilen starten", "bitte meinen Standort teilen"),
-            "fr" to listOf("active le partage", "partager la position"),
-            "es" to listOf("empieza a compartir", "comparte mi ubicación para el grupo"),
+        expect(
+            VoiceCommand.SHARE_START,
+            "en" to listOf(
+                "can you share my location", "could you share my position please", "start sharing", "hey, share my location now",
+                "at the next stop share my position", "At the stop share my position", "share my position at the next stop",
+                "ok share my position with the group, thanks", "yes and now share my location",
+            ),
+            "it" to listOf(
+                "condividi la posizione", "attiva la condivisione", "per favore condividi la mia posizione",
+                "puoi condividi la posizione", "al prossimo stop condividi la posizione", "condividi la posizione con il gruppo grazie",
+                "can you share my location",
+            ),
+            "de" to listOf(
+                "teilen starten", "bitte meinen Standort teilen", "am Stopp meinen Standort teilen", "kannst du meinen Standort teilen",
+                "jetzt Position teilen", "teile meine Position mit der Gruppe bitte",
+            ),
+            "fr" to listOf(
+                "active le partage", "partager la position", "au prochain stop partage ma position", "en plus, partage ma position",
+                "s'il te plaît partage ma position", "peux-tu partager ma position avec le groupe merci", "partage ma position s'il vous plaît",
+            ),
+            "es" to listOf(
+                "empieza a compartir", "comparte mi ubicación para el grupo", "por favor comparte mi posición",
+                "puedes compartir mi ubicación ahora", "en la próxima parada comparte mi ubicación", "comparte mi ubicación, por favor",
+            ),
         )
-        for ((lang, phrases) in cases) {
-            for (phrase in phrases) assertEquals(VoiceCommand.SHARE_START, parse(phrase, lang), "$lang: $phrase")
+    }
+
+    @Test fun anythingElseAroundAStartPhraseIsNotUnderstood() {
+        expect(
+            null,
+            "en" to listOf(
+                "don't forget to share my location", "can't you share my location", "no problem, share my position",
+                "we are setting off, share my location", "why don't you share my position", "I told Marco to share my location",
+                "did you share my location", "should I share my position", "share my location with nobody",
+                "I would rather die than share my location", "do not under any circumstances share my location", "don't you dare share my location",
+            ),
+            "it" to listOf(
+                "non dimenticare, condividi la posizione", "se condividi la posizione ti ammazzo", "perché condividi la posizione",
+                "evita che condividi la mia posizione", "non voglio che condividi la posizione", "condividi la posizione di Marco",
+            ),
+            "de" to listOf(
+                "vergiss nicht meinen Standort teilen", "ich will auf keinen Fall meinen Standort teilen",
+                "soll ich meinen Standort teilen", "lass das Position teilen sein",
+            ),
+            "fr" to listOf(
+                "n'oublie pas de partager ma position", "une fois de plus, partage ma position", "évite de partager ma position",
+                "pourquoi partager ma position", "sans partager ma position",
+            ),
+            "es" to listOf(
+                "no olvides compartir mi ubicación", "evita compartir mi ubicación", "sin compartir ubicación",
+                "por qué compartir mi ubicación", "no empieces a compartir",
+            ),
+        )
+    }
+
+    @Test fun aWordTheOfflineModelDidNotKnowNeverStartsSharing() {
+        expect(
+            null,
+            "en" to listOf("[unk] share my location", "share my position [unk]", "share [unk] my position"),
+            "it" to listOf("[unk] condividi la posizione"),
+            "de" to listOf("[unk] meinen standort teilen"),
+            "fr" to listOf("[unk] partage ma position"),
+            "es" to listOf("[unk] compartir mi ubicación"),
+        )
+        // The other commands and the answers go on as if the marker were not there.
+        assertEquals(VoiceCommand.SHARE_STOP, parse("[unk] stop sharing", "en"))
+        assertEquals(VoiceCommand.SHARE_STOP, parse("[unk] don't share my position", "en"))
+        assertEquals(VoiceCommand.MUTE, parse("[unk] mute [unk]", "en"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("next [unk] stop", "en"))
+        assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("[unk] yes", "en"))
+        assertNull(parse("[unk]", "en"))
+        assertNull(VoiceCommands.parseAnswer("[unk]", "en"))
+    }
+
+    private fun expect(command: VoiceCommand?, vararg cases: Pair<String, List<String>>) {
+        val wrong = cases.flatMap { (lang, phrases) ->
+            phrases.mapNotNull { phrase -> parse(phrase, lang).takeIf { it != command }?.let { "$lang: $phrase -> $it" } }
         }
+        assertEquals(emptyList(), wrong)
     }
 
     @Test fun englishWorksInEveryLanguageAndRegionTagsAreAccepted() {
