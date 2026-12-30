@@ -54,20 +54,23 @@ class CrashDetector {
         if (impact != null && fix.timeMs > impact + 5000 && fastFixes >= RIDE_FIXES) reset()
     }
 
+    /** How long after the last fast fix the bike still counts as riding, beyond the usual: until the next fix, no more. */
+    private val waitMs: Long get() = if (lastFixMs == movingAtMs) slackMs else 0
+
     /** Gyroscope (rad/s) and accelerometer (m/s²) in the phone's axes. True when a crash is confirmed. */
     fun onSample(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float): Boolean {
         val a = sqrt((ax * ax + ay * ay + az * az).toDouble())
         val w = sqrt((gx * gx + gy * gy + gz * gz).toDouble())
         val impact = impactMs
         if (impact == null) {
-            val riding = timeMs - movingAtMs <= 2000 + slackMs
+            val riding = timeMs - movingAtMs <= 2000 + waitMs
             if (riding) {
                 val k = 1.0 / minOf(upSamples + 1, UP_SAMPLES)
                 up[0] += (ax - up[0]) * k; up[1] += (ay - up[1]) * k; up[2] += (az - up[2]) * k
                 upSamples++
             }
             val hit = a >= IMPACT_MS2 || w >= SPIN_RADS
-            if (hit && upSamples >= UP_SAMPLES && timeMs - movingAtMs <= 3000 + slackMs) {
+            if (hit && upSamples >= UP_SAMPLES && timeMs - movingAtMs <= 3000 + waitMs) {
                 impactMs = timeMs
                 up.copyInto(ref)
                 stillSinceMs = null

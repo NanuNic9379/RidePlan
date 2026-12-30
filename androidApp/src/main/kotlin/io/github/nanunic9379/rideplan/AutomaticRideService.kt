@@ -60,6 +60,7 @@ import io.github.nanunic9379.rideplan.personal.groundSpeedMps
 import io.github.nanunic9379.rideplan.personal.saveBackgroundOuting
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.personal.SensingMode
+import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -233,6 +234,8 @@ class AutomaticRideService : Service() {
     private var crash: CrashDetector? = null
     private var emergencyActions: EmergencyActions? = null
     private var crashJob: Job? = null
+    /** Who was told of a crash in the alert going on: they are told too when the rider says to be fine. */
+    private var warned: List<EmergencyContact> = emptyList()
     private var lastFix: Fix? = null
     /** The fixes just before a movement is detected: the road between leaving and the first fast fix (#609). */
     private val preRoll = FixPreRoll()
@@ -294,6 +297,11 @@ class AutomaticRideService : Service() {
                 crashJob?.cancel()
                 emergencyActions?.close()
                 crashJob = null
+                val told = warned
+                warned = emptyList()
+                if (told.isNotEmpty()) scope.launch {
+                    emergencyActions?.send(EmergencyRequest(told, emergencyTexts().allClear, call = false))
+                }
                 return START_STICKY
             }
         }
@@ -764,7 +772,13 @@ class AutomaticRideService : Service() {
     private fun onCrash() {
         if (crashJob?.isActive == true || !plan.detectCrashes) return
         val config = RideDetectionRuntime.store(this).data.settings.emergency.takeIf { it.active } ?: return
+        warned = emptyList()
         crashJob = scope.launch {
+            // The one of the sensors goes when the movement ends: with the phone asleep the next contact would not be called.
+            val awake = power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RidePlan:crash-alert")?.apply {
+                setReferenceCounted(false)
+                acquire(CRASH_ALERT_MAX_MS)
+            }
             val text = emergencyTexts()
             val cancel = PendingIntent.getService(
                 this@AutomaticRideService, 7,
@@ -778,6 +792,7 @@ class AutomaticRideService : Service() {
                 val sms = if (config.sms) text.message(place, config.medicalNote.trim()) else null
                 // The alarm would cover the call, on the speaker.
                 emergencyActions?.silence()
+                if (sms != null) warned = config.contacts
                 emergencyActions?.send(EmergencyRequest(config.contacts, sms, config.call))
                 // Closing below stops the calls: not before they are over.
                 emergencyActions?.awaitCalls()
@@ -785,7 +800,9 @@ class AutomaticRideService : Service() {
                 throw cancelled
             } finally {
                 emergencyActions?.close()
-                crashJob = null
+                // Cancelled by the rider, a new alert may already have begun.
+                if (crashJob === coroutineContext[Job]) crashJob = null
+                awake?.takeIf { it.isHeld }?.release()
             }
         }
     }
@@ -802,6 +819,8 @@ class AutomaticRideService : Service() {
     private fun usable(location: Location) = location.hasAccuracy() && location.accuracy <= MAX_ACCURACY_M
 
     companion object {
+        /** The countdown, the messages and the calls to all the contacts, with room to spare. */
+        private const val CRASH_ALERT_MAX_MS = 30 * 60_000L
         private const val CHANNEL = "automatic_ride_detection"
         private const val NOTIFICATION_ID = 391
         const val PAUSED_NOTIFICATION_ID = 392

@@ -93,6 +93,20 @@ class CrashDetectorTest {
     }
 
     @Test
+    fun thePhoneTakenOffTheMountAtAStopIsNotACrash() {
+        for (after in listOf(1.0, 1.5, 3.0)) {
+            val r = Ride(13, fixEveryMs = 5000)
+            r.run(60.0, mounted, 20.0, noise = 1.5)
+            r.run(4.9, mounted, 8.0, noise = 1.0)
+            // The next position says that the bike stands still; then the phone is pulled off and laid flat.
+            r.run(after, mounted, 0.0, noise = 0.3)
+            r.run(0.4, unit(1.0, 0.2, 0.1), 0.0, noise = 1.0, spin = 5.0)
+            r.run(40.0, unit(1.0, 0.0, -0.2), 0.0, noise = 0.05)
+            assertNull(r.detectedAt, "$after s after the stop")
+        }
+    }
+
+    @Test
     fun aCrashIsFoundWhenTheGpsReportsZeroWhileRiding() {
         val r = Ride(7, reportsZero = true)
         r.run(60.0, mounted, 20.0, noise = 1.5)
