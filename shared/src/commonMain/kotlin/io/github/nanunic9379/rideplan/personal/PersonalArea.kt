@@ -50,6 +50,7 @@ fun PersonalArea(
     navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform? = null,
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
     roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
+    searchOffline: (suspend (String) -> io.github.nanunic9379.rideplan.route.OfflinePlaces)? = null,
 ) {
     val scope = rememberCoroutineScope()
     // A snackbar with an action never leaves by itself unless it is given a duration (#506).
@@ -120,11 +121,11 @@ fun PersonalArea(
                     }
                     is Dest.OutingDetail -> OutingDetailPage(store, rides, top.rideId, top.day, top.section, platform?.rideReport)
                     is Dest.Curve ->CurveSheetPage(store, rides, top.rideId, top.day, top.number)
-                    Dest.Zones -> ZonesPage(store, rides, navigation, searchPlaces)
+                    Dest.Zones -> ZonesPage(store, rides, navigation, searchPlaces, searchOffline)
                     Dest.Groups -> GroupsPage(store, rides, platform, importActions, undoSnackbar)
                     Dest.GroupNew -> GroupNewPage(store, rides, platform)
                     is Dest.GroupDetail -> GroupDetailPage(store, rides, platform, importActions, top.id, top.joined, top.invite)
-                    Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces, platform?.placeShortcuts)
+                    Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces, searchOffline, platform?.placeShortcuts)
                     Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText, platform?.photoSpotPhotos)
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)

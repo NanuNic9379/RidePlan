@@ -783,7 +783,9 @@ fun App(
                         Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
-                    AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false }, roadConditions)
+                    AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, io.github.nanunic9379.rideplan.ride.onlineSearchIfAllowed(store.data.settings, routeActions?.searchPlaces), roadConditions,
+                        // Saved places and private zones search the phone first too, nearest to where it last was.
+                        searchOffline = routeActions?.searchPlacesOffline?.let { offline -> { query: String -> offline(query, navigation?.lastKnownPosition()) } })
                 }
                 }
                 if (!inPictureInPicture) overlay()
@@ -1539,7 +1541,7 @@ private fun MapScreen(
     io.github.nanunic9379.rideplan.ride.OpenedPlaceEffect(
         rides,
         enabled = routeActions != null,
-        search = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
+        search = io.github.nanunic9379.rideplan.ride.onlineSearchIfAllowed(store?.data?.settings, routeActions?.searchPlaces),
         offline = { online?.let { withTimeoutOrNull(500) { it.first() } } == false },
         position = {
             me ?: lastKnownPosition() ?: navigation?.currentPosition(keepRunning = {
@@ -1734,7 +1736,7 @@ private fun MapScreen(
                             onUndo = { selected = null; replan { it.undone() } },
                             onSearching = { placeSearching = it },
                             // Online only for what the phone cannot find, and only while the rider leaves it on (#90).
-                            searchPlaces = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
+                            searchPlaces = io.github.nanunic9379.rideplan.ride.onlineSearchIfAllowed(store?.data?.settings, routeActions?.searchPlaces),
                             onPlaceSelected = { place ->
                                 if (rides.loop != null) replan { it.withStart(place.point, place.name) }
                                 else replan { it.withPlaceAtBest(place.name, place.point) }
