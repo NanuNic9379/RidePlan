@@ -34,6 +34,11 @@ class BreakReminder(private val intervalMs: Long) {
             riding = true
             return due
         }
+        // No position for this long, as in a garage: a stop, even when the bike moved before and after it.
+        if (elapsed > LONG_STOP_MS) {
+            reset()
+            return due
+        }
         ridingMs += elapsed
         if (ridingMs >= intervalMs) due = true
         return due

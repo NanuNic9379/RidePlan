@@ -112,4 +112,15 @@ class RiderMotionTest {
         while (t <= 31 * minute) { reminder.update(t, true); t += 1000 }
         assertTrue(reminder.due)
     }
+
+    @Test
+    fun aLongTimeWithoutPositionsIsAStopNotRiding() {
+        val min = 60_000L
+        val r = BreakReminder(120 * min)
+        for (m in 0L..90L) r.update(m * min, moving = true)
+        // Into a garage, lunch, and out again: moving at both ends.
+        assertFalse(r.update(180 * min, moving = true))
+        for (m in 181L..299L) assertFalse(r.update(m * min, moving = true), "at $m")
+        assertTrue(r.update(300 * min, moving = true))
+    }
 }
