@@ -103,6 +103,45 @@ class RideScreenStateTest {
         assertEquals(RouteState.Idle, s.route)
     }
 
+    /** #399: a broken link after a good one, both while riding: the good ride is still shown at the end. */
+    @Test
+    fun aHeldRideIsNotReplacedByAFailure() {
+        val s = RideScreenState()
+        val broken = Result.failure<Ride>(ImportException(ImportError.UNKNOWN_FORMAT))
+        val first = Result.success(ride(Ride.Source.RIDEPLAN_LINK))
+        val second = Result.success(ride(Ride.Source.GPX))
+        fun hold(result: Result<Ride>) {
+            s.busy = true
+            s.hold(result)
+            assertFalse(s.busy)
+        }
+        s.navigating = true
+        hold(broken)
+        assertEquals(broken, s.held, "a lone failure is shown after the navigation")
+        hold(first)
+        assertEquals(first, s.held)
+        hold(broken)
+        assertEquals(first, s.held, "the good ride stays")
+        hold(second)
+        assertEquals(second, s.held, "the newer ride wins")
+        s.navigating = false
+        assertEquals(second, s.takeHeld())
+    }
+
+    @Test
+    fun aFailedImportWithNoRideOrAnEmptyPlanOnlyShowsTheError() {
+        val s = RideScreenState()
+        val error = ImportException(ImportError.UNKNOWN_FORMAT)
+        s.openIncoming(Result.failure(error)) { error("nothing to cancel") }
+        assertNull(s.ride)
+        assertEquals(error, s.error)
+        s.startPlan()
+        val plan = s.plan
+        s.openIncoming(Result.failure(error)) { error("nothing to cancel") }
+        assertEquals(plan, s.plan)
+        assertEquals(error, s.error)
+    }
+
     /** #2: after an edit on the map the camera stays put, until another ride is shown. */
     @Test
     fun stopsEditedResetsWithANewRide() {

@@ -516,9 +516,10 @@ class RideScreenState {
     var held by mutableStateOf<Result<Ride>?>(null)
         private set
 
-    /** Keeps [result] for when navigation ends. */
+    /** Keeps [result] for when navigation ends. A broken link or file never replaces a ride already waiting. */
     fun hold(result: Result<Ride>) {
         busy = false
+        if (result.isFailure && held?.isSuccess == true) return
         held = result
     }
 
