@@ -500,6 +500,9 @@ class RideScreenState {
     /** The groups picked in the Groups list, to leave them together; Back and the tabs end it. */
     var groupSelection by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideSelection())
 
+    /** The bikes picked in the Garage, to delete them together; Back and the tabs end it. */
+    var bikeSelection by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideSelection())
+
     /** Bike and road surface of Month by month and How you ride (#593): one filter for both pages. */
     var statsFilter by mutableStateOf(io.github.nanunic9379.rideplan.profile.HistoryFilter())
 
@@ -521,6 +524,10 @@ class RideScreenState {
             groupSelection = io.github.nanunic9379.rideplan.profile.RideSelection()
             return true
         }
+        if (bikeSelection.active && stack.lastOrNull() == Dest.Garage) {
+            bikeSelection = io.github.nanunic9379.rideplan.profile.RideSelection()
+            return true
+        }
         // Picking rides in the list: Back puts the list back as it was first (#614).
         if (selection.active && stack.isEmpty()) {
             selection = io.github.nanunic9379.rideplan.profile.RideSelection()
@@ -538,6 +545,7 @@ class RideScreenState {
         stack = emptyList()
         selection = io.github.nanunic9379.rideplan.profile.RideSelection()
         groupSelection = io.github.nanunic9379.rideplan.profile.RideSelection()
+        bikeSelection = io.github.nanunic9379.rideplan.profile.RideSelection()
         settingsQuery = ""
         choosingPhotoSpot = false
         photoSpotCoordinate = null
@@ -557,16 +565,42 @@ class RideScreenState {
     var held by mutableStateOf<Result<Ride>?>(null)
         private set
 
-    /** Keeps [result] for when navigation ends. */
+    /** The broken link or file that came after the ride in [held]: told when that ride is shown. */
+    private var heldFailure: Throwable? = null
+
+    /**
+     * Keeps [result] for when navigation ends. A broken link or file never replaces a ride already
+     * waiting; a ride forgets the failures that came before it.
+     */
     fun hold(result: Result<Ride>) {
         busy = false
-        held = result
+        if (result.isFailure && held?.isSuccess == true) {
+            heldFailure = result.exceptionOrNull()
+        } else {
+            held = result
+            heldFailure = null
+        }
     }
 
-    /** The ride kept by [hold], once navigation is over; null while navigating or when there is none. */
-    fun takeHeld(): Result<Ride>? {
-        if (navigating) return null
-        return held.also { held = null }
+    /** Once navigation is over, hands what [hold] kept to [open], once. Nothing while navigating. */
+    fun openHeld(open: (Result<Ride>) -> Unit) {
+        if (navigating) return
+        val result = held ?: return
+        val failure = heldFailure
+        held = null
+        heldFailure = null
+        open(result)
+        // After the ride: showing it clears [error].
+        failure?.let { error = it }
+    }
+
+    /**
+     * A ride from outside is opened. [cancelRoute] stops the route calculation of the ride on screen,
+     * only when another ride replaces it: a broken link or file shows its error and nothing else.
+     */
+    fun openIncoming(result: Result<Ride>, cancelRoute: () -> Unit) {
+        if (result.isSuccess) cancelRoute()
+        show(result)
     }
 
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
@@ -574,8 +608,8 @@ class RideScreenState {
         riderActions++
         busy = false
         held = null
-        groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
+        heldFailure = null
+        result.onSuccess { groupInvite = it.invite; ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
     /**
@@ -662,6 +696,7 @@ class RideScreenState {
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
         held = null
+        heldFailure = null
         groupInvite = null
         plan = null
         planLeaving = false

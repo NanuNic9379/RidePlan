@@ -21,10 +21,12 @@ import io.github.nanunic9379.rideplan.profile.Cooling
 import io.github.nanunic9379.rideplan.profile.FinalDrive
 import io.github.nanunic9379.rideplan.profile.MaintenanceJob
 import io.github.nanunic9379.rideplan.profile.ServiceJob
+import io.github.nanunic9379.rideplan.profile.MaintenanceRecord
 import io.github.nanunic9379.rideplan.profile.MaintenanceRule
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.RideSelection
 import io.github.nanunic9379.rideplan.ride.BikeTopic
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 
@@ -67,6 +69,19 @@ fun GarageMaintenancePreview() {
     val store = remember { previewStore(previewBikes()) }
     val rides = remember { RideScreenState() }
     GaragePage(store, rides)
+}
+
+/** The Garage with two of three bikes picked, the default one too; [dialog] adds the question. For the screenshot tests. */
+@Composable
+fun GarageSelectingPreview(dialog: Boolean) {
+    val store = remember {
+        fun Bike.jobs(n: Int) = copy(maintenanceLog = List(n) { MaintenanceRecord(id = "$id$it", odometerKm = 1_000 * it, completedAt = PREVIEW_NOW - it * DAY) })
+        val (guzzi, vespa) = previewBikes()
+        previewStore(listOf(guzzi.jobs(7), vespa.jobs(5), Bike("mt", "MT-07", type = BikeType.NAKED)))
+    }
+    val rides = remember { RideScreenState().apply { bikeSelection = RideSelection(setOf("v7", "vespa")) } }
+    GaragePage(store, rides)
+    if (dialog) DeleteBikesDialog(store.data, rides.bikeSelection.ids, onConfirm = {}, onDismiss = {})
 }
 
 /** The first bike with the jobs of its service chosen by the rider (#1043). */

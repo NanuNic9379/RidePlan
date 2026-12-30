@@ -94,25 +94,28 @@ suspend fun NostrService.publishRating(address: NostrAddress, stars: Int, tags: 
     }
 }
 
+/** A comment and its deletion go to the same relays: the rider's and the trusted ones of the ride. */
+private fun NostrService.commentRelays(address: NostrAddress): List<String> =
+    (data.relays + Relays.forReading(data.relays, address.relays, data.approvedRelayHints)).distinct()
+
 /** Publishes a comment on the ride at [address]. Public and permanent on the relays. */
 suspend fun NostrService.publishComment(address: NostrAddress, text: String): FeedbackOutcome {
     if (!data.comments) return FeedbackOutcome.Failed(PublishError.DISABLED)
     val draft = runCatching { CommentEvent.draft(address, text) }.getOrElse { return FeedbackOutcome.Failed(PublishError.NOTHING_TO_SHARE) }
-    val relays = (data.relays + Relays.forReading(data.relays, address.relays, data.approvedRelayHints)).distinct()
-    return when (val sent = signAndPublish(draft, relays)) {
+    return when (val sent = signAndPublish(draft, commentRelays(address))) {
         is SignedPublish.Failed -> FeedbackOutcome.Failed(sent.error)
         is SignedPublish.Done -> FeedbackOutcome.Done(sent.event.id, sent.accepted.size, sent.total)
     }
 }
 
 /**
- * Deletes the rider's own comment [eventId]: it disappears from this phone at once, and relays
- * are asked to delete it (NIP-09); some may keep a copy.
+ * Deletes the rider's own comment [eventId] on the ride at [address]: it disappears from this phone
+ * at once, and the relays it was sent to are asked to delete it (NIP-09); some may keep a copy.
  */
-suspend fun NostrService.deleteComment(eventId: String): FeedbackOutcome {
+suspend fun NostrService.deleteComment(eventId: String, address: NostrAddress): FeedbackOutcome {
     store.update { it.copy(deletedEvents = (listOf(eventId) + it.deletedEvents).distinct().take(200)) }
     val draft = runCatching { Nip09.forEvent(eventId, CommentEvent.KIND) }.getOrElse { return FeedbackOutcome.Failed(PublishError.NOTHING_TO_SHARE) }
-    return when (val sent = signAndPublish(draft, data.relays)) {
+    return when (val sent = signAndPublish(draft, commentRelays(address))) {
         is SignedPublish.Failed -> FeedbackOutcome.Failed(sent.error)
         is SignedPublish.Done -> FeedbackOutcome.Done(sent.event.id, sent.accepted.size, sent.total)
     }
