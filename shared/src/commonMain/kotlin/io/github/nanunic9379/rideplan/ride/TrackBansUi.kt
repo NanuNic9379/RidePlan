@@ -40,7 +40,6 @@ import io.github.nanunic9379.rideplan.route.MonthDay
 import androidx.compose.ui.text.intl.Locale
 import io.github.nanunic9379.rideplan.personal.dateText
 import io.github.nanunic9379.rideplan.profile.civilDate
-import kotlin.time.Clock
 import io.github.nanunic9379.rideplan.resources.closure_date
 import io.github.nanunic9379.rideplan.resources.closure_where
 import io.github.nanunic9379.rideplan.route.TrackBans
@@ -184,7 +183,7 @@ private fun TrackBansLines(
 
 /** The day the ride starts (#145): the ride's own day, today until the rider picks one. */
 internal fun rideDayMillis(ride: Ride): Long =
-    ride.date?.let { it * 86_400_000L } ?: (Clock.System.now().toEpochMilliseconds().floorDiv(86_400_000L) * 86_400_000L)
+    ride.date?.let { it * 86_400_000L } ?: today()
 
 internal fun rideMonthDay(ride: Ride): MonthDay {
     val (d, m, _) = civilDate(rideDayMillis(ride))

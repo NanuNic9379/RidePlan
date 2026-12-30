@@ -1969,7 +1969,7 @@ class MainActivity : ComponentActivity() {
         // Restricted zones (#287): the engine does not read ZTL hours, so the app routes again with the zones that matter excluded.
         var avoidUsed = ride.avoid
         val zones = if (asked.avoidZtl) withContext(Dispatchers.IO) { router.roadNotes(fetch = false)?.ztl.orEmpty() } else emptyList()
-        val ztlAt = ZtlTime.of((ride.date?.let { it * 86_400_000L } ?: (System.currentTimeMillis() / 86_400_000L * 86_400_000L)), localMinutesOfDay())
+        val ztlAt = ZtlTime.of((ride.date?.let { it * 86_400_000L } ?: io.github.nanunic9379.rideplan.profile.localDay(System.currentTimeMillis())), localMinutesOfDay())
         val ztlLanguage = java.util.Locale.getDefault().language
         // The road shows leg by leg while it is being found (#989): only the first time, a second try would take it back.
         var firstTry = true

@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.ride.ShareScrub
 import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.stampedFor
@@ -371,8 +372,8 @@ object RideStats {
     fun log(data: ProfileData): List<Pair<Int, List<Outing>>> =
         outings(data).groupBy { yearOf(it.day) * 100 + monthOf(it.day) }.toList()
 
-    fun yearOf(millis: Long): Int = civilDate(millis).third
-    fun monthOf(millis: Long): Int = civilDate(millis).second
+    fun yearOf(millis: Long): Int = localDate(millis).third
+    fun monthOf(millis: Long): Int = localDate(millis).second
 }
 
 /** What "delete everything" removes (#21), counted to show it before confirming. */
@@ -422,7 +423,21 @@ fun epochDay(year: Int, month: Int, day: Int): Long {
     return era * 146_097 + doe - 719_468
 }
 
-/** Day, month and year (UTC) of an instant: no libraries for three numbers. */
+/**
+ * The day of [millis] on the phone's calendar, as its midnight in UTC. A moment is moved to the phone's time zone: in
+ * America an evening is already the next day in UTC, in Europe the first hour of a day is still the day before. A day
+ * picked in a calendar is a UTC midnight already and stays as it is.
+ */
+fun localDay(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Long =
+    if (millis.mod(DAY_MILLIS) == 0L) millis else (millis + offsetMinutes(millis) * 60_000L).floorDiv(DAY_MILLIS) * DAY_MILLIS
+
+/** Day, month and year of [millis] on the phone's calendar, see [localDay]. */
+fun localDate(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Triple<Int, Int, Int> =
+    civilDate(localDay(millis, offsetMinutes))
+
+private const val DAY_MILLIS = 86_400_000L
+
+/** Day, month and year (UTC) of an instant: no libraries for three numbers. For what the rider did, see [localDate]. */
 fun civilDate(millis: Long): Triple<Int, Int, Int> {
     val days = millis.floorDiv(86_400_000L)
     val z = days + 719_468

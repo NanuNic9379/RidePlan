@@ -272,6 +272,6 @@ private fun lastCheckedText(thenMs: Long, nowMs: Long): String {
     return when (UpdateChannels.dayRelation(thenMs, nowMs, thenOffset, localUtcOffsetMinutes(nowMs))) {
         UpdateChannels.DayRelation.TODAY -> stringResource(Res.string.update_last_checked_today, time)
         UpdateChannels.DayRelation.YESTERDAY -> stringResource(Res.string.update_last_checked_yesterday, time)
-        UpdateChannels.DayRelation.EARLIER -> stringResource(Res.string.update_last_checked_date, dateText(thenMs + thenOffset * 60_000L), time)
+        UpdateChannels.DayRelation.EARLIER -> stringResource(Res.string.update_last_checked_date, dateText(thenMs), time)
     }
 }
