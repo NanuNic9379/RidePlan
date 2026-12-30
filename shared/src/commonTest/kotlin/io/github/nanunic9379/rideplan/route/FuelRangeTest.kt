@@ -36,6 +36,11 @@ class FuelRangeTest {
         // Once only.
         r.undoRefuel()
         assertEquals(60.0, r.leftKm, 1e-9)
+        // Filled by mistake just before the trip: the tank had 25 km, 10 of them ridden since.
+        val before = RangeLeft(200.0)
+        before.add(10.0)
+        before.undoRefuel(25.0)
+        assertEquals(15.0, before.leftKm, 1e-9)
     }
 
     @Test

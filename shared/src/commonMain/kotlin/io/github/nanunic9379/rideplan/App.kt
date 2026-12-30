@@ -694,7 +694,7 @@ fun App(
                                 else it.markRefuelledOnTheWay(ridden.first, ridden.second, ride.bikeId, now)
                             }
                         },
-                        lastRefuelAt = { store?.data?.bikeFor(ride)?.lastRefuelAt },
+                        savedBike = { store?.data?.bikeFor(ride) },
                         onRefuelledElsewhere = { (began, km) -> store?.update { it.moveRefuelOnTheWay(began, km, ride.bikeId) } },
                         onEndRefuelled = { (began, km) -> store?.update { it.endOdometerLive(began, km) } },
                         bikes = store?.data?.bikes.orEmpty(),

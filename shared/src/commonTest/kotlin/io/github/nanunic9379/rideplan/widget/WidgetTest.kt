@@ -53,6 +53,9 @@ class WidgetTest {
         val picked = 20_000L * 86_400_000L
         val data = data(ride("r", 100.0, ridden = listOf(picked)))
         assertEquals(20_000, WidgetSummaries.from(data, picked + 86_400_000L, { -7 * 60 }, miles = false).lastRide?.day)
+        // The evening before, in UTC already the picked day: the picked day is the later one.
+        val evening = data(ride("r", 100.0, ridden = listOf(picked)), ride("s", 50.0, ridden = listOf(picked + 2 * 3_600_000L)))
+        assertEquals(100.0, WidgetSummaries.from(evening, picked + 86_400_000L, { -7 * 60 }, miles = false).lastRide?.km)
     }
 
     private fun summary(data: ProfileData) = WidgetSummaries.from(data, now, { 0 }, miles = false)

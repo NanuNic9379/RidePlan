@@ -14,12 +14,15 @@ import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.unitsFor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -75,7 +78,10 @@ object HomeWidgets {
      */
     suspend fun writeAndWait(context: Context, profile: ProfileStore) = sync(context.applicationContext, profile, force = true)
 
-    private suspend fun sync(context: Context, profile: ProfileStore, force: Boolean = false) {
+    /** One at a time, and the profile is read inside: a slower write never puts older figures back. */
+    private val syncing = Mutex()
+
+    private suspend fun sync(context: Context, profile: ProfileStore, force: Boolean = false) = syncing.withLock {
         val data = profile.data
         val store = WidgetStore(context)
         val allowed = data.settings.widgetSummary
@@ -132,10 +138,14 @@ class WidgetNewDayWorker(context: Context, params: WorkerParameters) : Coroutine
     override suspend fun doWork(): Result {
         try {
             HomeWidgets.newDay(applicationContext)
-        } finally {
-            // After this one: replacing it would stop it.
-            HomeWidgets.scheduleNewDay(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Not a failure of the work: the next night, queued behind this one, would fail with it.
+            android.util.Log.w("HomeWidgets", "The widgets were not updated for the new day", e)
         }
+        // After this one: replacing it would stop it.
+        HomeWidgets.scheduleNewDay(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
         return Result.success()
     }
 }

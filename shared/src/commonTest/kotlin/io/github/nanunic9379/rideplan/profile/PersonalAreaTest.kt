@@ -423,7 +423,9 @@ class PersonalAreaTest {
     @Test
     fun sameDateLastYearHandlesLeapDays() {
         val leap = epochDay(2028, 2, 29) * day + 1000
-        assertEquals(epochDay(2027, 2, 28) * day + 1000, RideStats.sameDateYearBefore(leap))
+        assertEquals(epochDay(2027, 2, 28) * day, RideStats.sameDateYearBefore(leap) { 0 })
+        // Half past midnight on New Year's Day in Rome is still the old year in UTC.
+        assertEquals(y2025, RideStats.sameDateYearBefore(y2026 - 1_800_000L) { 60 })
         assertEquals(y2025, RideStats.sameDateYearBefore(y2026))
         assertEquals(Triple(1, 1, 2026), civilDate(epochDay(2026, 1, 1) * day))
         assertEquals(y2026, epochDay(2026, 1, 1) * day)

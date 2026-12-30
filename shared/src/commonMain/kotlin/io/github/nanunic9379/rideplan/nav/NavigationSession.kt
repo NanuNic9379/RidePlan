@@ -713,12 +713,12 @@ class NavigationSession(
         return began to recorder.km
     }
 
-    /** The rider took the last fill-up back: the range is again the one of the tank before it. */
-    fun undoRefueled() {
-        range?.undoRefuel()
-        gap = null
-        lastGood = null
-        justRefueled = true
+    /**
+     * The rider took the last fill-up back: the range is again the one of the tank before it. [bike] as saved now, for a
+     * fill-up made just before this ride. A gap in the positions stays open: its km were ridden on that tank too.
+     */
+    fun undoRefueled(bike: Bike?) {
+        range?.undoRefuel(FuelRange.startLeft(bike))
         rangeLeftKm = range?.leftKm
     }
 

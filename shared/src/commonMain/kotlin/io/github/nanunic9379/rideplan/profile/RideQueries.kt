@@ -276,7 +276,8 @@ data class PeriodStats(
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
         data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.bikeName(it, data.bikes), r.riddenNotes[it], data.track(r.id, it), r.surface(it)) } }
-            .sortedByDescending { it.day }
+            // By the day it is on the phone first: a day picked in a calendar is a UTC midnight, not a moment of that day.
+            .sortedWith(compareByDescending<Outing> { localDay(it.day) }.thenByDescending { it.day })
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)
@@ -354,18 +355,16 @@ object RideStats {
         if (wholeYear.isEmpty()) return null
         val counted = if (period == Period.THIS_YEAR) {
             val cutoff = sameDateYearBefore(now)
-            wholeYear.filter { it.day <= cutoff }
+            wholeYear.filter { localDay(it.day) <= cutoff }
         } else wholeYear
         return Comparison(earlier, counted.sumOf { it.km }, counted.size, toDate = period == Period.THIS_YEAR)
     }
 
-    /** The same moment one year earlier (UTC), 29 February falling back to the 28th. */
-    fun sameDateYearBefore(now: Long): Long {
-        val (d, m, y) = civilDate(now)
-        val dayMs = 86_400_000L
-        val timeOfDay = now.mod(dayMs)
+    /** The day of [now] on the phone's calendar (see [localDay]) one year earlier, 29 February falling back to the 28th. */
+    fun sameDateYearBefore(now: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Long {
+        val (d, m, y) = localDate(now, offsetMinutes)
         val day = if (m == 2 && d == 29) 28 else d
-        return epochDay(y - 1, m, day) * dayMs + timeOfDay
+        return epochDay(y - 1, m, day) * DAY_MILLIS
     }
 
     /** The ride log (#21): outings grouped by month, newest first. Key: year * 100 + month. */

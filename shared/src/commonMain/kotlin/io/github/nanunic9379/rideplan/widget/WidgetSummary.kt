@@ -144,7 +144,7 @@ object WidgetSummaries {
             .filterKeys { it > today - KEEP_DAYS && it <= today }
             .map { (day, list) -> WidgetDay(day, list.sumOf { it.km }) }
             .sortedBy { it.day }
-        val last = outings.maxByOrNull { it.at }
+        val last = outings.maxWithOrNull(compareBy<Outing> { dayOf(it.at) }.thenBy { it.at })
         return WidgetSummary(
             miles = miles,
             hideAll = data.settings.widgetHideSensitive,

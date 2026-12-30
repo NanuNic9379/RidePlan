@@ -329,8 +329,8 @@ fun NavigationScreen(
     onArrived: () -> Unit = {},
     /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. With when the ride began and its km so far, and the time to save. */
     onRefuelled: (Pair<Long, Double>?, Long) -> Unit = { _, _ -> },
-    /** When the tank of the ride's bike was last filled, read from the saved profile: the widget can change it during the ride. */
-    lastRefuelAt: () -> Long? = { null },
+    /** The ride's bike as saved now, not when the screen was drawn: the widget can change its last fill-up during the ride. */
+    savedBike: () -> Bike? = { null },
     /** The tank was marked as filled from the widget: when the ride began and its km so far. */
     onRefuelledElsewhere: (Pair<Long, Double>) -> Unit = {},
     /** Navigation is over and the tank was filled on the way: when the ride began and all its km. */
@@ -509,18 +509,18 @@ fun NavigationScreen(
     // The ride is over without being marked done: a ride that is not saved hands over its recording once (#978).
     val latestEndRefuelled by rememberUpdatedState(onEndRefuelled)
     // "Filled up" and "Undo" on the widget (#878) reach the countdown too, also with the app in the background.
-    val latestRefuelAt by rememberUpdatedState(lastRefuelAt)
+    val latestSavedBike by rememberUpdatedState(savedBike)
     val latestRefuelledElsewhere by rememberUpdatedState(onRefuelledElsewhere)
-    val refuelWatch = remember(session) { RefuelWatch(lastRefuelAt()) }
+    val refuelWatch = remember(session) { RefuelWatch(savedBike()?.lastRefuelAt) }
     LaunchedEffect(session) {
-        snapshotFlow { latestRefuelAt() }.collect { at ->
+        snapshotFlow { latestSavedBike()?.lastRefuelAt }.collect { at ->
             when (refuelWatch.now(at)) {
                 RefuelWatch.Change.FILLED -> {
                     val ridden = session.refueled()
                     session.voice.clearOnce("fuel:")
                     ridden?.let(latestRefuelledElsewhere)
                 }
-                RefuelWatch.Change.UNDONE -> session.undoRefueled()
+                RefuelWatch.Change.UNDONE -> session.undoRefueled(latestSavedBike())
                 RefuelWatch.Change.NONE -> Unit
             }
         }
