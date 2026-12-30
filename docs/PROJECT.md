@@ -37,10 +37,9 @@ the person is: anyone can republish a copy with their own key.
 ### Known limits
 - **iPhone:** it builds only on a Mac with Xcode (or with an automated build on macOS).
 - **iPhone on a real phone:** installation, TestFlight and the App Store require the Apple Developer Program ($99/year).
-- **Offline calculation:** road data is heavy (the whole of Italy is about 2.4 GB): it is downloaded per area
-  (Geofabrik regions all over the world), from packages built with GitHub Actions and published in the
-  Releases, with a configurable mirror. The map (PMTiles) can be cut per area directly from the
-  public world builds of Protomaps, without hosting anything.
+- **Offline calculation:** road data is heavy (Italy is about 700 MB), so the app downloads only the
+  cells a ride needs, from packages built with GitHub Actions and published in the Releases
+  ([worldwide coverage](WORLDWIDE-COVERAGE.md)).
 - **Nostr:** routes are published as a replaceable event in a format RidePlan defines itself, so other Nostr apps may not show them; group live positions are encrypted.
 
 ## Milestones

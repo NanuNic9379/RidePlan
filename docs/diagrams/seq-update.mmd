@@ -6,7 +6,11 @@ sequenceDiagram
   participant PI as Android PackageInstaller
   actor Rider
   App->>U: latestNewer()
-  U->>GH: GET releases/latest/download/rideplan-update.json
+  alt Stable channel
+    U->>GH: GET releases/latest/download/rideplan-update.json
+  else Beta channel
+    U->>GH: GET the app tags, then the newest pre-release (GitHub API)
+  end
   GH-->>U: tag, assets with sha256 digest
   U->>U: newer than installed version code? pick APK for the phone ABI
   U-->>App: ReleaseInfo, or null

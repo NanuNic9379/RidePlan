@@ -1,13 +1,13 @@
 name: Area or data request
-description: Road data for a new area, or a problem with the data of an area.
+description: A problem with the road data of an area, or a place it does not cover.
 labels: [data]
 body:
   - type: input
     id: area
     attributes:
       label: Area
-      description: Country or region, and a Geofabrik extract link if you know it.
-      placeholder: "Slovenia, https://download.geofabrik.de/europe/slovenia.html"
+      description: Country or region, and the road or place concerned.
+      placeholder: "Alps, near the Stelvio pass"
     validations:
       required: true
   - type: textarea

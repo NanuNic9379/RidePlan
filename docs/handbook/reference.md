@@ -15,12 +15,13 @@
 | OpenFreeMap | Free hosted vector tiles used for the map. |
 | Ride map | The temporary offline map of one stretch of the road, fetched while navigating. |
 | Stretch | About 40 km of the calculated road: the unit fetched in the background while navigating. |
-| Riding mode | Fast, Balanced or Curvy: one tap sets every route switch. |
+| Riding mode | Fast, Balanced, Curvy or Touring: one tap sets every route switch. |
 | Private zone | A circle around a place (home, garage) cut out of everything the rider shares. |
 | Stop kind | How much the exact point of a stop matters (stop, via point, pass-around...). |
 | Ride version | A numbered update of a ride ("v3: landslide on the SP12"). |
 | Received | The list where a ride from someone else waits until kept or discarded. |
-| Outing | One time a ride was ridden, with its recorded track. |
+| Outing | One time a ride was ridden, or a ride recorded on its own, with its track. |
+| Group | Friends who can see each other on the map, joined with a link or QR code. |
 | ZTL | Zona a Traffico Limitato, a restricted traffic zone as mapped on OpenStreetMap. The app only says it may be restricted. |
 | Flavor | Android build variant: `github` (self-update) or `fdroid`. |
 | Nostr | Open protocol of signed events on public relays, used for optional ride publishing. |
@@ -43,14 +44,13 @@
 
 ## Known gaps
 
-- Offline road data covers the configured areas only; most of the world is not routable offline.
+- A route can be calculated only where road data is published (110 areas, [worldwide coverage](../WORLDWIDE-COVERAGE.md)).
 - No signed iPhone app; the iPhone CI job is paused and the iPhone routing engine is not wired.
-- Nostr is optional: publishing, following and encrypted group live positions work; finding rides
-  from the community is still planned.
+- Nostr is optional: publishing, following, ratings, comments and encrypted group live positions work;
+  exploring rides of the community is still planned (#98).
 - Field comparison of curves with Kurviger is open (#75); the two-week release-candidate field ride before v1.0 is open (#792).
-- Data-source licence and terms review (#180), a full release and maintenance guide (#181) and a refresh of
-  older design notes (#119) are tracked separately. The older design notes are kept as history: for how the
-  app is built and released, trust the code, the README and the workflow files.
+- Older design notes are kept as history: for how the app is built and released, trust the code, the
+  README and the workflow files.
 - The Italian version covers the rider-facing pages only (home, product, security and privacy, glossary,
   search); the technical pages and the design notes are in English.
 - Diagrams are drawn by hand from the code; they are checked for freshness against their source files
@@ -65,4 +65,3 @@
 - Shared code: [`shared/`](https://github.com/NanuNic9379/RidePlan/tree/main/shared), Android shell:
   [`androidApp/`](https://github.com/NanuNic9379/RidePlan/tree/main/androidApp), data scripts:
   [`data/`](https://github.com/NanuNic9379/RidePlan/tree/main/data)
-- Related handbook issues: #119, #180, #181, #289.

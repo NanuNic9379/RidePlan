@@ -81,5 +81,5 @@ Rhythm: 1–2 posts a week, one story for every release (from the "What's new" t
 
 - **iPhone?** "Per ora solo Android: la versione iPhone è in lavorazione, segui il progetto per sapere quando esce."
 - **Where do I download it?** "Dalla pagina Releases su GitHub (link in bio): scegli il file arm64-v8a. L'app si aggiorna da sola."
-- **Is it free? Do you sell data?** "Sì: codice aperto, gratis per uso personale e non commerciale (per le aziende c'è una licenza commerciale). Non raccogliamo dati: niente account, niente server nostri, i giri restano sul tuo telefono."
+- **Is it free? Do you sell data?** "Sì: il codice è pubblico (source available) e l’app è gratis per uso personale e non commerciale (per le aziende c'è una licenza commerciale). Non raccogliamo dati: niente account, niente server nostri, i giri restano sul tuo telefono."
 - **I found a bug.** "Grazie! Scrivici a rideplan.app.assistance@gmail.com (in bio) con modello del telefono e cosa è successo, oppure apri una issue su GitHub."

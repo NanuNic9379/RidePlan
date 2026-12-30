@@ -10,7 +10,7 @@ body:
     attributes:
       label: App version
       description: Settings > About and updates.
-      placeholder: "0.4.0"
+      placeholder: "0.5.344"
     validations:
       required: true
   - type: input
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Area and road data date
       description: The area you were riding or planning in and the data date the app shows (osmDate), if it is about routes or road data.
-      placeholder: "Alps, 2026-11-01"
+      placeholder: "Alps, 2026-12-21"
   - type: textarea
     id: steps
     attributes:
