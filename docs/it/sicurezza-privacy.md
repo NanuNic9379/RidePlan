@@ -12,29 +12,23 @@ li riassume e rimanda a loro. In caso di differenze valgono quelli.
 ## La privacy in breve
 
 RidePlan non raccoglie dati: niente account, pubblicità, statistiche d'uso o invio automatico degli
-errori. Giri, tappe e impostazioni restano sul telefono. Il percorso viene calcolato sul telefono e la
-posizione si legge solo durante la navigazione. Quando tocchi Segna come fatto, la strada percorsa
-davvero (posizioni con tempo, velocità e quota) e le cifre dell'uscita vengono salvate nel profilo sul
-telefono e nel backup che fai tu; se Curve e piega è attivo, anche la piega e le curve stimate dai
-sensori e qualche byte su quanto bene è stata registrata l'uscita. Con Curve e piega attivo, posizioni e
-letture grezze dei sensori finiscono anche in un file temporaneo nella memoria privata dell'app, escluso
-da ogni backup, che si cancella a fine navigazione (o al riavvio successivo se l'app è stata chiusa a
-forza); solo l'opzione "Conserva i dati grezzi dell'ultimo giro", spenta di base, ne tiene una copia,
-sostituita a ogni giro, finché non la condividi o la elimini. L'app non invia mai niente di tutto
-questo: esce dal telefono solo se lo esporti o condividi tu (vedi "Your recorded outings" in
-[PRIVACY.md](../PRIVACY.md)). La rete si usa solo nei casi elencati in
-[PRIVACY.md](../PRIVACY.md): tile della mappa, importazione dei link di Google Maps, dati stradali e
-controllo degli aggiornamenti da GitHub, le previsioni meteo di Open-Meteo quando tocchi "Previsioni"
-nella scheda del giro (solo le soste arrotondate a 5-10 km) e, solo se lo attivi tu, i relay Nostr (anche per la
-posizione condivisa con il gruppo, cifrata, vedi sotto). Ogni server contattato
-vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pagina web.
+errori. Giri, tappe e impostazioni restano sul telefono, e il percorso viene calcolato lì. La posizione
+si legge quando chiedi di centrare la mappa o di partire da dove sei, durante la navigazione e, solo se
+li attivi, con il rilevamento automatico dei giri e delle cadute. Le uscite registrate e le cifre di
+piega restano nel profilo e nel backup che fai tu (vedi "Your recorded outings" in
+[PRIVACY.md](../PRIVACY.md)). Internet si usa per mappe, dati stradali, aggiornamenti, prezzi del
+carburante, meteo, quota del terreno, schede dei luoghi e, solo se lo attivi, Nostr. Ogni server
+contattato vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pagina web.
+L'elenco completo, con cosa riceve ognuno, è la tabella in [PRIVACY.md](../PRIVACY.md).
 
 ## Permessi
 
 | Permesso | Perché | Quando |
 |---|---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Gli usi della rete elencati sopra; download solo con il Wi-Fi | Sempre dichiarati |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Navigazione svolta per svolta | Chiesti a Naviga; la posizione si legge solo durante la navigazione |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Centrare la mappa, partire da dove sei, navigazione, rilevamento automatico di giri e cadute se attivati | Chiesti quando servono; aggiornamenti continui solo in navigazione o con quei rilevamenti |
+| `ACCESS_BACKGROUND_LOCATION`, `RECEIVE_BOOT_COMPLETED` | Far ripartire un rilevamento attivato dopo il riavvio | Facoltativo, chiesto solo accanto a quei due interruttori |
+| `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE` | Motociclisti vicini via Bluetooth | Spento di base |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` | La guida continua a schermo spento | Durante la navigazione |
 | `POST_NOTIFICATIONS` | Notifica della navigazione, avvisi di aggiornamento facoltativi | Android 13 o successivo |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Esenzione facoltativa dal risparmio batteria, così la guida non viene chiusa | Spiegato alla prima navigazione; facoltativo |
@@ -42,9 +36,9 @@ vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pag
 | `VIBRATE`, `WAKE_LOCK` | Allarme e rilevamento della caduta attivo a schermo spento | Durante la navigazione |
 | `TURN_SCREEN_ON` | Risparmio batteria: riaccende lo schermo prima della svolta successiva | Durante la navigazione, solo con il risparmio batteria attivo |
 | `RECORD_AUDIO` | Comandi vocali, riconosciuti solo sul telefono | Solo se attivi i comandi vocali; il microfono si apre solo dopo un tocco o una pressione del tasto dell'auricolare (quello dell'interfono se collegato) |
-| `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Scaricare e installare un aggiornamento dalle Release di GitHub, controlli periodici facoltativi | Solo versione GitHub; Android chiede sempre conferma prima di installare |
+| `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC` | Scaricare e installare un aggiornamento dalle Release di GitHub, controlli periodici facoltativi | Solo versione GitHub; Android chiede sempre conferma prima di installare |
 
-Non c'è posizione in background fuori dalla navigazione. La condivisione della posizione con il
+La condivisione della posizione con il
 gruppo non chiede permessi in più: gira nel servizio della navigazione. La CI confronta i permessi dell'APK con gli
 elenchi consentiti in
 [`androidApp/permissions/`](https://github.com/NanuNic9379/RidePlan/tree/main/androidApp/permissions).
@@ -64,8 +58,9 @@ Sono spenti finché non li attivi. Il microfono si apre solo quando tocchi il pu
 navigazione o premi il tasto multimediale dell'interfono, per un solo comando breve, e si chiude subito.
 Con un interfono o auricolare Bluetooth collegato si usa il suo microfono per quel comando, e intanto la
 musica si ferma. "Condividi la posizione" e "smetti di condividere" valgono solo nei giri con un gruppo
-e fanno esattamente quello che fa l'interruttore sullo schermo. Il riconoscimento lo fa Android sul
-telefono: servono Android 12 o successivo e il pacchetto vocale offline della lingua. RidePlan non usa
+e fanno esattamente quello che fa l'interruttore sullo schermo. Il riconoscimento avviene sul
+telefono: con Android 12 o successivo e il pacchetto vocale offline della lingua, oppure con un modello
+vocale offline che scarichi tu dalle impostazioni della voce (da `alphacephei.com`). RidePlan non usa
 mai il riconoscimento online; nessun audio viene registrato, salvato o inviato.
 
 ## Condivisione e Nostr
@@ -104,7 +99,9 @@ esce dal telefono.
   buttata (mai la tua identità Nostr). Non possono leggere posizione, nome o velocità.
 - **Zone private.** Dentro una tua zona privata non parte nessuna posizione: lo schermo lo dice, e
   l'invio riprende quando ne esci.
-- **Si ferma da sola** all'arrivo, quando la navigazione finisce e al massimo dopo 8 ore. **Smetti di
+- **Si ferma da sola** all'arrivo e quando la navigazione finisce, a meno che "Continua a condividere dopo la
+  navigazione" sia acceso (di base lo è): allora continua solo per il tempo scelto, con la notifica e
+  il tasto per smettere. **Smetti di
   condividere** è sempre sullo schermo di navigazione e nella sua notifica finché condividi.
 - **Ricevere.** Con un giro di gruppo aperto o in navigazione l'app ascolta l'argomento del gruppo sui
   tuoi relay per mostrare gli amici sulla mappa; così non invia nessuna tua posizione. Le posizioni
@@ -114,8 +111,8 @@ esce dal telefono.
   posizioni del gruppo. Il link porta una chiave di sola lettura derivata da quella del gruppo (mai la
   chiave del gruppo), i relay, il nome e il percorso senza le tue zone private, tutto dopo il `#`, che
   il browser non manda a nessun server. La pagina ascolta e decifra nel browser, senza tracker. Chi ha
-  il link segue le posizioni finché le condividete, fino a un nuovo gruppo; la chiave è simmetrica, quindi
-  potrebbe anche falsificarle: mandalo solo a persone fidate.
+  il link segue le posizioni finché le condividete, fino a un nuovo link del gruppo. È di sola lettura.
+  Mandalo solo a persone fidate.
 
 I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY.md](../PRIVACY.md).
 
@@ -143,7 +140,7 @@ I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY
 | Dati di mappa e strade | Contributori di OpenStreetMap, ODbL 1.0; estratti da openstreetmap.fr e Geofabrik |
 | Tile della mappa | OpenFreeMap (OpenMapTiles); il credito OSM è mostrato sulla mappa |
 | Confini dei paesi | Natural Earth, pubblico dominio |
-| Previsioni meteo | Open-Meteo.com, CC BY 4.0, chieste solo su richiesta |
+| Previsioni meteo | Open-Meteo.com, CC BY 4.0 (si possono spegnere nelle Impostazioni) |
 
 ## Servizi esterni e limiti d'uso dei dati
 

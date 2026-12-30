@@ -16,26 +16,26 @@ inglese): da motociclista a motociclista senza server nostri, prima di tutto off
 
 | Piattaforma | Stato |
 |---|---|
-| Android 8.0 o successivo | È l'app distribuita. Gli APK firmati, uno per tipo di processore (`arm64-v8a`, `armeabi-v7a`, `x86_64`), sono pubblicati nelle [Release di GitHub](https://github.com/NanuNic9379/RidePlan/releases) a ogni modifica dell'app unita in `main`. |
+| Android 8.0 o successivo | È l'app distribuita. Gli APK firmati, uno per tipo di processore (`arm64-v8a`, `armeabi-v7a`, `x86_64`), sono pubblicati nelle [Release di GitHub](https://github.com/NanuNic9379/RidePlan/releases) a ogni modifica dell'app unita come beta al massimo una volta al giorno. |
 | Android, versione `fdroid` | Stesso codice, senza aggiornamento dall'app e senza il permesso di installare app. Non è pubblicata su F-Droid, che accetta solo software libero. |
 | iPhone | Il codice condiviso e un progetto Xcode si compilano solo per il simulatore, senza firma. Non esiste un'app per iPhone firmata o distribuita: serve l'Apple Developer Program. È prevista per la versione v1.4 ([RELEASES.md](../RELEASES.md), in inglese). |
 
 ## Cosa si fa con l'app
 
-1. **Pianificare.** Cerca un luogo o tocca la mappa per aggiungere tappe, trascinale, oppure importa un
+1. **Pianificare.** Cerca un paese, un passo o un indirizzo, oppure tocca la mappa per aggiungere tappe, trascinale, oppure importa un
    file GPX o KML, un link di Google Maps o un link di RidePlan. Il percorso viene calcolato sul telefono
    con Valhalla e il profilo per moto.
-2. **Regolare.** Una modalità di guida (Veloce, Equilibrato, Curve) imposta tutte le opzioni in un tocco;
+2. **Regolare.** Una modalità di guida (Veloce, Equilibrato, Curve, Touring) imposta tutte le opzioni in un tocco;
    poi si possono cambiare a mano: livello di curve, autostrade, pedaggi, traghetti e strade sterrate
    (evita, consenti o preferisci). La moto scelta nel garage aggiunge le sue regole: sotto i 150 cc le
-   autostrade sono sempre evitate.
+   autostrade sono vietate dove lo vieta il paese.
 3. **Preparare.** Il giro mostra distanza e tempo, distributori e autonomia (da serbatoio e consumo della
    moto), tratti sterrati e strade vietate alle moto, avvisi per i paesi attraversati (vignette, pedaggi,
-   limiti), possibili zone a traffico limitato (ZTL), tappe con durata e orari di ritrovo e una scheda
-   del giro per il gruppo. Un giro lungo si divide in giorni con tappe di pernottamento e un limite
-   giornaliero.
-4. **Essere pronti senza campo.** Un pulsante scarica i dati stradali intorno al giro e la mappa lungo il
-   percorso, e dice cosa manca ancora.
+   limiti), meteo e freddo lungo il percorso, arrivo dopo il tramonto, possibili zone a traffico limitato (ZTL), tappe con durata e orari di ritrovo e una scheda
+   del giro per il gruppo. Per i giri lunghi l'app suggerisce dove finisce ogni
+   giorno e dove fare rifornimento, e dice perché. Può anche proporre giri ad anello da dove sei.
+4. **Senza campo.** Non c'è niente da scaricare a mano: quando parte la navigazione, i dati stradali e la
+   mappa davanti a te arrivano da soli, prima i più vicini, e alla fine vengono rimossi.
 5. **Guidare.** Navigazione svolta per svolta con la voce, limite di velocità, ricalcolo quando esci dal
    percorso, orario di arrivo alla prossima tappa, avviso di autonomia bassa, panoramica del percorso,
    promemoria pausa, avvisi prima dei tornanti stretti e, se attivati, comandi vocali e allarme caduta.
@@ -47,10 +47,10 @@ inglese): da motociclista a motociclista senza server nostri, prima di tutto off
    lo scarti. Una nuova versione di un giro ("v3: frana sulla SP12") può sostituire la precedente.
    Facoltativo: pubblicare un giro su Nostr.
 7. **Ripensare al giro.** Giri fatti, diario delle uscite registrate e, se i sensori sono attivi, curve e
-   piega dopo il giro. Garage con promemoria di manutenzione: la scheda di ogni moto mostra i prossimi tre interventi con quanto manca, e “Fatto oggi” scrive la voce nel libretto con un tocco, con Annulla. La pagina di una moto salvata mostra il contachilometri, i prossimi due interventi e una riga per ogni parte (carburante e autonomia, gomme, dati, targa, libretto). Il tagliando è un solo intervallo con i lavori scelti dal motociclista, ognuno da fare ogni uno fino a sei tagliandi; ogni limite si cambia con meno e più o con tre valori rapidi. Gli intervalli sono valori suggeriti da controllare sul manuale; valvole, candele e filtro aria si aggiungono solo da “Aggiungi voce”. Niente gira mentre guidi. Copia di sicurezza e ripristino del
-   profilo.
+   piega dopo il giro. Garage con promemoria di manutenzione: la scheda di ogni moto mostra i prossimi tre interventi con quanto manca, e “Fatto oggi” scrive la voce nel libretto con un tocco, con Annulla. La pagina di una moto salvata mostra il contachilometri, i prossimi due interventi e una riga per ogni parte (carburante e autonomia, gomme, dati, targa, libretto). Il tagliando è un solo intervallo con i lavori scelti dal motociclista, ognuno da fare ogni uno fino a sei tagliandi; ogni limite si cambia con meno e più o con tre valori rapidi. Gli intervalli sono valori suggeriti da controllare sul manuale; valvole, candele e filtro aria si aggiungono solo da “Aggiungi voce”. Niente gira mentre guidi. Le uscite si possono registrare anche senza navigare, se lo attivi. Copia di sicurezza e
+   ripristino del profilo, con password se vuoi.
 
-Al primo avvio l'app propone un breve tour guidato, che si riapre da Tu, Info e aggiornamenti.
+Al primo avvio l'app propone un breve tour guidato, che si riapre da Impostazioni, Info e aggiornamenti.
 
 ## Funzioni disponibili oggi
 
@@ -59,7 +59,9 @@ Le pagine di dettaglio sono in inglese.
 | Area | Disponibile oggi | Dettagli |
 |---|---|---|
 | Percorso | Valhalla sul telefono, livello di curve, modalità di guida, autostrade, pedaggi, traghetti e sterrato evitabili, divieti di accesso sempre rispettati | [ROUTING.md](../ROUTING.md) |
-| Dati stradali | Italia e Alpi, ricostruiti ogni mese, scaricati a celle mostrando prima la dimensione | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
+| Dati stradali | 110 aree in tutti i continenti tranne l'Antartide, ricostruite secondo un calendario mensile, scaricate a celle | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
+| Ricerca dei luoghi | Luoghi nei dati stradali e un indice mondiale sul telefono, anche senza campo; indirizzi e attività con il servizio di ricerca del telefono (online, si può spegnere) | [PRIVACY.md](../PRIVACY.md) |
+| Gruppi e posizione | Gruppi di amici sulla mappa, posizione condivisa per il tempo che scegli, cifrata sui relay Nostr (e via Bluetooth a breve distanza), link per chi segue da casa | [Live group navigation](../handbook/live-group-navigation.md) |
 | Offline | Celle di dati stradali, distributori, note sulle strade e mappe MapLibre offline temporanee lungo il giro durante la navigazione; rimozione automatica facoltativa dei dati stradali non usati | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
 | Navigazione | Guida offline, voce (sintesi vocale del telefono), limite di velocità, ricalcolo, guida su traccia GPX, servizio in primo piano che continua a schermo spento | [Architecture](../handbook/architecture.md) |
 | Comandi vocali | "Ripeti", "prossima tappa", "quanto manca", "salta la tappa", "silenzio", "riattiva la voce", "termina navigazione", "distributore più vicino", "condividi la posizione" / "smetti di condividere" (giri di gruppo); riconoscimento solo sul telefono, il microfono (quello dell'interfono se collegato) si apre solo dopo un tocco o una pressione del tasto dell'auricolare | [PRIVACY.md](../PRIVACY.md) |
@@ -72,7 +74,7 @@ Le pagine di dettaglio sono in inglese.
 | Tappe e versioni | Tipi di tappa, piano (scopo, orario, sosta, nota), scheda del giro, aggiornamenti numerati | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
 | Più giorni | Giorni bilanciati con tappe di pernottamento, limite giornaliero | [multi-day-trips.md](../multi-day-trips.md) |
 | Importare ed esportare | GPX in entrata e in uscita, KML e link di Google Maps in entrata, QR e link in uscita. Il GPX non contiene orari | [Data flows](../handbook/data-flows.md#sharing-and-importing-a-ride) |
-| Nostr | Pubblicazione facoltativa e pubblica di giri e punti fotografici, nuove versioni dei giri seguiti; la chiave resta in un'app di firma esterna | [social.md](../social.md) |
+| Nostr | Pubblicazione facoltativa e pubblica di giri e punti fotografici, nuove versioni dei giri seguiti, voti e commenti; la chiave resta in un'app di firma esterna | [social.md](../social.md) |
 | Aggiornamenti | La versione GitHub controlla l'ultima Release, verifica SHA-256 e certificato di firma dell'APK, poi lo passa all'installatore di Android | [Data flows](../handbook/data-flows.md#update-download-and-install) |
 | Lingue e unità | Italiano, inglese, tedesco, francese, spagnolo; km o miglia | [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#translations) |
 
@@ -91,6 +93,7 @@ predefiniti sono quelli del codice.
 | Rimuovi i dati mappa inutilizzati | Mai | Dopo 30, 60 o 90 giorni senza uso; si rimuove solo ciò che si può riscaricare |
 | Autovelox | Acceso | Solo dove consentito (Italia) |
 | Distributori sulla mappa | Acceso | Aggiungerne uno al giro resta un'azione separata |
+| Soste carburante più economiche | Acceso | Italia, Francia, Spagna e Portogallo, con i prezzi dei singoli distributori |
 | Promemoria pausa | 2 h | No, 1,5 h, 2 h o 3 h di guida |
 | Avvisi tornanti stretti | Suono | Disattivati, suono o voce; curve con raggio sotto i 25 m |
 | Risparmio batteria in navigazione | Automatico | No, automatico (batteria al 20% o meno, non in carica) o sempre. Vedi [Risparmio batteria](#risparmio-batteria) |
@@ -131,10 +134,10 @@ minuti, il consumo all'ora.
 ## Senza campo
 
 - Senza segnale l'app ha bisogno di due cose sul telefono: i **dati stradali** dell'area del giro
-  (percorso, ricalcolo, distributori, note sulle strade) e la **mappa** del giro. La schermata del giro
-  dice quale delle due manca e se la mappa salvata è più vecchia di quella pubblicata.
-- Per esplorare la mappa normale serve la rete (OpenFreeMap). La mappa salvata di un giro si usa senza
-  rete.
+  (percorso, ricalcolo, distributori, note sulle strade) e la **mappa** del giro. Mentre navighi
+  arrivano entrambi da soli, un tratto alla volta, e vengono rimossi alla fine.
+- Per esplorare la mappa normale serve la rete (OpenFreeMap). La mappa scaricata per una navigazione si usa
+  senza rete finché la navigazione non finisce.
 - La navigazione usa la posizione solo sul telefono; una volta scaricati i dati non serve la rete.
 - L'importazione di un link breve di Google Maps e le funzioni Nostr richiedono la rete; tutto il resto
   funziona in locale.
@@ -143,10 +146,9 @@ minuti, il consumo all'ora.
 
 - È software in beta. La versione v1.0 è prevista per il 15 marzo 2027; i criteri sono in [RELEASES.md](../RELEASES.md).
 - Solo Android. Nessuna app per iPhone firmata.
-- I dati stradali offline esistono solo per le aree configurate e costruite finora (Italia e Alpi): fuori
-  da queste un giro non si può calcolare offline. Le [Release](https://github.com/NanuNic9379/RidePlan/releases)
-  mostrano cosa è pubblicato.
-- La mappa è fatta di tile vettoriali di OpenFreeMap, salvate lungo ogni giro; non vengono distribuite
+- Un giro si calcola solo dove i dati stradali sono pubblicati (110 aree, vedi
+  [copertura mondiale](../WORLDWIDE-COVERAGE.md)). Il percorso è buono quanto OpenStreetMap in quel posto.
+- La mappa è fatta di tile vettoriali di OpenFreeMap, salvate durante la navigazione; non vengono distribuite
   mappe di intere regioni.
 - I dati degli autovelox fissi si usano solo dove la legge lo consente.
 - Le ZTL vengono da OpenStreetMap, che è incompleto: orari, permessi ed esenzioni cambiano. L'app dice
@@ -172,7 +174,6 @@ segnalazioni" con i conteggi (attive, concluse, importate) e due pulsanti, come 
 
 Nessuna di queste funzioni va considerata disponibile:
 
-- Altre aree offline oltre a Italia e Alpi.
-- Posizione degli amici sulla mappa durante il giro (#16) e giri della comunità con voti, commenti e
-  foto (#32).
+- Un backup automatico (#1069) e una scheda per il posto toccato (#1073).
+- Esplorare i giri pubblicati dalla comunità (#98).
 - App per iPhone (versione v1.4).

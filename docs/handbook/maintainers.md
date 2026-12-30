@@ -130,9 +130,11 @@ tokens are handled outside the repository ([social-media.md](../community/social
 
 ## Updating the handbook
 
-The handbook is Markdown in `docs/`, published by GitHub Pages from the `docs/` folder of `main`
-(Settings, Pages, "Deploy from a branch", `main`, `/docs`). There is no build step in the repository;
-GitHub runs Jekyll with the layout in `docs/_layouts/` and the style in `docs/assets/handbook.css`.
+The handbook and the landing page are in `docs/`, published by GitHub Pages at
+<https://nanunic9379.github.io/RidePlan/>. The `pages.yml` workflow builds and deploys them on every
+push that changes `docs/` and after a release, and adds the latest release and What's New texts to the
+landing page. Its header asks for Settings, Pages, Source = "GitHub Actions".
+Jekyll uses the layout in `docs/_layouts/` and the style in `docs/assets/handbook.css`.
 
 - **Edit a page:** change the Markdown, open a pull request. Link other pages with relative `.md` links
   inside `docs/` (they work on GitHub and on the site) and with full `https://github.com/NanuNic9379/RidePlan/blob/main/...`
@@ -163,4 +165,4 @@ GitHub runs Jekyll with the layout in `docs/_layouts/` and the style in `docs/as
   change an English page that has an Italian counterpart, update both in the same pull request. Use the
   words of the app's Italian strings (`shared/src/commonMain/composeResources/values-it/strings.xml`).
 - **Site search** is a small script reading `search.json`, generated from the pages at build time; each search page shows only the pages in its own language.
-- **First-time enablement** needs the repository owner: Settings, Pages, source `main`, folder `/docs`.
+- **Pages settings** belong to the repository owner: Settings, Pages, Source.

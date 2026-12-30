@@ -6,47 +6,15 @@ first real build.
 
 ## What is published today
 
-Road data (routing) for **6 of the 28 areas**; the map is still online (see `OFFLINE-MAP.md`, #1).
-Every build is its own immutable Release `routing-<area>-<run id>-<attempt>` (#653); the index
-`areas.json` on the `routing-index-data` branch points at the latest complete build of each area.
-Numbers below are *measured* from the Releases (`gh release view`), the workflow runs
-(`gh api .../actions/runs/<id>/jobs`) and `data/area_geometry.py` (read on 2026-12-22).
+Status on 30 December 2026: road data (routing) is published for **all 110 areas** of
+`data/routing-areas.json`, on every continent except Antarctica; the list the app reads is `areas.json`
+on the `routing-index-data` branch. The `planet` entry of that file is not one of them. The base map is
+online, apart from what is fetched along a navigation (`OFFLINE-MAP.md`, #1).
 
-| Area | Build (Release tag) | Built (UTC) | Packs | Size | Biggest pack | Job time |
-|---|---|---|---:|---:|---:|---:|
-| `it` Italy | `routing-it-51008172230-1` | 2026-12-22 | 128 | 693 MB | 43.9 MB | 27 min |
-| `alps` Alps | `routing-alps-50913684874-1` | 2026-12-21 | 68 | 581 MB | 35.0 MB | 43 min |
-| `balkans` Balkans and Greece | `routing-balkans-50953320670-1` | 2026-12-22 | 191 | 780 MB | 19.3 MB | 63 min |
-| `tr` Turkey | `routing-tr-50902469244-1` | 2026-12-21 | 163 | 430 MB | 19.3 MB | 20 min |
-| `switzerland` Switzerland | `routing-switzerland-51011350932-1` | 2026-12-22 | 26 | 187 MB | 36.7 MB | 18 min |
-| `malta` Malta | `routing-malta-50953320670-1` | 2026-12-22 | 7 | 3.9 MB | 3.2 MB | 3 min |
-| **Sum of the six** | | | | **2,676 MB** | | |
-
-* "Packs" counts the files of the Release (cell packs, `cells.json`, fuel lists); "Size" is the
-  sum of all of them. Italy has 128 files because the cells moved from 1 to 2 degrees since the
-  first build (176 files, 686 MB, November 2026); the old fixed Release `routing-data` is still
-  read by old app versions.
-* Earlier builds of the same areas are still on GitHub (Balkans 742 MB on 2026-12-21, Italy
-  693 MB the same day); the app only uses the build the index names.
-* Switzerland's first build (run 50953320670) failed after 21 min; the rerun (run 51011350932)
-  succeeded.
-* Tool versions: Valhalla 3.9.2 in Docker, the same as valhalla-mobile 0.6.6 in the app.
-  Workflows: `routing-data.yml` (Italy), `routing-areas.yml` (every other area), by hand or
-  monthly (#70).
-
-### Total Europe size
-
-| | Size | Status |
-|---|---:|---|
-| Built so far (6 areas) | 2.68 GB | *measured* |
-| Not built yet: 22 areas (`iberia`, `france-north`, `france-south`, `benelux`, `uk-ireland`, `germany-nw`, `germany-east`, `germany-south`, `czechia-slovakia`, `austria-hungary`, `poland`, `nordics`, `norway`, `iceland`, `baltics`, `russia-northwest`, `russia-central`, `russia-south`, `romania`, `ukraine-belarus`, `caucasus`, `cyprus`) | about 11 GB | *estimate*: 35.4 GB of cut files (table below) times 0.3 |
-| Europe, all 28 areas | **about 13 GB** | *estimate* |
-
-The 0.3 is not tight. The packs of the four built areas that are not Italy are 0.26 (Switzerland),
-0.36 (Balkans), 0.43 (Malta) and 0.61 (Turkey) times the estimated cut file, so the unbuilt
-areas may come to 9-21 GB and Europe to 12-24 GB. Treat 13 GB as the low end until the
-`west` and `north` batches are built. The sizes of two touching areas do not add up to the land
-they cover: they overlap on purpose (next section), so the sum counts the border strips twice.
+Every build is its own immutable Release `routing-<area>-<run id>-<attempt>` (#653), and `areas.json`
+points at the latest complete build of each area. Areas are rebuilt on the
+[monthly schedule](#monthly-schedule-70). The measurements and estimates below were made on
+22 December 2026, while the areas were being built: read "not built yet" as history.
 
 ### Overlap between the built areas
 

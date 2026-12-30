@@ -6,7 +6,9 @@
 
 Source: [`context.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/context.mmd).
 RidePlan has no backend. Every external party is a static file host (GitHub Releases, OpenFreeMap),
-an optional public relay network (Nostr) or a link resolver (Google short links).
+an optional public relay network (Nostr), a public data service (weather, elevation, OpenStreetMap
+and Wikimedia lookups) or a link resolver (Google short links). What each one receives is listed in
+[PRIVACY.md](../PRIVACY.md).
 
 ## Modules
 
@@ -18,7 +20,7 @@ an optional public relay network (Nostr) or a link resolver (Google short links)
 | `data/` | Python scripts (standard library only) and JSON configuration of the road-data pipeline, with unit tests. |
 | `scripts/` | CI helpers: APK size budget, permission allowlist check, docs check. |
 | `.github/workflows/` | CI, release, road data, permissions, dependency verification and docs checks. |
-| `docs/` | This handbook and the design notes, published with GitHub Pages. `docs/r/` is the static page that opens ride links. |
+| `docs/` | This handbook, the design notes and the landing page, published with GitHub Pages. `docs/r/`, `docs/group/` and `docs/follow/` are the static pages for ride links, group invites and follow links. |
 
 ![Component diagram of the modules and main packages](../assets/diagrams/components.svg)
 
@@ -67,26 +69,34 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 | Update check | WorkManager periodic work (`UpdateCheckWorker`), GitHub flavor | Every 12 hours when online, only after the rider opts in and grants notifications. Network only. |
 | Followed rides check | WorkManager periodic work (`FollowedRidesWorker`), all flavors | About once a day, unmetered network only, random delay, never while navigating, only after the rider opts in (Nostr settings) and grants notifications. One REQ per relay for all followed rides; notifies, never changes a ride. Rules in `DailyCheck`. |
 | Update download | Worker (`UpdateDownloadWorker`) | Started by the rider's Update tap; survives the app UI going away. Downloads and verifies the APK; the install itself is confirmed by the rider in the system dialog. |
-| Road data and map downloads | Coroutines in `Session` | Wi-Fi only by default. Ride maps stop themselves if they would pass 3,000 tiles or 50 MB. |
+| Road data and map downloads | Coroutines in `Session`; `RoadDataWorker` for saved rides | Wi-Fi only by default. Ride maps stop themselves if they would pass 3,000 tiles or 50 MB. |
+| Automatic ride detection, crash detection outside navigation | Foreground services with a notification | Off by default; they come back after a reboot while left on. |
+| Home screen widgets | Widget drawing a small summary the app saves | No GPS or network. |
 | Media controls bubble | `NotificationListenerService` | Optional; Android binds it only after the rider grants access. |
 
 ## Permissions
 
 The authority is [PRIVACY.md](../PRIVACY.md); the code list is `androidApp/src/main/AndroidManifest.xml`
 and `androidApp/permissions/*.txt`. In short: `INTERNET` and `ACCESS_NETWORK_STATE`; fine and coarse
-location only for user-requested map fixes and navigation; `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`;
+location for user-requested map fixes, navigation and the two opt-in detections; `ACCESS_BACKGROUND_LOCATION`
+(optional, only to restart those after a reboot) and `RECEIVE_BOOT_COMPLETED`; `RECORD_AUDIO` for voice
+commands; the Bluetooth permissions for riders nearby; `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`;
 `POST_NOTIFICATIONS`; `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (optional prompt); `VIBRATE`, `WAKE_LOCK`
 and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver; and, for the crash alert only, `CALL_PHONE`, `SEND_SMS` and
-`READ_PHONE_STATE`. There is no `ACCESS_BACKGROUND_LOCATION`.
+`READ_PHONE_STATE`.
 
 ## External integrations
 
 | Service | Used for | Code |
 |---|---|---|
 | OpenFreeMap (`tiles.openfreemap.org`) | Map tiles and ride map download | `MapTiles.kt`, `RideMapDownloads.kt` |
-| GitHub Releases | App updates (`rideplan-update.json`), road data (one `routing-<area>-<run>-<attempt>` Release per build, #653); area index on the `routing-index-data` branch | `GithubUpdater.kt`, `RouteService.kt` |
+| GitHub Releases and branches | App updates (`rideplan-update.json`), road data (one `routing-<area>-<run>-<attempt>` Release per build, #653), area index (`routing-index-data`), world place index (`places-data`), fuel prices (`prices-data`), bike models (`main`) | `GithubUpdater.kt`, `RouteService.kt`, `PublicFileDownload.kt`, `StationPriceDownloads.kt` |
 | Google short links (`maps.app.goo.gl`) | Only the redirects are read when importing a pasted link | `RideIntake.kt`, `ShortLink.kt` |
-| Open-Meteo (`api.open-meteo.com`) | Weather along the ride, on the rider's tap: rounded stop points only, data CC BY 4.0 | `RideWeather.kt`, `WeatherFetch.kt` |
+| Open-Meteo (`api.open-meteo.com`) | Weather along a ride with a day (can be turned off): rounded points only, data CC BY 4.0 | `RideWeather.kt`, `WeatherFetch.kt` |
+| Amazon S3, Terrain Tiles | Elevation along a navigated ride (can be turned off) | `ElevationDownloads.kt` |
+| Overpass, OpenStreetMap API, Wikidata, Wikimedia Commons | Details of a tapped viewpoint or photo spot; circuit check in Track mode | `PlaceInfo.kt`, `CircuitCheck.kt` |
+| `alphacephei.com` | Offline voice model, only on the rider's tap | `VoskModels.kt` |
+| Websites of photo links | The picture of the rider's own photo spot (can be turned off) | `PhotoSpotFiles.kt` |
 | Nostr relays | Optional publishing/following of rides and photo spots; encrypted live group position receive/send | `social/`, `live/`, `AndroidNostrSigner.kt` |
 | Phone text-to-speech, geocoder, location | Voice, online place search (when the phone finds nothing, for addresses or on tap, #90), position | Android platform |
 
