@@ -50,6 +50,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import io.github.nanunic9379.rideplan.nav.NavPip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -821,7 +822,11 @@ class MainActivity : ComponentActivity() {
             val theme = store.data.settings.theme
             LaunchedEffect(theme) { saveNightMode(theme) }
             // A ride opened during navigation (#399) is shown once the navigation is over.
-            LaunchedEffect(rides.navigating, rides.held) { rides.openHeld(::open) }
+            LaunchedEffect(rides.navigating, rides.navigateWhenRouted, rides.hasPlanInProgress, rides.held) {
+                // After a frame: what the same change started runs first, like saving the plan just finished.
+                withFrameNanos { }
+                rides.openHeld(::open)
+            }
             DisposableEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -1664,6 +1669,7 @@ class MainActivity : ComponentActivity() {
     private fun wipeDevice() {
         cancelRoute()
         rides.goHome()
+        rides.dropHeld()
         getSharedPreferences("map", MODE_PRIVATE).edit().clear().apply()
         getSharedPreferences("route", MODE_PRIVATE).edit().clear().apply()
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
