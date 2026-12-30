@@ -232,7 +232,6 @@ import io.github.nanunic9379.rideplan.ride.fitLoops
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
-import io.github.nanunic9379.rideplan.ride.positionWithMap
 import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
 import org.maplibre.compose.camera.CameraMoveReason
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -441,17 +440,9 @@ fun App(
         TakenEffect(rides.incoming.takeIf { rides.navigating }, take = { rides.incoming = null }) {
             snackbar.showSnackbar(getString(Res.string.err_destination_busy))
         }
-        // Otherwise it is planned here, above the screens: the search takes time and must survive a change of screen.
-        io.github.nanunic9379.rideplan.ride.OpenedPlaceEffect(
-            rides,
-            // The welcome comes first.
-            ready = routeActions != null && store?.data?.profile?.welcomed != false,
-            search = routeActions?.searchPlaces?.takeIf { settings?.onlinePlaceSearch != false },
-            offline = { platform?.online?.let { withTimeoutOrNull(500) { it.first() } } == false },
-            position = { rides.positionWithMap({ navigation?.lastKnownPosition() }, { navigation?.currentPosition() }) },
-            onPlanned = { routeActions?.editStops?.invoke(it) },
-            onBusy = { snackbar.showSnackbar(getString(Res.string.err_destination_busy)) },
-        )
+        LaunchedEffect(rides.incoming) {
+            if (rides.incoming != null && !rides.navigating && rides.ride == null && rides.page != Page.MAP) rides.page = Page.MAP
+        }
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating) {
@@ -1236,18 +1227,11 @@ private fun MapScreen(
         if (ride != null && (plan == null || plan.points.size > 1)) return@LaunchedEffect
         suspend fun centre(here: LatLon) {
             me = here
-            rides.mapPosition = here
             if (!userMovedMap && !exploreLocating) state.flyTo(here)
         }
         lastKnownPosition()?.let { centre(it) }
-        // Said to whoever else wants the position meanwhile (see positionWithMap).
-        rides.mapLocating = navigation?.locationGranted() == true
-        val fresh = try {
-            navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating })
-        } finally {
-            rides.mapLocating = false
-        }
-        centre(fresh ?: return@LaunchedEffect)
+        val fresh = navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating }) ?: return@LaunchedEffect
+        centre(fresh)
     }
     // Editing the stops on the map (#2): only rides made of stops, and not while data is downloading.
     // A ride being planned (#33) is always editable: the data offer comes after the taps.
@@ -1362,7 +1346,7 @@ private fun MapScreen(
             }
             val here = nav.currentPosition()
             exploreLocating = false
-            if (here == null) exploreFailed = true else { me = here; rides.mapPosition = here; state.flyTo(here) }
+            if (here == null) exploreFailed = true else { me = here; state.flyTo(here) }
         }
     }
     // Back from the settings with everything on: centre on the position without another tap.
@@ -1538,12 +1522,17 @@ private fun MapScreen(
         }
     }
 
-    // A place another app opened has its way planned (see OpenedPlaceEffect): show where from and where to.
-    // Taken by the ride map, the screen the plan opens on.
-    TakenEffect(rides.openedAt.takeIf { !tabs }, take = { rides.openedAt = null }) { opened ->
-        me = opened.here
-        state.flyTo(opened.point)
-    }
+    // A place another app opened in RidePlan (#699): the way to it from here, planned like "Take me
+    // there" (#401). The rider then taps "Done" and "Navigate" as for any other plan: no new screen.
+    io.github.nanunic9379.rideplan.ride.OpenedPlaceEffect(
+        rides,
+        enabled = routeActions != null,
+        search = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
+        offline = { online?.let { withTimeoutOrNull(500) { it.first() } } == false },
+        position = { me ?: lastKnownPosition() ?: navigation?.currentPosition() },
+        onPlanned = { routeActions?.editStops?.invoke(it) },
+        onShown = { here, point -> me = here; state.flyTo(point) },
+    )
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screen = maxHeight

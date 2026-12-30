@@ -385,7 +385,7 @@ fun QuickTripHost(
         chose = false
         locating = true
         scope.launch {
-            val here = rides.positionWithMap({ nav.lastKnownPosition() }, { nav.currentPosition() })
+            val here = nav.lastKnownPosition() ?: nav.currentPosition()
             locating = false
             if (here == null) noGps = true
             else actions.editStops(rides.startQuickTrip(here, target).ride())

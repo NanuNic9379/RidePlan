@@ -1,74 +1,60 @@
 package io.github.nanunic9379.rideplan.ride
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import io.github.nanunic9379.rideplan.ui.TakenEffect
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.selects.select
-
-/** Where the rider is and the place they are now going to, for the map to show. */
-data class OpenedAt(val here: LatLon, val point: LatLon)
-
-/**
- * The rider's position for a caller that may run while the map is asking for its own. The phone keeps
- * one location listener: a second request takes it, and the first one only fails after its wait. So
- * whichever comes first is used, the map's position or [request].
- */
-suspend fun RideScreenState.positionWithMap(lastKnown: () -> LatLon?, request: suspend () -> LatLon?): LatLon? {
-    lastKnown()?.let { return it }
-    mapPosition?.let { return it }
-    // A map that has only just opened starts asking within a frame or two.
-    repeat(2) { withFrameNanos {} }
-    val mapDone = snapshotFlow { mapPosition != null || !mapLocating }
-    mapDone.first { it }
-    mapPosition?.let { return it }
-    return coroutineScope {
-        val own = async { request() }
-        val map = async { snapshotFlow { mapPosition }.filterNotNull().first() }
-        val first = select<LatLon?> {
-            own.onAwait { it }
-            map.onAwait { it }
-        }
-        // Our request failed because the map asked after it: the map's answer is still to come.
-        if (first == null) mapDone.first { it }
-        coroutineContext.cancelChildren()
-        first ?: mapPosition
-    }
-}
 
 /**
  * A place another app opened in RidePlan (#699): the way to it from here, planned like "Take me
  * there" (#401). The rider then taps "Done" and "Navigate" as for any other plan: no new screen.
  *
- * It lives above the screens: finding an address and the position takes time, and a change of
- * screen must not lose the link. When the rider did something else meanwhile, the place is dropped
- * and [onBusy] says so.
+ * It belongs to the map screen and ends with it. Finding an address and the position takes time:
+ * when the rider did something else meanwhile (see [RideScreenState.riderActions]), the place is
+ * dropped with a message.
  *
  * [search] is null when the rider does not allow the online search.
  */
 @Composable
 fun OpenedPlaceEffect(
     rides: RideScreenState,
-    ready: Boolean,
+    enabled: Boolean,
     search: (suspend (String) -> List<PlaceResult>)?,
     offline: suspend () -> Boolean,
     position: suspend () -> LatLon?,
     onPlanned: (Ride) -> Unit,
-    onBusy: suspend () -> Unit,
+    onShown: suspend (here: LatLon, point: LatLon) -> Unit,
 ) {
-    TakenEffect(rides.incoming.takeIf { ready && !rides.navigating }, take = { rides.incoming = null }) { destination ->
+    // The place still being looked up, and what the rider had done when it arrived.
+    val open = remember {
+        object {
+            var looking: ExternalDestination? = null
+            var riderActions = 0
+        }
+    }
+    DisposableEffect(rides) {
+        onDispose {
+            val lost = open.looking
+            // Nothing to say when a newer link is waiting, or while navigating: the message could not be seen.
+            if (lost == null || rides.incoming != null || rides.navigating) return@onDispose
+            if (rides.riderActions != open.riderActions) {
+                rides.error = ImportException(ImportError.DESTINATION_BUSY)
+            } else {
+                // The screen changed with nothing done by the rider: the next map looks the place up again.
+                rides.incoming = lost
+            }
+        }
+    }
+    TakenEffect(rides.incoming, take = { rides.incoming = null }) { destination ->
+        if (!enabled) return@TakenEffect
         fun fail(error: ImportError) {
             rides.error = ImportException(error)
         }
-        if (rides.ride == null) rides.page = Page.MAP
         // A plan with several stops is work in progress: it is never replaced by a link from outside.
         if ((rides.plan?.points?.size ?: 0) > 1) return@TakenEffect fail(ImportError.DESTINATION_BUSY)
         val before = rides.riderActions
+        open.looking = destination
+        open.riderActions = before
         var error: ImportError? = null
         var target: Pair<LatLon, String?>? = null
         when (destination) {
@@ -83,11 +69,13 @@ fun OpenedPlaceEffect(
                 }
             }
             // Short links are opened by the phone before they reach the map.
-            is ExternalDestination.ShortLink -> return@TakenEffect
+            is ExternalDestination.ShortLink -> Unit
         }
         val here = if (target == null) null else position()
         if (target != null && here == null) error = ImportError.DESTINATION_NO_POSITION
-        if (rides.riderActions != before) return@TakenEffect onBusy()
+        // Found or not: from here the screen may change, as when the plan below opens the ride map.
+        open.looking = null
+        if (rides.riderActions != before) return@TakenEffect fail(ImportError.DESTINATION_BUSY)
         error?.let { return@TakenEffect fail(it) }
         if (target == null || here == null) return@TakenEffect
         rides.error = null
@@ -95,6 +83,6 @@ fun OpenedPlaceEffect(
         val draft = rides.plan?.withPlace(target.second.orEmpty(), target.first) ?: return@TakenEffect
         rides.plan = draft
         onPlanned(draft.ride())
-        rides.openedAt = OpenedAt(here, target.first)
+        onShown(here, target.first)
     }
 }

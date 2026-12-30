@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.ride
 
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A place that took a while to find is planned only when [RideScreenState.riderActions] did not move. */
@@ -42,6 +43,15 @@ class OpenedPlaceTest {
         assertTrue(counts { choosingPhotoSpot = true })
         assertTrue(counts { photoSpotCoordinate = here })
         assertTrue(counts { stopsEdited = true })
+    }
+
+    @Test
+    fun aNewPlanNeverStartsNavigatingByItself() {
+        rides.approachTo = "saved"
+        rides.navigateWhenRouted = true
+        rides.startPlan(here)
+        assertNull(rides.approachTo)
+        assertFalse(rides.navigateWhenRouted)
     }
 
     @Test

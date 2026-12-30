@@ -410,11 +410,6 @@ class RideScreenState {
     var pendingTripName by mutableStateOf<String?>(null)
     /** A place another app opened in RidePlan (#699), waiting for the map to plan the way to it. */
     var incoming by mutableStateOf<ExternalDestination?>(null)
-    /** [incoming] is planned: the map shows the rider's position and moves to the place. */
-    var openedAt by mutableStateOf<OpenedAt?>(null)
-    /** The position the map found, and whether it is asking for one now (see [positionWithMap]). */
-    var mapPosition by mutableStateOf<LatLon?>(null)
-    var mapLocating by mutableStateOf(false)
     /**
      * Counts what the rider did: a ride or a plan on screen, a tab, a page, navigation, a photo spot.
      * What the app writes by itself (the road arriving, the automatic save) does not count.
@@ -606,6 +601,9 @@ class RideScreenState {
         stopsEdited = true
         navigating = false
         quickTrip = false
+        // Left by a way to a ride's start: a new plan never begins to navigate by itself.
+        approachTo = null
+        navigateWhenRouted = false
     }
 
     /**

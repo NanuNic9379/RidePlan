@@ -2,7 +2,9 @@ package io.github.nanunic9379.rideplan
 
 import android.content.ComponentName
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.test.junit4.createComposeRule
 import io.github.nanunic9379.rideplan.ride.ExternalDestination
 import io.github.nanunic9379.rideplan.ride.ImportError
@@ -12,7 +14,6 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
-import io.github.nanunic9379.rideplan.ride.positionWithMap
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlinx.coroutines.CompletableDeferred
@@ -45,28 +46,32 @@ class OpenedPlaceEffectTest {
     private val rides = RideScreenState().apply { page = Page.MAP }
     private val searches = mutableMapOf<String, CompletableDeferred<List<PlaceResult>>>()
     private var position: LatLon? = here
-    private var busy = 0
-    private var lastKnown: LatLon? = null
-    /** What the phone answers to the app's own request; not completed = the map took its listener. */
-    private var request: CompletableDeferred<LatLon?>? = null
-    private var requests = 0
+
+    @Composable
+    private fun MapScreen() = OpenedPlaceEffect(
+        rides,
+        enabled = true,
+        search = { query -> searches.getOrPut(query) { CompletableDeferred() }.await() },
+        offline = { false },
+        position = { position },
+        onPlanned = {},
+        onShown = { _, _ -> },
+    )
 
     private fun show() = composeRule.setContent {
-        // As in the app: the handler above the screens, which come and go below it.
-        OpenedPlaceEffect(
-            rides,
-            ready = true,
-            search = { query -> searches.getOrPut(query) { CompletableDeferred() }.await() },
-            offline = { false },
-            position = { rides.positionWithMap({ lastKnown }, { requests++; request?.await() ?: position }) },
-            onPlanned = {},
-            onBusy = { busy++ },
-        )
-        when (rides.page) {
-            Page.MAP -> Box {}
-            else -> Column {}
+        // As in the app: the link brings the map up, and each screen has its own map.
+        LaunchedEffect(rides.incoming) {
+            if (rides.incoming != null && !rides.navigating && rides.ride == null) rides.page = Page.MAP
+        }
+        when {
+            rides.navigating -> Box {}
+            rides.ride != null -> key("ride") { MapScreen() }
+            rides.page == Page.MAP -> key("explore") { MapScreen() }
+            else -> Box {}
         }
     }
+
+    private val error get() = (rides.error as? ImportException)?.error
 
     private fun act(change: () -> Unit) {
         composeRule.runOnIdle(change)
@@ -79,27 +84,94 @@ class OpenedPlaceEffectTest {
 
     private fun destination() = rides.plan?.points?.lastOrNull()?.lat
 
+    private val sunday = Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)
+
     @Test
-    fun aRideBeingCalculatedDoesNotCountAsTheRider() {
-        val ride = Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)
-        rides.show(Result.success(ride))
-        rides.route = RouteState.Computing
+    fun theAddressIsPlannedFromHere() {
         show()
         opens("bar")
-        act { rides.ride = ride.copy(name = "Sunday road"); rides.route = RouteState.Idle }
         found("bar", 46.0)
-        assertEquals(46.0, destination()!!, 0.0)
-        assertEquals(0, busy)
+        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
+        assertNull(error)
     }
 
     @Test
-    fun theAutomaticSaveDoesNotCountAsTheRider() {
-        rides.show(Result.success(Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)))
+    fun aRideBeingCalculatedDoesNotCountAsTheRider() {
+        rides.show(Result.success(sunday))
+        rides.route = RouteState.Computing
         show()
         opens("bar")
-        act { rides.savedId = "saved" }
+        act { rides.ride = sunday.copy(name = "Sunday road"); rides.route = RouteState.Idle; rides.savedId = "saved" }
         found("bar", 46.0)
         assertEquals(46.0, destination()!!, 0.0)
+        assertNull(error)
+    }
+
+    @Test
+    fun aPlaceIsPlannedOnAColdStart() {
+        rides.page = Page.HOME
+        show()
+        act { rides.incoming = ExternalDestination.Place(LatLon(46.0, 9.0), "bar") }
+        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
+        assertNull(error)
+    }
+
+    @Test
+    fun aScreenChangeTheRiderDidNotCauseLooksItUpAgain() {
+        show()
+        opens("bar")
+        act { rides.ride = sunday }
+        assertNull(error)
+        found("bar", 46.0)
+        assertEquals(46.0, destination()!!, 0.0)
+        assertNull(error)
+    }
+
+    @Test
+    fun aRideOpenedMeanwhileStaysOnScreen() {
+        show()
+        opens("bar")
+        act { rides.show(Result.success(sunday)) }
+        assertEquals(ImportError.DESTINATION_BUSY, error)
+        found("bar", 46.0)
+        assertEquals("Sunday", rides.ride?.name)
+        assertNull(rides.plan)
+    }
+
+    @Test
+    fun afterAnotherTabTheRiderStaysThereAndIsTold() {
+        show()
+        opens("bar")
+        act { rides.tab(Page.HOME) }
+        assertEquals(ImportError.DESTINATION_BUSY, error)
+        found("bar", 46.0)
+        assertEquals(Page.HOME, rides.page)
+        assertNull(rides.ride)
+        assertNull(rides.incoming)
+    }
+
+    @Test
+    fun navigationEndsTheLookUpWithoutAMessage() {
+        rides.show(Result.success(sunday))
+        show()
+        opens("bar")
+        act { rides.navigating = true }
+        found("bar", 46.0)
+        assertNull(error)
+        assertNull(rides.plan)
+        assertNull(rides.incoming)
+    }
+
+    @Test
+    fun aSecondLinkReplacesTheOneStillSearching() {
+        show()
+        opens("bar")
+        opens("lake")
+        assertNull(error)
+        found("lake", 47.0)
+        found("bar", 46.0)
+        assertEquals(47.0, destination()!!, 0.0)
+        assertNull(error)
     }
 
     @Test
@@ -111,112 +183,7 @@ class OpenedPlaceEffectTest {
         found("bar", 46.0)
         assertEquals(here, rides.photoSpotCoordinate)
         assertNull(rides.plan)
-        assertEquals(1, busy)
-    }
-
-    @Test
-    fun aPlaceIsPlannedOnAColdStart() {
-        rides.page = Page.HOME
-        lastKnown = here
-        show()
-        act { rides.incoming = ExternalDestination.Place(LatLon(46.0, 9.0), "bar") }
-        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
-        assertEquals(0, busy)
-    }
-
-    @Test
-    fun theMapsPositionIsUsedWhenItTookTheOnlyListener() {
-        request = CompletableDeferred()
-        show()
-        opens("bar")
-        found("bar", 46.0)
-        act { rides.mapPosition = here }
-        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
-    }
-
-    @Test
-    fun noSecondRequestWhileTheMapIsAsking() {
-        rides.mapLocating = true
-        show()
-        opens("bar")
-        found("bar", 46.0)
-        assertEquals(0, requests)
-        act { rides.mapPosition = here; rides.mapLocating = false }
-        assertEquals(46.0, destination()!!, 0.0)
-        assertEquals(0, requests)
-    }
-
-    @Test
-    fun theAddressIsPlannedFromHere() {
-        show()
-        opens("bar")
-        found("bar", 46.0)
-        assertEquals(listOf(here, LatLon(46.0, 9.0)), rides.plan?.points)
-        assertEquals(0, busy)
-    }
-
-    @Test
-    fun theSearchSurvivesAChangeOfScreen() {
-        show()
-        opens("bar")
-        // The app's own writes change the screen below the handler; the rider did nothing.
-        act { rides.page = Page.HOME }
-        act { rides.page = Page.MAP }
-        found("bar", 46.0)
-        assertEquals(46.0, destination()!!, 0.0)
-    }
-
-    @Test
-    fun goingToAnotherTabAndBackCountsAsTheRider() {
-        show()
-        opens("bar")
-        act { rides.tab(Page.HOME) }
-        act { rides.tab(Page.MAP) }
-        found("bar", 46.0)
-        assertNull(rides.plan)
-        assertEquals(1, busy)
-    }
-
-    @Test
-    fun aRideOpenedMeanwhileStaysOnScreen() {
-        show()
-        opens("bar")
-        val ride = Ride("Sunday", emptyList(), emptyList(), Ride.Source.RIDEPLAN_LINK)
-        act { rides.show(Result.success(ride)) }
-        found("bar", 46.0)
-        assertEquals("Sunday", rides.ride?.name)
-        assertNull(rides.plan)
-        assertEquals(1, busy)
-    }
-
-    @Test
-    fun afterAnotherTabTheRiderStaysThereAndIsTold() {
-        show()
-        opens("bar")
-        act { rides.tab(Page.HOME) }
-        found("bar", 46.0)
-        assertEquals(Page.HOME, rides.page)
-        assertNull(rides.ride)
-        assertEquals(1, busy)
-    }
-
-    @Test
-    fun aLinkDuringNavigationWaits() {
-        rides.navigating = true
-        show()
-        opens("bar")
-        assertEquals(emptySet<String>(), searches.keys)
-    }
-
-    @Test
-    fun aSecondLinkReplacesTheOneStillSearching() {
-        show()
-        opens("bar")
-        opens("lake")
-        found("lake", 47.0)
-        found("bar", 46.0)
-        assertEquals(47.0, destination()!!, 0.0)
-        assertEquals(0, busy)
+        assertEquals(ImportError.DESTINATION_BUSY, error)
     }
 
     @Test
@@ -226,6 +193,6 @@ class OpenedPlaceEffectTest {
         opens("bar")
         found("bar", 46.0)
         assertNull(rides.plan)
-        assertEquals(ImportError.DESTINATION_NO_POSITION, (rides.error as? ImportException)?.error)
+        assertEquals(ImportError.DESTINATION_NO_POSITION, error)
     }
 }
