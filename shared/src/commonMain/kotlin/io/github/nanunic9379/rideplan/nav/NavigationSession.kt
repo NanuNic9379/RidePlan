@@ -436,6 +436,9 @@ class NavigationSession(
     /** Session clock at the last fix, for [fixAgeMs]. */
     private var lastFixAtMs: Long? = null
     private val idle = IdleWatch()
+    private var idleCheckedAtMs: Long? = null
+    /** The last check found the rider idle but waited for a position. */
+    private var idleWaited = false
     private var texts: NoticeTexts? = null
     private var lastNotice: NavNotice? = null
     private val motionTracker = MotionTracker()
@@ -591,7 +594,13 @@ class NavigationSession(
 
     /** Pauses when the bike has not moved for a long time: GPS, voice and notification stop. */
     fun checkIdle() {
-        if (paused || alert != null || permission != true || !idle.idle(clock())) return
+        val now = clock()
+        // The phone just woke up: it may be coming off a ferry, so the next position is waited for first. Only once in a row.
+        val woke = !idleWaited && idleCheckedAtMs.let { it != null && now - it > IDLE_CHECK_MS * 3 }
+        idleCheckedAtMs = now
+        if (paused || alert != null || permission != true || !idle.idle(now)) { idleWaited = false; return }
+        if (woke && lastFixAtMs.let { it == null || now - it > IDLE_CHECK_MS }) { idleWaited = true; return }
+        idleWaited = false
         paused = true
         stop()
     }
@@ -714,7 +723,9 @@ class NavigationSession(
         lastFix = fix
         lastFixAtMs = clock()
         rideMotion = motionTracker.update(clock(), GroundSpeed.of(fix, previousFix))
-        breakReminderDue = breakReminder.update(clock(), rideMotion != RideMotion.STOPPED)
+        breakReminderDue = breakReminder.update(
+            clock(), rideMotion != RideMotion.STOPPED, previousFix?.let { distanceKm(it.point, fix.point) * 1000 } ?: 0.0,
+        )
         idle.onFix(fix, clock())
         // A place along another road, as the detour just left, says nothing on this one.
         val before = update.takeIf { updateRoute === navigator.route }

@@ -332,6 +332,25 @@ class NavBackgroundTest {
     }
 
     @Test
+    fun afterASleepTheIdlePauseWaitsForAPosition() {
+        val p = FakePlatform()
+        val s = session(p)
+        s.start()
+        p.onFix!!(Fix(onL(100.0), 0, speedMps = 0.0, accuracyM = 5.0))
+        now = 60_000L
+        s.checkIdle()
+        // An hour on a ferry, asleep: awake again, but the first position is still to come.
+        now = 61 * 60_000L
+        s.checkIdle()
+        assertFalse(s.paused)
+        // Still none a minute later: the bike is parked.
+        now = 62 * 60_000L
+        s.checkIdle()
+        assertTrue(s.paused)
+        s.stop()
+    }
+
+    @Test
     fun idlePauseStopsEverythingAndResumeRestarts() {
         val p = FakePlatform()
         val s = session(p)

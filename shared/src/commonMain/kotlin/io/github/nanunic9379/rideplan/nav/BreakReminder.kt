@@ -14,7 +14,8 @@ class BreakReminder(private val intervalMs: Long) {
     var due: Boolean = false
         private set
 
-    fun update(at: Long, moving: Boolean): Boolean {
+    /** [movedM]: how far the bike is from where it was at the last update. */
+    fun update(at: Long, moving: Boolean, movedM: Double = 0.0): Boolean {
         val elapsed = lastAt?.let { (at - it).coerceAtLeast(0) } ?: 0L
         lastAt = at
         if (!moving) {
@@ -35,7 +36,8 @@ class BreakReminder(private val intervalMs: Long) {
             return due
         }
         // No position for this long, as in a garage: a stop, even when the bike moved before and after it.
-        if (elapsed > LONG_STOP_MS) {
+        // Unless it came too far for that: a very long tunnel.
+        if (elapsed > LONG_STOP_MS && movedM < elapsed / 1000.0 * RODE_MPS) {
             reset()
             return due
         }
@@ -58,6 +60,8 @@ class BreakReminder(private val intervalMs: Long) {
 
     private companion object {
         const val LONG_STOP_MS = 15 * 60 * 1000L
+        /** Without positions in between: at least this fast in a straight line (about 43 km/h) the bike was ridden, not on a ferry. */
+        const val RODE_MPS = 12.0
         const val RESUME_MS = 20 * 1000L
     }
 }

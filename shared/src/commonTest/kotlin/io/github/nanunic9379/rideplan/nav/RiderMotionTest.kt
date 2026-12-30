@@ -122,5 +122,7 @@ class RiderMotionTest {
         assertFalse(r.update(180 * min, moving = true))
         for (m in 181L..299L) assertFalse(r.update(m * min, moving = true), "at $m")
         assertTrue(r.update(300 * min, moving = true))
+        // A tunnel of 20 minutes: the bike came out 25 km away, it was ridden.
+        assertTrue(r.update(320 * min, moving = true, movedM = 25_000.0))
     }
 }
