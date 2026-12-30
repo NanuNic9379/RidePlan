@@ -1,0 +1,4 @@
+<footer>
+  <nav>{% for l in t.footer_links %}<a href="{% if l.url contains '://' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}">{{ l.label }}</a>{% endfor %}</nav>
+  <p>PolyForm Noncommercial 1.0.0. {{ t.footer }}</p>
+</footer>

@@ -1,0 +1,1013 @@
+# Texts and pictures of the feature pages (docs/features/, docs/it/funzioni/) and of the home grid, per language.
+# Keep every claim true for main. A function without "img" is listed as text under "Also here".
+# "english: true" marks an English screenshot on an Italian page. Pictures are copies of the app's
+# golden screenshots (androidApp/src/test/screenshots), cropped and scaled down, never edited.
+en:
+- key: plan
+  url: /features/plan.html
+  name: Plan a ride
+  sentence: Search places, tap the map, import a file or a link, or ask for a round ride.
+  thumb:
+    src: /screenshots/pages/quick-trip.png
+    width: 720
+    height: 614
+    alt: A trip to a saved place, with time, distance and arrival
+  title: Plan a ride
+  lede: Put together a ride on your phone in a few taps. Start from a place name, a finger on the map or a file a friend sent you.
+  functions:
+  - name: Stops, in the order you want
+    text: Search a town, a pass or an address, or tap the map. Drag the stops to reorder them. For each stop you can say what it is for, how long you stay and when to meet.
+  - name: Import a ride
+    text: Open a GPX or KML file, paste a Google Maps link, or open a RidePlan link or QR code from a friend. A ride you receive waits in Received until you keep it or discard it.
+  - name: Round rides
+    text: No destination in mind? Set only the start and tap Loop from here, then choose a length or a time. The loops are built on the road data on your phone.
+  - name: Saved places, one tap away
+    text: Keep home, work or your usual bar. A tap under Go to plans the trip from where you are and shows time, distance and arrival.
+    img:
+      src: /screenshots/pages/quick-trip.png
+      width: 720
+      height: 614
+      alt: 'Go to Work: 18 minutes, 14 km, Fast, Balanced or Curvy, road data ready'
+  - name: Find an old ride
+    text: Search rides, places and notes. Sort by length or date, mark favourites, duplicate a ride to try a variant.
+    img:
+      src: /screenshots/pages/rides-sort.png
+      width: 720
+      height: 1080
+      alt: 'Sort and filter for your rides: by date, length, name and more'
+  - name: Layers on the map
+    text: One switch each for fuel stations, chargers, viewpoints, photo spots, unpaved roads, restricted zones and, where the law allows them, speed cameras.
+  steps:
+  - Open the Map and search your start, or tap it.
+  - Add the next stops the same way.
+  - Pick how you want to ride and read the ride sheet.
+  - 'Save it: it is now in Rides.'
+  limits:
+  - Without signal, search finds towns, passes and peaks. Street addresses need a connection.
+  - A short Google Maps link needs a connection to be opened.
+  - 'A GPX track is followed as it is: RidePlan does not rebuild it turn by turn.'
+  handbook:
+    label: Read more in the handbook
+    url: /handbook/product.html#main-journeys
+- key: curves
+  url: /features/curves.html
+  name: Curves and routes
+  sentence: Curvy, Fast, Balanced or Touring in one tap, with your bike's rules.
+  thumb:
+    src: /screenshots/pages/route-options.png
+    width: 720
+    height: 1044
+    alt: Route options with four riding modes
+  title: Choose how you ride
+  lede: One tap decides whether you want bends or want to get there. Then you can change every switch by hand.
+  functions:
+  - name: Four riding modes
+    text: Curvy looks for bends and avoids motorways, tolls and towns. Fast takes the quickest way. Balanced, the default, adds some bends. Touring is for two up with luggage.
+    img:
+      src: /screenshots/pages/route-options.png
+      width: 720
+      height: 1044
+      alt: 'Route options: Curvy, Fast, Balanced, Touring and Custom, with switches to avoid motorways, tolls and unpaved roads'
+  - name: Change it on the ride sheet
+    text: The modes sit on the ride sheet, with a line that says what is avoided. Options opens the details.
+    img:
+      src: /screenshots/pages/options-summary.png
+      width: 720
+      height: 411
+      alt: 'Ride sheet with Curvy selected, and the line: no motorways, no tolls, no unpaved roads, no towns'
+  - name: Avoid what you don't want
+    text: Motorways, tolls, ferries and unpaved roads. In Italy you can also route around restricted zones (ZTL) that are active when you leave.
+    img:
+      src: /screenshots/pages/avoid-ztl.png
+      width: 720
+      height: 556
+      alt: Switches to avoid motorways, tolls, restricted zones and ferries
+  - name: Your bike sets the rules
+    text: Add your bike once. Up to 150 cc, motorways are left out in the countries that forbid them to you. There is also a 50 cc moped choice.
+    img:
+      src: /screenshots/pages/bike-found.png
+      width: 720
+      height: 1224
+      alt: 'Adding a bike: make, model and year, with engine size and tank filled in'
+  - name: Unpaved and banned roads
+    text: Unpaved stretches are marked on the ride, and roads banned to motorcycles in the map data are not used.
+    img:
+      src: /screenshots/pages/road-conditions.png
+      width: 720
+      height: 795
+      alt: 'Things to know: two road reports and an unpaved stretch'
+  steps:
+  - Open a ride and tap one of the modes.
+  - Tap Options to set curve level, motorways, tolls, ferries and unpaved roads.
+  - 'Check the ride sheet: the route updates on your phone.'
+  limits:
+  - The curve score looks at the shape of each road. It does not know if the view is nice or the asphalt good.
+  - 'It cannot avoid steep or very narrow roads: the map data does not say.'
+  - Bans and surfaces come from OpenStreetMap, which can be wrong. The signs on the road win.
+  handbook:
+    label: Read more about routing
+    url: /ROUTING.html
+- key: before
+  url: /features/before-you-leave.html
+  name: Before you leave
+  sentence: Closed passes, restricted zones, fuel, weather, sunset and days.
+  thumb:
+    src: /screenshots/pages/sunset-card.png
+    width: 720
+    height: 746
+    alt: Warning about arriving after sunset and ice on a pass
+  title: Know before you leave
+  lede: The ride sheet checks your route and tells you what could spoil the day, while you can still change it.
+  functions:
+  - name: Things to know
+    text: Roads closed to motorcycles, passes closed in winter, country rules, a long stretch without fuel and arrival after dark, all in one list.
+    img:
+      src: /screenshots/pages/things-to-know.png
+      width: 720
+      height: 677
+      alt: Arrival after sunset, a long stretch without fuel and a closed pass
+  - name: Restricted zones (ZTL)
+    text: If the route enters a restricted zone you see where, the mapped hours and the source, and you can route around it.
+    img:
+      src: /screenshots/pages/ztl-warning.png
+      width: 720
+      height: 888
+      alt: 'The route enters a ZTL in Florence: rules, source and a button to avoid it'
+  - name: Fuel and the cheapest stop
+    text: Stations and range come from your tank and consumption. In Italy, France, Spain and Portugal the sheet can suggest the cheapest stop.
+    img:
+      src: /screenshots/pages/cheap-fuel.png
+      width: 720
+      height: 638
+      alt: Cheapest fuel stop with price, detour and saving
+  - name: Days and fuel stops
+    text: A ride too long for one day or one tank gets a proposal of days and stops, with the reason for each. Nothing changes until you accept it.
+    img:
+      src: /screenshots/pages/ride-plan.png
+      width: 720
+      height: 665
+      alt: Ride plan suggesting three days and three fuel stops
+  - name: Sunset and cold
+    text: If you would arrive in the dark or meet ice, you are told before leaving.
+    img:
+      src: /screenshots/pages/sunset-card.png
+      width: 720
+      height: 746
+      alt: 'Before you leave: arrival after sunset and ice risk, with a Fix it button'
+  - name: Fix it
+    text: Leave earlier, with the new times shown first, or tick off warm gear. Undo puts the ride back.
+    img:
+      src: /screenshots/pages/sunset-fix.png
+      width: 720
+      height: 1124
+      alt: 'Make this ride work: leave 45 minutes earlier or pack for the cold'
+  - name: Light and temperature along the way
+    text: See how cold it is and how much daylight is left at each point, at the time you get there.
+    img:
+      src: /screenshots/pages/timeline.png
+      width: 720
+      height: 935
+      alt: Timeline of daylight and temperature along the route
+  steps:
+  - Open your ride and read Things to know.
+  - Choose the day you ride, so closures and forecast are for that date.
+  - Tap Fix it, or open the ride plan, and accept only what you want.
+  - Turn each warning on or off in Settings, Planning.
+  limits:
+  - Closures, zones and rules can be incomplete or old. Check the signs and the official sites.
+  - The forecast needs a connection to load, then stays on the phone.
+  - Station prices exist only in the four countries above, and tolls are rough estimates.
+  handbook:
+    label: Read about sunset and cold warnings
+    url: /sunset-and-cold.html
+- key: navigation
+  url: /features/navigation.html
+  name: Navigation
+  sentence: Voice directions, speed limit, re-routing and a screen with large figures.
+  thumb:
+    src: /screenshots/pages/navigation-thumb.png
+    width: 430
+    height: 360
+    alt: Speed, speed limit and arrival time on the ride screen
+  title: Navigation you can read at a glance
+  lede: Tap Navigate and RidePlan talks you through the ride, also with the screen off and without signal.
+  functions:
+  - name: Turn by turn, with voice
+    text: Each turn is announced by your phone's voice. Leave the route and it is calculated again on the phone. With a GPX track, it tells you to follow it and how to get back. If you turn them on, you can also ask by voice for the next stop or the nearest fuel.
+    img:
+      src: /screenshots/pages/turn.png
+      width: 720
+      height: 251
+      alt: In 350 metres turn right onto Via Roma
+  - name: A few large figures
+    text: The map stays full and the data sit at the edges. Choose Essential, Touring, Sport, or Group when riding with friends.
+    img:
+      src: /screenshots/pages/display-touring.png
+      width: 720
+      height: 1561
+      alt: 'Ride Display, Touring: next stop, range, speed limit, speed and arrival (the map is left out of this picture)'
+  - name: Your own screen
+    text: When stopped, choose what goes in each corner and how big.
+    img:
+      src: /screenshots/pages/display-custom.png
+      width: 720
+      height: 1561
+      alt: A customised ride screen with a large speed and the speed limit
+  - name: Hairpins and breaks
+    text: A sound or a voice before a tight hairpin, and a reminder to stop after 1.5, 2 or 3 hours of riding.
+  - name: Restricted zone ahead
+    text: In Italy, a warning before a mapped ZTL, and below 20 km/h a button to go around it.
+    img:
+      src: /screenshots/pages/ztl-alert.png
+      width: 720
+      height: 448
+      alt: ZTL Centro Storico ahead in 300 metres, with a button to reroute around
+  - name: Report the road with one tap
+    text: Pothole, gravel, oil or roadworks. The report stays on your phone and warns you next time you ride there.
+    img:
+      src: /screenshots/pages/report-picker.png
+      width: 720
+      height: 451
+      alt: 'Road report choices: pothole, gravel, damaged asphalt, oil, roadworks, other'
+  - name: Fuel and cold ahead
+    text: You are reminded of the planned or cheapest fill-up, told when range is low, and warned about ice before you reach it.
+    img:
+      src: /screenshots/pages/ice-ahead.png
+      width: 720
+      height: 168
+      alt: Ice risk ahead at Passo della Futa, in 12 km
+  steps:
+  - Open a ride and tap Navigate.
+  - Put the phone on the handlebar mount and keep it charged.
+  - Tap the profile name at the bottom to change screen, also while riding.
+  - At the end, tap Mark as done to keep the outing.
+  limits:
+  - The speed limit is shown only where the map data has it.
+  - Recalculating needs road data for that place. Without it, you follow the planned line.
+  - Voice commands are optional and need Android 12 or later and the offline speech pack of your language.
+  - Speed cameras and average-speed sections are shown in Italy only.
+  handbook:
+    label: Read about the ride screen
+    url: /handbook/product.html#ride-display-638-641-707
+- key: offline
+  url: /features/offline.html
+  name: Without signal
+  sentence: The route is worked out on the phone. Roads and map arrive on their own.
+  thumb:
+    src: /screenshots/pages/trip-download.png
+    width: 720
+    height: 548
+    alt: Road data downloading before a trip
+  title: Ride where there is no signal
+  lede: 'RidePlan calculates the route on your phone. You download nothing by hand: what the ride needs arrives by itself.'
+  functions:
+  - name: Road data and map ahead
+    text: When you start navigating, the stretches ahead are fetched nearest first, and removed when you finish.
+    img:
+      src: /screenshots/pages/road-data.png
+      width: 720
+      height: 754
+      alt: 'Road data states: waiting for Wi-Fi, downloading, route ready, ready without signal'
+  - name: Saved rides get ready early
+    text: A ride you save downloads its road data in the background, on Wi-Fi, and keeps it until the ride day.
+    img:
+      src: /screenshots/pages/trip-download.png
+      width: 720
+      height: 548
+      alt: Downloading road data, 91 of 212 MB; the trip starts when ready
+  - name: You see what a big ride needs
+    text: If you download areas yourself, you see which ones, their size and what is already on the phone.
+    img:
+      src: /screenshots/pages/areas.png
+      width: 720
+      height: 518
+      alt: A ride needs three areas of road data, 790 MB in total
+  - name: Search offline
+    text: Towns, passes, peaks and the places in your road data can be searched without a connection.
+  - name: Saving battery
+    text: On long stretches the screen can switch off and wake before each turn. It starts by itself at 20% battery.
+  - name: Almost the whole world
+    text: Road data is published for 110 areas on every continent except Antarctica.
+  steps:
+  - Plan and save your ride while you have signal, better on Wi-Fi.
+  - Tap Navigate.
+  - If you want other limits, look in Settings, Maps and data.
+  limits:
+  - 'You need a connection once, before the dead zone: without road data there is no route.'
+  - Browsing the map away from a ride needs the network.
+  - By default, big downloads wait for Wi-Fi.
+  - Some remote islands have no road data.
+  handbook:
+    label: Read about riding without signal
+    url: /ready-without-signal.html
+- key: friends
+  url: /features/friends.html
+  name: With friends
+  sentence: Share a ride, make a group, see each other on the map.
+  thumb:
+    src: /screenshots/pages/group-invite.png
+    width: 720
+    height: 945
+    alt: Invitation to a group with a QR code
+  title: Ride with your friends
+  lede: Hand a ride over with a code, or see where the others are. There is no account and no server of ours.
+  functions:
+  - name: Share a ride
+    text: A QR code, a link or a GPX file. Before sending, you see what leaves your phone.
+  - name: Groups
+    text: Make a group and invite friends with a QR code or a link. It works even with no ride planned.
+    img:
+      src: /screenshots/pages/group-invite.png
+      width: 720
+      height: 945
+      alt: Invite to Sunday Crew with a QR code and a link
+  - name: Joining sends nothing
+    text: Whoever opens the invite just taps Join. Positions go only to the group, and only when you turn sharing on.
+    img:
+      src: /screenshots/pages/group-join.png
+      width: 720
+      height: 679
+      alt: Join the group? with your name and a Join button
+  - name: Your position, for a time you choose
+    text: 'It is encrypted on your phone. A small label shows the time left: prolong or stop whenever you like.'
+    img:
+      src: /screenshots/pages/live-share.png
+      width: 720
+      height: 492
+      alt: Sharing with Sunday Crew, 58 minutes left, with prolong and stop
+  - name: Where is everyone
+    text: Tap a friend on the map to see how old the position is and how far away, then Go there.
+    img:
+      src: /screenshots/pages/member.png
+      width: 720
+      height: 350
+      alt: Marco Rossi, live, 1.2 km away, with Go there
+  - name: Private zones
+    text: Draw a circle around home. It is cut out of what you share, and while sharing live only a rough area is sent, or nothing.
+    img:
+      src: /screenshots/pages/private-zone.png
+      width: 720
+      height: 980
+      alt: Adding a private zone with a radius of 500, 750 or 1000 metres
+  - name: Follow from home
+    text: A link lets someone watch the group on a web page, without the app. They can look, not send.
+  steps:
+  - In Settings, Groups and sharing, turn Groups on.
+  - In You, Groups, create one and send the invite.
+  - Open the group and tap Share my position, choosing for how long.
+  limits:
+  - Live positions travel over public Nostr relays (encrypted) or Bluetooth nearby. Without either, you see the last known position.
+  - 'Anyone with the group link can read the group: send it only to people you trust.'
+  - Publishing a ride on Nostr is a separate, optional and public choice. It is off by default.
+  handbook:
+    label: Read about live groups
+    url: /handbook/live-group-navigation.html
+- key: garage
+  url: /features/garage.html
+  name: Garage
+  sentence: Your bikes, their services and a reminder when one is due.
+  thumb:
+    src: /screenshots/pages/maintenance.png
+    width: 720
+    height: 1116
+    alt: Garage with two bikes and their next services
+  title: A garage that remembers
+  lede: Add your bikes once. RidePlan uses them for the route and reminds you of what needs doing.
+  functions:
+  - name: Add a bike
+    text: 'Pick make, model and year: the main data fill themselves in. If your bike is not listed, answer a few questions.'
+    img:
+      src: /screenshots/pages/bike-found.png
+      width: 720
+      height: 1224
+      alt: 'Adding a Moto Guzzi V7 Stone: type, engine and tank filled in'
+  - name: What is next
+    text: Each bike shows its next services and how far away they are.
+    img:
+      src: /screenshots/pages/maintenance.png
+      width: 720
+      height: 1116
+      alt: Garage with two bikes and their next services
+  - name: One page per bike
+    text: Odometer, fuel and range, tires, plate and logbook.
+    img:
+      src: /screenshots/pages/bike-page.png
+      width: 720
+      height: 1260
+      alt: Bike page with odometer, next services and sections
+  - name: Your limits
+    text: Start from the maker's manual when the app has it, then change distance or months with minus and plus.
+    img:
+      src: /screenshots/pages/service-limit.png
+      width: 720
+      height: 1260
+      alt: Engine oil every 6,000 km or 12 months
+  - name: Logbook and history
+    text: Tap Done today and it goes in the logbook. You can export the bike's history as a PDF for a buyer or a workshop.
+    img:
+      src: /screenshots/pages/bike-history.png
+      width: 720
+      height: 1260
+      alt: Bike history with last service, next due and checks on official sites
+  - name: Reminders before a ride
+    text: Services, insurance, inspection and road tax that are due show up around your rides.
+    img:
+      src: /screenshots/pages/due.png
+      width: 720
+      height: 519
+      alt: 'Due: inspection, road tax, chain, insurance, engine oil'
+  - name: Fuel on the home screen
+    text: A widget shows the fuel and range left, estimated from your last fill-up.
+    img:
+      src: /screenshots/pages/fuel-widget.png
+      width: 720
+      height: 296
+      alt: Fuel widget with fuel left, range and a Filled up button
+  steps:
+  - Open You, then Garage, and tap Add a bike.
+  - Set the odometer and the last service.
+  - Open the bike, then Maintenance, to choose the jobs and limits.
+  limits:
+  - 'Manual limits are there only for some models. Otherwise they are suggestions: check your manual.'
+  - The odometer does not move by itself unless you turn on counting from your rides.
+  - Fuel left is an estimate, not the gauge of your bike.
+  - The links to official checks are for Italy.
+  handbook:
+    label: Read more in the handbook
+    url: /handbook/product.html#main-journeys
+- key: outings
+  url: /features/rides-safety.html
+  name: Outings and safety
+  sentence: Record your rides, look back at them and set a crash alert.
+  thumb:
+    src: /screenshots/pages/report-settings.png
+    width: 720
+    height: 1084
+    alt: Ride report settings with PDF and GPX
+  title: After the ride, and if something goes wrong
+  lede: Keep a memory of where you rode, and let your contacts know if you fall. Everything stays on your phone.
+  functions:
+  - name: Record your outings
+    text: Mark a ride as done after navigating, or let RidePlan detect rides without navigation.
+  - name: Statistics
+    text: Kilometres month by month and how your riding changes, by bike or road surface.
+  - name: Curves and lean
+    text: Turn it on and, with the phone fixed on its mount, see your bends and lean after the ride.
+  - name: Ride report
+    text: A PDF of the ride, which you can share or save.
+    img:
+      src: /screenshots/pages/report-ready.png
+      width: 720
+      height: 718
+      alt: Report ready, with Share and Save
+  - name: Saved in a folder
+    text: Choose a folder and the report is saved every time, with the GPX if you like. Private zones are cut out of it.
+    img:
+      src: /screenshots/pages/report-settings.png
+      width: 720
+      height: 1084
+      alt: 'Ride report settings: PDF, GPX track and ZIP'
+  - name: Crash alert
+    text: After a hard hit with the phone lying still, an alarm counts down. If you don't tap I'm OK, your contacts get your position by SMS and a call.
+  - name: Home screen widgets
+    text: Start a ride and see your last one and your week. Other layouts show the next ride, your bike or fuel.
+    img:
+      src: /screenshots/pages/widgets.png
+      width: 720
+      height: 170
+      alt: Widget with a Start button, last ride and this week
+  steps:
+  - 'In Settings, turn on what you want: automatic rides, Curves and lean, Crash alert.'
+  - For the crash alert, add your emergency contacts.
+  - After a ride tap Mark as done, then open You to see it.
+  limits:
+  - The crash alert is not an emergency service and not eCall. It can miss a fall or go off by mistake, and it cannot call 112 by itself.
+  - It watches while you navigate, or in the background only if you turn that on.
+  - Lean figures are estimates, not a score of how well or safely you ride.
+  handbook:
+    label: Read about driving statistics
+    url: /handbook/driving-statistics.html
+it:
+- key: plan
+  url: /it/funzioni/prepara.html
+  name: Preparare il giro
+  sentence: Cerca i posti, tocca la mappa, importa un file o un link, oppure chiedi un anello.
+  thumb:
+    src: /screenshots/pages/quick-trip.png
+    width: 720
+    height: 614
+    alt: Un viaggio verso un luogo salvato, con tempo, distanza e arrivo
+  title: Preparare il giro
+  lede: Metti insieme un giro sul telefono in pochi tocchi. Parti dal nome di un posto, da un dito sulla mappa o da un file che ti ha mandato un amico.
+  functions:
+  - name: Tappe nell'ordine che vuoi
+    text: Cerca un paese, un passo o un indirizzo, oppure tocca la mappa. Trascina le tappe per cambiare ordine. Per ognuna puoi dire a cosa serve, quanto ti fermi e a che ora ci si trova.
+    img:
+      src: /screenshots/pages/stops-it.png
+      width: 720
+      height: 900
+      alt: 'Poi si va a Peschici: tappa 2 di 4, mi fermo o ci passo'
+  - name: Importare un giro
+    text: Apri un file GPX o KML, incolla un link di Google Maps, oppure apri un link o un QR di RidePlan che ti manda un amico. Il giro ricevuto aspetta in Ricevuti finché non lo tieni o lo scarti.
+  - name: Giri ad anello
+    text: Non hai una meta? Metti solo la partenza, tocca Anello da qui e scegli una distanza o un tempo. Gli anelli si costruiscono sui dati stradali del telefono.
+  - name: I tuoi posti, a un tocco
+    text: Salva casa, lavoro o il solito bar. Un tocco su Vai a prepara il viaggio da dove sei e mostra tempo, distanza e arrivo.
+    img:
+      src: /screenshots/pages/quick-trip.png
+      width: 720
+      height: 614
+      alt: 'Vai al lavoro: 18 minuti, 14 km, con la scelta del modo di guida'
+      english: true
+  - name: Ritrovare un giro
+    text: Cerca tra giri, luoghi e note. Ordina per lunghezza o data, segna i preferiti, duplica un giro per provare una variante.
+    img:
+      src: /screenshots/pages/rides-sort.png
+      width: 720
+      height: 1080
+      alt: Ordina e filtra i tuoi giri per data, lunghezza, nome e altro
+      english: true
+  - name: Livelli sulla mappa
+    text: 'Un interruttore per ciascuno: distributori, colonnine, belvedere, punti foto, sterrato, zone a traffico limitato e, dove la legge lo permette, autovelox.'
+  steps:
+  - Apri la Mappa e cerca la partenza, o toccala.
+  - Aggiungi allo stesso modo le tappe successive.
+  - Scegli come guidare e leggi la scheda del giro.
+  - 'Salva: ora lo trovi in Giri.'
+  limits:
+  - Senza campo la ricerca trova paesi, passi e cime. Per le vie serve la connessione.
+  - Un link breve di Google Maps ha bisogno della connessione per essere aperto.
+  - 'Una traccia GPX si segue com''è: RidePlan non la ricalcola svolta per svolta.'
+  handbook:
+    label: Leggi nel manuale
+    url: /it/prodotto.html#cosa-si-fa-con-lapp
+- key: curves
+  url: /it/funzioni/curve.html
+  name: Curve e percorsi
+  sentence: Curve, Veloce, Equilibrato o Turismo con un tocco, con le regole della tua moto.
+  thumb:
+    src: /screenshots/pages/route-options.png
+    width: 720
+    height: 1044
+    alt: Opzioni del percorso con quattro modi di guida
+  title: Scegli come guidare
+  lede: Con un tocco decidi se vuoi le curve o vuoi arrivare. Poi puoi cambiare a mano ogni opzione.
+  functions:
+  - name: Quattro modi di guida
+    text: Curve cerca le strade piene di curve ed evita autostrade, pedaggi e centri abitati. Veloce prende la strada più rapida. Equilibrato, quello di partenza, aggiunge un po' di curve. Turismo è per viaggiare in due con i bagagli.
+    img:
+      src: /screenshots/pages/route-options.png
+      width: 720
+      height: 1044
+      alt: 'Opzioni del percorso: Curve, Veloce, Equilibrato, Turismo e Personalizzato, con gli interruttori per evitare autostrade, pedaggi e sterrato'
+      english: true
+  - name: Si cambia dalla scheda del giro
+    text: I modi sono già nella scheda, con una riga che dice cosa viene evitato. Opzioni apre i dettagli.
+    img:
+      src: /screenshots/pages/options-summary.png
+      width: 720
+      height: 411
+      alt: 'Scheda del giro con il modo Curve scelto: niente autostrade, pedaggi, sterrato e paesi'
+      english: true
+  - name: Evita quello che non vuoi
+    text: Autostrade, pedaggi, traghetti e sterrato. In Italia puoi anche aggirare le ZTL attive quando parti.
+    img:
+      src: /screenshots/pages/avoid-ztl.png
+      width: 720
+      height: 556
+      alt: Interruttori per evitare autostrade, pedaggi, ZTL e traghetti
+      english: true
+  - name: Valgono le regole della tua moto
+    text: Aggiungi la moto una volta. Fino a 150 cc le autostrade sono escluse nei paesi che te le vietano. C'è anche la scelta ciclomotore 50 cc.
+    img:
+      src: /screenshots/pages/bike-found.png
+      width: 720
+      height: 1224
+      alt: 'Aggiunta di una moto: marca, modello e anno, con cilindrata e serbatoio già compilati'
+      english: true
+  - name: Sterrato e divieti
+    text: I tratti sterrati sono segnati sul giro, e le strade che la mappa dà per vietate alle moto non vengono usate.
+    img:
+      src: /screenshots/pages/road-conditions.png
+      width: 720
+      height: 795
+      alt: 'Da sapere: due segnalazioni e un tratto sterrato'
+      english: true
+  steps:
+  - Apri un giro e tocca uno dei modi.
+  - Tocca Opzioni per regolare curve, autostrade, pedaggi, traghetti e sterrato.
+  - 'Controlla la scheda: il percorso si ricalcola sul telefono.'
+  limits:
+  - Il punteggio delle curve guarda la forma di ogni strada. Non sa se il panorama è bello o l'asfalto è buono.
+  - 'Non può evitare strade ripide o molto strette: la mappa non lo dice.'
+  - Divieti e fondo vengono da OpenStreetMap, che può sbagliare. Contano i cartelli.
+  handbook:
+    label: Come si calcola il percorso (in inglese)
+    url: /ROUTING.html
+- key: before
+  url: /it/funzioni/prima-di-partire.html
+  name: Prima di partire
+  sentence: Passi chiusi, ZTL, carburante, meteo, tramonto e giorni.
+  thumb:
+    src: /screenshots/pages/sunset-card.png
+    width: 720
+    height: 746
+    alt: Avviso su arrivo dopo il tramonto e ghiaccio su un passo
+  title: Sapere prima di partire
+  lede: La scheda del giro controlla il percorso e ti dice cosa può rovinarti la giornata, quando puoi ancora cambiare.
+  functions:
+  - name: Cose da sapere
+    text: Strade vietate alle moto, passi chiusi d'inverno, regole dei paesi, un lungo tratto senza benzina e l'arrivo col buio, in un solo elenco.
+    img:
+      src: /screenshots/pages/things-to-know.png
+      width: 720
+      height: 677
+      alt: Arrivo dopo il tramonto, lungo tratto senza carburante e passo chiuso
+      english: true
+  - name: Zone a traffico limitato
+    text: Se il percorso entra in una ZTL vedi dove, gli orari indicati e la fonte, e puoi aggirarla.
+    img:
+      src: /screenshots/pages/ztl-warning.png
+      width: 720
+      height: 888
+      alt: 'Il percorso entra in una ZTL a Firenze: regole, fonte e pulsante per evitarla'
+      english: true
+  - name: Carburante e sosta più economica
+    text: Distributori e autonomia partono da serbatoio e consumo della moto. In Italia, Francia, Spagna e Portogallo la scheda può suggerire la sosta più economica.
+    img:
+      src: /screenshots/pages/cheap-fuel.png
+      width: 720
+      height: 638
+      alt: Sosta per il carburante più economica, con prezzo, deviazione e risparmio
+      english: true
+  - name: Giorni e soste
+    text: Per un giro troppo lungo per un giorno o per un pieno arriva una proposta di giorni e soste, ognuna con il suo motivo. Non cambia nulla finché non accetti.
+    img:
+      src: /screenshots/pages/ride-plan.png
+      width: 720
+      height: 665
+      alt: Piano del giro che suggerisce tre giorni e tre soste per il carburante
+      english: true
+  - name: Tramonto e freddo
+    text: Se arriveresti col buio o troveresti ghiaccio, lo sai prima di partire.
+    img:
+      src: /screenshots/pages/sunset-card.png
+      width: 720
+      height: 746
+      alt: 'Prima di partire: arrivo dopo il tramonto e rischio ghiaccio, con il pulsante per sistemare'
+      english: true
+  - name: Sistemalo
+    text: Parti prima, con i nuovi orari mostrati subito, oppure spunta l'abbigliamento per il freddo. Annulla rimette tutto com'era.
+    img:
+      src: /screenshots/pages/sunset-fix.png
+      width: 720
+      height: 1124
+      alt: 'Sistema il giro: parti 45 minuti prima o attrezzati per il freddo'
+      english: true
+  - name: Luce e temperatura lungo la strada
+    text: Vedi quanto freddo fa e quanta luce resta in ogni punto, all'ora in cui ci arrivi.
+    img:
+      src: /screenshots/pages/timeline.png
+      width: 720
+      height: 935
+      alt: Grafico di luce e temperatura lungo il percorso
+      english: true
+  steps:
+  - Apri il giro e leggi Da sapere.
+  - Scegli il giorno in cui parti, così chiusure e previsioni valgono per quella data.
+  - Tocca Sistemalo, o apri il piano del giro, e accetta solo quello che vuoi.
+  - Ogni avviso si spegne in Impostazioni, Pianificazione.
+  limits:
+  - Chiusure, ZTL e regole possono essere incomplete o vecchie. Controlla i cartelli e i siti ufficiali.
+  - Le previsioni si scaricano con la connessione, poi restano sul telefono.
+  - I prezzi per distributore ci sono solo nei quattro paesi qui sopra, e i pedaggi sono stime.
+  handbook:
+    label: Avvisi su tramonto e freddo (in inglese)
+    url: /sunset-and-cold.html
+- key: navigation
+  url: /it/funzioni/navigazione.html
+  name: Navigazione
+  sentence: Indicazioni vocali, limite di velocità, ricalcolo e una schermata con numeri grandi.
+  thumb:
+    src: /screenshots/pages/navigation-thumb.png
+    width: 430
+    height: 360
+    alt: Velocità, limite e orario di arrivo sulla schermata di guida
+  title: Una navigazione che si legge al volo
+  lede: Tocca Naviga e RidePlan ti accompagna svolta dopo svolta, anche a schermo spento e senza campo.
+  functions:
+  - name: Svolta per svolta, a voce
+    text: Ogni svolta è annunciata dalla voce del telefono. Se esci dal percorso, viene ricalcolato sul telefono. Con una traccia GPX ti dice di seguirla e come rientrare. Se attivi i comandi vocali, puoi chiedere a voce la prossima tappa o il distributore più vicino.
+    img:
+      src: /screenshots/pages/turn.png
+      width: 720
+      height: 251
+      alt: Tra 350 metri svolta a destra in Via Roma
+      english: true
+  - name: Pochi numeri, grandi
+    text: La mappa resta intera e i dati stanno ai bordi. Scegli Essenziale, Touring, Sport, oppure Gruppo quando giri con gli amici.
+    img:
+      src: /screenshots/pages/display-touring.png
+      width: 720
+      height: 1561
+      alt: 'Ride Display, Touring: prossima tappa, autonomia, limite, velocità e arrivo (la mappa non è disegnata in questa immagine)'
+      english: true
+  - name: La tua schermata
+    text: Da fermo scegli cosa mettere in ogni angolo e quanto grande.
+    img:
+      src: /screenshots/pages/display-custom.png
+      width: 720
+      height: 1561
+      alt: Una schermata di guida personalizzata con velocità grande e limite
+      english: true
+  - name: Tornanti e pause
+    text: Un suono o la voce prima di un tornante stretto, e un promemoria per fermarti dopo 1,5, 2 o 3 ore di guida.
+  - name: ZTL in arrivo
+    text: In Italia, un avviso prima di una ZTL segnata sulla mappa e, sotto i 20 km/h, un pulsante per aggirarla.
+    img:
+      src: /screenshots/pages/ztl-alert.png
+      width: 720
+      height: 448
+      alt: ZTL Centro Storico tra 300 metri, con il pulsante per aggirarla
+      english: true
+  - name: Segnala la strada con un tocco
+    text: Buca, ghiaia, olio o lavori. La segnalazione resta sul tuo telefono e ti avvisa quando ci ripassi.
+    img:
+      src: /screenshots/pages/report-picker.png
+      width: 720
+      height: 451
+      alt: 'Scelta della segnalazione: buca, ghiaia, asfalto rovinato, olio, lavori, altro'
+      english: true
+  - name: Benzina e freddo davanti a te
+    text: Ti ricorda il pieno previsto o il più conveniente, ti dice quando l'autonomia è bassa e ti avvisa del ghiaccio prima di arrivarci.
+    img:
+      src: /screenshots/pages/ice-ahead.png
+      width: 720
+      height: 168
+      alt: Rischio ghiaccio al Passo della Futa, tra 12 km
+      english: true
+  steps:
+  - Apri un giro e tocca Naviga.
+  - Metti il telefono sul supporto al manubrio e tienilo carico.
+  - Tocca il nome del profilo in basso per cambiare schermata, anche in marcia.
+  - Alla fine tocca Segna come fatto per tenere l'uscita.
+  limits:
+  - Il limite di velocità compare solo dove la mappa lo riporta.
+  - Per ricalcolare servono i dati stradali di quel punto. Se mancano, segui la linea prevista.
+  - I comandi vocali sono facoltativi e richiedono Android 12 o successivo e il pacchetto vocale offline della tua lingua.
+  - Autovelox e tratti con velocità media sono mostrati solo in Italia.
+  handbook:
+    label: La schermata di guida nel manuale
+    url: /it/prodotto.html#cosa-si-fa-con-lapp
+- key: offline
+  url: /it/funzioni/senza-campo.html
+  name: Senza campo
+  sentence: Il percorso si calcola sul telefono. Strade e mappa arrivano da sole.
+  thumb:
+    src: /screenshots/pages/trip-download.png
+    width: 720
+    height: 548
+    alt: Dati stradali in download prima di un viaggio
+  title: In sella anche dove non prende
+  lede: 'RidePlan calcola il percorso sul telefono. Non devi scaricare niente a mano: quello che serve al giro arriva da solo.'
+  functions:
+  - name: Strade e mappa davanti a te
+    text: Quando parte la navigazione, i tratti davanti arrivano uno alla volta, prima i più vicini, e alla fine vengono rimossi.
+    img:
+      src: /screenshots/pages/road-data.png
+      width: 720
+      height: 754
+      alt: 'Stati dei dati stradali: in attesa del Wi-Fi, in download, percorso pronto, pronto senza campo'
+      english: true
+  - name: I giri salvati si preparano prima
+    text: Un giro salvato scarica i suoi dati stradali in background, con il Wi-Fi, e li tiene fino al giorno del giro.
+    img:
+      src: /screenshots/pages/trip-download.png
+      width: 720
+      height: 548
+      alt: Download dei dati stradali, 91 MB su 212; il viaggio parte quando è pronto
+      english: true
+  - name: Quanto serve per un giro lungo
+    text: Se scarichi le aree a mano, vedi quali servono, quanto pesano e cosa hai già sul telefono.
+    img:
+      src: /screenshots/pages/areas.png
+      width: 720
+      height: 518
+      alt: Un giro richiede tre aree di dati stradali, 790 MB in tutto
+      english: true
+  - name: Cercare senza rete
+    text: Paesi, passi, cime e i posti presenti nei dati stradali si cercano anche senza connessione.
+  - name: Risparmiare batteria
+    text: Sui tratti lunghi lo schermo può spegnersi e riaccendersi prima di ogni svolta. Da solo si attiva al 20% di batteria.
+  - name: Quasi tutto il mondo
+    text: I dati stradali sono pubblicati per 110 aree, in tutti i continenti tranne l'Antartide.
+  steps:
+  - Prepara e salva il giro quando hai segnale, meglio con il Wi-Fi.
+  - Tocca Naviga.
+  - Se vuoi altri limiti, guarda in Impostazioni, Mappe e dati.
+  limits:
+  - 'Serve la connessione una volta, prima delle zone senza campo: senza dati stradali non c''è percorso.'
+  - Per esplorare la mappa fuori da un giro serve la rete.
+  - Di base i download grandi aspettano il Wi-Fi.
+  - Qualche isola remota non ha dati stradali.
+  handbook:
+    label: Come funziona senza campo (in inglese)
+    url: /ready-without-signal.html
+- key: friends
+  url: /it/funzioni/amici.html
+  name: Con gli amici
+  sentence: Passa un giro, crea un gruppo, vedetevi sulla mappa.
+  thumb:
+    src: /screenshots/pages/group-invite-it.png
+    width: 720
+    height: 945
+    alt: Invito a un gruppo con un codice QR
+  title: In giro con gli amici
+  lede: Passa un giro con un codice, o guarda dove sono gli altri. Senza account e senza server nostri.
+  functions:
+  - name: Passare un giro
+    text: Un QR, un link o un file GPX. Prima di inviare vedi cosa esce dal tuo telefono.
+  - name: Gruppi
+    text: Crea un gruppo e invita gli amici con un QR o un link. Funziona anche senza un giro pianificato.
+    img:
+      src: /screenshots/pages/group-invite-it.png
+      width: 720
+      height: 945
+      alt: Invito in Sunday Crew con un codice QR e un link
+  - name: Entrare non invia niente
+    text: Chi apre l'invito tocca Unisciti e basta. Le posizioni vanno solo al gruppo, e solo quando attivi tu la condivisione.
+    img:
+      src: /screenshots/pages/group-join-it.png
+      width: 720
+      height: 679
+      alt: Entrare nel gruppo? con il tuo nome e il pulsante Unisciti
+  - name: La tua posizione, per il tempo che scegli
+    text: 'È cifrata sul telefono. Una piccola etichetta mostra quanto manca: prolunghi o fermi quando vuoi.'
+    img:
+      src: /screenshots/pages/live-share.png
+      width: 720
+      height: 492
+      alt: Condivisione con Sunday Crew, 58 minuti rimasti, con prolunga e ferma
+      english: true
+  - name: Dove sono gli altri
+    text: Tocca un amico sulla mappa per vedere quanto è recente la posizione e quanto è lontano, poi Vai lì.
+    img:
+      src: /screenshots/pages/member.png
+      width: 720
+      height: 350
+      alt: Marco Rossi, in diretta, a 1,2 km, con il pulsante per andarci
+      english: true
+  - name: Zone private
+    text: Traccia un cerchio attorno a casa. Viene tagliato da quello che condividi e, in diretta, parte solo una zona approssimativa oppure niente.
+    img:
+      src: /screenshots/pages/private-zone-it.png
+      width: 720
+      height: 980
+      alt: Aggiunta di una zona privata con raggio di 500, 750 o 1000 metri
+  - name: Seguirti da casa
+    text: Con un link qualcuno guarda il gruppo da una pagina web, senza app. Può guardare, non inviare.
+  steps:
+  - In Impostazioni, Gruppi e condivisione, attiva i Gruppi.
+  - In Tu, Gruppi, creane uno e manda l'invito.
+  - Apri il gruppo e tocca Condividi la mia posizione, scegliendo per quanto.
+  limits:
+  - Le posizioni passano da relay Nostr pubblici (cifrate) o via Bluetooth a breve distanza. Senza nessuno dei due vedi l'ultima posizione nota.
+  - 'Chi ha il link del gruppo può leggerlo: mandalo solo a persone di cui ti fidi.'
+  - Pubblicare un giro su Nostr è una scelta a parte, facoltativa e pubblica. È spenta finché non la attivi.
+  handbook:
+    label: I gruppi dal vivo (in inglese)
+    url: /handbook/live-group-navigation.html
+- key: garage
+  url: /it/funzioni/garage.html
+  name: Garage
+  sentence: Le tue moto, i tagliandi e un promemoria quando tocca.
+  thumb:
+    src: /screenshots/pages/maintenance.png
+    width: 720
+    height: 1116
+    alt: Garage con due moto e i prossimi interventi
+  title: Un garage che si ricorda
+  lede: Aggiungi le tue moto una volta. RidePlan le usa per il percorso e ti ricorda cosa c'è da fare.
+  functions:
+  - name: Aggiungere una moto
+    text: 'Scegli marca, modello e anno: i dati principali si compilano da soli. Se la tua non c''è, rispondi a poche domande.'
+    img:
+      src: /screenshots/pages/bike-found.png
+      width: 720
+      height: 1224
+      alt: 'Aggiunta di una Moto Guzzi V7 Stone: tipo, motore e serbatoio già compilati'
+      english: true
+  - name: Cosa c'è da fare
+    text: Ogni moto mostra i prossimi interventi e quanto manca.
+    img:
+      src: /screenshots/pages/maintenance.png
+      width: 720
+      height: 1116
+      alt: Garage con due moto e i prossimi interventi
+      english: true
+  - name: Una pagina per moto
+    text: Contachilometri, carburante e autonomia, gomme, targa e libretto.
+    img:
+      src: /screenshots/pages/bike-page.png
+      width: 720
+      height: 1260
+      alt: Pagina della moto con contachilometri, interventi e sezioni
+      english: true
+  - name: I tuoi limiti
+    text: Si parte dal manuale della casa quando l'app ce l'ha, poi cambi chilometri o mesi con meno e più.
+    img:
+      src: /screenshots/pages/service-limit.png
+      width: 720
+      height: 1260
+      alt: Olio motore ogni 6.000 km o 12 mesi
+      english: true
+  - name: Libretto e storico
+    text: Tocca Fatto oggi e finisce nel libretto. Puoi esportare la storia della moto in PDF per chi la compra o per l'officina.
+    img:
+      src: /screenshots/pages/bike-history.png
+      width: 720
+      height: 1260
+      alt: Storia della moto con ultimo tagliando, prossima scadenza e controlli sui siti ufficiali
+      english: true
+  - name: Scadenze attorno ai giri
+    text: Interventi, assicurazione, revisione e bollo in scadenza compaiono prima e dopo i giri.
+    img:
+      src: /screenshots/pages/due-it.png
+      width: 720
+      height: 519
+      alt: 'In scadenza: revisione, bollo, catena, assicurazione, olio motore'
+  - name: La benzina sulla schermata Home
+    text: Un widget mostra carburante e autonomia rimasti, stimati dall'ultimo pieno.
+    img:
+      src: /screenshots/pages/fuel-widget.png
+      width: 720
+      height: 296
+      alt: Widget del carburante con litri, autonomia e il pulsante Pieno fatto
+      english: true
+  steps:
+  - Apri Tu, poi Garage, e tocca Aggiungi una moto.
+  - Inserisci il contachilometri e l'ultimo tagliando.
+  - Apri la moto, poi Manutenzione, per scegliere lavori e limiti.
+  limits:
+  - 'I limiti del manuale ci sono solo per alcuni modelli. Gli altri sono suggerimenti: controlla il tuo libretto.'
+  - Il contachilometri non avanza da solo, se non attivi il conteggio dai tuoi giri.
+  - Il carburante rimasto è una stima, non l'indicatore della moto.
+  - I collegamenti ai controlli ufficiali sono per l'Italia.
+  handbook:
+    label: Leggi nel manuale
+    url: /it/prodotto.html#cosa-si-fa-con-lapp
+- key: outings
+  url: /it/funzioni/uscite-sicurezza.html
+  name: Uscite e sicurezza
+  sentence: Registra i giri, riguardali e attiva l'allarme caduta.
+  thumb:
+    src: /screenshots/pages/report-settings.png
+    width: 720
+    height: 1084
+    alt: Impostazioni del report del giro con PDF e GPX
+  title: Dopo il giro, e se qualcosa va storto
+  lede: Tieni il ricordo di dove sei stato e fai avvisare i tuoi contatti se cadi. Tutto resta sul telefono.
+  functions:
+  - name: Registrare le uscite
+    text: Segna un giro come fatto dopo aver navigato, oppure lascia che RidePlan rilevi i giri anche senza navigazione.
+  - name: Statistiche
+    text: Chilometri mese per mese e come cambia la tua guida, per moto o per fondo.
+  - name: Curve e piega
+    text: Se la attivi e il telefono è fisso sul supporto, dopo il giro vedi curve e inclinazione.
+  - name: Il report del giro
+    text: Un PDF dell'uscita, da condividere o salvare.
+    img:
+      src: /screenshots/pages/report-ready.png
+      width: 720
+      height: 718
+      alt: Report pronto, con Condividi e Salva
+      english: true
+  - name: Salvato in una cartella
+    text: Scegli una cartella e il report si salva ogni volta, con il GPX se vuoi. Le zone private vengono tagliate.
+    img:
+      src: /screenshots/pages/report-settings.png
+      width: 720
+      height: 1084
+      alt: 'Impostazioni del report: PDF, traccia GPX e ZIP'
+      english: true
+  - name: Allarme caduta
+    text: Dopo un urto forte, con il telefono immobile, parte un allarme con il conto alla rovescia. Se non tocchi Sto bene, i tuoi contatti ricevono la posizione per SMS e una chiamata.
+  - name: Widget sulla schermata Home
+    text: Parti e guarda l'ultimo giro e la tua settimana. Altri formati mostrano il prossimo giro, la moto o il carburante.
+    img:
+      src: /screenshots/pages/widgets.png
+      width: 720
+      height: 170
+      alt: Widget con il pulsante per partire, ultimo giro e settimana
+      english: true
+  steps:
+  - 'In Impostazioni attiva quello che vuoi: giri automatici, Curve e piega, Allarme caduta.'
+  - Per l'allarme caduta aggiungi i contatti di emergenza.
+  - Dopo il giro tocca Segna come fatto, poi lo trovi in Tu.
+  limits:
+  - L'allarme caduta non è un servizio di emergenza né eCall. Può non accorgersi di una caduta o scattare per errore, e non può chiamare il 112 da solo.
+  - L'allarme controlla mentre navighi, oppure in background solo se lo attivi.
+  - I dati di piega sono stime, non un voto a quanto guidi bene o in sicurezza.
+  handbook:
+    label: Le statistiche di guida (in inglese)
+    url: /handbook/driving-statistics.html

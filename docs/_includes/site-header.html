@@ -1,0 +1,20 @@
+<a class="skip" href="#content">{{ t.skip }}</a>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="{{ home_url | relative_url }}">
+      <img src="{{ '/icon/icon-full.svg' | relative_url }}" alt="" width="32" height="32">RidePlan
+    </a>
+    <nav>
+      <details class="menu">
+        <summary>{{ t.nav_features }}</summary>
+        <ul>
+          <li><a href="{{ home_url | relative_url }}"{% if page.url == home_url %} aria-current="page"{% endif %}>{{ t.nav_home }}</a></li>
+          {% for x in features %}<li><a href="{{ x.url | relative_url }}"{% if x.key == page.feature %} aria-current="page"{% endif %}>{{ x.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+      <a href="{{ t.nav_handbook_url | relative_url }}">{{ t.nav_handbook }}</a>
+      <a href="{{ other_url | relative_url }}" hreflang="{{ other }}" lang="{{ other }}">{{ t.switch_label }}</a>
+    </nav>
+  </div>
+</header>
