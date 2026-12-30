@@ -21,16 +21,17 @@ not promises.
 
 ## When RidePlan stops being a beta (v1.0)
 
-Status on 2026-12-23:
+Status on 2026-12-30:
 
-- All P1 and P2 issues closed (milestones v0.2 to v0.5). **Partly met:** v0.2 is done; the rest
-  are mostly field checks and small agent tasks.
+- All P1 and P2 issues closed (milestones v0.2 to v0.5). **Partly met:** v0.2, v0.3 and v0.4 have no
+  open issue; v0.5 has some left.
 - A release candidate ridden for at least two weeks with no open P1 bug, following
   [field-test.md](field-test.md) (#792). **Not met:** no RC exists yet.
 - Offline data for Italy, the Alps, France and Spain-Portugal rebuilt automatically every month.
   **Met in design:** all areas have a published build; the first scheduled cycles for France and
   Spain-Portugal are still to be seen (2027-01-01 and 2027-01-08).
-- Stable and beta update channels (#183). **Not met**, next in line.
+- Stable and beta update channels (#183). **Met:** betas are published daily; no Stable has been
+  promoted yet.
 - Release notes (#182). **Met.**
 - Maintenance guide (#181). **Met.**
 - Signing key custody documented (#125). **Met:** see

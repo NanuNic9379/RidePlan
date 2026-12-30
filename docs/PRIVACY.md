@@ -22,22 +22,42 @@ as with any web page, the phone's IP address and the time of the request.
 | Place search (while planning, or for a saved place or private zone) downloads the world place index | GitHub (`raw.githubusercontent.com`, the `places-data` branch: `world.json` and `places-world.tsv.gz`) | Nothing typed: two plain GETs of public files, the search itself runs on the phone |
 | Online place search (on by default; Settings > "Online place search" turns it off): while planning or adding a saved place, the phone finds nothing, the text has a number (an address) or you tap Search; while adding a private zone, only when you tap Search; another app opens an address | Your phone's place search service (on most Android phones, Google) | The text you searched (or the address). The phone's own place lists are searched first. While planning or adding a saved place the text is sent only after a pause in typing and from 3 characters, or when you tap Search. For a private zone nothing you type is sent until you tap the search button or the keyboard's search key |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository; the list of areas from `raw.githubusercontent.com`, the `routing-index-data` branch, `areas.json`) | The file name of the area; the list of areas is the same public file for everyone |
-| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and `stations/fr/index.json` and the price tiles `stations/it/<lat>_<lon>.json` and `stations/fr/<lat>_<lon>.json`, Italy and France) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
+| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json`, `stations/fr/index.json`, `stations/es/index.json` and `stations/pt/index.json` and the price tiles `stations/<country>/<lat>_<lon>.json`; Italy, France, Spain and Portugal) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
 | You open "Add a bike" (Settings > Rides and bike > "Update bike models" turns it off): the list of bike models with the limits of their manuals, at most once a week, only on Wi-Fi when "road data only on Wi-Fi" is on | GitHub (`raw.githubusercontent.com`, the `main` branch of this repository, `bike-models.json`) | Nothing: the same public file for everyone, with no identifier. The make, the model and the bike you add stay on the phone |
 | You navigate a ride (Settings > Maps and data > "Download elevation data" turns it off): in the background, without a prompt, the 1 degree terrain tiles the ride crosses are fetched once and kept on the phone, to show elevation gain and highest point, at most once an hour per tile and only on Wi-Fi when "road data only on Wi-Fi" is on | Amazon S3 (`s3.amazonaws.com`, the public Terrain Tiles dataset) | The name of a tile such as `N46E010` (a square of about 110 km) and the app version in the User-Agent: no route, no position, no identifier. The host sees your IP address like any web server |
 | You open a ride that has a day: the forecast loads by itself on the ride sheet, with a Retry button if it fails (Settings > "Weather along the ride" turns it off) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km; a stop inside a private zone is not sent, so the start area is not revealed), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days Since the weather along the route, up to 24 more points evenly along the road between the stops are asked in the same request, rounded to the same 0.05-degree grid and left out inside a private zone; the hourly forecast of each is kept on the phone with the ride, without coordinates. The cold warnings (#231) are worked out from this same forecast, and the cold hint in navigation reads the forecast kept on the phone, so they send nothing more; sunset is computed on the phone |
 | You tap Download for an offline voice model in the voice settings (voice commands are off by default) | Vosk models server (`alphacephei.com`, `/vosk/models/`) | The file name of the model of your language: a plain download of a public file, with no identifier, location or audio. The app checks its size and SHA-256 |
 | You add a circuit in Track mode (off by default) | Overpass API (`overpass-api.de`, OpenStreetMap data) | Once per circuit, the place where you set its start/finish line rounded to 0.001 degrees (about 100 m), to check that OpenStreetMap has a race track there: no name, no ride, no identifier. Sessions and lap times stay on the phone and are never sent |
 | You open the sheet of a viewpoint or photo spot (the sheet's "Load details and photo online" switch turns it off) | Overpass API (`overpass-api.de`, or its mirror `maps.mail.ru` when the main server is busy, then the OpenStreetMap API `api.openstreetmap.org` as a last resort); for the photo, Wikidata (`www.wikidata.org`) and Wikimedia Commons (`commons.wikimedia.org`, `upload.wikimedia.org`) | The position of the spot (not yours), rounded to about a metre, then the name of the Wikidata item or Commons file it links to. Nothing is fetched until you open the sheet |
-| Update check (GitHub version only; foreground checks are automatic when enabled, background checks are optional and run about every 12 hours) | GitHub (`api.github.com`) | No data beyond the request for the latest version; GitHub sees the phone's IP address and request time |
+| Update check (GitHub version only; foreground checks are automatic when enabled, background checks are optional and run about every 12 hours) | GitHub: on the Stable channel `github.com` (the `rideplan-update.json` file of the latest Release); on the Beta channel also `api.github.com` (the app's tags and Releases) | No data beyond the request; GitHub sees the phone's IP address, the request time and the client name "RidePlan-Android" |
+| You tap Update, in the app or on its notification (GitHub version only) | GitHub (`github.com` Release downloads and the file host GitHub redirects to) | The name of the APK file |
 | You tap Publish on Nostr (off by default) | The Nostr relays in your list (by default `relay.damus.io`, `nos.lol`, `relay.primal.net`, `offchain.pub`) | The ride as shared (private zones and first and last km removed), its name, your summary, your Nostr public key: **public** |
 | You follow a ride on Nostr and open or check it | Your relays and the relays named in its address | The address of the ride (author key and ride id) |
+| A photo spot of yours has a link to a picture and you open or check it ("Show photos from links" is on by default, in the Photo spots settings) | The website in your link (for an Instagram post: `instagram.com` and the picture host it points to) | A plain request for that picture. Pictures of spots that came from someone else are never loaded by themselves |
+| You publish your Nostr profile (only when you tap to publish it) | The Nostr relays in your list | The nickname and the other fields you filled in, the links you switched on and your Nostr public key: **public** |
+| You rate or comment on a shared ride, or hide a comment on your own ride | The Nostr relays in your list | The stars and tags or the text, the ride it is about and your Nostr public key: **public** |
+| Nostr is on and you open rides of other people ("Show authors", ratings and comments are on by default once Nostr is on) | Your relays | Requests for the author's public profile, and for the ratings and comments of that ride |
+| You publish your relay list (only when you tap to) | The Nostr relays in your list | The list of your relays and your Nostr public key: **public** |
+| You delete something you published | The Nostr relays it reached | A deletion request (NIP-09) signed with your key |
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
 | You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id). The picture link of an imported spot is never loaded by itself; only "Open the original link" opens it |
 | You send a report from the ⋮ menu of something shared | The Nostr relays in your list | A NIP-56 report (kind 1984) naming the item, its author, the reason and your Nostr public key: **public** |
 | Hiding what people you follow reported (on by default; Settings, Groups and sharing, Publish on Nostr, Moderation) | The Nostr relays in your list | Your own contact list and the reports of the people in it are read; nothing of yours is sent. Muting, and hiding one item, happen only on the phone and are never published |
 | You open or navigate a ride that has a ride group and relays configured | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
 | You turn on "Share my position with the group" during navigation (off by default) | The Nostr relays in your list | Your position about every 15-60 s, **end-to-end encrypted** with the group key: relays see only an unreadable message, its time and size, a throwaway key and the topic tag |
+
+### RidePlan web pages in a browser
+
+A ride link, a group invite and a follow link open a page of this project on GitHub Pages
+(`nanunic9379.github.io/RidePlan/r/`, `/group/`, `/follow/`). GitHub sees the visitor's IP address, as
+for any web page. The ride, the invite and the keys are after the `#` in the address, which the browser
+does not send to any server. The follow page also draws a map, so the viewer's browser asks
+OpenFreeMap for map tiles and connects to the Nostr relays in the link. The ride page has a button that
+opens the stops in Google Maps: nothing goes to Google unless you tap it.
+
+Some rows in the app open a website in your browser (the project's pages, official registers for your
+bike, help about battery settings). Nothing is sent until you tap, and that site then sees your browser
+as usual.
 
 The route is computed **on the phone**: stops are not sent to any server. The same holds during
 navigation: your position is used only on the phone, unless you turn on position sharing with
@@ -61,6 +81,13 @@ your ride group (see **Sharing your position with the group** below).
 - `RECEIVE_BOOT_COMPLETED`: brings that detection back after a reboot, only when you left it on.
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: for navigation and the opt-in ride and crash
   detection.
+- `ACCESS_NETWORK_STATE`: to know whether the phone is on Wi-Fi, for the Wi-Fi-only downloads.
+- `BLUETOOTH_SCAN` (declared as never used for location) and `BLUETOOTH_ADVERTISE` (`BLUETOOTH` and
+  `BLUETOOTH_ADMIN` up to Android 11): only for **Riders nearby over Bluetooth**, off by default.
+- GitHub version only: `REQUEST_INSTALL_PACKAGES` and `FOREGROUND_SERVICE_DATA_SYNC`, to download and
+  install an update. Android always asks you before installing.
+- **Notification access**, optional: only if you turn on the now-playing bubble. RidePlan uses it to read
+  and control the music player during navigation; the title of a track is never saved.
 - On Android 13+, `POST_NOTIFICATIONS`: used for optional background update alerts and visible
   notifications for navigation and automatic ride detection. Automatic detection asks for it before
   starting. Background update checks are scheduled only after you enable them and grant notifications.
@@ -70,7 +97,7 @@ your ride group (see **Sharing your position with the group** below).
   the first time you navigate; opening the Android prompt is optional, and navigation works if you skip it.
 - Only if you turn on the **crash alert** (off by default): `CALL_PHONE`, `SEND_SMS` and
   `READ_PHONE_STATE`, asked when you switch it on. After a crash and a countdown you can stop,
-  RidePlan texts your emergency contacts your position (an OpenStreetMap link) and calls them one at a
+  RidePlan texts your emergency contacts your position (a Google Maps link and the plain coordinates) and calls them one at a
   time, from this phone, with no server in between; `READ_PHONE_STATE` only tells it when a call has
   ended, to move on to the next contact. `USE_FULL_SCREEN_INTENT`, `VIBRATE` and `WAKE_LOCK` let the
   alarm sound and show over the lock screen and keep crash detection running with the screen off
@@ -86,10 +113,11 @@ your ride group (see **Sharing your position with the group** below).
   "skip the stop", "mute", "end navigation", and on a ride with a group "share my position" or "stop
   sharing", which do exactly what the switch on the screen does), and closes at once. With a Bluetooth
   intercom or headset connected, its microphone is used for that one command (the phone asks Android
-  to route the voice link to the headset, then gives it back) and the music pauses meanwhile. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
-  12 or later and the offline speech pack of your language; RidePlan never uses the online recognizer,
-  so on a phone without it the option stays off. Nothing is recorded or stored, and no audio is sent
-  to us or to anyone chosen by the app.
+  to route the voice link to the headset, then gives it back) and the music pauses meanwhile. Speech is recognized **on the phone**: by
+  Android's on-device recognizer (Android 12 or later with the offline speech pack of your language),
+  or by an offline voice model that you download yourself from the voice settings (see the table), for
+  phones without their own recognizer. RidePlan never uses an online recognizer. Nothing is recorded or
+  stored, and no audio is sent to us or to anyone chosen by the app.
 
 No permission is needed for the motion sensors (gyroscope and accelerometer). RidePlan reads them
 only during navigation or explicitly enabled automatic recording, and only if **Curves and lean** or
@@ -378,6 +406,7 @@ published on Nostr is copied to relays run by others: RidePlan can send a deleti
 guaranteed.
 
 External services receive the data shown in the table and process it under their own privacy
-policies (OpenFreeMap, Google, GitHub, Open-Meteo, Overpass, Wikimedia, Vosk). RidePlan does not
+policies (OpenFreeMap, Google, GitHub, Open-Meteo, Amazon S3, Overpass, Wikimedia, Vosk, the Nostr
+relays, and the websites your photo links point to). RidePlan does not
 operate a server or collect the request metadata listed above. For questions open an issue or write
 to the contact email above.

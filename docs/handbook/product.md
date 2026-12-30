@@ -10,22 +10,22 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
 
 | Platform | State |
 |---|---|
-| Android 8.0+ (`minSdk 26`) | The shipped app. Signed APKs per processor (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are published as GitHub Releases on every app-affecting merge to `main`. |
+| Android 8.0+ (`minSdk 26`) | The shipped app. Signed APKs per processor (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are published as GitHub Releases as a beta at most once a day ([Release cadence](../RELEASES.md#release-cadence-891)). |
 | Android, `fdroid` flavor | Builds from the same code without the in-app updater and without the permission to install apps. It is not published on F-Droid, which lists only free software. |
 | iPhone | The shared Compose code and an Xcode project (`iosApp/`) build for the simulator, unsigned. There is no signed or distributed iPhone app: it needs the Apple Developer Program. The CI job for it is currently paused and runs only by hand. Planned for release v1.4 ([RELEASES.md](../RELEASES.md)). |
 
 ## Main journeys
 
-1. **Plan.** Search for a place or tap the map to add stops, drag them, or import a GPX, KML, a Google
+1. **Plan.** Search for a town, a pass or a street address, or tap the map to add stops, drag them, or import a GPX, KML, a Google
    Maps link or a RidePlan link. The route is computed on the phone with Valhalla using the motorcycle profile.
-2. **Tune.** A riding mode (Fast, Balanced, Curvy) sets every switch in one tap; then curve level,
+2. **Tune.** A riding mode (Fast, Balanced, Curvy, Touring) sets every switch in one tap; then curve level,
    motorways, tolls, ferries and unpaved roads (avoid, allow or prefer) can be changed by hand. The bike
-   chosen in the garage adds its rules (engine size: under 150 cc motorways are a hard ban).
+   chosen in the garage adds its rules (under 150 cc motorways are banned where the country forbids them).
 3. **Prepare.** The ride shows distance and time, fuel stations and range from the tank size and
-   consumption (in Italy and France also the cheapest refuel stop by station prices), unpaved stretches and roads banned to motorcycles, per-country warnings, possible ZTL
+   consumption (in Italy, France, Spain and Portugal also the cheapest refuel stop by station prices), unpaved stretches and roads banned to motorcycles, per-country warnings, the weather and cold along the way, arrival after sunset, possible ZTL
    (restricted traffic) zones, stops with
-   duration and meeting times, and a ride sheet for the group. Long rides can be split into days with
-   overnight stops.
+   duration and meeting times, and a ride sheet for the group. For long rides the app suggests where each
+   day ends and where to refuel, and says why. It can also propose round rides from where you are.
 4. **Without signal.** Nothing to download: once you start navigating, the road data and the map
    ahead of you are fetched by themselves, nearest first, and removed when you finish.
 5. **Ride.** Turn-by-turn navigation with voice, speed limit, re-routing when you leave the route,
@@ -38,9 +38,9 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
    waits in "Received" until you keep or discard it. A new version of a ride ("v3: landslide on the
    SP12") can replace the old one. Optional: publish a ride on Nostr.
 7. **Look back.** Rides ridden, recorded outings and, if the sensors are enabled, curves and lean
-   after the ride. A bike is added in three steps: make, model and year from lists (or a few questions when it is not listed), its distance and last service, then its limits, from the manufacturer's manual when the app has them. Garage with maintenance reminders: each bike card shows its next three services with how far they are, and "Done today" writes an item in the logbook in one tap, with Undo. A saved bike’s page shows the odometer, the next two services and one row for each part (fuel and range, tires, data, plate, logbook). The service is one interval with the jobs the rider chooses, each done every one to six services; any limit changes with minus and plus or three quick values. Intervals are suggested values to check in the manual; valves, spark plugs and the air filter are only offered in "Add item". Nothing runs while riding. Backup and restore of the profile file.
+   after the ride. A bike is added in three steps: make, model and year from lists (or a few questions when it is not listed), its distance and last service, then its limits, from the manufacturer's manual when the app has them. Outings can also be recorded without navigating, if the rider turns that on. Garage with maintenance reminders: each bike card shows its next three services with how far they are, and "Done today" writes an item in the logbook in one tap, with Undo. A saved bike’s page shows the odometer, the next two services and one row for each part (fuel and range, tires, data, plate, logbook). The service is one interval with the jobs the rider chooses, each done every one to six services; any limit changes with minus and plus or three quick values. Intervals are suggested values to check in the manual; valves, spark plugs and the air filter are only offered in "Add item". Nothing runs while riding. Backup and restore of the profile file, with a password if wanted.
 
-On first start the app offers a short guided tour, which can be reopened from You, About and updates.
+On first start the app offers a short guided tour, which can be reopened from Settings, About and updates.
 
 Opened from its icon when it is not already running (a cold start), the app plays a short opening
 animation of its logo (about 5 s, tap anywhere to skip) while it loads underneath. It does not play
@@ -55,7 +55,9 @@ Flows in detail: [Data flows](data-flows.md).
 | Area | Shipped today | Details |
 |---|---|---|
 | Routing | On-phone Valhalla, curves level, riding modes, motorways, tolls, ferries and unpaved roads avoidable, access restrictions never ignored | [ROUTING.md](../ROUTING.md) |
-| Road data | Italy and the Alps, built monthly, downloaded per grid cell with the size shown first | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
+| Road data | 110 areas on every continent except Antarctica, rebuilt on a monthly schedule, downloaded per grid cell | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
+| Place search | The places in the road data and a world index on the phone, without signal; street addresses and businesses through the phone's own search service (online, can be turned off) | [PRIVACY.md](../PRIVACY.md) |
+| Groups and live position | Groups of friends on the map, position sharing for a chosen time, encrypted over Nostr relays (and Bluetooth nearby), follow link for home | [Live group navigation](live-group-navigation.md) |
 | Offline | Road data cells, fuel stations, road notes, and temporary MapLibre maps along the ride while navigating; optional automatic removal of unused road data | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
 | Navigation | Offline guidance, voice (phone text-to-speech), speed limit, re-route, guidance along a GPX track, foreground service so it continues with the screen off | [Architecture](architecture.md) |
 | Automatic ride detection | Opt-in foreground service and optional home-screen shortcut; detects rides without starting navigation, pauses while navigation is active, and saves outings for history, statistics and reports | [Riding telemetry](riding-telemetry.md#automatic-recording-without-navigation-391), [Privacy](../PRIVACY.md) |
@@ -71,7 +73,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Multi-day | Balanced days with overnight stops, daily cap | [multi-day-trips.md](../multi-day-trips.md) |
 | Sunset and cold warnings | One card on the ride sheet before leaving: arrival after sunset (computed on the phone for the ride's date) and cold or ice from the forecast, with "Fix it" (leave earlier with preview and Undo, a gear checklist) and a timeline of light and temperature along the route. One verdict per day of a multi-day trip. On the Ride Display, a banner and one voice prompt per ride when the cold point is within 25 km. Thresholds are presets in Settings | [sunset-and-cold.md](../sunset-and-cold.md) |
 | Import and export | GPX in and out, KML and Google Maps link in, QR and link out. GPX carries no timestamps | [Data flows](data-flows.md#sharing-and-importing-a-ride) |
-| Nostr | Optional public publishing of rides and photo spots, new versions of followed rides; the key stays in an external signer app | [social.md](../social.md) |
+| Nostr | Optional public publishing of rides and photo spots, new versions of followed rides, ratings and comments; the key stays in an external signer app | [social.md](../social.md) |
 | Updates | GitHub flavor checks the latest Release, verifies APK SHA-256 and signer history, then hands it to Android's installer | [Data flows](data-flows.md#update-download-and-install) |
 | Languages and units | English, Italian, German, French, Spanish; km or miles | [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#translations) |
 
@@ -93,7 +95,7 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 | Remove unused map data | Never | After 30, 60 or 90 days without use; only data that can be downloaded again is removed |
 | Speed cameras | On | Only where allowed (Italy) |
 | Fuel stations on the map | On | Adding one to the ride is a separate action |
-| Cheapest fuel stops | On | Italy and France for now. Needs "Update prices". The ride sheet suggests the cheapest refuel stops from the price each station on the route reported to the ministry (MIMIT in Italy, the French open data in France; the French price is the cheaper of E10 and SP95), only when they save at least 1 € with a detour of 3 km or less (to the station and back) and never beyond 85 % of the tank range. Prices older than 3 days carry "check at the pump", older than 14 days are ignored. The station price tiles are downloaded like the average prices (once a day, only on Wi-Fi when "Download only on Wi-Fi" is on); which tiles is decided on the phone, so no position is sent. Chips with the price appear on the stations of the active route, and navigation and the Ride Display can remind you of the next cheap fill-up (never spoken, dismissible). See [PRICES.md](https://github.com/NanuNic9379/RidePlan/blob/main/data/PRICES.md) |
+| Cheapest fuel stops | On | Italy, France, Spain and Portugal. Needs "Update prices". The ride sheet suggests the cheapest refuel stops from the price each station on the route reported to the ministry (MIMIT in Italy, the open data of France, Spain and Portugal; the French price is the cheaper of E10 and SP95), only when they save at least 1 € with a detour of 3 km or less (to the station and back) and never beyond 85 % of the tank range. Prices older than 3 days carry "check at the pump", older than 14 days are ignored. The station price tiles are downloaded like the average prices (once a day, only on Wi-Fi when "Download only on Wi-Fi" is on); which tiles is decided on the phone, so no position is sent. Chips with the price appear on the stations of the active route, and navigation and the Ride Display can remind you of the next cheap fill-up (never spoken, dismissible). See [PRICES.md](https://github.com/NanuNic9379/RidePlan/blob/main/data/PRICES.md) |
 | Sunset warnings | On | The ride sheet says when you arrive after dark, for the ride's own date; navigation warns once if the arrival moves past it. "Count as dark": at sunset (default), 15 or 30 min before |
 | Cold warnings | On | Cold and ice risk on the ride sheet and a hint on the Ride Display when the cold point is within 25 km. Needs "Weather along the ride". "Warn me at or below": 3, 5 (default) or 8 °C; ice risk is fixed at 1 °C |
 | Hints on the Ride Display | On | The sunset and cold banner under the turn arrow |
@@ -115,9 +117,9 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 
 ## Home screen widget (Android, #643, #695)
 
-One RidePlan widget, from 2x1 to 4x2 cells, that the rider sets up when placing it and again from
+One RidePlan widget, that the rider sets up when placing it and again from
 long-press, Reconfigure (Android 12 and later). Steps: a preset (Start ride, Last ride, Next ride, Bike,
-Fuel, Custom), the data of each slot, and the tap action, hide option and theme. Every widget has a
+Fuel, Places, Custom), the data of each slot, and the tap action, hide option and theme. Every widget has a
 header (RidePlan mark, context such as the bike or "Last ride · 20 Dec", and "~ est." with the time of
 the last update), an icon and a label above each value, in light or dark. Custom starts with a ready mix
 (this week, this month, odometer, next service); an unfilled slot is a "+ Add" tile and a custom widget
@@ -240,8 +242,8 @@ more, the use per hour.
 
 - Beta software. Release v1.0 is targeted for 2027-03-15; the criteria are in [RELEASES.md](../RELEASES.md).
 - Android only. No signed iPhone app.
-- Offline road data exists only for the areas configured and built so far (Italy and the Alps); a ride
-  outside them cannot be routed offline. Check the Releases for what is currently published.
+- A ride can be routed only where road data is published (110 areas, see
+  [worldwide coverage](../WORLDWIDE-COVERAGE.md)). Routes are only as good as OpenStreetMap there.
 - The map is vector tiles from OpenFreeMap, saved along each ride; whole-region maps are not shipped.
 - Fixed speed camera data is only used where the law allows it.
 - ZTL data comes from OpenStreetMap, which is incomplete: hours, permits and exemptions change. The app
@@ -291,8 +293,8 @@ counts (live, finished, imported) and two buttons, laid out like Backup. It is n
 
 ## Planned, not shipped
 
-Listed in the README and in the issues; none of these should be read as available:
+None of these should be read as available:
 
-- More offline areas beyond Italy and the Alps.
-- Community ride discovery, ratings, comments and photos (#32).
+- An automatic backup (#1069) and a card for a tapped place (#1073).
+- Exploring rides published by the community (#98).
 - iPhone app (release v1.4).

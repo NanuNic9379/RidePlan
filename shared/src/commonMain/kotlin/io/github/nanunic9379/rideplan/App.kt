@@ -6,6 +6,7 @@ import io.github.nanunic9379.rideplan.personal.storedShareKey
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.SideEffect
 import io.github.nanunic9379.rideplan.ui.AppScreen
+import io.github.nanunic9379.rideplan.ui.LastWhile
 import io.github.nanunic9379.rideplan.ui.TakenEffect
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.reducedMotion
@@ -599,14 +600,19 @@ fun App(
                 // while it fades, and check what they need again: the state may have moved on.
                 AnimatedContent(screen, Modifier.fillMaxSize(), transitionSpec = { AppScreen.transition(initialState, targetState) }, label = "screen") { shown ->
                 when (shown) {
-                    AppScreen.NAVIGATION -> if (navigation != null && ride != null) {
-                      val dayDone = rides.navDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.dayDone(ride, d, rides.planTowns, rides.planPace) }
+                    AppScreen.NAVIGATION -> {
+                      // Fading out after its end, it keeps what it was drawing: a ride that opens now
+                      // (one received on the way) never starts a navigation from here.
+                      val drawn = remember { LastWhile<Pair<Ride, Int?>>() }.of(rides.navigating, ride?.let { it to rides.navDay })
+                      if (navigation != null && drawn != null) {
+                      val (ride, navDay) = drawn
+                      val dayDone = navDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.dayDone(ride, d, rides.planTowns, rides.planPace) }
                       NavigationScreen(
                         // "Go day N" (Ride plan): only that day's slice of the ride.
-                        rides.navDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.slice(ride, d, rides.planTowns) } ?: ride,
+                        navDay?.let { d -> io.github.nanunic9379.rideplan.ride.PlanDays.slice(ride, d, rides.planTowns) } ?: ride,
                         navigation,
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
-                        onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = rides.quickOrigin } else rides.navigating = false },
+                        onExit = { if (rides.quickTrip) rides.endQuickTrip() else rides.navigating = false },
                         // Arrived at the finish of a saved ride: its road data can go now (#418). An approach to a ride's start is not that.
                         onArrived = {
                             if (rides.approachTo == null && dayDone == null) rides.savedId?.let { rides.arrivedRideId = it }
@@ -632,11 +638,9 @@ fun App(
                             store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
                                 (target.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.ride_default_name)) to {
                                     // The saved ride takes the place of the approach and starts at once.
-                                    rides.navigating = false
-                                    importActions?.openRide?.invoke(target.toRide())
+                                    rides.continueFromApproach { importActions?.openRide?.invoke(target.toRide()) }
                                     rides.savedId = id
                                     rides.approachTo = null
-                                    rides.navigateWhenRouted = true
                                     rides.sharingFor = id
                                 }
                             }
@@ -771,6 +775,7 @@ fun App(
                             }
                         } else null,
                     )
+                      }
                     }
                     AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, shareIdentity = store?.data?.shareIdentity(platform.shareKey(), platform.storedShareKey()), roomShare = platform?.roomShare, rideToYou = rideToYou, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }

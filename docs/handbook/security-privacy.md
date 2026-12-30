@@ -6,25 +6,22 @@ The authoritative records are [PRIVACY.md](../PRIVACY.md) and
 ## Privacy in one paragraph
 
 RidePlan collects no data: no accounts, ads, usage statistics or automatic crash reporting. Rides, stops
-and settings stay on the phone. The route is computed on the phone. A location can be read for an
-explicit map-centering/planning request; continuous location is used during navigation. When the rider
-taps Mark as done, the road actually ridden and, if Curves and lean is on,
-the lean and curve figures derived from the motion sensors, and a few bytes about how well the outing was
-recorded, are saved in the profile on the phone (and in the rider's own backup). With Curves and lean on,
-the raw positions and sensor readings also go to a temporary file in app-private storage, outside every
-backup, deleted after analysis or when navigation ends without saving, and at the next start after a
-crash of the app; only the opt-in
-"Keep raw data of the last ride" keeps one copy, replaced every ride, until the rider shares or deletes
-it. None of this is ever sent by the app (see "Your recorded outings" in [PRIVACY.md](../PRIVACY.md)). The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
-Google Maps link import, road data and update checks from GitHub, and, only if the rider turns it on,
-Nostr relays. Each contacted server sees the phone IP address and request time, as for any web page.
+and settings stay on the phone, and the route is computed there. A location is read when you ask to
+centre the map or plan from where you are, during navigation, and, only if you turn them on, by
+automatic ride detection and crash detection. Recorded outings and lean figures stay in the profile and
+in your own backup ("Your recorded outings" in [PRIVACY.md](../PRIVACY.md)). The internet is used for
+maps, road data, updates, prices, weather, elevation, place lookups and, only if you turn it on, Nostr.
+Each contacted server sees the phone's IP address and request time, as for any web page. The complete
+list, with what each one receives, is the table in [PRIVACY.md](../PRIVACY.md).
 
 ## Permissions at a glance
 
 | Permission | Why | When |
 |---|---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | The uses above; Wi-Fi-only downloads | Always declared |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | User-requested map centering/planning fix and turn-by-turn navigation | Requested when needed; continuous updates only during navigation |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Map centering and planning fix, navigation, opt-in ride and crash detection | Requested when needed; continuous updates only during navigation or those detections |
+| `ACCESS_BACKGROUND_LOCATION`, `RECEIVE_BOOT_COMPLETED` | Restart an opt-in detection after a reboot | Optional; asked only next to those two switches |
+| `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE` | Riders nearby over Bluetooth | Off by default |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` | Keep guidance running with the screen off | While navigating |
 | `POST_NOTIFICATIONS` | Navigation notification, optional update alerts | Android 13+ |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional battery exemption so guidance is not killed | Explained at first navigation; optional |
@@ -32,9 +29,9 @@ Nostr relays. Each contacted server sees the phone IP address and request time, 
 | `VIBRATE`, `WAKE_LOCK` | Alarm and keeping crash detection alive during navigation | During navigation |
 | `TURN_SCREEN_ON` | Battery saver: wakes the screen before the next turn | During navigation, only with the battery saver on |
 | `RECORD_AUDIO` | Voice commands, recognized on the phone only | Only if the rider turns voice commands on; the microphone opens only after a tap or a headset button press (the intercom's microphone when one is connected) |
-| `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Downloading and installing an update from GitHub Releases, optional periodic checks | GitHub flavor only; Android always asks before installing |
+| `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC` | Downloading and installing an update from GitHub Releases, optional periodic checks | GitHub flavor only; Android always asks before installing |
 
-There is no background location outside navigation. CI checks the merged permissions against the
+CI checks the merged permissions against the
 allowlists in `androidApp/permissions/`.
 
 ## Sharing and Nostr

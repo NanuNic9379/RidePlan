@@ -48,12 +48,13 @@ object ZtlAlong {
     const val MIN_INSIDE_M = 30.0
 
     /** Within this of the start or end of the ride a zone cannot be avoided. */
-    private const val END_KM = 0.1
+    const val END_KM = 0.1
 
     /** The ZTL roads and zones the [line] goes through, in order along the ride. [totalKm]: as in [FuelAlong.report]. */
     fun onRide(route: RouteIndex, zones: List<Ztl>): List<ZtlOnRide> = onRide(route.line, zones, route.scaledToKm)
 
-    fun onRide(line: List<LatLon>, zones: List<Ztl>, totalKm: Double? = null): List<ZtlOnRide> {
+    /** [startKm]: a zone entered within this of the start cannot be avoided; 0 when the start is the moving bike. */
+    fun onRide(line: List<LatLon>, zones: List<Ztl>, totalKm: Double? = null, startKm: Double = END_KM): List<ZtlOnRide> {
         if (line.size < 2 || zones.isEmpty()) return emptyList()
         val dense = RoadNotesAlong.densify(line, STEP_M)
         val lengthM = dense.last().second
@@ -65,7 +66,7 @@ object ZtlAlong {
             areas.none { a -> r.fromKm >= a.fromKm - 0.05 && r.toKm <= a.toKm + 0.05 }
         }
         return (areas + roads).map {
-            it.copy(avoidable = it.fromKm > END_KM && it.toKm < total - END_KM)
+            it.copy(avoidable = it.fromKm > startKm && it.toKm < total - END_KM)
         }.sortedBy { it.fromKm }
     }
 

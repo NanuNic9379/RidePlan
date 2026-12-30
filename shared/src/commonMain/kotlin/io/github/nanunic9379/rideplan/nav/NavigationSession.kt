@@ -619,7 +619,8 @@ class NavigationSession(
         val fix = lastFix ?: return
         val current = update ?: return
         if (!navigator.route.canReroute || rerouting) return
-        avoidedWhileRiding = avoidedWhileRiding.filterNot { it.id == area.id } + area
+        // By the whole area: a large zone is kept out one entrance at a time.
+        avoidedWhileRiding = avoidedWhileRiding.filterNot { it == area } + area
         reroute(fix, current)
     }
 

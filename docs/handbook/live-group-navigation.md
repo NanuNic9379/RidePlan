@@ -5,7 +5,8 @@ title: Live group navigation
 # Live group navigation
 
 This page documents the implementation of live rider positions while navigating a saved ride
-associated with a ride group. The code is shared across Android and the common Kotlin module; Android
+associated with a ride group. Groups can also exist on their own, without a ride (You, Groups): see
+[PRIVACY.md](../PRIVACY.md) and [sharing outside a ride](#sharing-outside-a-ride-room-sharing-617-722). The code is shared across Android and the common Kotlin module; Android
 supplies GPS, sensors, lifecycle and the foreground notification. It describes the current code, not
 the earlier BLE/WebRTC design proposals in [`social.md`](../social.md).
 
@@ -35,13 +36,16 @@ history and no durable local position history.
    Otherwise the sharing action is unavailable. Opening a group ride may subscribe to receive friends;
    that alone does not publish this rider's location.
 2. Position sending starts only after the rider taps **Share my position with the group** (or uses the
-   corresponding voice command). It starts off for every navigation. The hub acquires the group's
+   corresponding voice command). It starts off for every navigation; the exception is **Go there** on a
+   member's card, which shares with that member's group while its switch is on. The hub acquires the group's
    relay session, resets the scheduler and starts an eight-hour maximum-duration timer.
 3. Each navigation GPS fix reaches `LiveShareHub.onFix`. The hub checks the maximum duration, current
    connectivity, battery-saver setting and private zones, then asks `ShareSchedule` whether to send.
 4. A due position is encrypted and published asynchronously to currently connected relays. Failed or
    offline sends are not queued. The rider's next eligible GPS fix can produce a later update.
-5. Sending ends on rider action, arrival, navigation end, or eight hours. Ending the send lease does
+5. Sending ends on rider action, arrival, navigation end, or eight hours. With **Keep sharing after
+   navigation** on (the default), sharing with the group goes on as a timed share, with its notification
+   and a Stop button. Ending the send lease does
    not itself remove received friends if a map/feed still owns the relay session.
 
 The GPS subscription belongs to navigation and remains active through its foreground service while
