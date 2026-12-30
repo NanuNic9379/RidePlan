@@ -77,37 +77,51 @@ object VoiceCommands {
      * once the harmless phrases ("please", "at the next stop") are off its two ends. It starts when
      * what is left is a start phrase. It stops when what is left is a stop phrase, or a start phrase
      * with a "no" before it, after it or in it; a stop phrase also stops inside a longer sentence,
-     * unless a "no" comes before it. Anything else with a share phrase is [Share.UNCLEAR]. [heard]
+     * unless a "no" comes before it. A leading "no" ("no, don't share my position") is left out to
+     * find a stop, never to start. Anything else with a share phrase is [Share.UNCLEAR]. [heard]
      * are the normalized words, unknown ones included: with one, sharing never starts.
      */
     private fun sharing(heard: List<String>, languages: List<String>): Share? {
         fun all(map: Map<String, List<String>>) = languages.flatMap { map[it].orEmpty() }.map { normalize(it).split(" ") }
         fun phrases(command: VoiceCommand) = languages.flatMap { commands[it]?.get(command).orEmpty() }.map { it.split(" ") }
         val known = heard.filter { it != UNKNOWN_WORD }
-        val said = trimmed(known, all(HARMLESS))
+        // The longest first: "right now" before "now".
+        val harmless = all(HARMLESS).sortedByDescending { it.size }
+        val said = trimmed(known, harmless)
         val starts = phrases(VoiceCommand.SHARE_START)
         val stops = phrases(VoiceCommand.SHARE_STOP)
         // "Ne partage pas ma position": the "no" in the middle of a start phrase.
         val split = starts.flatMap { start -> all(INSIDE).flatMap { no -> (1 until start.size).map { start.take(it) + no + start.drop(it) } } }
         if (said in stops) return Share.STOP
-        if (known.size == heard.size) {
-            if (said in starts) return Share.START
-            val negations = all(NEGATIONS) + all(STOP_VERBS)
-            val refused = starts.any { start -> negations.any { said == it + start } || all(AFTER).any { said == start + it } } ||
-                said in split || (said.firstOrNull() in FRENCH_NE && said.drop(1) in split)
-            if (refused) return Share.STOP
-        }
-        // "Après le stop partage ma position" holds "stop partage": a "stop" followed by a whole start
-        // phrase inside a longer sentence is a road sign, not sure enough for either.
-        val stopAt = stops.mapNotNull { said.indexOfPhrase(it) }
-            .filterNot { at -> said[at] == "stop" && starts.any { said.drop(at + 1).take(it.size) == it } }
-            .minOrNull()
-        if (stopAt != null) {
+        val sure = known.size == heard.size
+        if (sure && said in starts) return Share.START
+
+        fun refused(words: List<String>) =
+            (all(NEGATIONS) + all(STOP_VERBS)).any { no -> starts.any { words == no + it } } ||
+                all(AFTER).any { no -> starts.any { words == it + no } } ||
+                words in split || (words.firstOrNull() in FRENCH_NE && words.drop(1) in split)
+
+        fun stopsInside(words: List<String>): Boolean {
+            // "Après le stop partage ma position" holds "stop partage": a "stop" followed by a whole
+            // start phrase inside a longer sentence is a road sign, not sure enough for either.
+            val at = stops.mapNotNull { words.indexOfPhrase(it) }
+                .filterNot { at -> words[at] == "stop" && starts.any { words.drop(at + 1).take(it.size) == it } }
+                .minOrNull() ?: return false
             // "Don't stop sharing".
-            val before = said.take(stopAt)
-            return if (all(NEGATIONS).any { before.indexOfPhrase(it) != null }) Share.UNCLEAR else Share.STOP
+            val before = words.take(at)
+            return all(NEGATIONS).none { before.indexOfPhrase(it) != null }
         }
-        return if ((starts + split).any { said.indexOfPhrase(it) != null }) Share.UNCLEAR else null
+
+        // The sentence, then without its leading "no": "no, don't share my position".
+        val interjections = all(INTERJECTIONS).map { it.single() }.toSet()
+        // The Spanish "no" negates the verb ("no deja de compartir" is "don't stop sharing"), so there
+        // it is on its own only before another "no": "no, no compartas".
+        val sentences = generateSequence(said) {
+            val alone = it.firstOrNull() in interjections && ("es" !in languages || it[0] != "no" || it.getOrNull(1) == "no")
+            if (alone) trimmed(it.drop(1), harmless) else null
+        }
+        if (sentences.any { it in stops || (sure && refused(it)) || stopsInside(it) }) return Share.STOP
+        return if ((starts + split + stops).any { said.indexOfPhrase(it) != null }) Share.UNCLEAR else null
     }
 
     /** [said] without the [harmless] phrases at its start and at its end. */
@@ -156,13 +170,24 @@ object VoiceCommands {
     /** A "no" before a start phrase, or before a stop phrase that it turns around. */
     private val NEGATIONS: Map<String, List<String>> = mapOf(
         "en" to listOf(
-            "not", "no", "never", "don't", "dont", "do not", "can't", "cant", "cannot", "i can't", "won't", "wont",
+            "not", "never", "don't", "dont", "do not", "can't", "cant", "cannot", "i can't", "won't", "wont",
             "shouldn't", "not to", "i don't want to", "i do not want to",
         ),
-        "it" to listOf("non", "no", "mai"),
-        "de" to listOf("nicht", "nie", "niemals", "kein", "keine", "keinen", "nein"),
-        "fr" to listOf("ne", "n", "pas", "jamais", "non", "ne pas", "surtout pas", "je ne veux pas"),
+        "it" to listOf("non", "mai"),
+        "de" to listOf("nicht", "nie", "niemals", "kein", "keine", "keinen"),
+        "fr" to listOf("ne", "n", "pas", "jamais", "ne pas", "surtout pas", "je ne veux pas"),
         "es" to listOf("no", "nunca", "jamás", "ni"),
+    )
+
+    /**
+     * A "no" said on its own, before the sentence: it does not turn a start phrase after it around
+     * ("no, share my position" is not understood). The Spanish "no" also negates, so it is in [NEGATIONS].
+     */
+    private val INTERJECTIONS: Map<String, List<String>> = mapOf(
+        "en" to listOf("no"),
+        "it" to listOf("no"),
+        "de" to listOf("nein"),
+        "fr" to listOf("non"),
     )
 
     /** A "stop" right before a start phrase. */
@@ -234,7 +259,7 @@ object VoiceCommands {
 
     /** The words around a share phrase in [language]: alone they are neither a command nor an answer of their own. */
     internal fun fillers(language: String): List<String> =
-        listOf(HARMLESS, NEGATIONS, STOP_VERBS, INSIDE, AFTER).flatMap { it[language].orEmpty() }
+        listOf(HARMLESS, NEGATIONS, INTERJECTIONS, STOP_VERBS, INSIDE, AFTER).flatMap { it[language].orEmpty() }
 
     /** [grammar] as the JSON array Vosk takes: `["next stop", "mute", "[unk]"]`. */
     fun grammarJson(language: String): String =

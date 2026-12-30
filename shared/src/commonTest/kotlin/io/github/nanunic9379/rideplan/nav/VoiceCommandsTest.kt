@@ -82,7 +82,7 @@ class VoiceCommandsTest {
             VoiceCommand.SHARE_STOP,
             "en" to listOf(
                 "don't share my location", "do not share my position", "never share my location", "please don’t share location",
-                "I can't share my position", "no share position", "stop share my position", "turn off share location",
+                "I can't share my position", "stop share my position", "turn off share location",
                 "cancel share my location", "share my location not now", "share position off", 
                 "I don't want to share my location", "disable share location",
                 "don't start sharing", "do not start sharing", "can you not share my location", 
@@ -119,7 +119,7 @@ class VoiceCommandsTest {
                 "can you share my location", "could you share my position please", "start sharing", "hey, share my location now",
                 "at the next stop share my position", "At the stop share my position", "share my position at the next stop",
                 "ok share my position with the group, thanks", "yes and now share my location",
-                "start sharing my location", "start sharing my position", "please share my position",
+                "start sharing my location", "start sharing my position", "please share my position", "share my location right now",
             ),
             "it" to listOf(
                 "condividi la posizione", "attiva la condivisione", "per favore condividi la mia posizione",
@@ -177,15 +177,16 @@ class VoiceCommandsTest {
             "en" to listOf(
                 "next stop, share my position", "after the stop share my location", "at the end share my location",
                 "share my location, don't stop", "share my location to", "no, ok, share my location now", "why not share my location",
-                "don't stop sharing", "please don't stop sharing my position", "never stop sharing", "no, stop sharing",
+                "don't stop sharing", "please don't stop sharing my position", "never stop sharing", "no, don't stop sharing",
+                "no, share my position",
                 "share my position, don't", "don't please share my position", "share my location never", "start sharing? no",
             ),
             "it" to listOf(
                 "dopo lo stop condividi la posizione", "condividi la posizione non stop", "perché non condividi la posizione",
                 "non interrompi la condivisione", "no, condividi la posizione no",
             ),
-            "de" to listOf("nicht teilen beenden", "Standort teilen? Nein", "nach dem Stopp meinen Standort teilen"),
-            "fr" to listOf("ne stop partage pas", "après le stop partage ma position", "pourquoi ne pas partager ma position"),
+            "de" to listOf("nicht teilen beenden", "Standort teilen? Nein", "nein, meinen Standort teilen", "nach dem Stopp meinen Standort teilen"),
+            "fr" to listOf("ne stop partage pas", "après le stop partage ma position", "pourquoi ne pas partager ma position", "non, partage ma position"),
             "es" to listOf("no deja de compartir", "después de la parada comparte mi ubicación", "por qué no compartir mi ubicación"),
         )
     }
@@ -193,11 +194,11 @@ class VoiceCommandsTest {
     @Test fun aStopPhraseStillStopsInALongerSentence() {
         expect(
             VoiceCommand.SHARE_STOP,
-            "en" to listOf("I want to stop sharing", "stop sharing with them now please", "[unk] stop sharing"),
-            "it" to listOf("adesso smetti di condividere la posizione"),
-            "de" to listOf("ich will jetzt nicht mehr teilen"),
-            "fr" to listOf("tu peux arrêter le partage maintenant"),
-            "es" to listOf("quiero dejar de compartir"),
+            "en" to listOf("no, don't share my position", "no, stop sharing", "I want to stop sharing", "stop sharing with them now please", "[unk] stop sharing"),
+            "it" to listOf("adesso smetti di condividere la posizione", "no, non condividere la posizione"),
+            "de" to listOf("ich will jetzt nicht mehr teilen", "nein, teile meine Position nicht"),
+            "fr" to listOf("tu peux arrêter le partage maintenant", "non, ne partage pas ma position"),
+            "es" to listOf("quiero dejar de compartir", "no, no compartas mi ubicación"),
         )
     }
 
