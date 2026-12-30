@@ -33,20 +33,29 @@ object SunsetWatch {
      * phone's midnight of the first day ([localMidnight]).
      * Arrivals of later days are minutes past that midnight, so each day is judged on its own date.
      */
-    fun forSheet(table: Timetable, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0): SheetWarning? =
-        forArrivals(table.rows.associate { it.index to it.arrival }, stops, midnightMillis, leadMinutes)
+    fun forSheet(table: Timetable, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0, offsetMinutes: Int? = null): SheetWarning? =
+        forArrivals(table.rows.associate { it.index to it.arrival }, stops, midnightMillis, leadMinutes, offsetMinutes = offsetMinutes)
 
     /**
      * The first stop, in index order and after the first one, whose arrival ([arrivals]: minutes
      * after [midnightMillis], by stop index) counts as dark: after sunset at that stop, or within
      * [leadMinutes] before it (the rider's "count as dark" preset, #231).
      */
-    fun forArrivals(arrivals: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0, from: Int = 1): SheetWarning? {
+    fun forArrivals(
+        arrivals: Map<Int, Int?>,
+        stops: List<Stop>,
+        midnightMillis: Long,
+        leadMinutes: Int = 0,
+        from: Int = 1,
+        /** The phone's UTC offset: a stop far from its zone is judged on its own clock. Null: the phone's clock. */
+        offsetMinutes: Int? = null,
+    ): SheetWarning? {
         for ((index, arrival) in arrivals.entries.sortedBy { it.key }) {
             if (index < from || arrival == null) continue
             val stop = stops.getOrNull(index) ?: continue
             val at = midnightMillis + arrival * MINUTE_MILLIS + leadMinutes * MINUTE_MILLIS
-            val sunset = SolarTimes.sunsetOfNight(at, stop.point) ?: continue
+            val shift = offsetMinutes?.let { SolarTimes.clockShiftMinutes(stop.point, stops.first().point, it) } ?: 0
+            val sunset = SolarTimes.sunsetOfNightOnClock(at, stop.point, shift) ?: continue
             return SheetWarning(index, sunset)
         }
         return null

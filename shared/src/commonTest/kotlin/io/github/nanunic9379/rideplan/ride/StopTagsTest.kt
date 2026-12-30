@@ -33,8 +33,12 @@ class StopTagsTest {
 
     @Test
     fun lettersStartAgainAfterZ() {
-        assertEquals('Z', StopTags.letter(25))
-        assertEquals('A', StopTags.letter(26))
+        assertEquals("Z", StopTags.letter(25))
+        assertEquals("AA", StopTags.letter(26))
+        assertEquals("AB", StopTags.letter(27))
+        assertEquals("AZ", StopTags.letter(51))
+        assertEquals("BA", StopTags.letter(52))
+        assertEquals(80, (0 until 80).map(StopTags::letter).toSet().size)
     }
 
     @Test
@@ -78,7 +82,7 @@ class StopTagsTest {
         fun plan(own: List<PricedStation>) = RidePlanAdvisor.plan(near, listOf(DaySpan(1, 0.0, 111.0)), 45.0, riderStops = own)
         val plan = plan(near.drop(1))
         assertEquals(listOf(33.0, 66.0), plan.stops.map { it.km })
-        assertEquals(listOf('B', 'A'), plan.lettered(stops).stops.map { it.letter })
-        assertEquals(listOf('A', 'B'), plan.lettered(stops.filter { !it.isFuel }).stops.map { it.letter })
+        assertEquals(listOf("B", "A"), plan.lettered(stops).stops.map { it.letter })
+        assertEquals(listOf("A", "B"), plan.lettered(stops.filter { !it.isFuel }).stops.map { it.letter })
     }
 }

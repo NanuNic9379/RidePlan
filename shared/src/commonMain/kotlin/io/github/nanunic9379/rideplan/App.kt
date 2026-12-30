@@ -1053,30 +1053,32 @@ private fun MapScreen(
             clock = io.github.nanunic9379.rideplan.ride.PlanClock.phone(),
         )
     }
-    val planProposal = remember(ride, planSettings?.suggestSplit, planSettings?.suggestSplitHours, planSettings?.splitKeptRoutes, planInputs, plan != null) {
-        if (ride == null || plan != null || planSettings == null || ride.straightLines) null
-        else io.github.nanunic9379.rideplan.ride.rideSplitProposal(
-            ride, SplitPrefs(planSettings.suggestSplit, planSettings.suggestSplitHours, planSettings.splitKeptRoutes.toSet()), planInputs,
-        )
+    // The days of the plan (#829), with the shifts of the fuel and cold layers, their reasons and where each end can
+    // move. Off the main thread: on a very long road they take a while. A result is only for the ride it was made of.
+    val planDaysKey = listOf(ride, planSettings?.suggestSplit, planSettings?.suggestSplitHours, planSettings?.splitKeptRoutes, planInputs, plan != null)
+    val planDaysDone by produceState<Pair<List<Any?>, io.github.nanunic9379.rideplan.ride.RideDaysPlan?>?>(null, planDaysKey) {
+        value = planDaysKey to if (ride == null || plan != null || ride.straightLines) null else {
+            val prefs = planSettings?.let { SplitPrefs(it.suggestSplit, it.suggestSplitHours, it.splitKeptRoutes.toSet()) }
+            withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.ride.rideDaysPlan(ride, prefs, planInputs) }
+        }
     }
+    val daysPlan = planDaysDone?.second?.takeIf { it.ride == ride && plan == null }
+    val planDaysWait = daysPlan == null && ride != null && plan == null && !ride.straightLines
+    val planProposal = daysPlan?.proposal
+    val planRide = daysPlan?.planRide ?: ride
+    val plannedDays = daysPlan?.planned
     var planChosen by remember(cheapPricing) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var planDismissed by remember(cheapPricing) { mutableStateOf<Set<Int>>(emptySet()) }
     var planNotNow by remember(ride?.stops) { mutableStateOf(false) }
     var planSheetOpen by remember { mutableStateOf(false) }
     var planStopSlot by remember { mutableStateOf<Int?>(null) }
-    // The days with the shifts of the fuel and cold layers applied, their reasons and where each end can move.
-    val planRide = remember(ride, planProposal) { ride?.let { r -> planProposal?.let { r.copy(dayCap = it.cap) } ?: r } }
-    val plannedDays = remember(planRide, planInputs, plan != null) {
-        if (planRide == null || plan != null || planRide.straightLines || planSettings?.suggestSplit == false && planProposal != null) null
-        else io.github.nanunic9379.rideplan.ride.PlanDays.of(planRide, planInputs)
-    }
     // Stations of the plan: the priced ones and the others of the road, with no price said.
     val planStations = remember(cheapPricing, planFuelView) {
         RidePlanAdvisor.stations(cheapPricing?.priced.orEmpty(), (planFuelView as? io.github.nanunic9379.rideplan.ride.FuelView.Ready)?.report?.stations ?: cheapPricing?.road)
     }
     // The plan is made again when the rider removes or changes a stop: the remaining stops and the days move with it.
-    val fuelPlan = remember(ride, planStations, cheapBike, planRide, plannedDays, planChosen, planDismissed, planSettings?.suggestFuelStops, plan != null) {
-        if (ride == null || planRide == null || plan != null || ride.straightLines) RidePlan.None
+    val fuelPlan = remember(ride, planStations, cheapBike, planRide, plannedDays, planChosen, planDismissed, planSettings?.suggestFuelStops, plan != null, planDaysWait) {
+        if (ride == null || planRide == null || plan != null || ride.straightLines || planDaysWait) RidePlan.None
         else RidePlanAdvisor.plan(
             stations = planStations,
             days = plannedDays?.spans() ?: RidePlanAdvisor.days(planRide),
@@ -1089,7 +1091,7 @@ private fun MapScreen(
         ).lettered(ride.stops)
     }
     // The days and the fuel stops come in one card and one tap: not before the stations of the road are read (#1047).
-    val planWaits = planFuelView == io.github.nanunic9379.rideplan.ride.FuelView.Loading && planStations.isEmpty() &&
+    val planWaits = planDaysWait || planFuelView == io.github.nanunic9379.rideplan.ride.FuelView.Loading && planStations.isEmpty() &&
         io.github.nanunic9379.rideplan.route.FuelModel.fullLegKm(cheapBike) != null
     val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
     // The planned stops have their own sign with the letter: no price dot over it (#987).

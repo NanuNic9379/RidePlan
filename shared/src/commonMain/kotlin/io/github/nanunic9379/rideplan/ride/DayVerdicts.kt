@@ -54,10 +54,12 @@ object DayVerdicts {
         val lead = thresholds.darkLeadMinutes
         val arriveMillis = plan.arriveMinutes?.let { dayMidnight + it * MINUTE_MILLIS }.takeIf { plan.hasTimes }
         // The sunset that day at the end of the day: the evening after the solar noon there.
-        val sunset = SolarTimes.sunset(dayMidnight + DAY_MILLIS / 2, plan.end)
-        val atStop = if (plan.hasTimes) SunsetWatch.forArrivals(plan.arrivals, stops, firstDayMidnight, lead, from = 1) else null
+        // Far from the phone's zone the day runs on the clock of the place.
+        val shift = stops.firstOrNull()?.let { SolarTimes.clockShiftMinutes(plan.end, it.point, offsetMinutes) } ?: 0
+        val sunset = SolarTimes.sunsetOnClock(dayMidnight + DAY_MILLIS / 2, plan.end, shift)
+        val atStop = if (plan.hasTimes) SunsetWatch.forArrivals(plan.arrivals, stops, firstDayMidnight, lead, from = 1, offsetMinutes = offsetMinutes) else null
         val atEnd = if (atStop == null && arriveMillis != null) {
-            SolarTimes.sunsetOfNight(arriveMillis + lead * MINUTE_MILLIS, plan.end)?.let { SunsetWatch.SheetWarning(plan.endIndex ?: -1, it) }
+            SolarTimes.sunsetOfNightOnClock(arriveMillis + lead * MINUTE_MILLIS, plan.end, shift)?.let { SunsetWatch.SheetWarning(plan.endIndex ?: -1, it) }
         } else null
         val dark = atStop ?: atEnd
         val darkMinutes = if (dark != null && arriveMillis != null) {

@@ -44,9 +44,10 @@ class RidePlanOneTapTest {
         val onRide = stationsOnRoad(scale)
         val priced = onRide.mapIndexed { i, s -> PricedStation(s, StationPrice(i + 1, s.station.point, 1.9 - (i % 7) * 0.01, "2026-12-01", "Q8"), 0) }
         val inputs = PlanInputs(fuel = FuelLegs(onRide, legKm, legKm), clock = clock)
-        val proposal = rideSplitProposal(ride, SplitPrefs(enabled = splitOn), inputs)
-        val planRide = proposal?.let { ride.copy(dayCap = it.cap) } ?: ride
-        val days = PlanDays.of(planRide, inputs)
+        val plan = rideDaysPlan(ride, SplitPrefs(enabled = splitOn), inputs)
+        val proposal = plan.proposal
+        val planRide = plan.planRide
+        val days = plan.planned
         val fuel = RidePlanAdvisor.plan(
             stations = priced, days = days?.spans() ?: RidePlanAdvisor.days(planRide), fullLegKm = legKm,
             riderStops = RidePlanAdvisor.riderFuelStops(ride, priced), reserveZoneKm = reserveKm,

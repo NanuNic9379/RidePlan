@@ -1,6 +1,8 @@
 package io.github.nanunic9379.rideplan.ride
 
 import io.github.nanunic9379.rideplan.ui.MapDaylight
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Sunrise and sunset computed on the phone, no network (#231): the instant the sun's centre
@@ -13,6 +15,9 @@ object SolarTimes {
     const val HORIZON_DEGREES = -0.833
 
     private const val HOUR_MILLIS = 3_600_000L
+    private const val MINUTE_MILLIS = 60_000L
+    private const val ONE_HOUR_DEGREES = 15.0
+    private const val PHONE_ZONE_DEGREES = 3 * ONE_HOUR_DEGREES
     private const val DAY_MILLIS = 24 * HOUR_MILLIS
 
     /** Search precision: well under the minute a clock shows. */
@@ -32,6 +37,28 @@ object SolarTimes {
         val noon = solarNoonApprox(dayMillis, position)
         return crossing(noon - DAY_MILLIS / 2, noon, position)
     }
+
+    /**
+     * Minutes the clock at [place] is ahead of the phone's ([offsetMinutes]), for a ride that leaves from
+     * [start]: whole hours of solar time from the longitude. 0 around the phone's zone (a start within three
+     * hours of it, a place within one hour of the start), so a ride at home reads the phone's clock.
+     */
+    fun clockShiftMinutes(place: LatLon, start: LatLon, offsetMinutes: Int): Int {
+        fun wrap(degrees: Double) = (degrees + 540.0).mod(360.0) - 180.0
+        val fromPhone = wrap(start.lon - offsetMinutes / 4.0)
+        val away = wrap(place.lon - start.lon)
+        val degrees = (if (abs(fromPhone) > PHONE_ZONE_DEGREES) fromPhone else 0.0) +
+            (if (abs(away) > ONE_HOUR_DEGREES) away else 0.0)
+        return (degrees / ONE_HOUR_DEGREES).roundToInt() * 60
+    }
+
+    /** [sunset] on a clock [shiftMinutes] ahead of the phone's, as an instant the phone shows as that clock. */
+    fun sunsetOnClock(dayMillis: Long, position: LatLon, shiftMinutes: Int): Long? =
+        sunset(dayMillis, position)?.plus(shiftMinutes * MINUTE_MILLIS)
+
+    /** [sunsetOfNight] for [clockMillis] on a clock [shiftMinutes] ahead of the phone's, on that same clock. */
+    fun sunsetOfNightOnClock(clockMillis: Long, position: LatLon, shiftMinutes: Int): Long? =
+        sunsetOfNight(clockMillis - shiftMinutes * MINUTE_MILLIS, position)?.plus(shiftMinutes * MINUTE_MILLIS)
 
     /** True while the sun is below the horizon at [position] and UTC [epochMillis]. */
     fun isDark(epochMillis: Long, position: LatLon): Boolean =

@@ -147,7 +147,7 @@ class SplitSuggestionTest {
         val r = farEast()
         val p = assertNotNull(SplitSuggestion.evaluate(r, on, SplitContext(startMinutes = 9 * 60, sunsetMinutes = 15 * 60 + 45)))
         assertTrue(p.days in 24..Stages.MAX_DAYS, "${p.days}")
-        assertTrue(p.bySunset && p.endsInLight)
+        assertTrue(p.bySunset)
         days(r, p).forEach { assertTrue(9 * 60 + it.seconds / 60 <= 15 * 60 + 1, "day ${it.day}") }
     }
 
@@ -157,18 +157,12 @@ class SplitSuggestionTest {
         val ctx = SplitContext(startMinutes = 9 * 60, pauseMinutes = 180 * 60, sunsetMinutes = 11 * 60 + 45)
         val p = assertNotNull(SplitSuggestion.evaluate(farEast(), on, ctx))
         assertEquals(21, p.days)
-        assertFalse(p.endsInLight)
     }
 
     @Test
     fun aRideThatFitsOneDayIsNotCutForASunsetNoSplitCanMeet() {
         val ctx = SplitContext(startMinutes = 9 * 60, pauseMinutes = 200 * 60, sunsetMinutes = 11 * 60 + 45)
         assertNull(SplitSuggestion.evaluate(ride(300.0, 5.0), on, ctx))
-    }
-
-    @Test
-    fun anUnknownSunsetPromisesNoLight() {
-        assertFalse(assertNotNull(SplitSuggestion.evaluate(ride(1000.0, 14.0), on, noSun)).endsInLight)
     }
 
     @Test
@@ -180,7 +174,6 @@ class SplitSuggestionTest {
         val stages = days(r, p)
         assertTrue(p.days in 45..Stages.MAX_DAYS, "${p.days}")
         assertEquals(p.days, stages.size)
-        assertFalse(p.endsInLight)
         // No day takes what is left over: each is within the cap.
         stages.forEach { assertTrue(it.seconds <= p.cap.value * 3600 * 1.001, "day ${it.day}: ${it.seconds / 3600} h") }
         assertTrue(p.cap.value <= 700.0 / 60 * 1.36, "${p.cap.value}")

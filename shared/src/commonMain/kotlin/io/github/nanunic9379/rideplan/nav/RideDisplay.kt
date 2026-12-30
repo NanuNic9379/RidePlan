@@ -405,7 +405,7 @@ private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifie
         NavEta.Status.EARLY -> Color(0xFF7BD88F)
         else -> null
     }
-    RideChip(label, info.name ?: (info.tag.letter?.toString() ?: "#${info.tag.number}"), state, modifier.then(width), detail = detail, figureSize = 21, detailColor = tint, detailLines = 2, compact = compact)
+    RideChip(label, info.name ?: (info.tag.letter ?: "#${info.tag.number}"), state, modifier.then(width), detail = detail, figureSize = 21, detailColor = tint, detailLines = 2, compact = compact)
 }
 
 @Composable

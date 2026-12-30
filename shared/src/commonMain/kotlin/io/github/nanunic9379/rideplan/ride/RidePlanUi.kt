@@ -159,9 +159,9 @@ private fun priceLine(p: PricedStation): String = stringResource(Res.string.ride
 
 /** The rounded amber letter of a fuel stop: A, B, C. */
 @Composable
-internal fun LetterBadge(letter: Char, size: Dp = 24.dp) {
+internal fun LetterBadge(letter: String, size: Dp = 24.dp) {
     Box(Modifier.size(size).background(FuelLetterColor, Radius.Tag), contentAlignment = Alignment.Center) {
-        Text(letter.toString(), color = FuelLetterInk, fontWeight = FontWeight.Bold, fontSize = (size.value / 2).sp)
+        Text(letter, color = FuelLetterInk, fontWeight = FontWeight.Bold, fontSize = (size.value / 2).sp)
     }
 }
 
@@ -366,7 +366,7 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            stringResource(Res.string.ride_plan_stop_title, stop.letter.toString(), stationName(s)),
+            stringResource(Res.string.ride_plan_stop_title, stop.letter, stationName(s)),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() },
         )
         Text(
