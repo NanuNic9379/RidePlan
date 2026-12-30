@@ -334,7 +334,14 @@ class RideScreenState {
     /** Ride sheet expanded (settings) or collapsed to name and km, to see the route. */
     var panelOpen by mutableStateOf(true)
     /** The page open over the ride sheet (#498): options, things to know, days, fuel and tolls...; null = none. */
-    var sheetPage by mutableStateOf<RidePage?>(null)
+    private var sheetPageState by mutableStateOf<RidePage?>(null)
+    var sheetPage: RidePage?
+        get() = sheetPageState
+        set(value) {
+            // Opening a page is the rider at work on this ride: its mode, bike and days are changed from there.
+            if (value != null && value != sheetPageState) riderActions++
+            sheetPageState = value
+        }
     /** The stops were edited on the map (#2): the camera stops re-framing the ride at every change. */
     private var stopsEditedState by mutableStateOf(false)
     var stopsEdited: Boolean
@@ -637,7 +644,8 @@ class RideScreenState {
 
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
-        riderActions++
+        // A broken link or file puts nothing on screen: it is not counted.
+        if (result.isSuccess) riderActions++
         busy = false
         // A broken link or file replaces nothing, a waiting ride neither.
         if (result.isSuccess) {

@@ -6,7 +6,6 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.SystemClock
-import io.github.nanunic9379.rideplan.nav.VoiceCommands
 import io.github.nanunic9379.rideplan.nav.VoiceResult
 import org.json.JSONObject
 import org.vosk.Model
@@ -91,13 +90,13 @@ internal class VoskListening(
         private const val MAX_MS = 10_000L
 
         /**
-         * The words in a Vosk JSON result, without the "[unk]" marker; null when nothing was said.
-         * Only unknown words gives "" (heard, but not a command).
+         * The words in a Vosk JSON result; null when nothing was said. The "[unk]" marker of the
+         * words outside the grammar stays: VoiceCommands must know the sentence had more in it.
          */
         fun heard(json: String, key: String): String? {
             val text = runCatching { JSONObject(json).optString(key) }.getOrNull()?.trim().orEmpty()
             if (text.isEmpty()) return null
-            return text.replace(VoiceCommands.UNKNOWN, " ").trim().replace(Regex(" +"), " ")
+            return text.replace(Regex(" +"), " ")
         }
     }
 }

@@ -12,13 +12,16 @@ import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.OpenedPlaceEffect
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.PlaceResult
+import io.github.nanunic9379.rideplan.ride.PlanDraft
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -184,6 +187,49 @@ class OpenedPlaceEffectTest {
         assertEquals(here, rides.photoSpotCoordinate)
         assertNull(rides.plan)
         assertEquals(ImportError.DESTINATION_BUSY, error)
+    }
+
+    @Test
+    fun aPlaceAlreadyDealtWithIsNotReportedAgain() {
+        rides.show(Result.success(sunday))
+        show()
+        opens("bar")
+        act { rides.plan = PlanDraft().withStartHere(here).withPlace("Lake", LatLon(47.0, 9.0)) }
+        opens("shop")
+        assertEquals(ImportError.DESTINATION_BUSY, error)
+        act { rides.error = null }
+        act { rides.goHome() }
+        assertNull(rides.error)
+        assertNull(rides.incoming)
+    }
+
+    @Test
+    fun aBrokenLinkMeanwhileKeepsTheAddressAndItsError() {
+        show()
+        opens("bar")
+        val broken = IllegalStateException("broken link")
+        act { rides.show(Result.failure(broken)) }
+        found("bar", 46.0)
+        assertEquals(46.0, destination()!!, 0.0)
+        assertSame(broken, rides.error)
+    }
+
+    @Test
+    fun aSearchThatFailsAsksForTheNetwork() {
+        show()
+        opens("bar")
+        act { searches.getValue("bar").completeExceptionally(java.io.IOException("Place search timed out")) }
+        assertNull(rides.plan)
+        assertEquals(ImportError.DESTINATION_NEEDS_NETWORK, error)
+    }
+
+    @Test
+    fun aCancelledSearchIsNotTakenForAFailure() {
+        show()
+        opens("bar")
+        act { searches.getValue("bar").completeExceptionally(CancellationException("gone")) }
+        assertNull(rides.plan)
+        assertNull(rides.error)
     }
 
     @Test
