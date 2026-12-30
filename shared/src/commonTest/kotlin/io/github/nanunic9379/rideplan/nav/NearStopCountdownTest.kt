@@ -50,6 +50,7 @@ class NearStopCountdownTest {
     fun ridingAwayGoesOnCountingForAWhile() {
         val c = onTheWay()
         c.update(0, vieste, 300.0, null, moving = false)
+        assertEquals(60, c.update(8 * s, vieste, 300.0, null, moving = false))
         assertEquals(28, c.update(40 * s, vieste, 300.0, null, moving = false))
         assertEquals(18, c.update(50 * s, vieste, 700.0, null, moving = true))
         // Beyond a kilometre it is dropped.
@@ -80,5 +81,15 @@ class NearStopCountdownTest {
         // Riding there and parking short of it counts.
         assertNull(c.update(301 * s, restaurant, 240.0, 330.0, moving = true))
         assertNotNull(c.update(315 * s, restaurant, 200.0, 300.0, moving = false))
+    }
+
+    @Test
+    fun afterASleepTheCountdownIsStillShownInFull() {
+        val c = onTheWay()
+        assertNull(c.update(0, vieste, 180.0, null, moving = false))
+        // The phone slept for ten minutes before anything was shown: the rider can still say "Not yet".
+        assertEquals(60, c.update(600 * s, vieste, 180.0, null, moving = false))
+        assertEquals(20, c.update(640 * s, vieste, 180.0, null, moving = false))
+        assertEquals(0, c.update(660 * s, vieste, 180.0, null, moving = false))
     }
 }

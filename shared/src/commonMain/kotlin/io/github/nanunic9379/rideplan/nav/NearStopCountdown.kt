@@ -65,8 +65,13 @@ class NearStopCountdown(private val countMs: Long = 60_000L) {
             farthestM = maxOf(far, distanceM)
             if (roadM != null) longestRoadM = maxOf(road ?: roadM, roadM)
         }
-        val left = GRACE_MS + countMs - (nowMs - sinceMs)
+        var left = GRACE_MS + countMs - (nowMs - sinceMs)
         if (left > countMs) return null
+        // The phone slept before the countdown was ever shown: the rider gets all of it, to say "Not yet".
+        if (!counting && left < countMs - GRACE_MS) {
+            sinceMs = nowMs - GRACE_MS
+            left = countMs
+        }
         counting = true
         return ceil(left.coerceAtLeast(0) / 1000.0).toInt()
     }

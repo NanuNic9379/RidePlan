@@ -61,10 +61,16 @@ class RoomShareHubTest {
 
     private fun settle() = scheduler.runCurrent()
 
+    /** The clock and the timers go on together, a second at a time: the timers read the clock while they wait. */
     private fun advance(ms: Long) {
-        now += ms
-        scheduler.advanceTimeBy(ms)
-        scheduler.runCurrent()
+        var left = ms
+        while (left > 0) {
+            val step = minOf(left, 1_000L)
+            now += step
+            scheduler.advanceTimeBy(step)
+            scheduler.runCurrent()
+            left -= step
+        }
     }
 
     private fun fix(lat: Double = 45.1) = Fix(LatLon(lat, 9.0), now, speedMps = 14.0, bearing = 0.0)
@@ -138,6 +144,45 @@ class RoomShareHubTest {
         hub.stopSharing(ShareStop.BY_RIDER)
         advance(40 * MIN)
         assertEquals(1, reminders.size, "a stopped sharing is not reminded")
+    }
+
+    @Test
+    fun afterASleepTheTimersFollowTheClock() {
+        val reminders = mutableListOf<Boolean>()
+        hub.onRoomReminder = { _, canExtend -> reminders += canExtend }
+        hub.startRoomSharing("ride-1", null, 60 * MIN, SharePrecision.EXACT)
+        settle()
+        advance(10 * MIN)
+        now += 45 * MIN // asleep: the clock goes on, the timers do not
+        advance(MIN)
+        assertEquals(1, reminders.size)
+        now += 10 * MIN
+        advance(MIN)
+        assertNull(hub.status)
+        assertEquals(ShareStop.EXPIRED, hub.lastStop)
+        assertEquals(1, reminders.size)
+    }
+
+    @Test
+    fun aPositionAfterASleepBringsTheReminderAtOnce() {
+        val reminders = mutableListOf<Boolean>()
+        hub.onRoomReminder = { _, canExtend -> reminders += canExtend }
+        hub.startRoomSharing("ride-1", null, 60 * MIN, SharePrecision.EXACT)
+        settle()
+        now += 56 * MIN
+        hub.onFix(fix())
+        assertEquals(1, reminders.size)
+        assertNotNull(hub.status)
+    }
+
+    @Test
+    fun aSharingThatIsOverCannotBeProlonged() {
+        hub.startRoomSharing("ride-1", null, 60 * MIN, SharePrecision.EXACT)
+        settle()
+        now += 70 * MIN
+        assertFalse(hub.extendRoomSharing())
+        assertNull(hub.status)
+        assertEquals(ShareStop.EXPIRED, hub.lastStop)
     }
 
     @Test

@@ -247,6 +247,20 @@ class PresenceRequestTest {
         assertEquals(listOf("Gory"), withTimeout(5_000) { heardC.receive() }.map { it.nickname })
     }
 
+    /** The phone slept past the end, and so did the timer: the request that wakes it gets no answer. */
+    @Test
+    fun nothingIsAnsweredOnceTheTimeIsOver() = runBlocking {
+        val gory = Phone()
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        gory.now += 100 * 3_600_000L
+        val heard = nico.listen(nicoId)
+        delay(2_000)
+        assertNull(heard.tryReceive().getOrNull())
+        assertNull(gory.hub.status)
+    }
+
     @Test
     fun aSessionNeverAnswersItsOwnRequest() = runBlocking {
         val gory = Phone()

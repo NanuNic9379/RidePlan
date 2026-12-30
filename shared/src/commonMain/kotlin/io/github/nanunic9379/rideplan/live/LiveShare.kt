@@ -83,6 +83,7 @@ data class ShareStatus(
 class LiveShareHub(
     private val transport: RelayTransport,
     private val scope: CoroutineScope,
+    /** Monotonic ms. On a phone it must go on while the phone sleeps, or a sharing would outlast the end the rider was told. */
     private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { start.elapsedNow().inWholeMilliseconds } },
     /** This phone's throwaway keys (#864): one per group while the app runs, and the filter for its own echoes. */
     private val ownKeys: OwnKeys = OwnKeys(),
@@ -165,6 +166,9 @@ class LiveShareHub(
     private var sendingGroup: String? = null
     private var timer: Job? = null
     private var reminder: Job? = null
+
+    /** When the notice before the end is due, on [clock]; null once given, or when there is none. */
+    private var remindAtMs: Long? = null
 
     /** The group of [savedId] when sharing with it is possible: it has a group and relays to reach. */
     fun groupFor(savedId: String?): RideGroup? {
@@ -256,6 +260,7 @@ class LiveShareHub(
 
     /** Starts sending this rider's position to the group of [savedId]; false when it has none. */
     fun startSharing(savedId: String): Boolean {
+        status?.let { endIfOver(it, clock()) }
         if (status?.savedId == savedId) return true
         stopSharing(ShareStop.BY_RIDER, remember = false)
         val group = groupFor(savedId) ?: return false
@@ -268,7 +273,7 @@ class LiveShareHub(
         val started = clock()
         status = ShareStatus(savedId, started, offline = positions.connected.value.isEmpty(), nearby = nearby != null)
         timer = scope.launch {
-            delay(SharePolicy.MAX_DURATION_MS)
+            waitFor(SharePolicy.MAX_DURATION_MS)
             stopSharing(ShareStop.MAX_TIME)
         }
         onChange?.invoke()
@@ -314,6 +319,8 @@ class LiveShareHub(
         val current = status?.takeIf { it.room } ?: return false
         val end = current.endsAtMs ?: return false
         val now = clock()
+        // Already over, only not noticed yet: it must not start again.
+        if (endIfOver(current, now)) return false
         val wall = wallClock()
         val newEnd = RoomSharePolicy.extendedEnd(end, now, stepMs, msToDayEnd(wall))
         if (newEnd <= end) return false
@@ -338,19 +345,49 @@ class LiveShareHub(
 
     private fun armExpiry(inMs: Long) {
         timer?.cancel()
-        reminder?.cancel()
-        reminder = null
+        dropReminder()
         timer = scope.launch {
-            delay(inMs)
+            waitFor(inMs)
             stopSharing(ShareStop.EXPIRED)
         }
         // A sharing that is room-only gets a heads-up shortly before the end, and only if there is time for one.
         val wait = if (status?.room == true) RoomSharePolicy.reminderDelayMs(inMs) else null
-        if (wait != null) reminder = scope.launch {
-            delay(wait)
-            val current = status?.takeIf { it.room } ?: return@launch
-            onRoomReminder?.invoke(current, canExtendRoomSharing())
+        if (wait != null) {
+            remindAtMs = clock() + wait
+            reminder = scope.launch {
+                waitFor(wait)
+                remind()
+            }
         }
+    }
+
+    /**
+     * Waits [ms] on [clock], which goes on while the phone sleeps; a plain delay stands still then, so the clock is read
+     * again every [WAIT_STEP_MS]. Never longer than a delay of [ms].
+     */
+    private suspend fun waitFor(ms: Long) {
+        val end = clock() + ms
+        var left = ms
+        while (left > 0) {
+            val step = minOf(left, WAIT_STEP_MS)
+            delay(step)
+            left = minOf(left - step, end - clock())
+        }
+    }
+
+    /** The notice before the end, once, and not when the time is over already. */
+    private fun remind() {
+        if (remindAtMs == null) return
+        remindAtMs = null
+        val current = status?.takeIf { it.room } ?: return
+        if (endIfOver(current, clock())) return
+        onRoomReminder?.invoke(current, canExtendRoomSharing())
+    }
+
+    private fun dropReminder() {
+        reminder?.cancel()
+        reminder = null
+        remindAtMs = null
     }
 
     /** Stops sending; the friends on the map stay. [remember]: show [reason] to the rider. */
@@ -364,8 +401,7 @@ class LiveShareHub(
         }
         timer?.cancel()
         timer = null
-        reminder?.cancel()
-        reminder = null
+        dropReminder()
         val id = sendingGroup
         // Whoever was told that this rider comes to them is told that they do not any more (nothing in a private zone).
         // The clear goes out before the connection may close (it is the last user), so release waits for it.
@@ -414,11 +450,11 @@ class LiveShareHub(
      */
     fun resumeNavigationSharing(savedId: String) {
         val current = status?.takeIf { it.room && it.savedId == savedId && it.afterNavigation } ?: return
-        reminder?.cancel()
-        reminder = null
+        if (endIfOver(current, clock())) return
+        dropReminder()
         timer?.cancel()
         timer = scope.launch {
-            delay(SharePolicy.MAX_DURATION_MS)
+            waitFor(SharePolicy.MAX_DURATION_MS)
             stopSharing(ShareStop.MAX_TIME)
         }
         continued = null
@@ -437,9 +473,8 @@ class LiveShareHub(
         val current = status ?: return
         val positions = sending ?: return
         val now = clock()
-        val over = if (current.room) RoomSharePolicy.stopReason(current.endsAtMs, now)
-        else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
-        over?.let { stopSharing(it); return }
+        if (endIfOver(current, now)) return
+        remindAtMs?.let { if (now >= it) remind() }
         val connected = positions.connected.value.isNotEmpty()
         // Fail closed: if the zones cannot be read nothing is known about where the rider is
         // allowed to be seen, so nothing is sent (shown as being in a private zone).
@@ -459,6 +494,14 @@ class LiveShareHub(
         lastFix = fix
         tellRidingTo(positions, ridingTo, now)
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
+    }
+
+    /** The time of [current] is over: the timer may be late, as it stands still while the phone sleeps. */
+    private fun endIfOver(current: ShareStatus, now: Long): Boolean {
+        val over = if (current.room) RoomSharePolicy.stopReason(current.endsAtMs, now)
+        else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
+        if (over != null) stopSharing(over)
+        return over != null
     }
 
     private fun inZoneShare(): PrivateZoneShare = runCatching { source?.inZone?.invoke() }.getOrNull() ?: PrivateZoneShare.AREA
@@ -518,6 +561,7 @@ class LiveShareHub(
         val positions = sending ?: return
         val fix = lastFix ?: return
         val now = clock()
+        if (status?.let { endIfOver(it, now) } != false) return
         lastAnswerMs?.let { if (now - it < PRESENCE_ANSWER_GAP_MS) return }
         // Fail closed like onFix: unreadable zones send nothing.
         val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
@@ -607,6 +651,8 @@ class LiveShareHub(
 
         /** Longer than any Undo of a leave. */
         const val PICTURE_PRUNE_DELAY_MS = 120_000L
+        /** How often a waiting timer looks at the clock again. */
+        const val WAIT_STEP_MS = 30_000L
         const val ACQUIRE_TRIES = 40
         const val ACQUIRE_RETRY_MS = 3_000L
         /** Lets the listener's own subscription settle before it asks. */
