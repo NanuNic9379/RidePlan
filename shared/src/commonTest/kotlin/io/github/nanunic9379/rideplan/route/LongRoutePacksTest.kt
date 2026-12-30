@@ -82,6 +82,25 @@ class LongRoutePacksTest {
     }
 
     @Test
+    fun aNewBuildBringsAlongTheOtherPacksOfTheArea() {
+        val first = assertNotNull(CrossArea.plan(published(), emptyList(), ride))
+        val newer = assertNotNull(CrossArea.plan(published(buildAlps = "2"), onPhone(first), ride)).parts.single { it.area == "alps" }
+        val other = newer.cells.packs.first { p -> newer.packs.none { it.id == p.id } }
+        val all = newer.keeping(setOf(other.id, newer.packs.first().id, "gone-from-the-new-build"), newer.cells.format)
+        assertEquals(newer.packs + other, all.packs)
+        assertEquals(setOf(other.id), all.kept)
+        // The same build adds packs to the ones there: nothing would be lost.
+        val same = newer.copy(wipe = false)
+        assertEquals(same, same.keeping(setOf(other.id), newer.cells.format))
+        // In the old format a cell held its local roads too: they come as a pack of their own.
+        val cell = newer.cells.packs.first { it.level == 1 && it.id != newer.packs.first().id }
+        val local = cell.copy(id = "l2-" + cell.cellNumber, level = 2)
+        val split = newer.copy(cells = newer.cells.copy(format = RoutingCells.FORMAT_SPLIT, packs = listOf(cell, local)), packs = emptyList())
+        assertEquals(listOf(cell, local), split.keeping(setOf(cell.id), 1).packs)
+        assertEquals(listOf(cell), split.keeping(setOf(cell.id), RoutingCells.FORMAT_SPLIT).packs)
+    }
+
+    @Test
     fun anAreaMetTwiceDownloadsEachPackOnce() {
         val back = assertNotNull(CrossArea.plan(published(), emptyList(), listOf(milan, lugano, milan)))
         val packs = back.parts.single { it.area == "it" }.packs.map { it.id }

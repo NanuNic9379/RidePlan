@@ -569,6 +569,8 @@ class NavigationSession(
         ridingTo = null
         rerouteJob?.cancel()
         detourJob?.cancel()
+        // The pause may come while a road is computed: nothing says it is over any more.
+        rerouting = false
         idleJob?.cancel()
         stopBackground()
         platform.stopLocation()
@@ -1247,7 +1249,10 @@ class NavigationSession(
         val options = GroupDetour.options(original.route?.options ?: RouteOptions())
         val fresh = runCatching {
             platform.reroute(rerouteBase, fix.point, update?.bearing ?: fix.bearing, GroupDetour.stops(d, planned.stops), options)
-        }.getOrNull()
+        }
+            // Given up by the rider, for the group's road or another rider: not a road that is missing.
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .getOrNull()
         return fresh?.takeIf { !it.straightLines && it.line.size >= 2 }
     }
 
