@@ -634,6 +634,19 @@ class NavigationRerouteTest {
         assertEquals(0.1, full - s.rangeLeftKm!!, 0.05)
     }
 
+    @Test
+    fun aFillUpTakenBackInATunnelStillCountsTheTunnel() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = NavigationSession(ride, p, scope, say = { null }, clock = { now }, rangeBike = Bike(id = "b", name = "Bike", tankLitres = 10.0, kmPerLitre = 20.0)).also { it.start() }
+        fix(p, at(0.0))
+        val full = s.rangeLeftKm!!
+        s.refueled()
+        s.undoRefueled(null)
+        fix(p, at(4000.0), advanceMs = 600_000)
+        fix(p, at(4100.0))
+        assertEquals(4.1, full - s.rangeLeftKm!!, 0.1)
+    }
+
     /** 6 km with a ferry from 1 to 5 km. */
     private val byFerry = Ride("road", emptyList(), ride.stops, Ride.Source.GOOGLE_LINK).routed(
         ValhallaRoute.Result(

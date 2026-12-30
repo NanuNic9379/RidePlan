@@ -237,7 +237,7 @@ fun taskStart(task: MaintenanceTask): Pair<List<MaintenanceItem>, MaintenancePre
 
 /** Newest first: by day, then by odometer for two entries of the same day. */
 val MaintenanceRecordOrder: Comparator<MaintenanceRecord> =
-    compareByDescending<MaintenanceRecord> { it.completedAt }.thenByDescending { it.odometerKm }
+    compareByDescending<MaintenanceRecord> { localDay(it.completedAt) }.thenByDescending { it.odometerKm }.thenByDescending { it.completedAt }
 
 /** The logbook, newest entry first. */
 val Bike.logbook: List<MaintenanceRecord> get() = maintenanceLog.sortedWith(MaintenanceRecordOrder)

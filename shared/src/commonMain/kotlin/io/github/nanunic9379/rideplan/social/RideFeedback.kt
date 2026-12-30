@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.social
 
+import io.github.nanunic9379.rideplan.profile.localDay
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -142,7 +143,8 @@ object RatingPrompt {
             .filter { it.received == null }
             .mapNotNull { ride ->
                 val followed = data.followedFor(ride.id)?.takeIf { it.kind == RideEvent.KIND } ?: return@mapNotNull null
-                val last = ride.ridden.maxOrNull()?.takeIf { nowMs - it in 0..WINDOW_MS } ?: return@mapNotNull null
+                // East of UTC a ride marked as done today is ahead of now until the UTC day begins.
+                val last = ride.lastRidden?.takeIf { nowMs - it <= WINDOW_MS && localDay(it) <= localDay(nowMs) } ?: return@mapNotNull null
                 val coordinate = followed.address.coordinate
                 if (followed.pubkey == data.signer.pubkey || coordinate in data.ratingAsked || coordinate in data.myRatings) return@mapNotNull null
                 Triple(ride, followed.address, last)

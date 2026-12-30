@@ -173,7 +173,7 @@ object RideFilter {
         }
         return when (q.sort) {
             RideSort.LAST_OPENED -> shown.sortedByDescending { it.lastOpened }
-            RideSort.LAST_DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
+            RideSort.LAST_DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.lastRidden?.let(::localDay) ?: Long.MIN_VALUE }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             // Ridden at least once first (latest outing first), then the never ridden by last opened; and the other way round.
             RideSort.DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             RideSort.NOT_DONE -> shown.sortedWith(compareBy<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
@@ -276,8 +276,7 @@ data class PeriodStats(
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
         data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.bikeName(it, data.bikes), r.riddenNotes[it], data.track(r.id, it), r.surface(it)) } }
-            // By the day it is on the phone first: a day picked in a calendar is a UTC midnight, not a moment of that day.
-            .sortedWith(compareByDescending<Outing> { localDay(it.day) }.thenByDescending { it.day })
+            .sortedWith(compareByDescending(PhoneDayOrder) { it.day })
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)
@@ -433,6 +432,12 @@ fun localDay(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinute
 /** Day, month and year of [millis] on the phone's calendar, see [localDay]. */
 fun localDate(millis: Long, offsetMinutes: (Long) -> Int = ::localUtcOffsetMinutes): Triple<Int, Int, Int> =
     civilDate(localDay(millis, offsetMinutes))
+
+/**
+ * Oldest first by the day on the phone's calendar, then by the moment. A day picked in a calendar is a UTC midnight: by
+ * the moment alone it would come before the evening of the day before in America.
+ */
+val PhoneDayOrder: Comparator<Long> = Comparator { a, b -> compareValues(localDay(a), localDay(b)).takeIf { it != 0 } ?: a.compareTo(b) }
 
 private const val DAY_MILLIS = 86_400_000L
 

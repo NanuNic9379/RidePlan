@@ -249,7 +249,7 @@ data class SavedRide(
     fun begunRecently(day: Int?, now: Long): Boolean =
         begun.any { (d, at) -> (day == null || d == 0 || d == day) && now - at in 0..BEGUN_FOR_MS }
 
-    val lastRidden: Long? get() = ridden.maxOrNull()
+    val lastRidden: Long? get() = ridden.maxWithOrNull(PhoneDayOrder)
 
     /**
      * The bike of the outing on [day] (#296 D2): the current name of the garage bike it was
@@ -433,7 +433,7 @@ data class ProfileData(
         ridden = rides.sumOf { it.ridden.size },
         kmRidden = rides.sumOf { r -> r.ridden.sumOf { d -> track(r.id, d)?.summary?.km ?: r.km } },
         longestKm = rides.filter { it.ridden.isNotEmpty() }.maxOfOrNull { it.km },
-        lastRidden = rides.flatMap { it.ridden }.maxOrNull(),
+        lastRidden = rides.flatMap { it.ridden }.maxWithOrNull(PhoneDayOrder),
     )
 
     /** The bike that sets the rules of new rides; the first one if none is marked. */
