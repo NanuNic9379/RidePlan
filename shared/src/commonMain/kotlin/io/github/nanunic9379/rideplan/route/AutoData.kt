@@ -254,6 +254,19 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
     /** The whole area was deleted or replaced by a new build. */
     fun forgetArea(area: String): AutoDataLedger = copy(packs = packs.filter { it.area != area })
 
+    /**
+     * The area moved to a new build: the packs it had ([before]) are now the ones in [now], the same cells with new roads.
+     * They keep their holders, and the rider's own (not listed) stay theirs. [holder] asked for the ones in [asked]:
+     * null, the rider did.
+     */
+    fun replaced(area: String, before: Set<String>, now: Set<String>, asked: Set<String>, holder: String?): AutoDataLedger {
+        val listed = packs.filter { it.area == area }.mapTo(HashSet()) { it.id }
+        val left = copy(packs = packs.filter { it.area != area || it.id in now })
+        if (holder == null) return left.adopt(asked.map { PackRef(area, it) })
+        val own = before - listed
+        return left.fetched(area, asked + (now - before) - own, holder)
+    }
+
     /** How many holders keep the pack; zero for a pack not fetched by itself. */
     fun count(ref: PackRef): Int = packs.firstOrNull { it.area == ref.area && it.id == ref.pack }?.holders?.size ?: 0
 

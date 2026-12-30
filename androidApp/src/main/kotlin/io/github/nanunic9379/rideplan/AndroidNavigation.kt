@@ -92,7 +92,7 @@ class AndroidNavigation(
 
     override fun speakThen(text: String, onDone: () -> Unit) {
         if (stoppedOutside) return
-        if (tts == null) tts = createVoice()
+        if (tts == null) startVoice()
         val id = "nav-${System.nanoTime()}"
         whenDone[id] = onDone
         if (ttsReady) say(text, id) else { queued = text; queuedId = id }
@@ -401,7 +401,7 @@ class AndroidNavigation(
 
     override fun speak(text: String) {
         if (stoppedOutside) return
-        if (tts == null) tts = createVoice()
+        if (tts == null) startVoice()
         if (ttsReady) say(text) else { queued = text; queuedId = null }
     }
 
@@ -411,16 +411,32 @@ class AndroidNavigation(
         tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 250)
     }
 
+    /** The last voice engine could not start; the system may say so before it is even created. */
+    private var voiceFailed = false
+
+    private fun startVoice() {
+        voiceFailed = false
+        val voice = createVoice()
+        if (voiceFailed) runCatching { voice.shutdown() } else tts = voice
+    }
+
     /** The voice engine starts asynchronously: the first text waits for it. */
     private fun createVoice(): TextToSpeech = TextToSpeech(activity) { status ->
         ttsReady = status == TextToSpeech.SUCCESS
+        val text = queued
+        val id = queuedId
+        queued = null
+        queuedId = null
         if (ttsReady) {
             tts?.setAudioAttributes(attributes)
             tts?.language = activity.resources.configuration.locales[0]
-            queued?.let { say(it, queuedId ?: "nav-${System.nanoTime()}") }
-        } else queuedId?.let { id -> whenDone.remove(id) }
-        queued = null
-        queuedId = null
+            text?.let { say(it, id ?: "nav-${System.nanoTime()}") }
+        } else {
+            id?.let { whenDone.remove(it) }
+            // The next words try again.
+            voiceFailed = true
+            closeVoice()
+        }
     }.apply {
         setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
@@ -432,7 +448,28 @@ class AndroidNavigation(
 
     private fun say(text: String, id: String = "nav-${System.nanoTime()}") {
         if (Build.VERSION.SDK_INT >= 26 && focus != null) audio?.requestAudioFocus(focus)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id)
+        if (tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) != TextToSpeech.ERROR) return
+        // The engine is gone (closed by the system, or updated while riding) and does not come back by itself: a new one says it.
+        releaseFocus()
+        closeVoice()
+        val now = SystemClock.elapsedRealtime()
+        if (voiceLostMs.let { it != 0L && now - it < VOICE_RETRY_MS }) {
+            whenDone.remove(id)
+            return
+        }
+        voiceLostMs = now
+        queued = text
+        queuedId = id
+        startVoice()
+    }
+
+    /** When a new voice engine was last started in place of one that was gone: not over and over on a phone whose engine is broken. */
+    private var voiceLostMs = 0L
+
+    private fun closeVoice() {
+        runCatching { tts?.shutdown() }
+        tts = null
+        ttsReady = false
     }
 
     /** The voice is done with an utterance (the engine calls this off the main thread). */
@@ -501,14 +538,13 @@ class AndroidNavigation(
         // The microphone and the intercom route never outlive the screen (#227).
         if (voiceLazy.isInitialized()) voice.cancel()
         VoskModelCache.close()
-        tts?.shutdown()
-        tts = null
-        ttsReady = false
+        closeVoice()
     }
 
     private companion object {
         /** The wake lock only lights the screen; the window flag then keeps it on. */
         const val WAKE_HOLD_MS = 5_000L
+        const val VOICE_RETRY_MS = 10_000L
         /** A cached fix only seeds the map: it has to be good. */
         const val MAX_LOCATION_ACCURACY_M = 40f
         /** GNSS fixes while navigating: urban canyons often give 40-100 m, still better than no fix. */

@@ -95,6 +95,8 @@ object VoskModels {
         }
     }
 
+    /** Two models may download at once: neither may write over what the other just said. */
+    @Synchronized
     private fun set(model: VoiceModel, state: VoiceModelState) {
         stateMap.value = stateMap.value + (model.language to state)
     }

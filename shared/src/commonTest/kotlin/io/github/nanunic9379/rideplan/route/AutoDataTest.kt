@@ -169,6 +169,20 @@ class AutoDataTest {
     }
 
     @Test
+    fun aNewBuildKeepsWhoNeedsEachPack() {
+        // l1-1 is held by ride b, own was downloaded by the rider, l1-9 is not in the new build any more.
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-9"), "ride:b").fetched("alps", listOf("l1-9"), "ride:b")
+        val before = setOf("l1-1", "l1-9", "own")
+        val next = ledger.replaced("it", before, now = setOf("l1-1", "own", "l1-2", "early"), asked = setOf("l1-1", "l1-2", "own"), holder = "ride:a")
+        assertEquals(setOf("ride:a", "ride:b"), next.packs.single { it.area == "it" && it.id == "l1-1" }.holders)
+        assertEquals(setOf("l1-1", "l1-2", "early"), next.packs.filter { it.area == "it" }.map { it.id }.toSet())
+        assertEquals(1, next.packs.count { it.area == "alps" })
+        // The rider asked for it: what they asked for is theirs, the rest stays with who holds it.
+        val asked = ledger.replaced("it", before, now = before - "l1-9", asked = setOf("own"), holder = null)
+        assertEquals(listOf("l1-1"), asked.packs.filter { it.area == "it" }.map { it.id })
+    }
+
+    @Test
     fun passedOrDeletedRidesReleaseTheirPacks() {
         val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2"), AutoData.savedHolder("a"))
             .hold(AutoData.savedHolder("b"), listOf(a))

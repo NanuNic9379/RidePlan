@@ -118,8 +118,7 @@ class RouteService(context: Context) {
      * Grid-cell data (#45) of one area: tile directory, copy of the build manifest, packs already
      * extracted, fuel stations of each installed cell (#7, <pack id>.tsv).
      */
-    private inner class AreaFiles(val id: String) {
-        val root = if (id == RoutingAreas.ITALY) File(dir, "cells") else File(areasDir, id)
+    private inner class AreaFiles(val id: String, val root: File = rootOf(id)) {
         val tiles = File(root, "tiles")
         val manifest = File(root, "manifest.json")
         val installed = File(root, "installed.txt")
@@ -140,7 +139,7 @@ class RouteService(context: Context) {
         fun installedPacks(): Set<String> = listedPacks() - damaged()
 
         /** The files are looked at once: what is written after the app started is whole. */
-        private fun damaged(): Set<String> = damagedPacks.computeIfAbsent(id) {
+        private fun damaged(): Set<String> = damagedPacks.computeIfAbsent(root.path) {
             val packs = cells()?.packs.orEmpty().associateBy { it.id }
             listedPacks().filterTo(HashSet()) { p -> packs[p]?.let { PackDisk.isShort(File(packLists, "$p.txt"), tiles, it.tileBytes) } == true }
                 .also { if (it.isNotEmpty()) android.util.Log.w("RoadData", "damaged in $id: $it") }
@@ -151,8 +150,18 @@ class RouteService(context: Context) {
             runCatching { installed.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toSet() }.getOrDefault(emptySet())
     }
 
-    /** By area, the packs found damaged and not fetched again yet ([AreaFiles.installedPacks]). */
+    /** By folder of an area, the packs found damaged and not fetched again yet ([AreaFiles.installedPacks]). */
     private val damagedPacks = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
+    private fun rootOf(area: String) = if (area == RoutingAreas.ITALY) File(dir, "cells") else File(areasDir, area)
+
+    init {
+        AreaSwap.recoverAll(dir)
+        AreaSwap.recoverAll(areasDir)
+    }
+
+    /** The folder where a new build of [area] is gathered while the one in use still serves ([AreaSwap]). */
+    private fun nextOf(area: AreaFiles) = AreaFiles(area.id, AreaSwap.next(area.root))
 
     private fun files(area: String): AreaFiles {
         // No id can lead outside the routing directory.
@@ -472,8 +481,10 @@ class RouteService(context: Context) {
     fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null, parallel: Int = 1) =
         areaLocks.withLock(plan.area) { downloadLocked(plan, isActive, progress, holder, parallel) }
 
-    /** The data of the area on the phone is not the one of [plan]: it goes, and all the packs of the plan are fetched. */
-    private fun replaces(plan: CellsDownload): Boolean = files(plan.area).cells().let {
+    /** The data of the area on the phone is not the one of [plan]: all the packs of the plan are fetched, and then it goes. */
+    private fun replaces(plan: CellsDownload): Boolean = otherBuild(files(plan.area), plan)
+
+    private fun otherBuild(area: AreaFiles, plan: CellsDownload): Boolean = area.cells().let {
         // Another manifest format of the same build is replaced too: the pack ids mean other contents (#898).
         it == null || it.build != plan.cells.build || it.format != plan.cells.format ||
             !ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) ||
@@ -482,8 +493,12 @@ class RouteService(context: Context) {
 
     /** The packs of [plan] not on the phone now. */
     private fun missing(plan: CellsDownload): List<RoutingPack> {
-        if (replaces(plan)) return plan.packs
-        val here = files(plan.area).installedPacks()
+        val area = files(plan.area)
+        val here = when {
+            !replaces(plan) -> area.installedPacks()
+            // An earlier try at the new build stopped half way: it goes on from there.
+            else -> nextOf(area).takeIf { !otherBuild(it, plan) }?.installedPacks() ?: return plan.packs
+        }
         return plan.packs.filter { it.id !in here }
     }
 
@@ -491,7 +506,8 @@ class RouteService(context: Context) {
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
         val base = releaseUrl(plan.release)
-        val staging = File(area.root, "staging")
+        // The new build is gathered here while the old one still serves the rides; the area itself when there is none to keep.
+        var to = area
         val mine = HashSet<PackRef>()
         try {
             // Stopped while it waited for another download: it claims nothing.
@@ -499,6 +515,23 @@ class RouteService(context: Context) {
             // What is on the phone is looked at again under the lock (#1033): several rides ask for the same packs, one after
             // the other, and the first download may have brought them, or the new build, since this one was planned.
             val replace = replaces(plan)
+            val usable = area.installedPacks().isNotEmpty() && area.cells()?.let { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) } == true
+            // Planned on a build that is no longer the one on the phone: planned again, never back to the old one.
+            if (replace && usable && !plan.wipe) throw IOException("the road data changed")
+            val next = nextOf(area)
+            if (!replace) next.root.deleteRecursively()
+            else if (usable || !otherBuild(next, plan)) {
+                to = next
+                if (otherBuild(next, plan)) {
+                    next.root.deleteRecursively()
+                    next.root.mkdirs()
+                    damagedPacks[next.root.path] = emptySet()
+                    DurableFile(next.manifest).write(plan.cells.toJson())
+                }
+                // Wanted now: see [dropAbandoned].
+                else next.manifest.setLastModified(System.currentTimeMillis())
+            }
+            val beside = to !== area
             // In one step with the claim on them: no cleanup removes a pack found here before this ride holds it.
             val (packs, ready) = synchronized(packLock) {
                 val packs = missing(plan)
@@ -506,23 +539,23 @@ class RouteService(context: Context) {
                 packs.mapTo(mine) { PackRef(plan.area, it.id) }
                 installing += mine
                 val refs = ready.map { PackRef(plan.area, it.id) }
-                if (refs.isNotEmpty()) changeLedger { if (holder == null) it.adopt(refs) else it.hold(holder, refs) }
+                if (refs.isNotEmpty() && !beside) changeLedger { if (holder == null) it.adopt(refs) else it.hold(holder, refs) }
                 packs to ready
             }
             checkRoom(packs.sumOf { it.tileBytes })
-            closeEngine()
-            if (replace) {
-                // New build: the old cells do not match the new ones. Only this area's.
+            if (!beside) closeEngine()
+            if (replace && !beside) {
+                // Nothing there that this version can use. Only this area's.
                 area.installed.delete()
                 area.tiles.deleteRecursively()
                 area.fuel.deleteRecursively()
                 area.packLists.deleteRecursively()
-                damagedPacks[plan.area] = emptySet()
+                damagedPacks[area.root.path] = emptySet()
                 changeLedger { it.forgetArea(plan.area) }
                 area.root.mkdirs()
                 DurableFile(area.manifest).write(plan.cells.toJson())
             }
-            area.tiles.mkdirs()
+            to.tiles.mkdirs()
             // Bytes of every pack so far, summed for the caller; the packs run at the same time.
             val tally = PackProgress(progress)
             // A fuel list shared by several packs counts once, as in the total of the plan.
@@ -532,7 +565,7 @@ class RouteService(context: Context) {
             val fuelFiles = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.FutureTask<ByteArray?>>()
             fun fetchPack(pack: RoutingPack, active: () -> Boolean) {
                 // One staging directory per pack: concurrent downloads never share files.
-                val packStaging = File(staging, pack.id)
+                val packStaging = File(File(to.root, "staging"), pack.id)
                 packStaging.deleteRecursively()
                 packStaging.mkdirs()
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -562,14 +595,14 @@ class RouteService(context: Context) {
                 // killed in between, the next cleanup finds a pack fetched by itself that is not
                 // installed and removes what was moved (#418), instead of leaving it forever.
                 synchronized(packLock) {
-                    area.packLists.mkdirs()
-                    PackDisk.writeText(File(area.packLists, pack.id + ".txt"), tiles.joinToString("\n"))
+                    to.packLists.mkdirs()
+                    PackDisk.writeText(File(to.packLists, pack.id + ".txt"), tiles.joinToString("\n"))
                     // Listed but not in the ledger: the rider's own, fetched again because it was damaged. It stays theirs.
                     val own = pack.id in area.listedPacks() && ledger().packs.none { it.area == plan.area && it.id == pack.id }
-                    if (holder != null && !own) changeLedger { it.fetched(plan.area, listOf(pack.id), holder) }
+                    if (holder != null && !own && !beside) changeLedger { it.fetched(plan.area, listOf(pack.id), holder) }
                 }
                 tiles.forEach { rel ->
-                    val target = File(area.tiles, rel)
+                    val target = File(to.tiles, rel)
                     target.parentFile?.mkdirs()
                     target.delete()
                     if (!File(packStaging, rel).renameTo(target)) throw IOException("rename")
@@ -577,13 +610,13 @@ class RouteService(context: Context) {
                 var fuelBytes = 0L
                 pack.fuel?.let { fuel ->
                     // A shared list is fetched once, by the first pack that needs it, and counted once.
-                    fuelBytes = downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles, active = active)
+                    fuelBytes = downloadFuel(to, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles, active = active)
                 }
                 synchronized(packLock) {
-                    if (pack.id !in area.listedPacks()) PackDisk.writeText(area.installed, pack.id + "\n", append = true)
-                    damagedPacks.computeIfPresent(plan.area) { _, ids -> ids - pack.id }
+                    if (pack.id !in to.listedPacks()) PackDisk.writeText(to.installed, pack.id + "\n", append = true)
+                    damagedPacks.computeIfPresent(to.root.path) { _, ids -> ids - pack.id }
                     // Asked for by the rider: theirs now, even if an earlier automatic try left it listed.
-                    if (holder == null) changeLedger { it.adopt(listOf(PackRef(plan.area, pack.id))) }
+                    if (holder == null && !beside) changeLedger { it.adopt(listOf(PackRef(plan.area, pack.id))) }
                 }
                 synchronized(tally) { tally.finish(pack.id, pack.bytes + fuelBytes) }
                 packStaging.deleteRecursively()
@@ -610,18 +643,65 @@ class RouteService(context: Context) {
                 val left = ParallelRun.run(packs, width, isActive, ::fetch)
                 if (left > 0) throw CancellationException()
             }
-            downloadRoadNotes(area, base, plan.cells)
-            plan.cells.places?.let { downloadPlaces(area, base, it) }
+            downloadRoadNotes(to, base, plan.cells)
+            plan.cells.places?.let { downloadPlaces(to, base, it) }
+            if (beside) putInPlace(area, to, plan, holder)
         } catch (e: IOException) {
             // A full phone (ENOSPC) while unpacking says so, not "network" (#111). The cause tells a
             // pack whose Release is gone (#898, [NotFound]) apart from no signal.
             throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName, e)
         } finally {
             installing -= mine
-            staging.deleteRecursively()
+            File(to.root, "staging").deleteRecursively()
             // A ride routed while the packs were arriving did not have all of their roads.
             closeEngine()
         }
+    }
+
+    /** The new build is all in [next]: it takes the place of the one in use, between one route calculation and the next. */
+    @Synchronized
+    private fun putInPlace(area: AreaFiles, next: AreaFiles, plan: CellsDownload, holder: String?) {
+        closeEngine()
+        synchronized(packLock) {
+            File(next.root, "staging").deleteRecursively()
+            // The closures and the places are never fatal to miss: the old ones do until the next try.
+            for ((from, to) in listOf(area.notes to next.notes, area.places to next.places)) {
+                if (from.isFile && !to.isFile) runCatching { from.copyTo(to) }.onFailure { to.delete() }
+            }
+            // First the ledger, as for a single pack: killed in between, the next cleanup puts it right.
+            val asked = plan.packs.mapTo(HashSet()) { it.id } - plan.kept
+            changeLedger { it.replaced(plan.area, before = area.listedPacks(), now = next.listedPacks(), asked = asked, holder = holder) }
+            if (!AreaSwap.swap(area.root)) throw IOException("could not put the new road data in place")
+            damagedPacks.remove(next.root.path)
+            damagedPacks[area.root.path] = emptySet()
+        }
+    }
+
+    /** [plan] with the other packs of its areas that a new build would leave behind ([CellsDownload.keeping]). */
+    fun keepingOthers(plan: DataDownload): DataDownload = when (plan) {
+        is CellsDownload -> files(plan.area).let { plan.keeping(it.listedPacks(), it.cells()?.format) }
+        is AreasDownload -> plan.copy(parts = plan.parts.map { part -> keepingOthers(part) as CellsDownload })
+        is RegionDownload -> plan
+    }
+
+    /** The bytes of [plan] still to fetch: an earlier try may have brought some of a new build already. */
+    fun bytesLeft(plan: DataDownload): Long = when (plan) {
+        is CellsDownload -> plan.copy(packs = missing(plan)).bytes
+        is AreasDownload -> plan.parts.sumOf(::bytesLeft)
+        is RegionDownload -> plan.bytes
+    }
+
+    /** What was gathered of a new build and then left there: after [NEXT_KEPT_MS] with no other try, its space is given back. */
+    private fun dropAbandoned(): Long {
+        var freed = 0L
+        val limit = System.currentTimeMillis() - NEXT_KEPT_MS
+        for (id in areaIds()) {
+            val next = nextOf(files(id))
+            if (!next.root.exists() || next.manifest.lastModified() > limit || installing.any { it.area == id }) continue
+            freed += next.root.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+            next.root.deleteRecursively()
+        }
+        return freed
     }
 
     /**
@@ -1604,7 +1684,7 @@ class RouteService(context: Context) {
                 lastUsed = regionUsed(local.id),
             )
         }
-        val sizes = areaIds().map { id -> id to files(id).root.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
+        val sizes = areaIds().map { id -> id to listOf(files(id).root, AreaSwap.next(files(id).root)).sumOf { r -> r.walkBottomUp().filter { it.isFile }.sumOf { it.length() } } }
             .filter { it.second > 0 }
         val latestAreas = refreshAreas().associateBy { it.id }
         val localCells = localAreas().associateBy { it.id }
@@ -1663,7 +1743,7 @@ class RouteService(context: Context) {
         closeEngine()
         if (item.isCells) {
             val area = if (item.id == CELLS_ID) RoutingAreas.ITALY else item.id.removePrefix(CELLS_PREFIX)
-            files(area).root.deleteRecursively()
+            AreaSwap.delete(files(area).root)
             changeLedger { it.forgetArea(area) }
         } else listOf(".tar", ".json").forEach { File(dir, item.id + it).delete() }
         usage.forget(item.id)
@@ -1690,7 +1770,7 @@ class RouteService(context: Context) {
             if (!root.exists() || !MapRetention.isDue(cellsUsed(id), now, days)) continue
             freed += root.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
             closeEngine()
-            root.deleteRecursively()
+            AreaSwap.delete(root)
             changeLedger { it.forgetArea(id) }
             usage.forget(cellsItemId(id))
         }
@@ -1745,16 +1825,17 @@ class RouteService(context: Context) {
      */
     @Synchronized
     fun releaseAndClean(release: (AutoDataLedger) -> AutoDataLedger, keepRoutes: List<List<LatLon>>): Long {
-        if (!ledgerFile.isFile) return 0
+        val abandoned = dropAbandoned()
+        if (!ledgerFile.isFile) return abandoned
         changeLedger(release)
         // The damaged packs too: one that a ride still holds stays until it is fetched again (#1031).
         val local = localAreas().map { it.copy(installed = files(it.id).listedPacks()) }
         return synchronized(packLock) {
             val installed = local.associate { it.id to it.installed }
             val plan = AutoData.cleanup(ledger(), AutoData.keep(local, keepRoutes), installed, installing.toSet())
-            if (plan.isEmpty) return@synchronized 0L
+            if (plan.isEmpty) return@synchronized abandoned
             closeEngine()
-            var freed = 0L
+            var freed = abandoned
             val deleted = plan.delete.filter { ref -> deletePack(ref)?.let { freed += it } != null }
             // Not installed: only what a killed download moved in, if anything.
             plan.drop.forEach { ref -> deletePack(ref)?.let { freed += it } }
@@ -1867,6 +1948,8 @@ class RouteService(context: Context) {
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         const val MAX_ON_ROAD = 200
+        /** A new build gathered in part waits this long for the rest. */
+        const val NEXT_KEPT_MS = 3L * 24 * 60 * 60 * 1000
 
         /** Other junctions tried for a new route on the way, when there is none with the first ones (#1049). */
         const val OTHERS_RIDING = 4
