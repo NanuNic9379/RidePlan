@@ -1757,11 +1757,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun open(result: Result<Ride>) {
-        routeJob?.cancel()
         // A ride received by link is calculated the way the sender set it up (#50);
         // your saved preferences do not change and come back with the next ride.
         result.getOrNull()?.let { rides.options = it.sharedOptions ?: loadOptions() }
-        rides.show(result)
+        rides.openIncoming(result) { routeJob?.cancel() }
         // The ride group invite (#197) stays with the screen state, not with the routed ride.
         result.getOrNull()?.copy(invite = null)?.takeIf { it.needsRoute }?.let(::planRoute)
     }

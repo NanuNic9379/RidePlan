@@ -528,12 +528,20 @@ class RideScreenState {
         return held.also { held = null }
     }
 
+    /**
+     * A ride from outside is opened. [cancelRoute] stops the route calculation of the ride on screen,
+     * only when another ride replaces it: a broken link or file shows its error and nothing else.
+     */
+    fun openIncoming(result: Result<Ride>, cancelRoute: () -> Unit) {
+        if (result.isSuccess) cancelRoute()
+        show(result)
+    }
+
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
         busy = false
         held = null
-        groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
+        result.onSuccess { groupInvite = it.invite; ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
     /**
