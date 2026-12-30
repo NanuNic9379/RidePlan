@@ -46,6 +46,24 @@ class OpenedPlaceTest {
     }
 
     @Test
+    fun aBrokenLinkDoesNotCount() = assertFalse(counts { show(Result.failure(IllegalStateException("broken"))) })
+
+    @Test
+    fun openingASheetPageCountsAndClosingItDoesNot() {
+        assertTrue(counts { sheetPage = RidePage.OPTIONS })
+        assertFalse(counts { sheetPage = null })
+    }
+
+    @Test
+    fun theListenerStaysWhileAnyOtherRequestOfTheMapIsRunning() {
+        assertFalse(mapListenerInUse(navigating = false, locating = false, planLocating = false, firstFix = false))
+        assertTrue(mapListenerInUse(navigating = true, locating = false, planLocating = false, firstFix = false))
+        assertTrue(mapListenerInUse(navigating = false, locating = true, planLocating = false, firstFix = false))
+        assertTrue(mapListenerInUse(navigating = false, locating = false, planLocating = true, firstFix = false))
+        assertTrue(mapListenerInUse(navigating = false, locating = false, planLocating = false, firstFix = true))
+    }
+
+    @Test
     fun aNewPlanNeverStartsNavigatingByItself() {
         rides.approachTo = "saved"
         rides.navigateWhenRouted = true

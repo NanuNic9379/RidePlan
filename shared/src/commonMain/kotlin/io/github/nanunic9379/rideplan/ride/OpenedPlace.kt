@@ -5,6 +5,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import io.github.nanunic9379.rideplan.ui.TakenEffect
 
+/** Whether a position wait of the map that ends now must leave the location listener on. */
+fun mapListenerInUse(navigating: Boolean, locating: Boolean, planLocating: Boolean, firstFix: Boolean): Boolean =
+    navigating || locating || planLocating || firstFix
+
 /**
  * A place another app opened in RidePlan (#699): the way to it from here, planned like "Take me
  * there" (#401). The rider then taps "Done" and "Navigate" as for any other plan: no new screen.
@@ -46,6 +50,8 @@ fun OpenedPlaceEffect(
         }
     }
     TakenEffect(rides.incoming, take = { rides.incoming = null }) { destination ->
+        // The newer link: the one before is no longer being looked up, whatever happens to this one.
+        open.looking = null
         if (!enabled) return@TakenEffect
         fun fail(error: ImportError) {
             rides.error = ImportException(error)
@@ -53,6 +59,7 @@ fun OpenedPlaceEffect(
         // A plan with several stops is work in progress: it is never replaced by a link from outside.
         if ((rides.plan?.points?.size ?: 0) > 1) return@TakenEffect fail(ImportError.DESTINATION_BUSY)
         val before = rides.riderActions
+        val errorBefore = rides.error
         open.looking = destination
         open.riderActions = before
         var error: ImportError? = null
@@ -78,11 +85,13 @@ fun OpenedPlaceEffect(
         if (rides.riderActions != before) return@TakenEffect fail(ImportError.DESTINATION_BUSY)
         error?.let { return@TakenEffect fail(it) }
         if (target == null || here == null) return@TakenEffect
-        rides.error = null
+        // An error that arrived meanwhile (a broken link or file) is still to be read.
+        val meanwhile = rides.error.takeIf { it !== errorBefore }
         rides.startPlan(here)
         val draft = rides.plan?.withPlace(target.second.orEmpty(), target.first) ?: return@TakenEffect
         rides.plan = draft
         onPlanned(draft.ride())
+        rides.error = meanwhile
         onShown(here, target.first)
     }
 }

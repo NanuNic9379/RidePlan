@@ -1218,6 +1218,8 @@ private fun MapScreen(
     // the first fresh one. Only once, never after the rider moved the map or used the locate
     // action, and never when the map was opened on a ride (saved, shared, imported).
     var exploreLocating by remember { mutableStateOf(false) }
+    // The map's own first request for the position is running.
+    var firstFixAsking by remember { mutableStateOf(false) }
     var userMovedMap by remember { mutableStateOf(false) }
     LaunchedEffect(state) {
         snapshotFlow { state.isCameraMoving && state.cameraMoveReason == CameraMoveReason.Gesture }
@@ -1230,8 +1232,13 @@ private fun MapScreen(
             if (!userMovedMap && !exploreLocating) state.flyTo(here)
         }
         lastKnownPosition()?.let { centre(it) }
-        val fresh = navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating }) ?: return@LaunchedEffect
-        centre(fresh)
+        firstFixAsking = true
+        val fresh = try {
+            navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating })
+        } finally {
+            firstFixAsking = false
+        }
+        centre(fresh ?: return@LaunchedEffect)
     }
     // Editing the stops on the map (#2): only rides made of stops, and not while data is downloading.
     // A ride being planned (#33) is always editable: the data offer comes after the taps.
@@ -1529,7 +1536,11 @@ private fun MapScreen(
         enabled = routeActions != null,
         search = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
         offline = { online?.let { withTimeoutOrNull(500) { it.first() } } == false },
-        position = { me ?: lastKnownPosition() ?: navigation?.currentPosition(keepRunning = { rides.navigating }) },
+        position = {
+            me ?: lastKnownPosition() ?: navigation?.currentPosition(keepRunning = {
+                io.github.nanunic9379.rideplan.ride.mapListenerInUse(rides.navigating, exploreLocating, locating, firstFixAsking)
+            })
+        },
         onPlanned = { routeActions?.editStops?.invoke(it) },
         onShown = { here, point -> me = here; state.flyTo(point) },
     )
