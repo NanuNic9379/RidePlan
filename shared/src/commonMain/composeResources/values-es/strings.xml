@@ -727,6 +727,7 @@
     <string name="plan_search_next">Buscar parada o tocar el mapa</string>
     <string name="plan_search">Buscar</string>
     <string name="plan_search_empty">No se encontraron lugares</string>
+    <string name="plan_search_online_failed">Sin conexión: solo se encuentran localidades, puertos y cimas.</string>
     <string name="plan_searching">Buscando…</string>
     <string name="plan_searching_offline">Buscando en datos sin conexión…</string>
     <string name="plan_locating">Buscando tu posición…</string>
@@ -1956,7 +1957,7 @@
     <string name="whats_new_524_satnav_gpx">Los archivos GPX para Garmin Zūmo y TomTom ahora llevan puntos de forma a lo largo de la carretera, para que el navegador siga las mismas carreteras que RidePlan. Al compartir eliges ruta, track o ambos.</string>
     <string name="plan_search_offline_none">La búsqueda de lugares aún no está lista: se descarga una vez con conexión.</string>
     <string name="place_search_online_switch">Búsqueda de lugares en línea</string>
-    <string name="place_search_online_help">Cuando otra aplicación abre una dirección en RidePlan, la dirección se envía a la búsqueda de lugares del teléfono. Desactivado: no se envía nada y la dirección no se puede abrir.</string>
+    <string name="place_search_online_help">Al planificar, lo que escribes se envía a la búsqueda de lugares del teléfono si en el teléfono no se encuentra nada, si contiene un número (una dirección) o si tocas Buscar. También las búsquedas de lugares guardados y zonas privadas y las direcciones abiertas desde otra aplicación. Desactivado: no se envía nada.</string>
     <string name="place_kind_city">Ciudad</string>
     <string name="place_kind_town">Localidad</string>
     <string name="place_kind_village">Pueblo</string>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import io.github.nanunic9379.rideplan.ui.TakenEffect
+import kotlinx.coroutines.CancellationException
 
 /** Whether a position wait of the map that ends now must leave the location listener on. */
 fun mapListenerInUse(navigating: Boolean, locating: Boolean, planLocating: Boolean, firstFix: Boolean): Boolean =
@@ -71,8 +72,15 @@ fun OpenedPlaceEffect(
                 if (search == null || offline()) {
                     error = ImportError.DESTINATION_NEEDS_NETWORK
                 } else {
-                    val found = search(destination.query).firstOrNull()
-                    if (found == null) error = ImportError.DESTINATION_NOT_FOUND else target = found.point to found.name
+                    try {
+                        val found = search(destination.query).firstOrNull()
+                        if (found == null) error = ImportError.DESTINATION_NOT_FOUND else target = found.point to found.name
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // The search failed or took too long (#1070): as with no signal.
+                        error = ImportError.DESTINATION_NEEDS_NETWORK
+                    }
                 }
             }
             // Short links are opened by the phone before they reach the map.

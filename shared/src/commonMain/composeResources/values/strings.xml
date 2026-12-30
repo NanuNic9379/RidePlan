@@ -726,6 +726,7 @@
     <string name="plan_search_next">Search next stop or tap map</string>
     <string name="plan_search">Search</string>
     <string name="plan_search_empty">No places found</string>
+    <string name="plan_search_online_failed">No connection: only towns, passes and peaks can be found offline.</string>
     <string name="plan_searching">Searching…</string>
     <string name="plan_searching_offline">Searching offline data…</string>
     <string name="plan_locating">Finding your position…</string>
@@ -1955,7 +1956,7 @@
     <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
     <string name="plan_search_offline_none">Place search is not ready yet: it downloads once when you are online.</string>
     <string name="place_search_online_switch">Online place search</string>
-    <string name="place_search_online_help">When another app opens an address in RidePlan, the address is sent to your phone’s place search. Off: nothing is sent, and the address cannot be opened.</string>
+    <string name="place_search_online_help">While planning, what you type is sent to your phone’s place search when the phone finds nothing, when it has a number (an address) or when you tap Search. So are searches for saved places and private zones, and addresses opened from another app. Off: nothing is sent.</string>
     <string name="place_kind_city">City</string>
     <string name="place_kind_town">Town</string>
     <string name="place_kind_village">Village</string>

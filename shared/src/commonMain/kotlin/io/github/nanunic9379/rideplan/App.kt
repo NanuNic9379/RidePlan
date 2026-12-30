@@ -1728,7 +1728,7 @@ private fun MapScreen(
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
                             onUndo = { selected = null; replan { it.undone() } },
                             onSearching = { placeSearching = it },
-                            // Online only on tap, and only while the rider leaves it on (#90).
+                            // Online only for what the phone cannot find, and only while the rider leaves it on (#90).
                             searchPlaces = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
                             onPlaceSelected = { place ->
                                 if (rides.loop != null) replan { it.withStart(place.point, place.name) }

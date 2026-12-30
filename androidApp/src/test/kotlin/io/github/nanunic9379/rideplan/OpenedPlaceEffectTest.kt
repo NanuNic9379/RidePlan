@@ -17,6 +17,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -211,6 +212,24 @@ class OpenedPlaceEffectTest {
         found("bar", 46.0)
         assertEquals(46.0, destination()!!, 0.0)
         assertSame(broken, rides.error)
+    }
+
+    @Test
+    fun aSearchThatFailsAsksForTheNetwork() {
+        show()
+        opens("bar")
+        act { searches.getValue("bar").completeExceptionally(java.io.IOException("Place search timed out")) }
+        assertNull(rides.plan)
+        assertEquals(ImportError.DESTINATION_NEEDS_NETWORK, error)
+    }
+
+    @Test
+    fun aCancelledSearchIsNotTakenForAFailure() {
+        show()
+        opens("bar")
+        act { searches.getValue("bar").completeExceptionally(CancellationException("gone")) }
+        assertNull(rides.plan)
+        assertNull(rides.error)
     }
 
     @Test
