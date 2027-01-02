@@ -1,0 +1,34 @@
+{
+ "schema": 1,
+ "country": "PT",
+ "extracted": "2027-01-02",
+ "generated": "2027-01-02",
+ "tileDeg": 1,
+ "fuel": "petrol",
+ "self": true,
+ "tiles": {
+  "37_-8": 69,
+  "37_-9": 160,
+  "38_-10": 359,
+  "38_-8": 90,
+  "38_-9": 165,
+  "39_-10": 100,
+  "39_-8": 61,
+  "39_-9": 374,
+  "40_-7": 15,
+  "40_-8": 201,
+  "40_-9": 416,
+  "41_-7": 42,
+  "41_-8": 150,
+  "41_-9": 763,
+  "42_-9": 10
+ },
+ "sources": {
+  "dgeg-precos": {
+   "name": "Direcao-Geral de Energia e Geologia (DGEG), Precos dos Combustiveis",
+   "url": "https://precoscombustiveis.dgeg.gov.pt",
+   "licence": "DGEG site terms: free reuse, identify DGEG, state the date and time of the last price update, reproduce faithfully"
+  }
+ },
+ "attribution": "Precos: Direcao-Geral de Energia e Geologia (DGEG), Precos dos Combustiveis; os precos sao da responsabilidade dos titulares dos postos. Modificados por RidePlan: gasolina simples 95, coordenadas arredondadas a 1e-5 graus, divididos em tesselas de 1 grau; cada posto indica a data e hora da sua ultima atualizacao."
+}
